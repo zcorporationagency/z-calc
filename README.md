@@ -34,7 +34,6 @@ Z-CALC bukan sekadar kalkulator empat operasi. Sistem ini menggabungkan parser e
 - [Pengujian dan Benchmark](#pengujian-dan-benchmark)
 - [Struktur Proyek](#struktur-proyek)
 - [Dokumentasi](#dokumentasi)
-- [Batasan yang Diketahui](#batasan-yang-diketahui)
 
 ## Fitur Utama
 
