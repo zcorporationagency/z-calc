@@ -1,0 +1,298 @@
+{
+  "records": [
+    {
+      "id": "stable62-id-001",
+      "language": "id",
+      "category": "arithmetic",
+      "topic": "addition-natural",
+      "difficulty": "easy",
+      "question": "Tentukan hasil penjumlahan 128 dan 347.",
+      "answer": "475",
+      "tags": [
+        "release-6.2.0",
+        "natural-language",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "stable62-id-002",
+      "language": "id",
+      "category": "arithmetic",
+      "topic": "subtraction-natural",
+      "difficulty": "easy",
+      "question": "Berapa selisih 1.250 dengan 875?",
+      "answer": "375",
+      "tags": [
+        "release-6.2.0",
+        "natural-language",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "stable62-id-003",
+      "language": "id",
+      "category": "arithmetic",
+      "topic": "percentage-natural",
+      "difficulty": "easy",
+      "question": "Hitung 17% dari 480.",
+      "answer": "81.6",
+      "tags": [
+        "release-6.2.0",
+        "percentage",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "stable62-id-004",
+      "language": "id",
+      "category": "arithmetic",
+      "topic": "cube-root-natural",
+      "difficulty": "easy",
+      "question": "Berapa akar pangkat tiga dari 216?",
+      "answer": "6",
+      "tags": [
+        "release-6.2.0",
+        "roots",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "stable62-id-005",
+      "language": "id",
+      "category": "arithmetic",
+      "topic": "power-natural",
+      "difficulty": "easy",
+      "question": "Berapa hasil dari 3 pangkat 5?",
+      "answer": "243",
+      "tags": [
+        "release-6.2.0",
+        "powers",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "stable62-id-006",
+      "language": "id",
+      "category": "arithmetic",
+      "topic": "division-natural",
+      "difficulty": "easy",
+      "question": "Bagi 987 dengan 7.",
+      "answer": "141",
+      "tags": [
+        "release-6.2.0",
+        "natural-language",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "stable62-id-007",
+      "language": "id",
+      "category": "statistics",
+      "topic": "median-even-count",
+      "difficulty": "medium",
+      "question": "Tentukan median dari data 2, 11, 5, 8, 3, 9.",
+      "answer": "6.5",
+      "tags": [
+        "release-6.2.0",
+        "median",
+        "edge-case"
+      ]
+    },
+    {
+      "id": "stable62-id-008",
+      "language": "id",
+      "category": "statistics",
+      "topic": "mean-wording",
+      "difficulty": "easy",
+      "question": "Carilah nilai rata-rata dari 6, 8, 10, dan 12.",
+      "answer": "9",
+      "tags": [
+        "release-6.2.0",
+        "mean",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "stable62-id-009",
+      "language": "id",
+      "category": "statistics",
+      "topic": "mode-wording",
+      "difficulty": "easy",
+      "question": "Tentukan modus dari 3, 5, 5, 7, dan 8.",
+      "answer": "5",
+      "tags": [
+        "release-6.2.0",
+        "mode",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "stable62-id-010",
+      "language": "id",
+      "category": "geometry",
+      "topic": "rectangle-area-wording",
+      "difficulty": "easy",
+      "question": "Hitung luas persegi panjang dengan panjang 12 cm dan lebar 7 cm.",
+      "answer": "84",
+      "tags": [
+        "release-6.2.0",
+        "geometry",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "stable62-id-011",
+      "language": "id",
+      "category": "geometry",
+      "topic": "cube-volume-wording",
+      "difficulty": "easy",
+      "question": "Berapa volume kubus yang panjang rusuknya 6 cm?",
+      "answer": "216",
+      "tags": [
+        "release-6.2.0",
+        "geometry",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "stable62-id-012",
+      "language": "id",
+      "category": "physics",
+      "topic": "newtons-second-law",
+      "difficulty": "easy",
+      "question": "fisika gaya massa=5 kg percepatan=3 m/s2",
+      "answer": "15",
+      "tags": [
+        "release-6.2.0",
+        "physics",
+        "si-units"
+      ]
+    },
+    {
+      "id": "stable62-id-013",
+      "language": "id",
+      "category": "electronics",
+      "topic": "ohms-law-current",
+      "difficulty": "easy",
+      "question": "elektronika hukum ohm tegangan=12 V hambatan=4 ohm",
+      "answer": "3",
+      "tags": [
+        "release-6.2.0",
+        "electronics",
+        "ohms-law"
+      ]
+    },
+    {
+      "id": "stable62-id-014",
+      "language": "id",
+      "category": "calculus",
+      "topic": "definite-integral",
+      "difficulty": "medium",
+      "question": "Hitung integral tentu dari x^2 dengan batas 0 sampai 2.",
+      "answer": "2.66666666666667",
+      "tags": [
+        "release-6.2.0",
+        "calculus",
+        "definite-integral"
+      ]
+    },
+    {
+      "id": "stable62-id-015",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "difference-natural",
+      "difficulty": "easy",
+      "question": "Find the difference between 100 and 37.",
+      "answer": "63",
+      "tags": [
+        "release-6.2.0",
+        "natural-language",
+        "english"
+      ]
+    },
+    {
+      "id": "stable62-en-002",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "percentage-natural",
+      "difficulty": "easy",
+      "question": "What is 12.5 percent of 320?",
+      "answer": "40",
+      "tags": [
+        "release-6.2.0",
+        "percentage",
+        "english"
+      ]
+    },
+    {
+      "id": "stable62-en-003",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "cube-root-natural",
+      "difficulty": "easy",
+      "question": "5 raised to the power of 3",
+      "answer": "125",
+      "tags": [
+        "release-6.2.0",
+        "roots",
+        "english"
+      ]
+    },
+    {
+      "id": "stable62-en-004",
+      "language": "en",
+      "category": "statistics",
+      "topic": "mean-wording",
+      "difficulty": "easy",
+      "question": "Find the mean of 5, 7, 12, and 16.",
+      "answer": "10",
+      "tags": [
+        "release-6.2.0",
+        "statistics",
+        "english"
+      ]
+    },
+    {
+      "id": "stable62-en-005",
+      "language": "id",
+      "category": "algebra",
+      "topic": "linear-equation-wording",
+      "difficulty": "medium",
+      "question": "Selesaikan persamaan 5*x + 7 = 32.",
+      "answer": "5",
+      "tags": [
+        "release-6.2.0",
+        "algebra",
+        "english"
+      ]
+    },
+    {
+      "id": "stable62-en-006",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "decimal-addition",
+      "difficulty": "easy",
+      "question": "product of 2.75 and 8.5",
+      "answer": "23.375",
+      "tags": [
+        "release-6.2.0",
+        "decimals",
+        "english"
+      ]
+    },
+    {
+      "id": "stable62-en-007",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "power-natural",
+      "difficulty": "easy",
+      "question": "Evaluate 5 raised to the power of 3.",
+      "answer": "125",
+      "tags": [
+        "release-6.2.0",
+        "powers",
+        "english"
+      ]
+    }
+  ]
+}

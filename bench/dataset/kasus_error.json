@@ -1,0 +1,695 @@
+{
+ "name": "zcalc-kasus_error",
+ "description": "input rusak / tak terdefinisi — jawaban yang benar adalah galat ramah (ZError), bukan hasil/crash",
+ "records": [
+  {
+   "id": "kasus_error-0001",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "12 +",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0002",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "12 + * 3",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0003",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "((2+3)",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ],
+   "error_match": "kurung"
+  },
+  {
+   "id": "kasus_error-0004",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "(2+3))",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0005",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "5 +* 3",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0006",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "*5",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0007",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "/ 4",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0008",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "1/0",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ],
+   "error_match": "nol"
+  },
+  {
+   "id": "kasus_error-0009",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "0/0",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0010",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "5/(3-3)",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ],
+   "error_match": "nol"
+  },
+  {
+   "id": "kasus_error-0011",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "10 mod 0",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0012",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "100 / 0",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ],
+   "error_match": "nol"
+  },
+  {
+   "id": "kasus_error-0013",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "7/(2-2)",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ],
+   "error_match": "nol"
+  },
+  {
+   "id": "kasus_error-0014",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sqrt(-4)",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0015",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sqrt(-1)",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0016",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sqrt(-25)",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0017",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "log(0)",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0018",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "log(-5)",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0019",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "ln(0)",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0020",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "ln(-1)",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0021",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "log2 0",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0022",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tan(90)",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0023",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tan(270)",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0024",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "asin 2",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0025",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "acos -3",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0026",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "asin 1.5",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0027",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "(-3)!",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0028",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "3.5!",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0029",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "inv([[1,2],[2,4]])",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0030",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "inv([[0,0],[0,0]])",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0031",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "[[1,2],[3,4]] + [[1,2,3]]",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0032",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "[[1,2,3],[4,5,6]] * [[1,2,3],[4,5,6]]",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0033",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "median",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0034",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "mean",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0035",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "modus",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0036",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "kombinasi 3 5",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0037",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "permutasi 2 5",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0038",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "selisih 2026-02-30 2026-03-01",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0039",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hari apa 31 februari 2025",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0040",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2026-13-01 + 5 hari",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0041",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hari apa 32 januari 2026",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0042",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "asdfghjkl",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0043",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hitung",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0044",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "???",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0045",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2 +",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0046",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "( )",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0047",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "3 4 +",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0048",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "x +",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0049",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "f(3)",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0050",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "cicilan",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0051",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "diskon 20%",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0052",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "bunga majemuk 1000000",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0053",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "fpb",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0054",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "luas lingkaran",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0055",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "akar",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0056",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "integral",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  },
+  {
+   "id": "kasus_error-0057",
+   "category": "error-handling",
+   "topic": "input rusak / tak terdefinisi",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "turunan",
+   "expect": "error",
+   "tags": [
+    "galat"
+   ]
+  }
+ ]
+}

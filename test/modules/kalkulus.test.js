@@ -1,0 +1,11 @@
+'use strict';const {assert}=require('../util');const R=require('../../core/router'),E=require('../../core/evaluator');module.exports=()=>{const c=E.createContext({registry:R.loadModules()});const r=E.execute('turunan x^2 + 3x',c).final;assert.ok(String(r.result).includes('2x + 3'));
+  assert.ok(String(E.execute('turunan e^x',c).final.result).includes('exp(x)'));
+  assert.ok(String(E.execute('integral 1/x',c).final.result).includes('ln(abs(x))'));
+  assert.ok(String(E.execute('integral 2/(2x+1)',c).final.result).includes('ln(abs'));
+  assert.ok(String(E.execute('integral tan(x)',c).final.result).includes('ln(abs(cos(x)))'));
+  assert.ok(String(E.execute('integral x^2',c).final.result).includes('x³ / 3'), 'integral x² harus memakai format kanonis x³/3 + C');
+  assert.ok(String(E.execute('integral x^2',c).final.result).includes('x³ / 3'), 'integral x² harus memakai format kanonis x³/3 + C');
+  assert.equal(E.execute('integral 2x dari 0 sampai 2',c).final.result, 4);
+  assert.equal(E.execute('limit sqrt(x) x->0+', c).final.result, 0);
+  assert.throws(() => E.execute('limit sin(1/x)^2 x->0', c), /tidak konvergen|tidak stabil/i);
+};

@@ -1,0 +1,10 @@
+# Runtime state, credentials, and local account material must not ship in npm artifacts.
+storage/data/**
+**/ai-key.json
+**/auth.json
+**/backup-hmac.key
+**/.env
+**/.env.*
+**/*.pem
+**/*.p12
+**/*.pfx

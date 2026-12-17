@@ -1,0 +1,132 @@
+'use strict';
+/**
+ * Verifikasi hasil: dipisah dari pipeline.js supaya alur eksekusi mudah dibaca.
+ * Memasang run.final.verification sesuai jenis soal (angka, persamaan, sistem, turunan, integral, matriks).
+ * Aritmetika memakai evaluator referensi AST terpisah (cakupannya parsial);
+ * turunan/integral memakai pembandingan numerik. Bentuk yang tidak didukung atau
+ * tidak aman dikonversi ke Number harus tetap INCOMPLETE, bukan dianggap VERIFIED.
+ */
+const parser = require('./expr-parser');
+const expr = require('./expression-evaluator');
+const AST = require('./ast');
+const numeric = require('./engines/numeric');
+const verifier = require('./engines/independent_verifier');
+const config = require('../config');
+
+function attachVerification(pl, run) {
+    if (config.get().features.verify && run.final) {
+      if ((run.segments || []).length > 1 && run.final.verification) return run; // rantai "… lalu …": pakai verifikasi tahap terakhir
+      const value = run.final.result;
+      if (run.final.verificationSpec) {
+        const spec = run.final.verificationSpec;
+        run.final.verification = verifier.verify({ ...spec, answer: value, context: spec.context || {} });
+        delete run.final.verificationSpec;
+      } else if (run.path === 'legacy' && (run.chain || []).includes('aritmatika.js') && (typeof value === 'number' || typeof value === 'bigint' || value instanceof numeric.Decimal)) {
+        // Modul aritmatika legacy memakai evaluator kompatibilitas; parse ulang dengan AST
+        // kanonis agar operasi seperti kata `mod` diverifikasi oleh interpreter referensi.
+        try {
+          const source = String(run.input).replace(/\bmod(?:ulo)?\b/gi, '%');
+          const ast = parser.parse(source, { functions: pl.functionNames(), units: true });
+          const numericAnswer = value instanceof numeric.Decimal ? value.toNumber() : Number(value);
+          if (typeof value === 'bigint' && !Number.isSafeInteger(numericAnswer)) {
+            run.final.verification = { status: verifier.STATUS.INCOMPLETE, method: 'integer-range-check', residual: null, tolerance: null, reason: 'Hasil integer besar tidak aman dikonversi ke Number untuk pemeriksaan AST; nilai eksak tetap dipertahankan.' };
+          } else {
+            run.final.verification = verifier.verify({ kind: 'numeric', ast, answer: numericAnswer, context: { variables: pl.variables(), ans: ('_ansBefore' in pl) ? pl._ansBefore : pl.ctx.ans, angle: pl.angleMode, userFunctions: pl.userFunctions() } });
+          }
+        } catch { /* input aritmatika yang tidak dapat direpresentasikan AST tetap belum terverifikasi */ }
+      } else if (run.chain.includes('expression-evaluator') && (typeof value === 'number' || typeof value === 'bigint' || value instanceof numeric.Decimal)) {
+        const numericAnswer = value instanceof numeric.Decimal ? value.toNumber() : Number(value);
+        // Reference verifier currently uses IEEE-754 Number. Avoid false VERIFIED
+        // when an exact decimal/integer is silently rounded during conversion.
+        const decimalOutOfRange = value instanceof numeric.Decimal &&
+          (!Number.isFinite(numericAnswer) || (numericAnswer === 0 && value.compare(0) !== 0));
+        const unsafeBigIntResult = typeof value === 'bigint' && !Number.isSafeInteger(numericAnswer);
+        let unsafeIntegerInput = false;
+        if (run.verifyAst) AST.walk(run.verifyAst, node => {
+          if (node.type === 'NumberLiteral' && !node.unit && /^\d+$/.test(node.raw || '') && !Number.isSafeInteger(Number(node.raw))) unsafeIntegerInput = true;
+        });
+        const exactRangeError = decimalOutOfRange
+          ? { status: verifier.STATUS.INCOMPLETE, method: 'decimal-range-check', residual: null, tolerance: null, reason: 'Nilai Decimal berada di luar rentang Number; hasil eksak dipertahankan tetapi pemeriksaan independen belum dapat dilakukan.' }
+          : (unsafeBigIntResult || unsafeIntegerInput)
+            ? { status: verifier.STATUS.INCOMPLETE, method: 'integer-range-check', residual: null, tolerance: null, reason: 'Bilangan bulat melampaui rentang integer aman Number; hasil dihitung dengan BigInt, tetapi pemeriksa independen berbasis Number belum dapat memvalidasinya.' }
+            : null;
+        run.final.verification = exactRangeError || verifier.verify({ kind: 'numeric', ast: run.verifyAst, input: run.symbolic || run.input, answer: numericAnswer, context: { variables: pl.variables(), ans: ('_ansBefore' in pl) ? pl._ansBefore : pl.ctx.ans, angle: pl.angleMode, functions: pl.expressionFunctions(), userFunctions: pl.userFunctions() } });
+      } else if (run.path === 'canonical' && (run.chain || []).includes('functions') && /definisi fungsi/i.test((run.final.formula || []).join(' '))) {
+        run.final.verification = { status: verifier.STATUS.NOT_APPLICABLE, method: 'function-definition-command', residual: null, tolerance: null, reason: 'Perintah ini menyimpan definisi fungsi; tidak ada hasil numerik untuk diuji.' };
+      } else if (run.path === 'canonical' && Array.isArray(value) && (run.chain || []).includes('expression-evaluator') && /^\s*\[\s*\[/.test(run.input)) {
+        try {
+          const ast = parser.parse(run.input, { functions: pl.functionNames(), units: true });
+          const readMatrix = node => node && node.type === 'MatrixExpression'
+            ? node.rows.map(row => row.map(cell => verifier.evaluateReferenceAst ? verifier.evaluateReferenceAst(cell) : Number(cell.value)))
+            : null;
+          if (ast.type === 'BinaryExpression' && ast.left.type === 'MatrixExpression' && ast.right.type === 'MatrixExpression' && ['+','-','*'].includes(ast.operator)) {
+            const left = readMatrix(ast.left), right = readMatrix(ast.right);
+            run.final.verification = verifier.verify({ kind: 'matrix-operation', answer: value, context: { operator: ast.operator, left, right } });
+          }
+        } catch { /* operasi matriks di luar bentuk referensi tidak diklaim terverifikasi */ }
+      } else if (run.path === 'canonical' && Array.isArray(value) && /^\s*solve\s*\(/i.test(run.input)) {
+        try {
+          const ast = parser.parse(run.input, { functions: pl.functionNames() });
+          run.final.verification = verifier.verify({ kind: 'matrix-solve-expression', input: run.input, ast, answer: value, context: { variables: pl.variables(), ans: pl.ctx.ans, angle: pl.angleMode } });
+        } catch { /* konteks matriks tidak dapat diekstrak: jangan klaim terverifikasi */ }
+      } else if (run.path === 'legacy' && run.intent && run.intent.intent === 'equation' && /;/.test(run.input)) {
+        const values = {};
+        for (const line of (Array.isArray(run.final.resultLines) ? run.final.resultLines : [])) {
+          const match = String(line).match(/^\s*([a-z_]\w*)\s*=\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?)\s*$/i);
+          if (match) values[match[1].toLowerCase()] = Number(match[2]);
+        }
+        run.final.verification = verifier.verify({
+          kind: 'equation-system',
+          input: run.input,
+          answer: values,
+          context: { equations: run.input.split(';').map(part => part.trim()).filter(Boolean), variables: pl.variables() },
+        });
+      } else if (run.path === 'legacy' && run.intent && run.intent.intent === 'equation') {
+        const lines = Array.isArray(run.final.resultLines) ? run.final.resultLines : [];
+        const parsedRoots = lines.map(line => {
+          const match = String(line).match(/=\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?)(?:\s|$)/i);
+          return match ? Number(match[1]) : NaN;
+        });
+        const roots = lines.length && parsedRoots.every(Number.isFinite)
+          ? parsedRoots
+          : (typeof value === 'number' && Number.isFinite(value) ? [value] : []);
+        const complexMatch = String(value || '').match(/=\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+))\s*±\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+))\s*i\b/i);
+        const complexRoots = complexMatch ? [
+          { re: Number(complexMatch[1]), im: Number(complexMatch[2]) },
+          { re: Number(complexMatch[1]), im: -Number(complexMatch[2]) },
+        ] : [];
+        let variable = 'x', isEquation = false;
+        try {
+          const equationAst = parser.parse(run.input, { functions: pl.functionNames() });
+          isEquation = equationAst.type === 'Equation';
+          const names = new Set();
+          AST.walk(equationAst, node => {
+            if (node.type === 'Variable' && !['pi', 'e', 'tau', 'ans'].includes(node.name.toLowerCase())) names.add(node.name.toLowerCase());
+          });
+          if (names.size) variable = [...names][0];
+        } catch { /* gunakan variabel default x bila persamaan tidak dapat diparse */ }
+        if (isEquation) run.final.verification = verifier.verify({ kind: 'equation', input: run.input, answer: roots, context: { equation: run.input, variable, complexRoots, variables: pl.variables(), angle: pl.angleMode } });
+      } else if (run.intent && run.intent.intent === 'calculus' && run.path === 'legacy') {
+        const unicodeMath = text => String(text || '').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => `^${'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)}`).replace(/[−–]/g, '-').replace(/[·×]/g, '*').replace(/\b(sin|cos|tan|asin|acos|atan|ln|log|exp)\s+([a-z])\b/gi, '$1($2)').replace(/\|([^|]+)\|/g, '(abs($1))');
+        const derivative = run.input.match(/^(?:turunan|derivatif)\s+(.+)$/i) || run.input.match(/^d\/d[a-z]\s*\(?(.+?)\)?$/i);
+        const integral = run.input.match(/^integral\s+(.+?)(?:\s+dx)?$/i);
+        const definite = run.input.match(/^\s*(?:integral|integrasi)\s+(?:dari\s+)?(-?\d+(?:\.\d+)?)\s+(?:sampai|hingga|s\/d|sd|to)\s+(-?\d+(?:\.\d+)?)\s+(.+?)\s*(?:d[a-z])?\s*$/i);
+        if (definite) {
+          try {
+            const integrand = unicodeMath(definite[3].trim());
+            run.final.verification = verifier.verify({ kind: 'definite-integral', input: run.input, answer: Number(run.final.result), context: { expression: integrand, variable: 'x', a: Number(definite[1]), b: Number(definite[2]), angle: pl.angleMode } });
+          } catch { /* verifikasi silang numerik tidak tersedia untuk bentuk ini */ }
+        } else if (derivative) {
+          const candidate = unicodeMath((run.final.result && String(run.final.result).split('=').pop()) || '');
+          run.final.verification = verifier.verify({ kind: 'derivative', input: run.input, answer: candidate, context: { expression: unicodeMath(derivative[1]), candidate } });
+        } else if (integral) {
+          const lastStep = (run.final.steps || []).slice(-1)[0] || String(run.final.result || '');
+          const candidate = unicodeMath(lastStep.split('=').pop().replace(/\s*\+\s*C\s*$/i, '').trim());
+          run.final.verification = verifier.verify({ kind: 'integral', input: run.input, answer: candidate, context: { expression: unicodeMath(integral[1].replace(/\s*dx\s*$/i, '')), candidate } });
+        }
+      }
+    }
+  return run;
+}
+
+module.exports = { attachVerification };

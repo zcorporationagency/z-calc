@@ -1,0 +1,204 @@
+{
+ "records": [
+  {
+   "question": "Hitung hasil dari 248 + 375.",
+   "answer": "623",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Hitung hasil dari 936 - 458.",
+   "answer": "478",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Tentukan hasil dari 27 × 16.",
+   "answer": "432",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Hitung hasil dari 864 ÷ 12.",
+   "answer": "72",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Berapakah hasil dari 15 + 6 × 4?",
+   "answer": "39",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Hitung nilai dari (48 - 18) ÷ 5.",
+   "answer": "6",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Sederhanakan pecahan 24/36.",
+   "answer": "2/3",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Hitung hasil dari 3/4 + 2/5.",
+   "answer": "23/20",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Hitung hasil dari 7/8 - 1/4.",
+   "answer": "5/8",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Tentukan hasil dari 2/3 × 9/10.",
+   "answer": "3/5",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Hitung hasil dari 5/6 ÷ 2/3.",
+   "answer": "5/4",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Ubahlah 0,625 menjadi pecahan paling sederhana.",
+   "answer": "5/8",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Ubahlah 3/8 menjadi bentuk desimal.",
+   "answer": "0.375",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Berapa 25% dari 360?",
+   "answer": "90",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Sebuah tas berharga Rp160.000 mendapat diskon 15%. Berapa besar potongannya?",
+   "answer": "24000",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Tentukan nilai x jika x + 17 = 42.",
+   "answer": "25",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Tentukan nilai x jika 5x = 65.",
+   "answer": "13",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Selesaikan persamaan 3x - 7 = 20.",
+   "answer": "9",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Jika 2x + 5 = 19, berapakah nilai x?",
+   "answer": "7",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Tentukan nilai dari 4² + 3³.",
+   "answer": "43",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Hitung akar kuadrat dari 225.",
+   "answer": "15",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Tentukan KPK dari 12 dan 18.",
+   "answer": "36",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Tentukan FPB dari 48 dan 60.",
+   "answer": "12",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Sebuah persegi memiliki panjang sisi 9 cm. Berapa kelilingnya?",
+   "answer": "36",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Sebuah persegi panjang memiliki panjang 14 cm dan lebar 6 cm. Berapa luasnya?",
+   "answer": "84",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Sebuah segitiga memiliki alas 12 cm dan tinggi 8 cm. Berapa luasnya?",
+   "answer": "48",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Segitiga siku-siku memiliki sisi tegak 6 cm dan 8 cm. Berapa panjang sisi miringnya?",
+   "answer": "10",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Sebuah lingkaran memiliki jari-jari 7 cm. Hitung kelilingnya dengan π = 22/7.",
+   "answer": "44",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Sebuah kubus memiliki panjang rusuk 5 cm. Berapa volumenya?",
+   "answer": "125",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Sebuah balok memiliki panjang 10 cm, lebar 4 cm, dan tinggi 3 cm. Berapa volumenya?",
+   "answer": "120",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Rina membeli 3 buku dengan harga Rp8.000 per buku dan 2 pensil dengan harga Rp3.000 per pensil. Berapa total uang yang harus dibayar Rina?",
+   "answer": "30000",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Sebuah kendaraan menempuh jarak 180 km dalam waktu 3 jam. Berapa kecepatan rata-ratanya?",
+   "answer": "60",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Andi memiliki 48 buah mangga. Ia membagikannya sama rata kepada 6 tetangga. Berapa mangga yang diterima setiap tetangga?",
+   "answer": "8",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Dalam sebuah kelas terdapat 40 siswa. Sebanyak 60% adalah perempuan. Berapa jumlah siswa perempuan?",
+   "answer": "24",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Sebuah bak berisi 120 liter air. Sebanyak 35 liter digunakan. Berapa liter air yang tersisa?",
+   "answer": "85",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Umur Budi 4 tahun lebih tua daripada umur Dika. Jika umur Dika 11 tahun, berapa umur Budi?",
+   "answer": "15",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Sebuah toko menjual 5 kg beras seharga Rp75.000. Jika harga setiap kilogram sama, berapa harga 8 kg beras?",
+   "answer": "120000",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Jarak rumah Sari ke sekolah adalah 2,5 km. Jika Sari pergi dan pulang sekolah setiap hari, berapa kilometer jarak yang ditempuh dalam 5 hari?",
+   "answer": "25",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Sebuah taman berbentuk persegi panjang memiliki panjang 20 m dan lebar 12 m. Berapa luas taman tersebut?",
+   "answer": "240",
+   "category": "soal-sekolah"
+  },
+  {
+   "question": "Sebuah tangki terisi 3/5 bagian dari kapasitas 200 liter. Berapa liter air yang ada di dalam tangki?",
+   "answer": "120",
+   "category": "soal-sekolah"
+  }
+ ]
+}

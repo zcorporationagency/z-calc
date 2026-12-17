@@ -1,0 +1,1 @@
+'use strict';const {assert}=require('../util');const P=require('../../core/expr-parser'),A=require('../../core/ast');module.exports=()=>{const a=P.parse('x^2+1');let n=0;A.walk(a,()=>n++);assert.equal(n,5);assert.equal(A.NumberLiteral(2).type,'NumberLiteral');};

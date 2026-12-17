@@ -1,0 +1,22 @@
+node_modules/
+storage/data/*.json
+storage/data/*.json.bak
+storage/data/*.json.bak-*
+storage/data/*.corrupt-*
+storage/data/*.tmp-*
+*.log
+
+# User-imported training material
+storage/data/training/
+*.tgz
+
+# Local credentials must never enter source control
+**/ai-key.json
+**/auth.json
+**/backup-hmac.key
+.env
+.env.*
+
+# Runtime database and mutable user state (never commit device-local data).
+storage/data/**
+!storage/data/.gitkeep

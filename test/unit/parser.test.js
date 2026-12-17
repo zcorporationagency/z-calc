@@ -1,0 +1,1 @@
+'use strict';const {assert}=require('../util');const P=require('../../core/expr-parser');module.exports=()=>{assert.equal(P.parse('2+3*4').type,'BinaryExpression');assert.equal(P.parse('2^3^2').right.type,'BinaryExpression');assert.equal(P.parse('x=2').type,'Equation');assert.equal(P.parse('[[1,2],[3,4]]').rows.length,2);assert.throws(()=>P.parse('(2+'));};

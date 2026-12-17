@@ -1,0 +1,1 @@
+'use strict';const {assert}=require('../util');const R=require('../../core/router'),E=require('../../core/evaluator');module.exports=()=>{const c=E.createContext({registry:R.loadModules()});assert.equal(E.execute('5 km ke m',c).final.result,5000);const ascii=E.createContext({registry:R.loadModules(),unicode:false});assert.equal(E.execute('100 F ke C',ascii).final.unit,'degC');};

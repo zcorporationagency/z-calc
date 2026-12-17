@@ -1,0 +1,2 @@
+# Device-local data, imported training files, and secrets must never enter source archives.
+storage/data/** export-ignore

@@ -1,0 +1,1 @@
+'use strict';const {assert}=require('../util');const R=require('../../core/router'),E=require('../../core/evaluator');module.exports=()=>{const c=E.createContext({registry:R.loadModules()});assert.equal(E.execute('volume balok p=10 l=5 t=3',c).final.result,150);assert.equal(E.execute('volume bola r=0',c).final.result,0);};

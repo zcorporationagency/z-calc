@@ -1,0 +1,1 @@
+'use strict';const {assert}=require('../util');const R=require('../../core/router'),E=require('../../core/evaluator');module.exports=()=>{const c=E.createContext({registry:R.loadModules()});assert.ok(Math.abs(E.execute('luas lingkaran r=7',c).final.result-Math.PI*49)<1e-8);};

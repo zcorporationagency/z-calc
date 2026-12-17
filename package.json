@@ -1,0 +1,58 @@
+{
+  "name": "z-calc",
+  "version": "6.2.0",
+  "description": "Z-CALC 6.2.0 — bilingual local-first math and science solver with diagnostics and portable user-data backups (Node.js >= 22, no runtime dependencies)",
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "ai/",
+    "config/",
+    "core/",
+    "dashboard/",
+    "docs/",
+    "integrity/",
+    "language/",
+    "modules/",
+    "reasoning/",
+    "storage/",
+    "terminal/",
+    "utils/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "bin": {
+    "z-calc": "index.js"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "start:fast": "node index.js --fast",
+    "start:ascii": "node index.js --ascii",
+    "test": "node test/run.js",
+    "test:smoke": "node test/smoke.js",
+    "test:unit": "node test/run.js unit",
+    "test:integration": "node test/run.js integration",
+    "test:engines": "node test/run.js engines",
+    "test:modules": "node test/run.js modules",
+    "test:security": "node test/run.js security",
+    "test:stress": "node test/run.js stress",
+    "test:verification": "node test/run.js verification",
+    "test:quality": "node test/run.js quality",
+    "bench": "node tools/bench.js",
+    "bench:quick": "node tools/bench.js --per-pattern 2",
+    "bench:cross": "node tools/bench.js --cross",
+    "bench:release": "node tools/bench.js --file quality_6_2_0",
+    "bench:gaps": "node tools/bench.js --show-xfail",
+    "dataset:check": "node tools/bench.js --validate && node tools/bench.js --diversity",
+    "test:golden": "node tools/golden.js",
+    "golden": "node tools/golden.js",
+    "audit": "node tools/audit.js",
+    "check:syntax": "node tools/check-syntax.js",
+    "release:check": "node tools/release-check.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {},
+  "license": "MIT"
+}

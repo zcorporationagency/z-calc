@@ -1,0 +1,1 @@
+'use strict';const {assert}=require('../util');const R=require('../../core/router');module.exports=()=>{const mods=R.loadModules();assert.ok(mods.length>=10);assert.equal(R.splitSegments('2 lalu kali 3').length,2);assert.equal(R.relative('dibagi 2',1),'ans / 2');};

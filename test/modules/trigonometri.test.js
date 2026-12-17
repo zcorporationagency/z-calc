@@ -1,0 +1,1 @@
+'use strict';const {assert}=require('../util');const R=require('../../core/router'),E=require('../../core/evaluator');module.exports=()=>{const c=E.createContext({registry:R.loadModules()});assert.ok(Math.abs(E.execute('sin 30',c).final.result-.5)<1e-10);};

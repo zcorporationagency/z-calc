@@ -1,0 +1,5 @@
+'use strict';const {assert}=require('../util');const R=require('../../core/router'),E=require('../../core/evaluator');module.exports=()=>{const c=E.createContext({registry:R.loadModules()});assert.equal(E.execute('fpb 24 18',c).final.result,6);const bigGcd=E.execute('fpb 9007199254740993 3',c).final.result;assert.equal(bigGcd,3);const bigLcm=E.execute('kpk 9007199254740993 3',c).final.result;assert.equal(bigLcm,9007199254740993n);const bigRemainder=E.execute('sisa pembagian 9007199254740993 oleh 9007199254740994',c).final.result;assert.equal(bigRemainder,9007199254740993n);const bigCombination=E.execute('kombinasi 60 30',c).final.result;assert.equal(bigCombination,118264581564861424n);const bigPermutation=E.execute('permutasi 30 15',c).final.result;assert.equal(bigPermutation,202843204931727360000n);
+  assert.equal(E.execute('kombinasi 1.000 2', c).final.result, 499500);
+  assert.throws(() => E.execute('fpb 1,5 2', c), /integer|tepat dua/i);
+  assert.throws(() => E.execute('fpb 1 5 2', c), /tepat dua integer/i);
+};

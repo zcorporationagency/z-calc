@@ -1,0 +1,1 @@
+'use strict';const {assert}=require('../util');const R=require('../../core/router'),E=require('../../core/evaluator');module.exports=()=>{const c=E.createContext({registry:R.loadModules()});assert.equal(E.execute('8 * 7',c).final.result,56);};

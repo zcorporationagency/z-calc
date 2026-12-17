@@ -1,0 +1,1434 @@
+{
+ "name": "zcalc-trigonometri",
+ "description": "trigonometri: derajat, radian, invers, identitas, pythagoras",
+ "records": [
+  {
+   "id": "trigonometri-0001",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sinus 0",
+   "answer": "0",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0002",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sin 30",
+   "answer": "0.5",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0003",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sinus 45",
+   "answer": "0.707106781",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0004",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sin 60",
+   "answer": "0.866025404",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0005",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sin(90)",
+   "answer": "1",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0006",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sinus 120",
+   "answer": "0.866025404",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0007",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sin(135)",
+   "answer": "0.707106781",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0008",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sin(150°)",
+   "answer": "0.5",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0009",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sin 180 derajat",
+   "answer": "0",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0010",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sin(210)",
+   "answer": "-0.5",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0011",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sin 225",
+   "answer": "-0.707106781",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0012",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sin(240)",
+   "answer": "-0.866025404",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0013",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sin 270",
+   "answer": "-1",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0014",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sin(300)",
+   "answer": "-0.866025404",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0015",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sinus 315",
+   "answer": "-0.707106781",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0016",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sin(330)",
+   "answer": "-0.5",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0017",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sin 360",
+   "answer": "0",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0018",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "cos(0°)",
+   "answer": "1",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0019",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "cos 30 derajat",
+   "answer": "0.866025404",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0020",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "cosinus 45",
+   "answer": "0.707106781",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0021",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "cos(60°)",
+   "answer": "0.5",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0022",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "cos(90)",
+   "answer": "0",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0023",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "cos(120°)",
+   "answer": "-0.5",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0024",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "cos 135",
+   "answer": "-0.707106781",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0025",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "cos(150°)",
+   "answer": "-0.866025404",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0026",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "cos 180",
+   "answer": "-1",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0027",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "cosinus 210",
+   "answer": "-0.866025404",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0028",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "cosinus 225",
+   "answer": "-0.707106781",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0029",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "cos(240)",
+   "answer": "-0.5",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0030",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "cos 270",
+   "answer": "0",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0031",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "cos(300°)",
+   "answer": "0.5",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0032",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "cosinus 315",
+   "answer": "0.707106781",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0033",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "cosinus 330",
+   "answer": "0.866025404",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0034",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "cos(360)",
+   "answer": "1",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0035",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tan(0°)",
+   "answer": "0",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0036",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tan 30 derajat",
+   "answer": "0.577350269",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0037",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tangen 45",
+   "answer": "1",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0038",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tangen 60",
+   "answer": "1.732050808",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0039",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tangen 120",
+   "answer": "-1.732050808",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0040",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tan(135°)",
+   "answer": "-1",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0041",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tan 150",
+   "answer": "-0.577350269",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0042",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tan(180°)",
+   "answer": "0",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0043",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tangen 210",
+   "answer": "0.577350269",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0044",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tan 225 derajat",
+   "answer": "1",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0045",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tan(240°)",
+   "answer": "1.732050808",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0046",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tan 300",
+   "answer": "-1.732050808",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0047",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tangen 315",
+   "answer": "-1",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0048",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tan 330 derajat",
+   "answer": "-0.577350269",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0049",
+   "category": "trigonometry",
+   "topic": "nilai sudut istimewa",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tan(360°)",
+   "answer": "0",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0050",
+   "category": "trigonometry",
+   "topic": "sec/csc/cot",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sec 60",
+   "answer": "2",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0051",
+   "category": "trigonometry",
+   "topic": "sec/csc/cot",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "csc 30",
+   "answer": "2",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0052",
+   "category": "trigonometry",
+   "topic": "sec/csc/cot",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "cot 45",
+   "answer": "1",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0053",
+   "category": "trigonometry",
+   "topic": "sec/csc/cot",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sec 0",
+   "answer": "1",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0054",
+   "category": "trigonometry",
+   "topic": "sec/csc/cot",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "csc 90",
+   "answer": "1",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0055",
+   "category": "trigonometry",
+   "topic": "sec/csc/cot",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sec 45",
+   "answer": "1.414213562",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0056",
+   "category": "trigonometry",
+   "topic": "sec/csc/cot",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "csc 45",
+   "answer": "1.414213562",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0057",
+   "category": "trigonometry",
+   "topic": "sec/csc/cot",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "cot 30",
+   "answer": "1.732050808",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0058",
+   "category": "trigonometry",
+   "topic": "fungsi invers",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "asin 0.5",
+   "answer": "30",
+   "tags": [
+    "invers"
+   ]
+  },
+  {
+   "id": "trigonometri-0059",
+   "category": "trigonometry",
+   "topic": "fungsi invers",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "asin 1",
+   "answer": "90",
+   "tags": [
+    "invers"
+   ]
+  },
+  {
+   "id": "trigonometri-0060",
+   "category": "trigonometry",
+   "topic": "fungsi invers",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "asin 0",
+   "answer": "0",
+   "tags": [
+    "invers"
+   ]
+  },
+  {
+   "id": "trigonometri-0061",
+   "category": "trigonometry",
+   "topic": "fungsi invers",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "asin -0.5",
+   "answer": "-30",
+   "tags": [
+    "invers"
+   ]
+  },
+  {
+   "id": "trigonometri-0062",
+   "category": "trigonometry",
+   "topic": "fungsi invers",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "acos 0.5",
+   "answer": "60",
+   "tags": [
+    "invers"
+   ]
+  },
+  {
+   "id": "trigonometri-0063",
+   "category": "trigonometry",
+   "topic": "fungsi invers",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "acos 0",
+   "answer": "90",
+   "tags": [
+    "invers"
+   ]
+  },
+  {
+   "id": "trigonometri-0064",
+   "category": "trigonometry",
+   "topic": "fungsi invers",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "acos 1",
+   "answer": "0",
+   "tags": [
+    "invers"
+   ]
+  },
+  {
+   "id": "trigonometri-0065",
+   "category": "trigonometry",
+   "topic": "fungsi invers",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "acos -1",
+   "answer": "180",
+   "tags": [
+    "invers"
+   ]
+  },
+  {
+   "id": "trigonometri-0066",
+   "category": "trigonometry",
+   "topic": "fungsi invers",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "atan 1",
+   "answer": "45",
+   "tags": [
+    "invers"
+   ]
+  },
+  {
+   "id": "trigonometri-0067",
+   "category": "trigonometry",
+   "topic": "fungsi invers",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "atan 0",
+   "answer": "0",
+   "tags": [
+    "invers"
+   ]
+  },
+  {
+   "id": "trigonometri-0068",
+   "category": "trigonometry",
+   "topic": "fungsi invers",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "atan -1",
+   "answer": "-45",
+   "tags": [
+    "invers"
+   ]
+  },
+  {
+   "id": "trigonometri-0069",
+   "category": "trigonometry",
+   "topic": "fungsi invers",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "arcsin 0.5",
+   "answer": "30",
+   "tags": [
+    "invers"
+   ]
+  },
+  {
+   "id": "trigonometri-0070",
+   "category": "trigonometry",
+   "topic": "fungsi invers",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "arccos 0.5",
+   "answer": "60",
+   "tags": [
+    "invers"
+   ]
+  },
+  {
+   "id": "trigonometri-0071",
+   "category": "trigonometry",
+   "topic": "fungsi invers",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "arctan 1",
+   "answer": "45",
+   "tags": [
+    "invers"
+   ]
+  },
+  {
+   "id": "trigonometri-0072",
+   "category": "trigonometry",
+   "topic": "fungsi invers",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "atan 3",
+   "answer": "71.565051177",
+   "tags": [
+    "invers"
+   ]
+  },
+  {
+   "id": "trigonometri-0073",
+   "category": "trigonometry",
+   "topic": "fungsi invers",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "asin 0.25",
+   "answer": "14.477512186",
+   "tags": [
+    "invers"
+   ]
+  },
+  {
+   "id": "trigonometri-0074",
+   "category": "trigonometry",
+   "topic": "gabungan / identitas",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "sin 30 + cos 60",
+   "answer": "1",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0075",
+   "category": "trigonometry",
+   "topic": "gabungan / identitas",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "sin(45)^2 + cos(45)^2",
+   "answer": "1",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0076",
+   "category": "trigonometry",
+   "topic": "gabungan / identitas",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "sin(30)^2 + cos(30)^2",
+   "answer": "1",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0077",
+   "category": "trigonometry",
+   "topic": "gabungan / identitas",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "2*sin(30)",
+   "answer": "1",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0078",
+   "category": "trigonometry",
+   "topic": "gabungan / identitas",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "tan(45) + tan(135)",
+   "answer": "0",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0079",
+   "category": "trigonometry",
+   "topic": "gabungan / identitas",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "sin(30) * cos(60)",
+   "answer": "0.25",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0080",
+   "category": "trigonometry",
+   "topic": "gabungan / identitas",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "cos(0) + sin(90)",
+   "answer": "2",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0081",
+   "category": "trigonometry",
+   "topic": "gabungan / identitas",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "tan(45)*2",
+   "answer": "2",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0082",
+   "category": "trigonometry",
+   "topic": "gabungan / identitas",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "sin 90 - cos 90",
+   "answer": "1",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0083",
+   "category": "trigonometry",
+   "topic": "gabungan / identitas",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "sin(60)/cos(60)",
+   "answer": "1.732050808",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0084",
+   "category": "trigonometry",
+   "topic": "gabungan / identitas",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "sin(30)+sin(150)",
+   "answer": "1",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0085",
+   "category": "trigonometry",
+   "topic": "gabungan / identitas",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "cos(60)+cos(120)",
+   "answer": "0",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0086",
+   "category": "trigonometry",
+   "topic": "gabungan / identitas",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "3*cos(60)+2*sin(30)",
+   "answer": "2.5",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0087",
+   "category": "trigonometry",
+   "topic": "gabungan / identitas",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "sin(2*30)",
+   "answer": "0.866025404",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0088",
+   "category": "trigonometry",
+   "topic": "gabungan / identitas",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "sin(10)^2 + cos(10)^2",
+   "answer": "1",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0089",
+   "category": "trigonometry",
+   "topic": "gabungan / identitas",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "sin(75)",
+   "answer": "0.965925826",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0090",
+   "category": "trigonometry",
+   "topic": "gabungan / identitas",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "cos(15)",
+   "answer": "0.965925826",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0091",
+   "category": "trigonometry",
+   "topic": "gabungan / identitas",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "tan(22.5)",
+   "answer": "0.414213562",
+   "tags": [
+    "derajat"
+   ]
+  },
+  {
+   "id": "trigonometri-0092",
+   "category": "trigonometry",
+   "topic": "radian",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "sin(pi/6)",
+   "answer": "0.5",
+   "tags": [
+    "radian"
+   ]
+  },
+  {
+   "id": "trigonometri-0093",
+   "category": "trigonometry",
+   "topic": "radian",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "cos(pi)",
+   "answer": "-1",
+   "tags": [
+    "radian"
+   ]
+  },
+  {
+   "id": "trigonometri-0094",
+   "category": "trigonometry",
+   "topic": "radian",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "sin(pi/2)",
+   "answer": "1",
+   "tags": [
+    "radian"
+   ]
+  },
+  {
+   "id": "trigonometri-0095",
+   "category": "trigonometry",
+   "topic": "radian",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "cos(pi/3)",
+   "answer": "0.5",
+   "tags": [
+    "radian"
+   ]
+  },
+  {
+   "id": "trigonometri-0096",
+   "category": "trigonometry",
+   "topic": "radian",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "tan(pi/4)",
+   "answer": "1",
+   "tags": [
+    "radian"
+   ]
+  },
+  {
+   "id": "trigonometri-0097",
+   "category": "trigonometry",
+   "topic": "radian",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "sin(pi)",
+   "answer": "0",
+   "tags": [
+    "radian"
+   ]
+  },
+  {
+   "id": "trigonometri-0098",
+   "category": "trigonometry",
+   "topic": "radian",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "cos(0)",
+   "answer": "1",
+   "tags": [
+    "radian"
+   ]
+  },
+  {
+   "id": "trigonometri-0099",
+   "category": "trigonometry",
+   "topic": "radian",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "sin(pi/4)",
+   "answer": "0.707106781",
+   "tags": [
+    "radian"
+   ]
+  },
+  {
+   "id": "trigonometri-0100",
+   "category": "trigonometry",
+   "topic": "radian",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "cos(2*pi)",
+   "answer": "1",
+   "tags": [
+    "radian"
+   ]
+  },
+  {
+   "id": "trigonometri-0101",
+   "category": "trigonometry",
+   "topic": "radian",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "sin(3*pi/2)",
+   "answer": "-1",
+   "tags": [
+    "radian"
+   ]
+  },
+  {
+   "id": "trigonometri-0102",
+   "category": "trigonometry",
+   "topic": "radian",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "cos(pi/2)",
+   "answer": "0",
+   "tags": [
+    "radian"
+   ]
+  },
+  {
+   "id": "trigonometri-0103",
+   "category": "trigonometry",
+   "topic": "radian",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "sin(1 rad)",
+   "answer": "0.841470985",
+   "tags": [
+    "radian"
+   ]
+  },
+  {
+   "id": "trigonometri-0104",
+   "category": "trigonometry",
+   "topic": "radian",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "cos(2 rad)",
+   "answer": "-0.416146837",
+   "tags": [
+    "radian"
+   ]
+  },
+  {
+   "id": "trigonometri-0105",
+   "category": "trigonometry",
+   "topic": "radian",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "tan(0.5 rad)",
+   "answer": "0.54630249",
+   "tags": [
+    "radian"
+   ]
+  },
+  {
+   "id": "trigonometri-0106",
+   "category": "trigonometry",
+   "topic": "radian",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "sin(pi/3)",
+   "answer": "0.866025404",
+   "tags": [
+    "radian"
+   ]
+  },
+  {
+   "id": "trigonometri-0107",
+   "category": "trigonometry",
+   "topic": "radian",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "cos(pi/6)",
+   "answer": "0.866025404",
+   "tags": [
+    "radian"
+   ]
+  },
+  {
+   "id": "trigonometri-0108",
+   "category": "trigonometry",
+   "topic": "pythagoras",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Segitiga siku-siku dengan sisi tegak 3 cm dan sisi alas 4 cm. Berapa panjang sisi miringnya?",
+   "answer": "5",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "trigonometri-0109",
+   "category": "trigonometry",
+   "topic": "pythagoras",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Segitiga siku-siku dengan sisi tegak 5 cm dan sisi alas 12 cm. Berapa panjang sisi miringnya?",
+   "answer": "13",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "trigonometri-0110",
+   "category": "trigonometry",
+   "topic": "pythagoras",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Sebuah segitiga siku-siku mempunyai sisi 8 cm dan 15 cm. Tentukan sisi miringnya.",
+   "answer": "17",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "trigonometri-0111",
+   "category": "trigonometry",
+   "topic": "pythagoras",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Sebuah segitiga siku-siku mempunyai sisi 7 cm dan 24 cm. Tentukan sisi miringnya.",
+   "answer": "25",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "trigonometri-0112",
+   "category": "trigonometry",
+   "topic": "pythagoras",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Sebuah segitiga siku-siku mempunyai sisi 6 cm dan 8 cm. Tentukan sisi miringnya.",
+   "answer": "10",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "trigonometri-0113",
+   "category": "trigonometry",
+   "topic": "pythagoras",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Sebuah segitiga siku-siku mempunyai sisi 9 cm dan 12 cm. Tentukan sisi miringnya.",
+   "answer": "15",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "trigonometri-0114",
+   "category": "trigonometry",
+   "topic": "pythagoras",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Sebuah segitiga siku-siku mempunyai sisi 20 cm dan 21 cm. Tentukan sisi miringnya.",
+   "answer": "29",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "trigonometri-0115",
+   "category": "trigonometry",
+   "topic": "pythagoras",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Segitiga siku-siku dengan sisi tegak 12 cm dan sisi alas 16 cm. Berapa panjang sisi miringnya?",
+   "answer": "20",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "trigonometri-0116",
+   "category": "trigonometry",
+   "topic": "pythagoras",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Segitiga siku-siku dengan sisi tegak 1 cm dan sisi alas 1 cm. Berapa panjang sisi miringnya?",
+   "answer": "1.414213562",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "trigonometri-0117",
+   "category": "trigonometry",
+   "topic": "pythagoras",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Segitiga siku-siku dengan sisi tegak 2 cm dan sisi alas 3 cm. Berapa panjang sisi miringnya?",
+   "answer": "3.605551275",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "trigonometri-0118",
+   "category": "trigonometry",
+   "topic": "pythagoras",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Segitiga siku-siku dengan sisi tegak 5 cm dan sisi alas 5 cm. Berapa panjang sisi miringnya?",
+   "answer": "7.071067812",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "trigonometri-0119",
+   "category": "trigonometry",
+   "topic": "pythagoras",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Segitiga siku-siku dengan sisi tegak 1 cm dan sisi alas 2 cm. Berapa panjang sisi miringnya?",
+   "answer": "2.236067977",
+   "tags": [
+    "soal-cerita"
+   ]
+  }
+ ]
+}

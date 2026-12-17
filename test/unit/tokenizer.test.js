@@ -1,0 +1,1 @@
+'use strict';const {assert}=require('../util');const T=require('../../core/tokenizer');module.exports=()=>{const x=T.tokenize('2.5e-3 + 2x * sqrt(4)');assert.ok(x.some(t=>t.type==='number'&&t.value==='2.5e-3'));assert.ok(x.some(t=>t.value==='sqrt'));assert.ok(x.some(t=>t.implicit));};

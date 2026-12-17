@@ -1,0 +1,65 @@
+name: Stable Release
+on:
+  push:
+    tags:
+      - 'v*'
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22.x, 24.x, 26.x]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run check:syntax
+      - run: npm test
+      - run: npm run test:quality
+      - run: npm run dataset:check
+      - run: npm run bench
+      - run: npm run bench:release
+      - run: npm run bench:cross
+      - run: npm run test:golden
+      - run: npm run audit
+      - run: npm run release:check
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Validate tag and version
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          node -e "const p=require('./package.json'); if ('v'+p.version !== process.env.RELEASE_TAG) throw new Error('Tag/version mismatch: '+process.env.RELEASE_TAG+' vs '+p.version)"
+      - name: Build NPM package
+        run: npm pack
+      - name: Build clean source archive
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          git archive --format=zip --prefix="z-calc-${VERSION}/" HEAD -o "z-calc-${VERSION}-source.zip"
+          if unzip -Z1 "z-calc-${VERSION}-source.zip" | grep -E "^z-calc-[^/]+/storage/data/[^/]+" ; then
+            echo 'Runtime user data found in source archive.'
+            exit 1
+          fi
+      - name: Generate checksums
+        run: sha256sum ./*.tgz ./*.zip > SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            ./*.tgz
+            ./*.zip
+            SHA256SUMS.txt
