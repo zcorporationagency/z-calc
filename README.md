@@ -930,9 +930,6 @@ Angka dalam kurung menunjukkan jumlah baris pada file JavaScript (`.js`).
 - [Integrity Guardian](docs/integrity-guardian.md)
 - [Fisika dan Elektronika](docs/physics-electronics.md)
 - [Keamanan Database](docs/database-safety-6.2.0.md)
-- [Catatan implementasi fase 1–2](docs/phase-1-2-implementation.md)
-- [Catatan rilis 6.2.0](docs/release-6.2.0.md)
-- [Persiapan push ke GitHub](docs/push-to-github.md)
 
 ## Easter Egg Terminal
 
