@@ -1,5 +1,60 @@
 # Changelog
 
+
+## 7.0.0 — Stable · Bug Slasher Update
+
+### Parser dan routing
+- Memperbaiki auto-detection permintaan English saat profil bahasa aktif masih Indonesia, tanpa mengubah preferensi bahasa tersimpan; pola geometri seperti `area of a circle` ikut diarahkan ke solver geometri.
+- Menangani prefix `system` dan `solve system` sebagai instruksi sistem persamaan, bukan nama variabel.
+- Memperbaiki routing pembagi tegangan untuk kapitalisasi `Vin`, `R1`, `R2`, termasuk kalimat `Find voltage output`.
+- Memperluas cerita perjalanan English agar kecepatan tetap dikenali meskipun kata `at` dihilangkan.
+- Memperbaiki frasa diskon English, termasuk `percent off`, final price, dan cerita harga barang.
+- Mengarahkan `Find the derivative of ...` dan `Differentiate implicitly ...` dengan relasi dua variabel ke turunan implisit, sambil membersihkan kata instruksi dari ekspresi.
+- Menangani permintaan limit dengan frasa `as x approaches infinity`.
+- Mendukung operasi tanggal English dalam urutan `Add 1 month to YYYY-MM-DD` serta bentuk tanggal diikuti operasi.
+- Mendukung limit natural-language menuju negatif tak hingga.
+- Memperbaiki routing English untuk permutasi, kombinasi, serta peluang satu sisi dadu.
+
+### Kalkulus, simbolik, dan verifikasi
+- Menambahkan fallback Simpson untuk integral tentu numerik ketika antiturunan simbolik tidak tersedia.
+- Memperjelas validasi integral tentu yang kehilangan batas.
+- Menormalkan superskrip Unicode pada interpreter referensi untuk pemeriksaan ekspresi simbolik.
+- Memisahkan status verifikasi numerik dari hasil simbolik yang memang tidak memiliki pemeriksa numerik yang cocok.
+
+### Statistik dan satuan
+- Menggunakan mean berskala untuk mengurangi overflow pada data dengan magnitudo ekstrem.
+- Menghitung hanya statistik yang diminta, agar mean/min/max/median tidak gagal karena total atau varians yang tidak diperlukan.
+- Membuat median pasangan angka besar lebih stabil dan menghindari spread-array untuk mencari frekuensi modus.
+- Mendukung notasi ilmiah pada input statistik.
+- Mendefinisikan konversi `cup` sebagai US customary cup (236,5882365 ml).
+
+### Regresi dan dokumentasi
+- Menambahkan `test/modules/bug-slasher.test.js` untuk kasus parser, kalkulus, sistem persamaan, keuangan, elektronika, tanggal, probabilitas, unit, dan statistik.
+- Menambahkan `bench/dataset/bug_slasher_7_0.json` dan mewajibkan dataset ini lulus pada `release:check`.
+- Memperbaiki audit verifikasi agar setiap input menggunakan state `ans`/variabel bersih dan hasil tidak bergantung pada urutan dataset.
+- Menambahkan katalog 22 modul pada `catalog.md`.
+- Menulis ulang README untuk Z-CALC 7.0 Math/Science/Electronics Solver Module dan panduan instalasi/pemeriksaan Termux.
+- Menyinkronkan metadata paket dan lockfile ke versi 7.0.0.
+
+
+## 6.3.0 — Stable
+
+### Perbaikan kalkulus
+- Menerima batas integral ringkas (`integral 0 5 x^2 dx`) dan batas konstanta `pi`, `tau`, serta `e`.
+- Menambahkan antiturunan simbolik `sin(u)^2` dan `cos(u)^2` dengan identitas sudut ganda. Integral tentu tanpa batas kini memberi pesan validasi yang menjelaskan format yang diperlukan.
+- Menambahkan limit menuju `+inf`/`-inf` melalui substitusi variabel yang stabil dan memperbaiki sampling limit tak hingga.
+- Menambahkan turunan implisit untuk persamaan dua variabel serta ODE linear homogen orde dua dengan koefisien konstan (`a*y'' + b*y' + c*y = 0`).
+
+### Perbaikan bahasa dan domain
+- Menghapus kata awalan `sistem` sebelum menghitung jumlah variabel persamaan linear.
+- Menormalkan cerita perjalanan berbahasa Inggris menjadi model jarak = kecepatan × waktu.
+- Melonggarkan pola diskon agar nominal harga tidak wajib diikuti kata `rupiah`/`rp`.
+- Mendukung input pembagi tegangan dengan susunan `tegangan R1=1k R2=2k Vin=12 pembagi` dan suffix `k` sebagai kilo-ohm.
+
+### Dataset dan kualitas
+- Menambahkan 10 kasus regresi terkurasi untuk integral, limit, turunan implisit, ODE, sistem persamaan, cerita English, diskon, dan pembagi tegangan.
+- Menaikkan batas minimum katalog unik menjadi 16.071 kasus dan menambah tes modul yang mereproduksi laporan bug.
+
 ## 6.2.0 — Stabil
 
 ### Fase 1 — Stabilisasi Inti

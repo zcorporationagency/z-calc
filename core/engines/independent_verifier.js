@@ -17,8 +17,13 @@ const relTol = 1e-8;
 function result(status, method, residual, tolerance, reason) {
   return { status, method, residual: Number.isFinite(residual) ? residual : null, tolerance, reason };
 }
+function normalizeReferenceExpression(input) {
+  const superscripts = { '⁰':'0', '¹':'1', '²':'2', '³':'3', '⁴':'4', '⁵':'5', '⁶':'6', '⁷':'7', '⁸':'8', '⁹':'9' };
+  return String(input).replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (match) => `^${[...match].map(char => superscripts[char]).join('')}`)
+    .replace(/[−–—]/g, '-').replace(/[×·∙⋅]/g, '*').replace(/÷/g, '/');
+}
 function parseExpression(input) {
-  return parser.parse(String(input), { functions: new Set([...Object.keys(REF_FUNCTIONS), 'solve']), units: true });
+  return parser.parse(normalizeReferenceExpression(input), { functions: new Set([...Object.keys(REF_FUNCTIONS), 'solve']), units: true });
 }
 function finite(value) { return typeof value === 'number' && Number.isFinite(value); }
 
@@ -363,23 +368,28 @@ function kahanSum(values) {
 }
 function referenceStatistics(values, sample = false) {
   if (!Array.isArray(values) || !values.length || values.length > 100000 || values.some(v => !finite(v))) throw new Error('Data statistik referensi tidak valid');
-  // Welford one-pass: berbeda dari mesin produksi yang memakai penskalaan + dua pass.
-  let mean = 0, m2 = 0;
-  for (let i = 0; i < values.length; i++) {
-    const delta = values[i] - mean;
-    mean += delta / (i + 1);
-    m2 += delta * (values[i] - mean);
+  // Welford satu lintasan pada data yang dinormalisasi; aman untuk rentang ±1e308.
+  const scale = values.reduce((largest, value) => Math.max(largest, Math.abs(value)), 0);
+  let normalizedMean = 0, m2 = 0;
+  if (scale !== 0) {
+    for (let i = 0; i < values.length; i++) {
+      const normalized = values[i] / scale;
+      const delta = normalized - normalizedMean;
+      normalizedMean += delta / (i + 1);
+      m2 += delta * (normalized - normalizedMean);
+    }
   }
+  const mean = normalizedMean * scale;
   if (sample && values.length < 2) throw new Error('Varians sampel butuh minimal dua data');
   const sorted = values.slice().sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
   const median = sorted.length % 2 ? sorted[middle] : sorted[middle - 1] / 2 + sorted[middle] / 2;
   const counts = new Map();
   for (const v of values) counts.set(v, (counts.get(v) || 0) + 1);
-  const maxCount = Math.max(...counts.values());
+  let maxCount = 0; for (const count of counts.values()) if (count > maxCount) maxCount = count;
   const mode = maxCount <= 1 ? [] : [...counts].filter(([, count]) => count === maxCount).map(([v]) => v).sort((a, b) => a - b);
   const min = sorted[0], max = sorted[sorted.length - 1];
-  const variance = m2 / (values.length - (sample ? 1 : 0));
+  const variance = scale === 0 ? 0 : (m2 / (values.length - (sample ? 1 : 0))) * scale * scale;
   return { sum: kahanSum(values), mean, median, modus: mode, varians: variance, stdev: Math.sqrt(variance), min, max, range: max - min };
 }
 function referenceBivariate(x, y) {
@@ -533,7 +543,7 @@ const REFERENCE_UNIT_FACTORS = Object.freeze({
   waktu: { ms:0.001, detik:1, menit:60, jam:3600, hari:86400, minggu:604800, tahun:31557600 },
   sudut: { rad:1, deg:Math.PI/180, grad:Math.PI/200, putaran:2*Math.PI },
   luas: { m2:1, km2:1e6, cm2:1e-4, ha:1e4, are:100 },
-  volume: { l:1, ml:0.001, m3:1000, cm3:0.001, gal:3.785411784 },
+  volume: { l:1, ml:0.001, m3:1000, cm3:0.001, gal:3.785411784, cup_us:0.2365882365 },
   kecepatan: { 'm/s':1, 'km/jam':1/3.6, mph:0.44704, knot:0.514444 },
   data: { bit:0.125, byte:1, kb:1024, mb:1048576, gb:1073741824, tb:1099511627776 },
 });
@@ -621,7 +631,25 @@ function verify(input = {}) {
   const tolerance = context.tolerance || { absolute: absTol, relative: relTol };
   try {
     let out;
-    if (kind === 'integer-prime') {
+    if (kind === 'limit-infinity') {
+      const expression = String(context.expression || '');
+      const variable = String(context.variable || 'x');
+      const sign = context.sign === -1 ? -1 : 1;
+      if (!expression || !/^[a-z_]\w*$/i.test(variable)) return result(STATUS.INCOMPLETE, 'independent-limit-input', null, tolerance, 'Ekspresi limit atau nama variabel tidak valid');
+      const ast = parseExpression(expression);
+      const magnitudes = [1e4, 1e6, 1e8, 1e10];
+      const samples = magnitudes.map(magnitude => evaluateReference(ast, { variables: { [variable]: sign * magnitude }, angle: context.angle || 'rad' }));
+      if (samples.some(value => !finite(value))) return result(STATUS.INCOMPLETE, 'independent-limit-sampling', null, tolerance, 'Sampel limit tak hingga tidak finite');
+      const expected = samples[samples.length - 1];
+      const stability = Math.abs(samples[samples.length - 1] - samples[samples.length - 2]);
+      const actual = numeric(input.answer);
+      if (!finite(actual)) return result(STATUS.INCOMPLETE, 'independent-limit-sampling', null, tolerance, 'Hasil limit bukan bilangan finite');
+      const residual = Math.abs(expected - actual);
+      const limit = Math.max(context.absoluteTolerance || 5e-7, (context.relativeTolerance || 1e-7) * Math.max(1, Math.abs(expected), Math.abs(actual)), stability * 5);
+      const stable = stability <= Math.max(1e-6, Math.abs(expected) * 1e-6);
+      out = result(stable && residual <= limit ? STATUS.VERIFIED : residual <= limit * 100 ? STATUS.APPROXIMATE : STATUS.FAILED, 'independent-large-argument-sampling', residual, limit, stable && residual <= limit ? 'Limit cocok dengan sampel referensi pada empat skala besar' : 'Sampel limit tak hingga belum stabil atau tidak cocok');
+      out.referenceSamples = samples.length;
+    } else if (kind === 'integer-prime') {
       const raw = String(context.n ?? '');
       if (!/^\d+$/.test(raw) || raw.length > 13) throw new Error('Parameter prima tidak valid atau di luar batas verifier');
       const n = BigInt(raw);
@@ -894,6 +922,11 @@ function verify(input = {}) {
       const probs = Array.isArray(context.probabilities) ? context.probabilities : [];
       let expected;
       switch (op) {
+        case 'dice-single-face': {
+          const face = Number(context.face), faces = Number(context.faces);
+          if (!Number.isSafeInteger(face) || !Number.isSafeInteger(faces) || face < 1 || faces < 2) throw new Error('Parameter dadu tidak valid');
+          expected = face <= faces ? 1 / faces : 0; break;
+        }
         case 'simple': {
           const favorable = Number(context.favorable), total = Number(context.total);
           if (![favorable,total].every(Number.isFinite) || total <= 0 || favorable < 0 || favorable > total) throw new Error('Givens peluang sederhana tidak valid');

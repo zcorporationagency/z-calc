@@ -38,8 +38,9 @@ function formatBytes(value) {
 }
 
 class CalcDashboard {
-  constructor({ root, directory, dataDir, aiConfig, storage, aiBrain, allModules = [], moduleRegistry = [], out, paint, setTheme, getTheme }) {
+  constructor({ root, directory, dataDir, aiConfig, storage, aiBrain, allModules = [], moduleRegistry = [], out, paint, setTheme, getTheme, guardianKeyDir = null }) {
     this.root = path.resolve(root);
+    this.guardianKeyDir = guardianKeyDir ? path.resolve(guardianKeyDir) : null;
     this.directory = path.resolve(directory);
     this.dataDir = path.resolve(dataDir);
     this.aiConfig = aiConfig;
@@ -66,7 +67,7 @@ class CalcDashboard {
 
   async overview(username) {
     let guardian;
-    try { guardian = await Guardian.status({ root: this.root }); }
+    try { guardian = await Guardian.status({ root: this.root, ...(this.guardianKeyDir ? { keyDir: this.guardianKeyDir } : {}) }); }
     catch (error) { guardian = { initialized: false, trustStatus: 'ERROR', valid: false, reason: error.message }; }
     const ai = this.aiConfig.status();
     const metrics = this.metrics.snapshot();
@@ -173,7 +174,7 @@ class CalcDashboard {
     add('Backup directories', backupDirectoriesOk, 'Source backup dan user-data backup tersedia dan bukan symlink');
 
     try {
-      const guardian = await Guardian.status({ root: this.root });
+      const guardian = await Guardian.status({ root: this.root, ...(this.guardianKeyDir ? { keyDir: this.guardianKeyDir } : {}) });
       add('Integrity Guardian', !guardian.initialized || guardian.valid, guardian.initialized ? (guardian.reason || guardian.trustStatus) : 'Belum diinisialisasi; baseline opsional untuk instalasi baru', guardian.initialized ? (guardian.valid ? 'PASS' : 'WARN') : 'INFO');
     } catch (error) { add('Integrity Guardian', false, error.message, 'WARN'); }
 
@@ -371,7 +372,7 @@ class CalcDashboard {
     onTick(`Calc Dashboard Watch aktif · ${interval}s · Ctrl+C untuk berhenti.`);
     try {
       while (!stopped) {
-        const status = await Guardian.status({ root: this.root });
+        const status = await Guardian.status({ root: this.root, ...(this.guardianKeyDir ? { keyDir: this.guardianKeyDir } : {}) });
         const memory = process.memoryUsage();
         const stamp = new Date().toISOString();
         onTick(`${stamp} · Guardian ${status.trustStatus || (status.initialized ? 'UNKNOWN' : 'NOT INITIALIZED')} · RSS ${formatBytes(memory.rss)} · heap ${formatBytes(memory.heapUsed)}`);

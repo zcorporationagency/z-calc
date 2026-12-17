@@ -12,49 +12,82 @@ const STATS = {
   stdev: { kw: /\b(stdev|std|simpangan baku|standar deviasi|standard deviation)\b/, label: 'Simpangan baku' },
   sum: { kw: /\b(jumlah|total|sum)\b/, label: 'Jumlah' },
   min: { kw: /\b(minimum|terkecil|min)\b/, label: 'Minimum' },
-  max: { kw: /\b(maksimum|terbesar|max)\b/, label: 'Maksimum' },
+  max: { kw: /\b(maksimum|maximum|terbesar|max)\b/, label: 'Maksimum' },
   range: { kw: /\b(jangkauan|range|rentang)\b/, label: 'Jangkauan' },
 };
 const ALL = ['mean', 'median', 'modus', 'stdev', 'varians', 'min', 'max', 'range', 'sum'];
 const n = (v) => fmt.num(v);
 const abbr = (a, sep) => (a.length > 8 ? [...a.slice(0, 4).map(n), '…', n(a[a.length - 1])] : a.map(n)).join(sep);
 
+function accurateSum(values) {
+  if (values.every(Number.isInteger)) {
+    const exact = values.reduce((total, value) => total + BigInt(value), 0n);
+    const converted = Number(exact);
+    if (Number.isFinite(converted)) return converted;
+  }
+  let sum = 0, correction = 0;
+  for (const value of values) {
+    const next = sum + value;
+    correction += Math.abs(sum) >= Math.abs(value) ? (sum - next) + value : (value - next) + sum;
+    sum = next;
+  }
+  const result = sum + correction;
+  if (!Number.isFinite(result)) throw new ZError('Jumlah data berada di luar rentang numerik yang didukung');
+  return result;
+}
 function compute(key, d, sample) {
-  const N = d.length, s = [...d].sort((a, b) => a - b), sum = d.reduce((x, y) => x + y, 0), mu = sum / N;
-  const sq = d.map((x) => (x - mu) ** 2), ss = sq.reduce((x, y) => x + y, 0), den = sample ? N - 1 : N;
+  const N = d.length, s = [...d].sort((a, b) => a - b);
+  const den = sample ? N - 1 : N;
   switch (key) {
-    case 'sum': return { f: 'Σx = x₁ + x₂ + … + xₙ', steps: [`${abbr(d, ' + ')} = ${n(sum)}`], v: sum };
-    case 'mean': return { f: 'x̄ = Σx / n', steps: [`Σx = ${n(sum)},  n = ${N}`, `x̄ = ${n(sum)} ÷ ${N} = ${n(mu)}`], v: mu };
+    case 'sum': {
+      const sum = accurateSum(d);
+      return { f: 'Σx = x₁ + x₂ + … + xₙ', steps: [`${abbr(d, ' + ')} = ${n(sum)}`], v: sum };
+    }
+    case 'mean': {
+      const mu = StatisticsEngine.mean(d);
+      let totalLabel;
+      try { totalLabel = n(accurateSum(d)); }
+      catch { totalLabel = 'di luar rentang Number; rata-rata dihitung dengan akumulasi berskala'; }
+      return { f: 'x̄ = Σx / n', steps: [`Σx = ${totalLabel},  n = ${N}`, `x̄ = ${n(mu)}`], v: mu };
+    }
     case 'median': {
       const mid = Math.floor(N / 2);
-      const v = N % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+      const v = N % 2 ? s[mid] : s[mid - 1] / 2 + s[mid] / 2;
       return { f: 'Median = nilai tengah data terurut', steps: [`Terurut: ${abbr(s, ', ')}`, N % 2 ? `n = ${N} (ganjil) → data ke-${mid + 1} = ${n(v)}` : `n = ${N} (genap) → (${n(s[mid - 1])} + ${n(s[mid])}) ÷ 2 = ${n(v)}`], v };
     }
     case 'modus': {
       const c = new Map(); d.forEach((x) => c.set(x, (c.get(x) || 0) + 1));
-      const mx = Math.max(...c.values());
+      let mx = 0; for (const frequency of c.values()) if (frequency > mx) mx = frequency;
       if (mx === 1) return { f: 'Modus = nilai yang paling sering muncul', steps: ['Semua nilai muncul 1 kali'], v: 'tidak ada modus', verifyValue: [] };
       const m = [...c].filter(([, k]) => k === mx).map(([x]) => x);
-      return { f: 'Modus = nilai yang paling sering muncul', steps: [`Frekuensi tertinggi = ${mx} kali`], v: m.length === 1 ? m[0] : m.map(n).join(', '), verifyValue: m }; 
+      return { f: 'Modus = nilai yang paling sering muncul', steps: [`Frekuensi tertinggi = ${mx} kali`], v: m.length === 1 ? m[0] : m.map(n).join(', '), verifyValue: m };
     }
     case 'varians': case 'stdev': {
       if (N < 2 && sample) throw new ZError('Varians sampel butuh minimal 2 data');
-      const v = ss / den, sd = Math.sqrt(v);
+      const mu = StatisticsEngine.mean(d);
+      const v = StatisticsEngine.variance(d, sample), sd = Math.sqrt(v);
+      const ss = v * den;
+      const sq = d.map((x) => (x - mu) ** 2);
+      if (!Number.isFinite(v) || !Number.isFinite(sd) || !Number.isFinite(ss) || sq.some((x) => !Number.isFinite(x))) throw new ZError('Varians berada di luar rentang numerik yang didukung');
       const st = [`x̄ = ${n(mu)}`, `(x − x̄)²: ${abbr(sq, ', ')}`, `Σ(x − x̄)² = ${n(ss)}`, `σ² = ${n(ss)} ÷ ${den} = ${n(v)}`];
       if (key === 'stdev') st.push(`σ = √${n(v)} = ${n(sd)}`);
       return { f: key === 'stdev' ? (sample ? 's = √(Σ(x−x̄)² / (n−1))' : 'σ = √(Σ(x−x̄)² / n)') : (sample ? 's² = Σ(x−x̄)² / (n−1)' : 'σ² = Σ(x−x̄)² / n'), steps: st, v: key === 'stdev' ? sd : v };
     }
     case 'min': return { f: 'Min = data terkecil', steps: [`Terurut: ${abbr(s, ', ')}`], v: s[0] };
     case 'max': return { f: 'Max = data terbesar', steps: [`Terurut: ${abbr(s, ', ')}`], v: s[N - 1] };
-    default: return { f: 'Jangkauan = max − min', steps: [`${n(s[N - 1])} − ${n(s[0])} = ${n(s[N - 1] - s[0])}`], v: s[N - 1] - s[0] };
+    default: {
+      const range = s[N - 1] - s[0];
+      if (!Number.isFinite(range)) throw new ZError('Jangkauan berada di luar rentang numerik yang didukung');
+      return { f: 'Jangkauan = max − min', steps: [`${n(s[N - 1])} − ${n(s[0])} = ${n(range)}`], v: range };
+    }
   }
 }
 
 module.exports = {
   name: 'statistik',
   description: 'mean, median, modus, simpangan baku, varians, jumlah, min, max, jangkauan',
-  keywords: ['mean', 'median', 'modus', 'mode', 'rata-rata', 'rata rata', 'rerata', 'stdev', 'simpangan baku', 'standar deviasi', 'varians', 'statistik', 'jangkauan', 'rentang', 'kovarians', 'covariance', 'korelasi', 'correlation', 'regresi', 'regression', 'uji t', 'uji z'],
-  patterns: [{ re: /\b(?:mean|median|modus|stdev|varians|rata-?\s?rata|statistik|korelasi|kovarians|regresi|uji\s+[tz])\b/i, w: 7 }],
+  keywords: ['mean', 'median', 'modus', 'mode', 'rata-rata', 'rata rata', 'rerata', 'stdev', 'simpangan baku', 'standar deviasi', 'varians', 'statistik', 'jangkauan', 'rentang', 'minimum', 'maximum', 'terkecil', 'terbesar', 'min', 'max', 'sum', 'jumlah', 'total', 'kovarians', 'covariance', 'korelasi', 'correlation', 'regresi', 'regression', 'uji t', 'uji z'],
+  patterns: [{ re: /\b(?:mean|median|modus|stdev|varians|rata-?\s?rata|statistik|korelasi|kovarians|regresi|uji\s+[tz]|minimum|maximum|terkecil|terbesar|\bmin\b|\bmax\b|\bsum\b|jumlah|total|jangkauan|range)\b/i, w: 7 }],
   formulas: { mean: 'x̄ = Σx / n', median: 'nilai tengah data terurut', modus: 'nilai paling sering muncul', varians: 'σ² = Σ(x−x̄)² / n', stdev: 'σ = √σ²' },
   note: 'Statistik deskriptif',
   solve(input, ctx) {
@@ -75,7 +108,7 @@ module.exports = {
     }
     let keys = Object.keys(STATS).filter((k) => STATS[k].kw.test(low));
     if (/\b(statistik|ringkasan|semua|lengkap)\b/.test(low) || !keys.length) keys = ALL;
-    const data = (low.replace(/\bd\d+\b/g, ' ').match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+    const data = (low.replace(/\bd\d+\b/g, ' ').match(/[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?/gi) || []).map(Number);
     if (!data.length) throw new ZError('Data angka tidak ditemukan', 'Contoh: mean 1,2,3,4  atau  rata-rata dari 5 10 15');
     const sample = /\b(sampel|sample)\b/.test(low);
     const rs = keys.map((k) => ({ k, label: STATS[k].label, ...compute(k, data, sample) }));

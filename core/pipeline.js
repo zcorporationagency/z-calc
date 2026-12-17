@@ -39,6 +39,21 @@ const MONTHS = 'januari|februari|maret|april|mei|juni|juli|agustus|september|okt
 const DATE_HINT = new RegExp(`\\b\\d{4}-\\d{1,2}-\\d{1,2}\\b|\\b\\d{1,2}/\\d{1,2}/\\d{4}\\b|\\b\\d{1,2}\\s+(?:${MONTHS})\\.?\\s+\\d{4}\\b|\\bhari ini\\b`, 'i');
 const MEAN_LIST = /^(?:mean|avg|average)\s+-?\d+(?:\.\d+)?(?:\s+-?\d+(?:\.\d+)?)+$/i; // "mean 2 4 6 8" = rata-rata, bukan perkalian implisit
 const isScalar = (v) => typeof v === 'number' || typeof v === 'bigint' || v instanceof numeric.Decimal;
+// Do not let the default Indonesian profile swallow unmistakable English requests.
+// Short ambiguous expressions remain governed by the user's explicit language setting.
+function isClearlyEnglishRequest(input) {
+  return /\b(?:find|calculate|compute|convert|differentiate|integrate|solve|what\s+is)\b[\s\S]{0,48}\b(?:distance|speed|force|probability|discount|voltage|derivative|integral|limit|system|permutation|combination|mean|median|area|volume)\b/i.test(input)
+    || /\b(?:a\s+)?(?:car|vehicle|train|bus|truck|motorcycle|bike)\s+(?:travels?|drives?|moves?|rides?)\b/i.test(input)
+    || /\b(?:voltage\s+divider|implicit\s+derivative|system\s+of\s+equations|simultaneous\s+equations|probability|dice|die|permutation|combination)\b/i.test(input)
+    || (/\bdifferentiate\b/i.test(input) && /=/.test(input))
+    || /\b(?:plus|minus|add|subtract)\s+\d+\s+(?:days?|weeks?|months?|years?)\b/i.test(input)
+    || /^\s*(?:solve\s+)?system\s+(?=[\s\S]*=)/i.test(input)
+    || (/\bvin\s*=/i.test(input) && /\br1\s*=/i.test(input) && /\br2\s*=/i.test(input))
+    || /\b(?:discount|percent(?:age)?\s+off|final\s+price)\b/i.test(input)
+    || /\b(?:area|perimeter|circumference|volume)\s+of\b/i.test(input)
+    || /\b(?:add|plus|subtract|minus)\s+\d+\s+(?:days?|weeks?|months?|years?)\s+to\s+\d{4}-\d{1,2}-\d{1,2}/i.test(input)
+    || /\b(?:what\s+is|how\s+much)\s+\d+(?:[.,]\d+)?\s*%\s+off\b/i.test(input);
+}
 
 class Pipeline {
   constructor(options = {}) {
@@ -124,7 +139,10 @@ class Pipeline {
     if (!original) throw new ZError('Input kosong');
     if (original.length > config.get().limits.inputLength) throw new ZError('Input terlalu panjang');
     const opts = { thousands: locale.get() !== 'en' };
-    const normalized = this.languageRouter.normalize(original, opts);
+    const activeRouter = this.language === 'id' && isClearlyEnglishRequest(original) ? languageRouters.get('en') : this.languageRouter;
+    const rawDivider = /\b(?:vin|tegangan(?:\s+masuk)?)\s*=/i.test(original) && /\br1\s*=/i.test(original) && /\br2\s*=/i.test(original) && /\b(?:pembagi|divider)\b/i.test(original);
+    const dividerValues = original.replace(/\b(?:voltage\s+divider|pembagi\s+tegangan)\b/ig, '').trim();
+    const normalized = rawDivider ? `elektronika pembagi tegangan ${dividerValues}` : activeRouter.normalize(original, opts);
     const many = bahasa.splitTasks(normalized);
     if (many.length > 1) return this.executeMany(original, many, true);
     return this._executeOne(original, normalized);
@@ -132,8 +150,9 @@ class Pipeline {
   /** Satu soal: router bahasa menormalkan input; solver bersama memecah langkah dan menghitung. */
   _executeOne(original, preNormalized = null) {
     const opts = { thousands: locale.get() !== 'en' };
-    const normalized = preNormalized == null ? this.languageRouter.normalize(original, opts) : String(preNormalized);
-    const follow = this.languageRouter.followUp(normalized);
+    const activeRouter = this.language === 'id' && isClearlyEnglishRequest(original) ? languageRouters.get('en') : this.languageRouter;
+    const normalized = preNormalized == null ? activeRouter.normalize(original, opts) : String(preNormalized);
+    const follow = activeRouter.followUp(normalized);
     if (follow && this.ctx.ans === undefined) throw new ZError(this.language === 'en' ? 'There is no previous result to continue from' : 'Belum ada hasil sebelumnya untuk dilanjutkan', this.language === 'en' ? 'Calculate something first, e.g. "6 times 7", then type "divided by 2"' : 'Hitung sesuatu dulu, mis. "6 kali 7", lalu ketik "dikali 2"');
     const read = (text) => String(text);
     const line = follow || read(normalized);

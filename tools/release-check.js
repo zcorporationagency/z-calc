@@ -51,9 +51,12 @@ else {
   } catch (error) { errors.push(`Output npm pack tidak bisa dibaca: ${error.message}`); }
 }
 
-const dataset = spawnSync(process.execPath, [path.join(root, 'tools/bench.js'), '--file', 'quality_6_2_0'], { cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
+const dataset = spawnSync(process.execPath, [path.join(root, 'tools/bench.js'), '--file', 'natural_language_regression_2026'], { cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
 if (dataset.status !== 0) errors.push(`Release regression dataset gagal:\n${dataset.stdout}\n${dataset.stderr}`);
 else console.log(dataset.stdout.split('\n').filter((line) => /TOTAL\s+\d+\/\d+/.test(line)).join('\n') || 'Release regression dataset: PASS.');
+const slasherDataset = spawnSync(process.execPath, [path.join(root, 'tools/bench.js'), '--file', 'bug_slasher_7_0'], { cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
+if (slasherDataset.status !== 0) errors.push(`Bug Slasher 7.0 regression dataset gagal:\n${slasherDataset.stdout}\n${slasherDataset.stderr}`);
+else console.log(slasherDataset.stdout.split('\n').filter((line) => /TOTAL\s+\d+\/\d+/.test(line)).join('\n') || 'Bug Slasher regression dataset: PASS.');
 
 if (errors.length) {
   for (const error of errors) console.error(`FAIL: ${error}`);

@@ -29,6 +29,8 @@ function looksLikeNextField(text) {
   let rest = String(text || '').trimStart();
   rest = rest.replace(/^(?:(?:dan|serta|dengan)\s+|[,;]\s*)+/iu, '');
   if (!rest) return false;
+  // Kata konteks setelah nilai (mis. "Vin=12 pembagi") bukan unit.
+  if (/^(?:pembagi|divider)\b/iu.test(rest)) return true;
   // Satu label boleh terdiri dari dua kata, tetapi daftar ini sengaja eksplisit
   // supaya satuan salah seperti "m" tidak disangka bagian dari "m percepatan=".
   const labels = [

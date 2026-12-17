@@ -1,21 +1,359 @@
 {
   "records": [
-    {"id":"nl-stats-001","category":"statistics","topic":"median","difficulty":"easy","question":"Tolong hitung median dari data 7, 1, 9, 3, 5","answer":"5","tags":["natural-language","median","indonesian"]},
-    {"id":"nl-stats-002","category":"statistics","topic":"mean","difficulty":"easy","question":"Berapa nilai rata-rata dari 12, 18, 20, dan 30?","answer":"20","tags":["natural-language","mean","indonesian"]},
-    {"id":"nl-stats-003","category":"statistics","topic":"population-variance","difficulty":"medium","question":"Tentukan varians populasi untuk data 5, 5, 7, 9","answer":"2.75","tags":["natural-language","variance","indonesian"]},
-    {"id":"nl-stats-004","category":"statistics","topic":"sample-standard-deviation","difficulty":"medium","question":"Hitung simpangan baku sampel 2 4 6 8","answer":"2.581988897471611","tags":["natural-language","standard-deviation","indonesian"]},
-    {"id":"nl-stats-005","category":"statistics","topic":"mode","difficulty":"easy","question":"Cari modus data 2, 3, 3, 4, 5","answer":"3","tags":["natural-language","mode","indonesian"]},
-    {"id":"nl-prob-001","category":"probability","topic":"independent-events","difficulty":"medium","question":"Jika peluang A 0.25 dan B 0.4 saling independen, berapa peluang A dan B terjadi?","answer":"0.1","tags":["natural-language","independence","indonesian"]},
-    {"id":"nl-prob-002","category":"probability","topic":"binomial-pmf","difficulty":"medium","question":"Binomial n=12 k=4 p=0.3","answer":"0.23113969609499913","tags":["binomial","parameter-format"]},
-    {"id":"nl-prob-003","category":"probability","topic":"normal-cdf","difficulty":"medium","question":"normal-cdf 1.5 0 1","answer":"0.9331927690234977","tags":["normal-distribution","parameter-format"]},
-    {"id":"nl-prob-004","category":"probability","topic":"conditional-probability","difficulty":"medium","question":"Peluang gabungan A dan B 0.12, sedangkan peluang B 0.3. Hitung peluang A dengan syarat B.","answer":"0.4","tags":["natural-language","conditional-probability","regression"]},
-    {"id":"nl-prob-005","category":"probability","topic":"simple-probability","difficulty":"easy","question":"Dari 40 tiket, 9 merupakan tiket hadiah. Berapa peluang mendapat tiket hadiah?","answer":"0.225","tags":["natural-language","count-order","regression"]},
-    {"id":"nl-prob-006","category":"probability","topic":"simple-probability","difficulty":"easy","question":"9 dari 40 tiket adalah hadiah. Berapa peluang mendapat hadiah?","answer":"0.225","tags":["natural-language","count-order","indonesian"]},
-    {"id":"nl-geo-001","category":"geometry","topic":"circle-circumference","difficulty":"easy","question":"Berapa keliling lingkaran dengan diameter 14 cm?","answer":"43.9822971503","tags":["natural-language","circle","indonesian"]},
-    {"id":"nl-geo-002","category":"geometry","topic":"triangle-area","difficulty":"easy","question":"Hitung luas segitiga yang alasnya 15 cm dan tingginya 8 cm.","answer":"60","tags":["natural-language","triangle","indonesian"]},
-    {"id":"nl-geo-003","category":"geometry","topic":"cuboid-surface-area","difficulty":"medium","question":"Hitung luas permukaan balok dengan panjang 8 cm, lebar 5 cm, dan tinggi 3 cm.","answer":"158","tags":["natural-language","cuboid","indonesian"]},
-    {"id":"nl-geo-004","category":"geometry","topic":"cylinder-volume","difficulty":"medium","question":"Sebuah tabung berjari-jari 7 cm dan tinggi 10 cm. Berapa volumenya?","answer":"1539.38040026","tags":["natural-language","cylinder","indonesian"]},
-    {"id":"nl-geo-005","category":"geometry","topic":"parallelogram-area","difficulty":"easy","question":"Berapakah luas jajar genjang dengan alas 12 cm serta tinggi 9 cm?","answer":"108","tags":["natural-language","parallelogram","indonesian"]},
-    {"id":"nl-fin-001","category":"finance","topic":"zero-rate-installment","difficulty":"easy","question":"cicilan 150.000.000 bunga 0% 5 tahun","answer":"2500000","tags":["annuity","zero-interest","regression"]}
+    {
+      "id": "nl-stats-001",
+      "category": "statistics",
+      "topic": "median",
+      "difficulty": "easy",
+      "question": "Tolong hitung median dari data 7, 1, 9, 3, 5",
+      "answer": "5",
+      "tags": [
+        "natural-language",
+        "median",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "nl-stats-002",
+      "category": "statistics",
+      "topic": "mean",
+      "difficulty": "easy",
+      "question": "Berapa nilai rata-rata dari 12, 18, 20, dan 30?",
+      "answer": "20",
+      "tags": [
+        "natural-language",
+        "mean",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "nl-stats-003",
+      "category": "statistics",
+      "topic": "population-variance",
+      "difficulty": "medium",
+      "question": "Tentukan varians populasi untuk data 5, 5, 7, 9",
+      "answer": "2.75",
+      "tags": [
+        "natural-language",
+        "variance",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "nl-stats-004",
+      "category": "statistics",
+      "topic": "sample-standard-deviation",
+      "difficulty": "medium",
+      "question": "Hitung simpangan baku sampel 2 4 6 8",
+      "answer": "2.581988897471611",
+      "tags": [
+        "natural-language",
+        "standard-deviation",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "nl-stats-005",
+      "category": "statistics",
+      "topic": "mode",
+      "difficulty": "easy",
+      "question": "Cari modus data 2, 3, 3, 4, 5",
+      "answer": "3",
+      "tags": [
+        "natural-language",
+        "mode",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "nl-prob-001",
+      "category": "probability",
+      "topic": "independent-events",
+      "difficulty": "medium",
+      "question": "Jika peluang A 0.25 dan B 0.4 saling independen, berapa peluang A dan B terjadi?",
+      "answer": "0.1",
+      "tags": [
+        "natural-language",
+        "independence",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "nl-prob-002",
+      "category": "probability",
+      "topic": "binomial-pmf",
+      "difficulty": "medium",
+      "question": "Binomial n=12 k=4 p=0.3",
+      "answer": "0.23113969609499913",
+      "tags": [
+        "binomial",
+        "parameter-format"
+      ]
+    },
+    {
+      "id": "nl-prob-003",
+      "category": "probability",
+      "topic": "normal-cdf",
+      "difficulty": "medium",
+      "question": "normal-cdf 1.5 0 1",
+      "answer": "0.9331927690234977",
+      "tags": [
+        "normal-distribution",
+        "parameter-format"
+      ]
+    },
+    {
+      "id": "nl-prob-004",
+      "category": "probability",
+      "topic": "conditional-probability",
+      "difficulty": "medium",
+      "question": "Peluang gabungan A dan B 0.12, sedangkan peluang B 0.3. Hitung peluang A dengan syarat B.",
+      "answer": "0.4",
+      "tags": [
+        "natural-language",
+        "conditional-probability",
+        "regression"
+      ]
+    },
+    {
+      "id": "nl-prob-005",
+      "category": "probability",
+      "topic": "simple-probability",
+      "difficulty": "easy",
+      "question": "Dari 40 tiket, 9 merupakan tiket hadiah. Berapa peluang mendapat tiket hadiah?",
+      "answer": "0.225",
+      "tags": [
+        "natural-language",
+        "count-order",
+        "regression"
+      ]
+    },
+    {
+      "id": "nl-prob-006",
+      "category": "probability",
+      "topic": "simple-probability",
+      "difficulty": "easy",
+      "question": "9 dari 40 tiket adalah hadiah. Berapa peluang mendapat hadiah?",
+      "answer": "0.225",
+      "tags": [
+        "natural-language",
+        "count-order",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "nl-geo-001",
+      "category": "geometry",
+      "topic": "circle-circumference",
+      "difficulty": "easy",
+      "question": "Berapa keliling lingkaran dengan diameter 14 cm?",
+      "answer": "43.9822971503",
+      "tags": [
+        "natural-language",
+        "circle",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "nl-geo-002",
+      "category": "geometry",
+      "topic": "triangle-area",
+      "difficulty": "easy",
+      "question": "Hitung luas segitiga yang alasnya 15 cm dan tingginya 8 cm.",
+      "answer": "60",
+      "tags": [
+        "natural-language",
+        "triangle",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "nl-geo-003",
+      "category": "geometry",
+      "topic": "cuboid-surface-area",
+      "difficulty": "medium",
+      "question": "Hitung luas permukaan balok dengan panjang 8 cm, lebar 5 cm, dan tinggi 3 cm.",
+      "answer": "158",
+      "tags": [
+        "natural-language",
+        "cuboid",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "nl-geo-004",
+      "category": "geometry",
+      "topic": "cylinder-volume",
+      "difficulty": "medium",
+      "question": "Sebuah tabung berjari-jari 7 cm dan tinggi 10 cm. Berapa volumenya?",
+      "answer": "1539.38040026",
+      "tags": [
+        "natural-language",
+        "cylinder",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "nl-geo-005",
+      "category": "geometry",
+      "topic": "parallelogram-area",
+      "difficulty": "easy",
+      "question": "Berapakah luas jajar genjang dengan alas 12 cm serta tinggi 9 cm?",
+      "answer": "108",
+      "tags": [
+        "natural-language",
+        "parallelogram",
+        "indonesian"
+      ]
+    },
+    {
+      "id": "nl-fin-001",
+      "category": "finance",
+      "topic": "zero-rate-installment",
+      "difficulty": "easy",
+      "question": "cicilan 150.000.000 bunga 0% 5 tahun",
+      "answer": "2500000",
+      "tags": [
+        "annuity",
+        "zero-interest",
+        "regression"
+      ]
+    },
+    {
+      "id": "nl-calc-018",
+      "category": "calculus",
+      "topic": "definite-integral-compact-bounds",
+      "difficulty": "medium",
+      "question": "integral 0 5 x^2 dx",
+      "answer": "41.666666666666664",
+      "tags": [
+        "regression",
+        "calculus",
+        "integral"
+      ]
+    },
+    {
+      "id": "nl-calc-019",
+      "category": "calculus",
+      "topic": "definite-integral-sin-square",
+      "difficulty": "medium",
+      "question": "integral tentu 0 sampai pi sin(x)^2 dx",
+      "answer": "1.5707963267948966",
+      "tags": [
+        "regression",
+        "calculus",
+        "trigonometric-integral"
+      ]
+    },
+    {
+      "id": "nl-calc-020",
+      "category": "calculus",
+      "topic": "definite-integral-missing-bounds",
+      "difficulty": "easy",
+      "question": "integral tentu sin(x)^2",
+      "expect": "error",
+      "error_match": "batas bawah dan batas atas",
+      "tags": [
+        "regression",
+        "calculus",
+        "input-validation"
+      ]
+    },
+    {
+      "id": "nl-calc-021",
+      "category": "calculus",
+      "topic": "limit-positive-infinity",
+      "difficulty": "hard",
+      "question": "lim x->inf (1+1/x)^x",
+      "answer": "2.718281828459045",
+      "tags": [
+        "regression",
+        "calculus",
+        "limit"
+      ]
+    },
+    {
+      "id": "nl-calc-022",
+      "category": "calculus",
+      "topic": "implicit-derivative",
+      "difficulty": "hard",
+      "question": "turunan implisit x^2+y^2=25",
+      "answer": "dy/dx",
+      "tags": [
+        "regression",
+        "calculus",
+        "implicit-differentiation"
+      ]
+    },
+    {
+      "id": "nl-calc-023",
+      "category": "calculus",
+      "topic": "second-order-ode",
+      "difficulty": "hard",
+      "question": "y''+y=0",
+      "answer": "C1*cos(x) + C2*sin(x)",
+      "tags": [
+        "regression",
+        "calculus",
+        "ode"
+      ]
+    },
+    {
+      "id": "nl-algebra-018",
+      "category": "algebra",
+      "topic": "three-variable-system-prefix",
+      "difficulty": "medium",
+      "question": "selesaikan sistem x+y+z=6, x-y=2, z=1",
+      "answer": [
+        "3.5",
+        "1.5",
+        "1"
+      ],
+      "tags": [
+        "regression",
+        "algebra",
+        "linear-system"
+      ]
+    },
+    {
+      "id": "nl-en-018",
+      "category": "word-problem",
+      "topic": "english-travel-distance",
+      "difficulty": "easy",
+      "language": "en",
+      "question": "A car travels at 60 km/h for 2.5 hours",
+      "answer": "150",
+      "tags": [
+        "regression",
+        "english",
+        "word-problem"
+      ]
+    },
+    {
+      "id": "nl-fin-018",
+      "category": "finance",
+      "topic": "discount-without-currency-token",
+      "difficulty": "easy",
+      "question": "Harga baju 200000 diskon 25%, berapa harga akhir?",
+      "answer": "150000",
+      "tags": [
+        "regression",
+        "finance",
+        "discount"
+      ]
+    },
+    {
+      "id": "nl-elec-018",
+      "category": "electronics",
+      "topic": "voltage-divider-compact-kilo",
+      "difficulty": "medium",
+      "question": "tegangan R1=1k R2=2k Vin=12 pembagi",
+      "answer": "8",
+      "tags": [
+        "regression",
+        "electronics",
+        "voltage-divider"
+      ]
+    }
   ]
 }

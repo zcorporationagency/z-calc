@@ -17,6 +17,11 @@ module.exports = () => {
   const combination = p.execute('cara memilih 3 siswa dari 10 siswa tanpa memperhatikan urutan').final;
   assert.equal(combination.result, 120n);
   assert.equal(combination.verification.status, 'VERIFIED');
+  const discount = p.execute('Harga baju 200000 diskon 25%, berapa harga akhir?').final;
+  assert.equal(discount.result, 150000);
+  p.setLanguage('en');
+  assert.equal(p.execute('A car travels at 60 km/h for 2.5 hours').final.result, 150);
+  p.setLanguage('id');
   const permutation = p.execute('susunan berurutan 3 siswa dari 10 siswa').final;
   assert.equal(permutation.result, 720n);
 };

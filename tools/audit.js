@@ -59,6 +59,10 @@ function audit({ sample = 1 } = {}) {
     let status = 'ERROR';
     try {
       const p = pipelines[item.language === 'en' ? 'en' : 'id'];
+      // Each audit input is an independent case. A malformed follow-up such as
+      // `/ 4` must not inherit `ans` from the preceding benchmark record.
+      if (p.ctx) p.ctx.ans = undefined;
+      if (p.memoryVariables) p.memoryVariables = Object.create(null);
       p.setLanguage(item.language || 'id', false);
       const run = p.execute(item.question);
       if (item.expect === 'error') {

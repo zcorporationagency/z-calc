@@ -20,6 +20,7 @@ module.exports = () => {
   near(pipeline.execute('elektronika konstanta waktu RC hambatan=1000 ohm kapasitansi=100 uF').final.result, 0.1, 1e-12);
   assert.equal(pipeline.execute('elektronika muatan arus=2 A waktu=5 s').final.result, 10);
   assert.equal(pipeline.execute('elektronika pembagi tegangan tegangan masuk=12 V resistor atas=1000 ohm resistor bawah=2000 ohm').final.result, 8);
+  assert.equal(pipeline.execute('tegangan R1=1k R2=2k Vin=12 pembagi').final.result, 8, 'compact divider input supports k-ohm suffix and reversed phrase order');
   assert.equal(pipeline.execute('elektronika resistor led tegangan=5 V vf=2 V arus=0.02 A').final.result, 150);
   assert.throws(() => pipeline.execute('elektronika resistor led tegangan=2 V vf=2 V arus=0.02 A'), /lebih besar/i);
   near(pipeline.execute('elektronika energi kapasitor kapasitansi=100 uF tegangan=10 V').final.result, 0.005, 1e-12);

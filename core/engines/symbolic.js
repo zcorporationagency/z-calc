@@ -1,7 +1,7 @@
 'use strict';
 const P=require('../expr-parser');const A=require('../ast');const {ZError}=require('../../utils/guard');const fmt=require('../../utils/format');
 const num=(v)=>{if(!Number.isFinite(v))throw new ZError('Penyederhanaan simbolik menghasilkan nilai non-finite');return A.NumberLiteral(v);}, bin=(o,l,r)=>A.BinaryExpression(o,l,r), fn=(n,...args)=>A.FunctionCall(n,args);
-function simplify(n){if(n.type==='BinaryExpression'){let l=simplify(n.left),r=simplify(n.right);if(l.type==='NumberLiteral'&&r.type==='NumberLiteral'){const a=l.value,b=r.value;switch(n.operator){case '+':return num(a+b);case '-':return num(a-b);case '*':return num(a*b);case '/':if(b!==0)return num(a/b);break;case '^':return num(Math.pow(a,b));}}if(n.operator==='+'){if(isZero(l))return r;if(isZero(r))return l;}if(n.operator==='-'){if(isZero(r))return l;}if(n.operator==='*'){if(isZero(l)||isZero(r))return num(0);if(isOne(l))return r;if(isOne(r))return l;}if(n.operator==='/'&&isOne(r))return l;if(n.operator==='^'){if(isOne(r))return l;if(isZero(r))return num(1);}return bin(n.operator,l,r);}if(n.type==='UnaryExpression'){const a=simplify(n.argument);if(a.type==='NumberLiteral')return num(n.operator==='-'?-a.value:a.value);return A.UnaryExpression(n.operator,a);}if(n.type==='FunctionCall')return fn(n.name,...n.args.map(simplify));return n;}
+function simplify(n){if(n.type==='BinaryExpression'){let l=simplify(n.left),r=simplify(n.right);if(l.type==='NumberLiteral'&&r.type==='NumberLiteral'){const a=l.value,b=r.value;switch(n.operator){case '+':return num(a+b);case '-':return num(a-b);case '*':return num(a*b);case '/':if(b!==0)return num(a/b);break;case '^':return num(Math.pow(a,b));}}if(n.operator==='+'){if(isZero(l))return r;if(isZero(r))return l;}if(n.operator==='-'){if(isZero(r))return l;}if(n.operator==='*'){if(isZero(l)||isZero(r))return num(0);if(isOne(l))return r;if(isOne(r))return l;}if(n.operator==='/'&&isOne(r))return l;if(n.operator==='/'&&l.type==='BinaryExpression'&&r.type==='BinaryExpression'&&l.operator==='*'&&r.operator==='*'&&l.left.type==='NumberLiteral'&&r.left.type==='NumberLiteral'&&Math.abs(l.left.value-r.left.value)<1e-12)return bin('/',l.right,r.right);if(n.operator==='^'){if(isOne(r))return l;if(isZero(r))return num(1);}return bin(n.operator,l,r);}if(n.type==='UnaryExpression'){const a=simplify(n.argument);if(a.type==='NumberLiteral')return num(n.operator==='-'?-a.value:a.value);return A.UnaryExpression(n.operator,a);}if(n.type==='FunctionCall')return fn(n.name,...n.args.map(simplify));return n;}
 const isZero=n=>n.type==='NumberLiteral'&&n.value===0;const isOne=n=>n.type==='NumberLiteral'&&n.value===1;
 function evaluateConstant(n, variable, variableValue = 0) {
  if(n.type==='NumberLiteral')return n.value;
@@ -45,6 +45,18 @@ function integrate(n,v='x'){
    if(linear&&Number.isFinite(numerator))return bin('*',num(numerator/linear.slope),fn('ln',fn('abs',r)));
   }
   if(n.operator==='^'&&r.type==='NumberLiteral'){
+   // Trigonometric squares: use the double-angle identities rather than
+   // rejecting a common classroom integral such as sin(x)^2.
+   if(r.value===2 && l.type==='FunctionCall' && ['sin','cos'].includes(l.name) && l.args.length===1){
+    const u=l.args[0], linear=linearCoefficients(u,v);
+    if(linear){
+     const divisor=linear.slope;
+     const first=bin('/',u,num(2*divisor));
+     const doubleAngle=fn('sin',bin('*',num(2),u));
+     const second=bin('/',doubleAngle,num(4*divisor));
+     return l.name==='sin' ? bin('-',first,second) : bin('+',first,second);
+    }
+   }
    const linear=linearCoefficients(l,v);
    if(linear){
     if(r.value===-1)return bin('*',num(1/linear.slope),fn('ln',fn('abs',l)));

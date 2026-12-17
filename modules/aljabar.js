@@ -115,8 +115,8 @@ function system(fs, names, ctx) {
 module.exports = {
   name: 'aljabar',
   description: 'Persamaan linear, kuadrat (akar real/kompleks), sistem persamaan linear 2–3 variabel',
-  keywords: ['selesaikan', 'persamaan', 'persamaan linear', 'persamaan kuadrat', 'sistem persamaan', 'diskriminan', 'aljabar', 'tentukan nilai'],
-  patterns: [{ re: /^(?=[^=]*=[^=]*$)(?=.*\b[xyz]\b)(?:\s|[\d.+\-*/^()=xyz]|\b(?:sin|cos|tan|ln|log|exp|sqrt|abs)\b)+$/i, w: 12 }, 
+  keywords: ['selesaikan', 'persamaan', 'persamaan linear', 'persamaan kuadrat', 'sistem persamaan', 'system of equations', 'simultaneous equations', 'system', 'diskriminan', 'aljabar', 'tentukan nilai'],
+  patterns: [{ re: /\b(?:system\s+of\s+equations|simultaneous\s+equations|system)\b/i, w: 14 }, { re: /^(?=[^=]*=[^=]*$)(?=.*\b[xyz]\b)(?:\s|[\d.+\-*/^()=xyz]|\b(?:sin|cos|tan|ln|log|exp|sqrt|abs)\b)+$/i, w: 12 },
     { re: /^(?=.*=)(?=.*[xyz])[\dxyz+\-*/^().\s=×÷]+$/i, w: 8 },
     { re: /=.*[;,&].*=|=.*\bdan\b.*=/i, w: 3 },
     { re: /\b(?:selesaikan|carilah?|tentukan)\b.*=/i, w: 6 },
@@ -124,7 +124,8 @@ module.exports = {
   formulas: { linear: 'ax + b = 0 → x = −b/a', kuadrat: 'x = (−b ± √(b²−4ac)) / 2a', diskriminan: 'D = b² − 4ac', cramer: 'x = Dx/D, y = Dy/D' },
   note: 'Persamaan linear, kuadrat, dan sistem',
   solve(input, ctx) {
-    const s = input.replace(/^\s*(?:selesaikan|tentukan|carilah?|hitung|solve|cari)\s+(?:nilai\s+)?(?:persamaan\s+(?:linear|kuadrat)?\s*)?/i, '').replace(/^persamaan\s+(?:linear|kuadrat)?\s*/i, '');
+    const withoutCommand = input.replace(/^\s*(?:selesaikan|tentukan|carilah?|hitung|solve|cari)\s+(?:nilai\s+)?(?:persamaan\s+(?:linear|kuadrat)?\s*)?/i, '').replace(/^persamaan\s+(?:linear|kuadrat)?\s*/i, '');
+    const s = withoutCommand.replace(/^\s*(?:(?:sistem(?:\s+persamaan)?)|(?:system(?:\s+of\s+equations)?)|(?:simultaneous\s+equations))\s+(?=[\s\S]*=)/i, '');
     const eqs = s.split(/\s*(?:;|&|\bdan\b|,(?=[^()]*(?:=|$)))\s*/i).filter((x) => x.trim());
     const fs = [], all = new Set();
     for (const e of eqs) {

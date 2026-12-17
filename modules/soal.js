@@ -81,7 +81,7 @@ const FAMILIES = [
     },
   },
   { // diskon
-    id: 'diskon', re: new RegExp(`harga.*?${NUM}\\s*(?:rupiah|rp)\\b.*?\\bdiskon\\s+${NUM}\\s*(?:persen|%)`, 'i'),
+    id: 'diskon', re: new RegExp(`\\b(?:harga|berharga)\\b.*?${NUM}(?:\\s*(?:rupiah|rp))?\\b.*?\\bdiskon\\s+${NUM}\\s*(?:persen|%)`, 'i'),
     run(m, text) {
       const h = n(m[1]), d = n(m[2]), pot = h * d / 100, v = h - pot;
       if (/\b(?:potongan\w*|dihemat|hemat|diskonnya)\b[^.]*$/i.test(text) && !/\b(?:setelah|harga akhir|dibayar|bayar)\b[^.]*$/i.test(text)) return out({ formula: ['Potongan = harga × diskon%'], subst: `${rp(h)} × ${d}%`, steps: [`${show(h)} × ${d}/100 = ${show(pot)}`], result: pot, unit: 'rupiah', verification: { kind: 'numeric-substitution', input: `${h}*${d}/100` } });

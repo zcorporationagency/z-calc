@@ -267,7 +267,7 @@ function extractElectronics(text) {
     waktu: ['time', 'duration'],
     muatan: ['charge'],
     'tegangan led': ['forward voltage', 'led voltage'],
-    'tegangan masuk': ['input voltage'],
+    'tegangan masuk': ['input voltage', 'vin', 'source voltage'],
     r1: ['r1', 'resistor one', 'first resistor'],
     r2: ['r2', 'resistor two', 'second resistor'],
     c1: ['c1', 'capacitor one', 'first capacitor', 'capacitance 1', 'capacitor 1'],
@@ -292,6 +292,9 @@ const PHRASES = [
   ['capacitor energy', 'energi kapasitor'], ['energy of a capacitor', 'energi kapasitor'], ['energy stored in a capacitor', 'energi kapasitor'], ['stored energy in a capacitor', 'energi kapasitor'], ['rc time constant', 'konstanta waktu rc'],
   ['led resistor', 'resistor led'], ['hooke\'s law', 'hukum hooke'], ['hooke law', 'hukum hooke'],
   ['standard deviation', 'simpangan baku'], ['greatest common divisor', 'fpb'], ['greatest common factor', 'fpb'], ['least common multiple', 'kpk'], ['lowest common multiple', 'kpk'], ['square root of', 'akar dari'], ['cube root of', 'akar kubik dari'],
+  ['implicit derivative of', 'turunan implisit'], ['implicit derivative', 'turunan implisit'],
+  ['probability of', 'probabilitas'], ['probability', 'probabilitas'],
+  ['system of equations', 'sistem persamaan'], ['simultaneous equations', 'sistem persamaan'], ['system', 'sistem persamaan'],
   ['derivative of', 'turunan'], ['differentiate', 'turunan'], ['integral of', 'integral'], ['integrate', 'integral'],
   ['determinant of', 'matriks det'], ['inverse of matrix', 'matriks inv'], ['transpose of matrix', 'matriks transpose'],
   ['area of', 'luas'], ['perimeter of', 'keliling'], ['circumference of', 'keliling'], ['circumference', 'keliling'], ['surface area of', 'luas permukaan'], ['volume of', 'volume'],
@@ -300,6 +303,7 @@ const PHRASES = [
   ['radius', 'jari-jari'], ['diameter', 'diameter'], ['length', 'panjang'], ['width', 'lebar'], ['height', 'tinggi'], ['base', 'alas'], ['side', 'sisi'],
   ['compound interest', 'bunga majemuk'], ['simple interest', 'bunga tunggal'], ['discount', 'diskon'], ['tax', 'pajak'],
   ['average', 'mean'], ['mean of', 'mean'], ['median of', 'median'], ['mode of', 'modus'], ['variance', 'varians'],
+  ['permutations', 'permutasi'], ['permutation', 'permutasi'], ['combinations', 'kombinasi'], ['combination', 'kombinasi'],
   ['minimum', 'minimum'], ['maximum', 'maksimum'], ['sum of', 'jumlah dari'], ['convert', 'konversi'],
   ['sine', 'sin'], ['cosine', 'cos'], ['tangent', 'tan'], ['degrees', 'derajat'], ['degree', 'derajat'],
   // Parameter labels used by physics/electronics/geometry modules.
@@ -352,6 +356,49 @@ function normalize(input, options = {}) {
   const raw = String(input ?? '').trim();
   if (!raw) return raw;
   const numbered = lexicon.prepare(numberWords(raw));
+  const systemPrefix = numbered.match(/^\s*(?:solve\s+)?system\s+(?=[\s\S]*=)([\s\S]+)$/i);
+  if (systemPrefix) return idRouter.normalize(`sistem persamaan ${systemPrefix[1]}`, options);
+  const voltageDivider = /\bvin\s*=/i.test(numbered) && /\br1\s*=/i.test(numbered) && /\br2\s*=/i.test(numbered);
+  if (voltageDivider) {
+    const values = numbered
+      .replace(/^\s*(?:(?:find|calculate|compute|determine|what\s+is)\s+)?(?:the\s+)?(?:output\s+)?voltage(?:\s+output)?\s*/i, '')
+      .replace(/\b(?:voltage\s+divider|pembagi\s+tegangan)\b/ig, '').trim();
+    return idRouter.normalize(`elektronika pembagi tegangan ${values}`, options);
+  }
+  const implicitEnglish = numbered.match(/^\s*(?:differentiate(?:\s+implicitly)?|find\s+(?:the\s+)?derivative\s+of|derivative\s+of)\s+(.+=.+)$/i);
+  if (implicitEnglish && /\by\b/i.test(implicitEnglish[1])) return idRouter.normalize(`turunan implisit ${implicitEnglish[1]}`, options);
+  const dateShift = numbered.match(/^\s*(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\s+[a-z]+\s+\d{4})\s+(plus|add|minus|subtract)\s+(\d+)\s+(days?|weeks?|months?|years?)\s*[?.!]*$/i)
+    || numbered.match(/^\s*(add|plus|subtract|minus)\s+(\d+)\s+(days?|weeks?|months?|years?)\s+to\s+(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\s+[a-z]+\s+\d{4})\s*[?.!]*$/i);
+  if (dateShift) {
+    const reverse = /^(?:add|plus|subtract|minus)$/i.test(dateShift[1]) && /^\s*(?:add|plus|subtract|minus)/i.test(numbered);
+    const operation = reverse ? dateShift[1] : dateShift[2];
+    const amount = reverse ? dateShift[2] : dateShift[3];
+    const unitWord = reverse ? dateShift[3] : dateShift[4];
+    const dateText = reverse ? dateShift[4] : dateShift[1];
+    const unit = /^days?$/i.test(unitWord) ? 'hari' : /^weeks?$/i.test(unitWord) ? 'minggu' : /^months?$/i.test(unitWord) ? 'bulan' : 'tahun';
+    const sign = /^(?:minus|subtract)$/i.test(operation) ? '-' : '+';
+    return idRouter.normalize(`${dateText} ${sign} ${amount} ${unit}`, options);
+  }
+  const naturalLimit = numbered.match(/^\s*(?:(?:find|calculate|compute|what\s+is)\s+)?(?:the\s+)?limit\s+(?:of\s+)?(.+?)\s+as\s+x\s+(?:approaches|tends\s+to)\s+(?:(positive|negative)\s+)?(-\s*)?(?:infinity|infinite|∞)\s*[?.!]*$/i);
+  if (naturalLimit) {
+    const direction = /^negative$/i.test(naturalLimit[2] || '') || Boolean(naturalLimit[3]) ? '-inf' : 'inf';
+    return idRouter.normalize(`lim x->${direction} ${naturalLimit[1]}`, options);
+  }
+  const discountRate = numbered.match(/(\d+(?:[.,]\d+)?)\s*(?:%|percent(?:age)?|per\s+cent)/i);
+  if (discountRate && /\b(?:off|discount|discounted|final\s+price|price|costs?)\b/i.test(numbered)) {
+    const moneyTokens = [...numbered.matchAll(/(?:[$€£]\s*)?\d{1,3}(?:,\d{3})+(?:\.\d+)?|(?:[$€£]\s*)?\d+(?:\.\d+)?/g)];
+    const rateIndex = discountRate.index;
+    const priceToken = moneyTokens.filter((m) => m.index !== rateIndex && m[0].replace(/[$€£\s,]/g, '') !== discountRate[1].replace(',', '.'));
+    const before = priceToken.filter((m) => m.index < rateIndex);
+    const after = priceToken.filter((m) => m.index > rateIndex);
+    const chosen = rateIndex < (priceToken[0]?.index ?? Infinity) ? after[0] : before[before.length - 1];
+    if (chosen) {
+      const price = chosen[0].replace(/[$€£\s,]/g, '');
+      return idRouter.normalize(`diskon ${discountRate[1].replace(',', '.')}% ${price}`, options);
+    }
+  }
+  const travel = numbered.match(/\b(?:a\s+)?(?:car|vehicle|train|bus|truck|motorcycle|bike)\s+(?:travels?|drives?|moves?|rides?)\s+(?:at\s+)?(-?\d+(?:[.,]\d+)?)\s*(?:km\s*\/\s*h|kilometers?\s+per\s+hour|kilometres?\s+per\s+hour)\s+for\s+(-?\d+(?:[.,]\d+)?)\s*(?:hours?|hrs?|h)\b/i);
+  if (travel) return idRouter.normalize(`melaju ${travel[1]} km/jam selama ${travel[2]} jam`, options);
   const known = lexicon.match(numbered);
   if (known) return known;
   if (isBareSeriesExpression(numbered)) return `elektronika resistor seri ${numbered}`;

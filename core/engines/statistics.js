@@ -33,7 +33,7 @@ function median(values) {
 function mode(values) {
   const x = data(values), frequencies = new Map();
   x.forEach(value => frequencies.set(value, (frequencies.get(value) || 0) + 1));
-  const max = Math.max(...frequencies.values());
+  let max = 0; for (const count of frequencies.values()) if (count > max) max = count;
   return max === 1 ? [] : [...frequencies].filter(([, count]) => count === max).map(([value]) => value);
 }
 

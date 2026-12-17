@@ -69,17 +69,23 @@ function attachVerification(pl, run) {
           const ast = parser.parse(run.input, { functions: pl.functionNames() });
           run.final.verification = verifier.verify({ kind: 'matrix-solve-expression', input: run.input, ast, answer: value, context: { variables: pl.variables(), ans: pl.ctx.ans, angle: pl.angleMode } });
         } catch { /* konteks matriks tidak dapat diekstrak: jangan klaim terverifikasi */ }
-      } else if (run.path === 'legacy' && run.intent && run.intent.intent === 'equation' && /;/.test(run.input)) {
+      } else if (run.path === 'legacy' && run.intent && run.intent.intent === 'equation' && /(?:;|,\s*[a-z_]\w*\s*[^,]*=)/i.test(run.input)) {
         const values = {};
         for (const line of (Array.isArray(run.final.resultLines) ? run.final.resultLines : [])) {
           const match = String(line).match(/^\s*([a-z_]\w*)\s*=\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?)\s*$/i);
           if (match) values[match[1].toLowerCase()] = Number(match[2]);
         }
+        const normalizedSystem = String(run.input)
+          .replace(/^\s*(?:(?:tolong\s+)?selesaikan\s+)?sistem(?:\s+persamaan)?\s+/i, '')
+          .trim();
+        const equations = normalizedSystem.includes(';')
+          ? normalizedSystem.split(';')
+          : normalizedSystem.split(/,\s*(?=[a-z_]\w*\s*[^,]*=)/i);
         run.final.verification = verifier.verify({
           kind: 'equation-system',
           input: run.input,
           answer: values,
-          context: { equations: run.input.split(';').map(part => part.trim()).filter(Boolean), variables: pl.variables() },
+          context: { equations: equations.map(part => part.trim()).filter(Boolean), variables: pl.variables() },
         });
       } else if (run.path === 'legacy' && run.intent && run.intent.intent === 'equation') {
         const lines = Array.isArray(run.final.resultLines) ? run.final.resultLines : [];
@@ -110,11 +116,25 @@ function attachVerification(pl, run) {
         const unicodeMath = text => String(text || '').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => `^${'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)}`).replace(/[−–]/g, '-').replace(/[·×]/g, '*').replace(/\b(sin|cos|tan|asin|acos|atan|ln|log|exp)\s+([a-z])\b/gi, '$1($2)').replace(/\|([^|]+)\|/g, '(abs($1))');
         const derivative = run.input.match(/^(?:turunan|derivatif)\s+(.+)$/i) || run.input.match(/^d\/d[a-z]\s*\(?(.+?)\)?$/i);
         const integral = run.input.match(/^integral\s+(.+?)(?:\s+dx)?$/i);
-        const definite = run.input.match(/^\s*(?:integral|integrasi)\s+(?:dari\s+)?(-?\d+(?:\.\d+)?)\s+(?:sampai|hingga|s\/d|sd|to)\s+(-?\d+(?:\.\d+)?)\s+(.+?)\s*(?:d[a-z])?\s*$/i);
-        if (definite) {
+        const boundToken = '-?(?:\\d+(?:\\.\\d+)?|pi|tau|e)';
+        const definite = run.input.match(new RegExp(`^\\s*(?:integral|integrasi)\\s+(?:tentu\\s+)?(?:dari\\s+)?(${boundToken})\\s+(?:sampai|hingga|s/d|sd|to)\\s+(${boundToken})\\s+(.+?)\\s*(?:d[a-z])?\\s*$`, 'i'));
+        const compactDefinite = run.input.match(/^\s*(?:integral|integrasi|∫)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(.+?)\s*(?:d[a-z])?\s*$/i);
+        const definiteMatch = definite || compactDefinite;
+        const infiniteLimit = run.input.match(/^\s*(?:limit|lim)\s+([a-z_]\w*)\s*(?:approaches?|menuju|->|→|=|to)\s*([+-]?(?:inf(?:inity)?|∞))\s+(.+)$/i);
+        if (/^\s*turunan\s+implisit\b/i.test(run.input)) {
+          run.final.verification = { status: verifier.STATUS.NOT_APPLICABLE, method: 'implicit-derivative-symbolic', residual: null, tolerance: null, reason: 'Hasil turunan implisit disajikan secara simbolik; pemeriksa numerik independen belum menguji kurva level secara parametrik.' };
+        } else if (/\by\s*''\s*.*=/i.test(run.input)) {
+          run.final.verification = { status: verifier.STATUS.NOT_APPLICABLE, method: 'constant-coefficient-ode-symbolic', residual: null, tolerance: null, reason: 'Solusi ODE disajikan dalam bentuk umum C1/C2; verifikasi numerik memerlukan kondisi awal atau batas.' };
+        } else if (infiniteLimit) {
           try {
-            const integrand = unicodeMath(definite[3].trim());
-            run.final.verification = verifier.verify({ kind: 'definite-integral', input: run.input, answer: Number(run.final.result), context: { expression: integrand, variable: 'x', a: Number(definite[1]), b: Number(definite[2]), angle: pl.angleMode } });
+            const target = infiniteLimit[2].toLowerCase();
+            run.final.verification = verifier.verify({ kind: 'limit-infinity', input: run.input, answer: Number(run.final.result), context: { expression: unicodeMath(infiniteLimit[3]), variable: infiniteLimit[1], sign: target.startsWith('-') ? -1 : 1, angle: 'rad' } });
+          } catch { /* verifikasi sampling referensi tidak tersedia untuk bentuk ini */ }
+        } else if (definiteMatch) {
+          try {
+            const toBound = value => ({ pi: Math.PI, tau: 2 * Math.PI, e: Math.E }[String(value).replace(/^-/, '').toLowerCase()] * (String(value).startsWith('-') ? -1 : 1) || Number(value));
+            const integrand = unicodeMath(definiteMatch[3].trim());
+            run.final.verification = verifier.verify({ kind: 'definite-integral', input: run.input, answer: Number(run.final.result), context: { expression: integrand, variable: 'x', a: toBound(definiteMatch[1]), b: toBound(definiteMatch[2]), angle: 'rad' } });
           } catch { /* verifikasi silang numerik tidak tersedia untuk bentuk ini */ }
         } else if (derivative) {
           const candidate = unicodeMath((run.final.result && String(run.final.result).split('=').pop()) || '');

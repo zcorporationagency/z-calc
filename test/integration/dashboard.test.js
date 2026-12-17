@@ -228,6 +228,7 @@ module.exports = async function dashboardIntegrationTest() {
     const diagnosticsAi = new AIConfig(diagnosticsStorage, path.join(appData, 'diagnostics-data'));
     const diagnosticsDashboard = new CalcDashboard({
       root: project, directory: path.join(appData, 'diagnostics-dashboard'),
+      guardianKeyDir: path.join(appData, 'diagnostics-guardian'),
       dataDir: path.dirname(path.join(appData, 'diagnostics-db.json')),
       aiConfig: diagnosticsAi, storage: diagnosticsStorage,
       aiBrain: { registry: toolRegistry }, allModules: modules, moduleRegistry: activeModules,

@@ -37,11 +37,11 @@ module.exports = {
   name: 'probabilitas',
   description: 'Peluang, kombinasi, permutasi, distribusi binomial/normal, peluang bersyarat, dan nilai harapan',
   keywords: [
-    'peluang', 'probabilitas', 'binomial', 'binomial-cdf', 'distribusi normal',
+    'peluang', 'probabilitas', 'probability', 'dice', 'die', 'binomial', 'binomial-cdf', 'distribusi normal',
     'permutasi', 'kombinasi', 'normal-pdf', 'normal', 'expected value',
     'nilai harapan', 'harapan', 'varians probabilitas', 'bersyarat', 'independen'
   ],
-  patterns: [{ re: /\b(?:peluang|probabilitas|binomial|distribusi normal|kombinasi|permutasi|bersyarat|independen|harapan|ekspektasi)\b/i, w: 8 }],
+  patterns: [{ re: /\b(?:peluang|probabilitas|probability|dice|die|binomial|distribusi normal|kombinasi|permutasi|bersyarat|independen|harapan|ekspektasi)\b/i, w: 8 }],
   formulas: {
     peluang: 'P(A) = n(A) / n(S)',
     kombinasi: 'C(n,k) = n! / (k!(n-k)!)',
@@ -55,6 +55,14 @@ module.exports = {
   solve(input) {
     const low = String(input).toLowerCase();
     const a = numbers(input);
+
+    const dice = low.match(/\b(?:probability\s+of\s+)?(?:rolling|roll)\s+(\d+)\s+(?:on|with)\s+(?:a\s+)?(\d+)[- ]sided\s+(?:die|dice)\b/);
+    if (dice) {
+      const face = Number(dice[1]), faces = Number(dice[2]);
+      if (!Number.isSafeInteger(face) || !Number.isSafeInteger(faces) || faces < 2 || face < 1) throw new ZError('Dadu harus mempunyai minimal 2 sisi dan nomor sisi harus bilangan bulat positif.');
+      const value = face <= faces ? 1 / faces : 0;
+      return output('P(muncul satu sisi tertentu)=1/jumlah sisi', `P(${face} pada dadu ${faces} sisi)`, [`P = ${face <= faces ? `1/${faces}` : '0 (sisi tidak ada pada dadu)'}`, `P = ${value}`], value, { kind: 'probability', context: { operation: 'dice-single-face', face, faces } });
+    }
 
     if (/\b(?:binomial-cdf|cdf\s+binomial)\b/.test(low)) {
       if (a.length !== 3) throw new ZError('Format: binomial-cdf n k p — tepat tiga parameter diperlukan');

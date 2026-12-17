@@ -20,15 +20,6 @@ function num(s) {
   if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) return Number(s.replace(/\./g, '').replace(',', '.'));
   return Number(s.replace(',', '.'));
 }
-function finite(value, label) {
-  if (!Number.isFinite(value)) throw new ZError(`${label} berada di luar rentang numerik yang didukung`);
-  return value;
-}
-function money(value, label = 'Nilai uang') {
-  finite(value, label);
-  finite(value * 100, `${label} (pembulatan dua desimal)`);
-  return Math.round(value * 100) / 100;
-}
 function nonNegative(value, label) {
   finite(value, label);
   if (value < 0) throw new ZError(`${label} tidak boleh negatif`);
@@ -40,6 +31,8 @@ const RE = {
   cicilan: new RegExp(`^(?:cicilan|angsuran)\\s+(?:kpr\\s+|kredit\\s+|pinjaman\\s+)*${RP}${NUM}\\s*(?:rupiah\\s+)?(?:dengan\\s+)?(?:bunga\\s+)?${RATE}\\s*(?:per\\s+tahun|/\\s*tahun|setahun)?\\s*(?:selama\\s+|tenor\\s+)?(\\d+)\\s*(tahun|bulan)$`, 'i'),
   bunga: new RegExp(`^bunga\\s+(majemuk|tunggal)\\s+${RP}${NUM}\\s*(?:rupiah\\s+)?(?:dengan\\s+)?${RATE}\\s*(?:per\\s+tahun|/\\s*tahun|setahun)?\\s*(?:selama\\s+)?(\\d+(?:[.,]\\d+)?)\\s*tahun$`, 'i'),
   diskon: new RegExp(`^diskon\\s+(?:${RATE}\\s+${RP}${NUM}|${RP}${NUM}\\s+${RATE})$`, 'i'),
+  diskonHarga: new RegExp(`^harga(?:\\s+[\\p{L}-]+)?\\s+${RP}${NUM}\\s+(?:dengan\\s+)?diskon\\s+${RATE}(?:\\s*,?\\s*(?:berapa(?:kah)?\\s+)?(?:harga\\s+akhir|harga\\s+setelah\\s+diskon))?[?!., ]*$`, 'iu'),
+  hargaSetelahDiskon: new RegExp(`^(?:berapa(?:kah)?\\s+)?harga\\s+setelah\\s+diskon\\s+${RATE}\\s+(?:dari|atas)\\s+${RP}${NUM}[?!., ]*$`, 'iu'),
   ppn: new RegExp(`^(?:ppn|pajak)\\s+(?:${RATE}\\s+${RP}${NUM}|${RP}${NUM}\\s+${RATE})$`, 'i'),
 };
 
@@ -112,6 +105,22 @@ module.exports = {
         steps: [`Potongan = ${rp(cut)}`, `Harga akhir = ${rp(finalPrice)}`],
         result: finalPrice, unit: 'rupiah',
       };
+    }
+    if ((m = RE.diskonHarga.exec(t))) {
+      const price = nonNegative(num(m[1]), 'Harga');
+      const rate = nonNegative(num(m[2]), 'Diskon');
+      if (rate > 100) throw new ZError('Diskon harus berada antara 0% dan 100%');
+      const cut = money(price * rate / 100, 'Potongan diskon');
+      const finalPrice = money(price - cut, 'Harga setelah diskon');
+      return { formula: ['Harga akhir = harga − harga × diskon%'], subst: `${show(price)} − ${rate}% × ${show(price)}`, steps: [`Potongan = ${rp(cut)}`, `Harga akhir = ${rp(finalPrice)}`], result: finalPrice, unit: 'rupiah' };
+    }
+    if ((m = RE.hargaSetelahDiskon.exec(t))) {
+      const rate = nonNegative(num(m[1]), 'Diskon');
+      const price = nonNegative(num(m[2]), 'Harga');
+      if (rate > 100) throw new ZError('Diskon harus berada antara 0% dan 100%');
+      const cut = money(price * rate / 100, 'Potongan diskon');
+      const finalPrice = money(price - cut, 'Harga setelah diskon');
+      return { formula: ['Harga akhir = harga − harga × diskon%'], subst: `${show(price)} − ${rate}% × ${show(price)}`, steps: [`Potongan = ${rp(cut)}`, `Harga akhir = ${rp(finalPrice)}`], result: finalPrice, unit: 'rupiah' };
     }
     if ((m = RE.ppn.exec(t))) {
       const rate = nonNegative(num(m[1] ?? m[4]), 'Tarif PPN');

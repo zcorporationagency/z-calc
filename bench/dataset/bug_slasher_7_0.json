@@ -1,0 +1,324 @@
+{
+  "records": [
+    {
+      "id": "bs70-en-car-distance-001",
+      "category": "physics",
+      "topic": "distance-speed-time",
+      "difficulty": "easy",
+      "language": "en",
+      "question": "Find the distance: a car travels 60 km/h for 2.5 hours",
+      "answer": 150,
+      "tags": [
+        "bug-slasher",
+        "english-routing",
+        "physics"
+      ]
+    },
+    {
+      "id": "bs70-system-prefix-001",
+      "category": "algebra",
+      "topic": "three-variable-linear-system",
+      "difficulty": "medium",
+      "language": "en",
+      "question": "system x+y+z=6; x-y=2; z=1",
+      "answer": [
+        3.5,
+        1.5,
+        1
+      ],
+      "tags": [
+        "bug-slasher",
+        "intent-routing",
+        "linear-system"
+      ]
+    },
+    {
+      "id": "bs70-voltage-divider-vin-001",
+      "category": "electronics",
+      "topic": "voltage-divider",
+      "difficulty": "easy",
+      "language": "en",
+      "question": "Vin=12 R1=1k R2=2k voltage divider",
+      "answer": 8,
+      "tags": [
+        "bug-slasher",
+        "electronics",
+        "vin-alias"
+      ]
+    },
+    {
+      "id": "bs70-discount-price-001",
+      "category": "finance",
+      "topic": "discount-natural-language",
+      "difficulty": "easy",
+      "question": "What is 30% off 450000?",
+      "answer": 315000,
+      "tags": [
+        "bug-slasher",
+        "natural-language",
+        "discount"
+      ],
+      "language": "en"
+    },
+    {
+      "id": "bs70-integral-polynomial-001",
+      "category": "calculus",
+      "topic": "definite-integral",
+      "difficulty": "medium",
+      "question": "integral tentu 2 sampai 4 x^2 dx",
+      "answer": 18.666666666666668,
+      "tags": [
+        "bug-slasher",
+        "calculus",
+        "integral"
+      ]
+    },
+    {
+      "id": "bs70-integral-trig-001",
+      "category": "calculus",
+      "topic": "trigonometric-integral",
+      "difficulty": "medium",
+      "question": "integral tentu sin(x)^2 dari 0 sampai pi",
+      "answer": 1.5707963267948966,
+      "tags": [
+        "bug-slasher",
+        "calculus",
+        "trigonometry"
+      ]
+    },
+    {
+      "id": "bs70-limit-infinity-001",
+      "category": "calculus",
+      "topic": "limit-at-infinity",
+      "difficulty": "medium",
+      "question": "lim x->inf (1+2/x)^x",
+      "answer": 7.38905609893065,
+      "tags": [
+        "bug-slasher",
+        "calculus",
+        "limit"
+      ]
+    },
+    {
+      "id": "bs70-dice-face-001",
+      "category": "probability",
+      "topic": "single-face-dice",
+      "difficulty": "easy",
+      "language": "en",
+      "question": "probability of rolling 6 on a 6-sided die",
+      "answer": 0.16666666666666666,
+      "tags": [
+        "bug-slasher",
+        "english",
+        "probability"
+      ]
+    },
+    {
+      "id": "bs70-us-cup-ml-001",
+      "category": "conversion",
+      "topic": "volume-us-cup",
+      "difficulty": "easy",
+      "language": "en",
+      "question": "convert 1 cup to ml",
+      "answer": 236.5882365,
+      "tags": [
+        "bug-slasher",
+        "unit-conversion",
+        "us-cup"
+      ]
+    },
+    {
+      "id": "bs70-permutation-001",
+      "category": "discrete-mathematics",
+      "topic": "permutation",
+      "difficulty": "easy",
+      "language": "en",
+      "question": "permutation 5 2",
+      "answer": 20,
+      "tags": [
+        "bug-slasher",
+        "permutation"
+      ]
+    },
+    {
+      "id": "bs70-combination-001",
+      "category": "discrete-mathematics",
+      "topic": "combination",
+      "difficulty": "easy",
+      "language": "en",
+      "question": "combination 5 2",
+      "answer": 10,
+      "tags": [
+        "bug-slasher",
+        "combination"
+      ]
+    },
+    {
+      "id": "bs70-date-month-rollover-001",
+      "category": "date",
+      "topic": "month-rollover",
+      "difficulty": "medium",
+      "language": "en",
+      "question": "2024-01-31 plus 1 month",
+      "answer": 29,
+      "tags": [
+        "bug-slasher",
+        "date-arithmetic",
+        "leap-year"
+      ]
+    },
+    {
+      "id": "bs70-mean-extreme-001",
+      "category": "statistics",
+      "topic": "mean-extreme-range",
+      "difficulty": "hard",
+      "question": "mean 1e308,1e308",
+      "answer": 1e+308,
+      "tags": [
+        "bug-slasher",
+        "statistics",
+        "floating-point"
+      ]
+    },
+    {
+      "id": "bs70-max-extreme-001",
+      "category": "statistics",
+      "topic": "maximum-extreme-range",
+      "difficulty": "hard",
+      "question": "maximum 1e308,1e308",
+      "answer": 1e+308,
+      "tags": [
+        "bug-slasher",
+        "statistics",
+        "overflow"
+      ]
+    },
+    {
+      "id": "bs70-en-discount-off-001",
+      "category": "finance",
+      "topic": "discount-natural-language",
+      "difficulty": "easy",
+      "language": "en",
+      "question": "What is 25% off 200000?",
+      "answer": 150000,
+      "tags": [
+        "bug-slasher",
+        "english",
+        "discount"
+      ]
+    },
+    {
+      "id": "bs70-en-shirt-price-001",
+      "category": "finance",
+      "topic": "discount-story-problem",
+      "difficulty": "easy",
+      "language": "en",
+      "question": "A shirt costs 200000 and has a 25% discount. What is the final price?",
+      "answer": 150000,
+      "tags": [
+        "bug-slasher",
+        "english",
+        "story-problem"
+      ]
+    },
+    {
+      "id": "bs70-en-voltage-output-001",
+      "category": "electronics",
+      "topic": "voltage-divider-natural-language",
+      "difficulty": "medium",
+      "language": "en",
+      "question": "Find voltage output Vin=12V R1=1k R2=2k",
+      "answer": 8,
+      "tags": [
+        "bug-slasher",
+        "english",
+        "electronics"
+      ]
+    },
+    {
+      "id": "bs70-en-natural-limit-001",
+      "category": "calculus",
+      "topic": "limit-natural-language",
+      "difficulty": "medium",
+      "language": "en",
+      "question": "Find limit of (1+1/x)^x as x approaches infinity",
+      "answer": 2.718281828459045,
+      "tags": [
+        "bug-slasher",
+        "english",
+        "limit"
+      ]
+    },
+    {
+      "id": "bs70-en-date-month-001",
+      "category": "date",
+      "topic": "date-arithmetic-reverse-order",
+      "difficulty": "medium",
+      "language": "en",
+      "question": "Add 1 month to 2024-01-31",
+      "answer": 29,
+      "tags": [
+        "bug-slasher",
+        "english",
+        "date-arithmetic"
+      ]
+    },
+    {
+      "id": "bs70-en-implicit-derivative-001",
+      "category": "calculus",
+      "topic": "implicit-differentiation-natural-language",
+      "difficulty": "medium",
+      "language": "en",
+      "question": "Find the derivative of x^2+y^2=25",
+      "answer": "dy/dx",
+      "tags": [
+        "bug-slasher",
+        "english",
+        "implicit-differentiation"
+      ]
+    },
+    {
+      "id": "bs70-en-limit-negative-infinity-001",
+      "category": "calculus",
+      "topic": "limit-negative-infinity-natural-language",
+      "difficulty": "medium",
+      "language": "en",
+      "question": "Find limit of 1/x as x approaches negative infinity",
+      "answer": 0,
+      "tags": [
+        "bug-slasher",
+        "english",
+        "negative-infinity"
+      ]
+    },
+    {
+      "id": "bs70-en-circle-area-001",
+      "category": "geometry",
+      "topic": "area-natural-language",
+      "difficulty": "easy",
+      "language": "en",
+      "question": "area of a circle with radius=7",
+      "answer": 153.93804002589985,
+      "tags": [
+        "bug-slasher",
+        "english",
+        "geometry"
+      ]
+    },
+    {
+      "id": "bs70-en-implicit-differentiate-adverb-001",
+      "category": "calculus",
+      "topic": "implicit-differentiation-natural-language",
+      "difficulty": "medium",
+      "language": "en",
+      "question": "Differentiate implicitly x^2+y^2=25",
+      "answer": "dy/dx",
+      "tags": [
+        "bug-slasher",
+        "english",
+        "implicit-differentiation",
+        "keyword-cleanup"
+      ]
+    }
+  ]
+}

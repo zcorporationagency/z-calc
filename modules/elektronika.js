@@ -6,7 +6,7 @@ const { isBareSeriesExpression, parseResistorList } = require('./lib/resistor-in
 const fmt = n => Number(n.toPrecision(12)).toString();
 const VU = { V: 1, v: 1, mV: 1e-3, kV: 1e3, MV: 1e6 };
 const IU = { A: 1, a: 1, mA: 1e-3, 'µA': 1e-6, uA: 1e-6, kA: 1e3, MA: 1e6 };
-const RU = { ohm: 1, Ohm: 1, 'Ω': 1, kΩ: 1e3, kOhm: 1e3, kohm: 1e3, mΩ: 1e-3, mOhm: 1e-3, MΩ: 1e6, MOhm: 1e6 };
+const RU = { ohm: 1, Ohm: 1, 'Ω': 1, k: 1e3, kΩ: 1e3, kOhm: 1e3, kohm: 1e3, mΩ: 1e-3, mOhm: 1e-3, MΩ: 1e6, MOhm: 1e6 };
 const CU = { F: 1, f: 1, mF: 1e-3, uF: 1e-6, 'µF': 1e-6, nF: 1e-9, pF: 1e-12 };
 const LU = { H: 1, mH: 1e-3, uH: 1e-6, 'µH': 1e-6, nH: 1e-9 };
 const TU = { s: 1, ms: 1e-3, us: 1e-6, 'µs': 1e-6, min: 60 };
@@ -43,7 +43,7 @@ function solve(input) {
     if (vals.length < 2 || vals.length > 100 || vals.some(x => !(x > 0))) throw new ZError('Rangkaian paralel membutuhkan 2–100 resistor positif');
     const minR = Math.min(...vals);
     value = minR / vals.reduce((sum, r) => sum + minR / r, 0); formula = '1/Rₜ = 1/R₁ + 1/R₂ + … + 1/Rₙ'; subst = `1 / (${vals.map(x => `1/${fmt(x)}`).join(' + ')})`; unit = 'Ω'; verification = `1/(${vals.map(x => `1/${fmt(x)}`).join('+')})`; steps = [`Kebalikan hambatan total = jumlah kebalikan tiap resistor`, `Rₜ = ${fmt(value)} Ω`];
-  } else if (/^\s*(?:elektronika\s+)?(?:hitung\s+)?(?:hukum ohm|ohm|tegangan|arus|hambatan|resistansi)\b/.test(s) && !/\b(?:daya|power)\b/.test(s)) {
+  } else if (/^\s*(?:elektronika\s+)?(?:hitung\s+)?(?:hukum ohm|ohm|tegangan|arus|hambatan|resistansi)\b/.test(s) && !/\b(?:daya|power|pembagi)\b/.test(s)) {
     const v = get(input, 'voltage', false), i = get(input, 'current', false), r = get(input, 'resistance', false);
     const known = [v, i, r].filter(Boolean).length;
     if (known < 2) throw new ZError('Hukum Ohm membutuhkan dua dari tiga nilai: tegangan, arus, hambatan', 'Contoh: elektronika hukum ohm tegangan=12 V hambatan=4 ohm');
@@ -92,7 +92,7 @@ function solve(input) {
     else if (v && r && r.value > 0) { value = v.value * v.value / r.value; formula = 'P = V² / R'; subst = `${fmt(v.value)}² / ${fmt(r.value)}`; verification = `${fmt(v.value)}^2/${fmt(r.value)}`; }
     else throw new ZError('Daya listrik membutuhkan V dan I, I dan R, atau V dan R');
     unit = 'W'; steps = [`Daya listrik dihitung dari besaran yang tersedia`, `P = ${fmt(value)} W`];
-  } else if (/\b(?:pembagi tegangan|voltage divider)\b/.test(s)) {
+  } else if (/\b(?:pembagi\s+tegangan|voltage\s+divider)\b|\btegangan\b(?=[\s\S]*\bpembagi\b)|\bvin\s*=/.test(s)) {
     const vin = Q.get(input, ['tegangan masuk', 'input voltage'], ['vin'], VU, 'tegangan masuk');
     const r1 = Q.get(input, ['resistor atas', 'hambatan atas', 'r1'], [], RU, 'resistor atas');
     const r2 = Q.get(input, ['resistor bawah', 'hambatan bawah', 'r2'], [], RU, 'resistor bawah');
@@ -127,7 +127,7 @@ module.exports = {
   name: 'elektronika', priority: 11,
   description: 'Elektronika dasar: hukum Ohm, daya, resistor/kondensator seri-paralel, pembagi tegangan, RC, reaktansi, dan impedansi RLC',
   keywords: ['elektronika', 'hukum ohm', 'resistor seri', 'resistor paralel', 'kapasitor seri', 'kapasitor paralel', 'pembagi tegangan', 'daya listrik', 'energi kapasitor', 'konstanta waktu rc', 'resistor led', 'reaktansi induktif', 'reaktansi kapasitif', 'impedansi rlc'],
-  patterns: [{ re: /^\s*elektronika\b/i, w: 50 }, { re: /^\s*(?:hitung|cari)\s+(?:arus|tegangan|hambatan|daya listrik|muatan|energi kapasitor|konstanta waktu rc)\b(?=.*\w+\s*=)/i, w: 38 }],
+  patterns: [{ re: /^\s*elektronika\b/i, w: 50 }, { re: /^\s*(?:hitung|cari)\s+(?:arus|tegangan|hambatan|daya listrik|muatan|energi kapasitor|konstanta waktu rc)\b(?=.*\w+\s*=)/i, w: 38 }, { re: /^(?=.*\b(?:tegangan|vin)\b)(?=.*\b(?:pembagi|divider)\b)(?=.*\br1\s*=)(?=.*\br2\s*=)/i, w: 42 }, { re: /^(?=.*\bvin\s*=)(?=.*\br1\s*=)(?=.*\br2\s*=)/i, w: 38 }],
   formulas: { ohm: 'V = I·R', daya: 'P = V·I = I²R = V²/R', seri: 'Rₜ = R₁ + R₂ + …', paralel: '1/Rₜ = 1/R₁ + 1/R₂ + …', kapasitor_seri: '1/Cₜ = 1/C₁ + 1/C₂', kapasitor_paralel: 'Cₜ = C₁ + C₂', pembagi_tegangan: 'Vout = Vin·R₂/(R₁+R₂)', muatan: 'Q = I·t', energi_kapasitor: 'E = ½CV²', konstanta_rc: 'τ = R·C', reaktansi_induktif: 'Xₗ = 2πfL', reaktansi_kapasitif: 'X꜀ = 1/(2πfC)', impedansi_rlc: 'Z = √(R² + (Xₗ − X꜀)²)' },
   note: 'Modul elektronika; model ideal dengan satuan SI.',
   solve(input) { try { return solve(input); } catch (error) { if (error && error.isZ) throw error; throw new ZError(error.message); } },

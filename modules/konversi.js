@@ -9,7 +9,7 @@ const CAT = {
   waktu: { ms: 0.001, detik: 1, menit: 60, jam: 3600, hari: 86400, minggu: 604800, tahun: 31557600 },
   sudut: { rad: 1, deg: Math.PI / 180, grad: Math.PI / 200, putaran: 2 * Math.PI },
   luas: { m2: 1, km2: 1e6, cm2: 1e-4, ha: 1e4, are: 100 },
-  volume: { l: 1, ml: 0.001, m3: 1000, cm3: 0.001, gal: 3.785411784 },
+  volume: { l: 1, ml: 0.001, m3: 1000, cm3: 0.001, gal: 3.785411784, cup_us: 0.2365882365 },
   kecepatan: { 'm/s': 1, 'km/jam': 1 / 3.6, mph: 0.44704, knot: 0.514444 },
   data: { bit: 0.125, byte: 1, kb: 1024, mb: 1048576, gb: 1073741824, tb: 1099511627776 },
   suhu: { c: 1, f: 1, k: 1, r: 1 },
@@ -18,13 +18,13 @@ const ALIAS = {
   kilometer: 'km', meter: 'm', sentimeter: 'cm', centimeter: 'cm', milimeter: 'mm', inci: 'in', inch: 'in', kaki: 'ft', foot: 'ft', feet: 'ft', yard: 'yd', mile: 'mi', mil: 'mi',
   kilogram: 'kg', gram: 'g', miligram: 'mg', pound: 'lb', pon: 'lb', ons: 'hg', derajat: 'deg', degree: 'deg', degrees: 'deg', radian: 'rad', celsius: 'c', celcius: 'c', fahrenheit: 'f', kelvin: 'k', reamur: 'r',
   'derajat celsius': 'c', 'derajat fahrenheit': 'f', second: 'detik', sekon: 'detik', s: 'detik', sec: 'detik', min: 'menit', minute: 'menit', h: 'jam', hour: 'jam', d: 'hari', day: 'hari',
-  liter: 'l', mililiter: 'ml', 'km/h': 'km/jam', kph: 'km/jam', 'km/jam': 'km/jam', 'm/s': 'm/s', byte: 'byte', bytes: 'byte', kilobyte: 'kb', megabyte: 'mb', gigabyte: 'gb', hektar: 'ha',
+  liter: 'l', mililiter: 'ml', cup: 'cup_us', cups: 'cup_us', 'us cup': 'cup_us', 'us cups': 'cup_us', 'km/h': 'km/jam', kph: 'km/jam', 'km/jam': 'km/jam', 'm/s': 'm/s', byte: 'byte', bytes: 'byte', kilobyte: 'kb', megabyte: 'mb', gigabyte: 'gb', hektar: 'ha',
   // English plurals and spellings
   miles: 'mi', yards: 'yd', inches: 'in', pounds: 'lb', lbs: 'lb', ounce: 'oz', ounces: 'oz', gallon: 'gal', gallons: 'gal', litre: 'l', litres: 'l', liters: 'l',
   metres: 'm', meters: 'm', metre: 'm', kilometers: 'km', kilometres: 'km', centimeters: 'cm', millimeters: 'mm', grams: 'g', kilograms: 'kg', tonne: 'ton', tonnes: 'ton', tons: 'ton',
   days: 'hari', week: 'minggu', weeks: 'minggu', year: 'tahun', years: 'tahun', hours: 'jam', minutes: 'menit', seconds: 'detik', knots: 'knot', hectare: 'ha', hectares: 'ha', radians: 'rad',
 };
-const LABEL = { c: '°C', f: '°F', k: 'K', r: '°R', deg: '°', m2: 'm²', km2: 'km²', cm2: 'cm²', m3: 'm³', cm3: 'cm³', um: 'µm' };
+const LABEL = { c: '°C', f: '°F', k: 'K', r: '°R', deg: '°', m2: 'm²', km2: 'km²', cm2: 'cm²', m3: 'm³', cm3: 'cm³', um: 'µm', cup_us: 'US cup' };
 const find = (w) => {
   let k = w.toLowerCase().replace(/[°º]/g, '').replace(/\s+/g, ' ').trim();
   if (k === 'µm') k = 'um';
