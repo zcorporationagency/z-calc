@@ -142,8 +142,8 @@ Jika Node.js yang tersedia masih di bawah versi 22, gunakan pengelola versi Node
 Jika source tersedia melalui repository Git:
 
 ```bash
-git clone <URL-REPOSITORY-Z-CALC>
-cd <FOLDER-PROYEK>
+git clone https://github.com/zcorporationagency/z-calc.git
+cd z-calc
 ```
 
 Ganti placeholder dengan URL repository dan nama folder proyek yang benar. Jika menggunakan arsip ZIP release, ekstrak arsip tersebut lalu masuk ke direktori hasil ekstraksi.
