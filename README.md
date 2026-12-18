@@ -860,14 +860,13 @@ z-calc/
 
 ## Catatan Perubahan
 
-> **Template untuk pembaruan berikutnya.** Bagian ini sengaja dikosongkan agar dapat diisi ketika ada rilis atau perubahan baru. Hapus teks petunjuk dalam tanda kurung siku setelah informasi tersedia.
 
-- **Versi:** `[vX.Y.Z]`
-- **Tanggal rilis:** `[YYYY-MM-DD]`
-- **Ringkasan:** `[Tulis ringkasan singkat perubahan.]`
-- **Perubahan utama:** `[Daftar fitur baru, perbaikan, atau perubahan penting.]`
-- **Breaking changes:** `[Tuliskan perubahan yang memerlukan penyesuaian pengguna, atau “Tidak ada”.]`
-- **Migrasi / catatan tambahan:** `[Tuliskan langkah upgrade atau catatan kompatibilitas jika diperlukan.]`
+- **Versi:** `[7.0.0]`
+- **Tanggal rilis:** `[2026-12-17]`
+- **Ringkasan:** `[perbaikan banyak bug]`
+- **Perubahan utama:** `[perbaiki bug.]`
+- **Breaking changes:** `[API KEY]`
+- **Migrasi / catatan tambahan:** `[upgrade Node JS.]`
 
 ## Dukungan
 
