@@ -76,11 +76,11 @@ function renderDashboardScreen({ width = 100, height = 30, activeId = 'overview'
   add(paint(borderLine(actualWidth, '+', '=', '+'), 'cyan', color));
 
   if (compact) {
-    const nav = MENU_ITEMS.map((item, index) => `${index + 1}:${item.label}${item.id === activeId ? '*' : ''}`).join('  ');
+    const nav = MENU_ITEMS.map((item, index) => `${index === selectedIndex && focus === 'menu' ? '>' : item.id === activeId ? '*' : ' '}${index + 1}:${item.label}`).join('  ');
     for (const line of wrapText(nav, inner - 2)) add(`| ${pad(line, inner - 2)} |`);
     add(paint(borderLine(actualWidth, '+', '-', '+'), 'cyan', color));
   } else {
-    const left = [' NAVIGATION', ...MENU_ITEMS.map((item, index) => `${index === selectedIndex ? (focus === 'menu' ? '>' : '*') : ' '} ${item.shortcut}. ${item.label}`)];
+    const left = [' NAVIGATION', ...MENU_ITEMS.map((item, index) => `${index === selectedIndex && focus === 'menu' ? '>' : item.id === activeId ? '*' : ' '} ${item.shortcut}. ${item.label}`)];
     const right = [
       ` ${model.title || 'DASHBOARD'}`,
       ` ${model.subtitle || ''}`,
@@ -88,23 +88,25 @@ function renderDashboardScreen({ width = 100, height = 30, activeId = 'overview'
     ];
     const contentRows = [];
     let selectableIndex = 0;
+    const selectableCount = (model.rows || []).filter((item) => item && (item.selectable === true || item.module)).length;
     const textWidth = Math.max(8, panelWidth - 4);
     (model.rows || []).forEach((item, sourceIndex) => {
       if (item.section) contentRows.push({ text: item.section, tone: 'magenta', sourceIndex });
       else {
-        const isSelected = Boolean(item.module) && selectableIndex === contentIndex;
+        const isSelectable = Boolean(item.selectable === true || item.module);
+        const isSelected = isSelectable && selectableIndex === contentIndex;
         const text = `${isSelected && focus === 'content' ? '>' : ' '} ${item.text || ''}`;
         for (const line of wrapText(`${' '.repeat(item.indent || 0)}${text}`, textWidth)) {
           contentRows.push({ text: line, tone: item.tone, selected: isSelected, sourceIndex });
         }
-        if (item.module) selectableIndex++;
+        if (isSelectable) selectableIndex++;
       }
     });
     const available = Math.max(1, height - 12);
     const visibleCount = Math.max(1, available - 2);
     const selectedRow = contentRows.findIndex((item) => item.selected);
     let start = selectedRow >= visibleCount ? selectedRow - visibleCount + 1 : 0;
-    if (focus === 'content' && activeId !== 'modules') {
+    if (focus === 'content' && selectableCount === 0) {
       const requestedRow = contentRows.findIndex((item) => item.sourceIndex >= contentIndex);
       start = Math.min(Math.max(0, requestedRow), Math.max(0, contentRows.length - visibleCount));
     }
@@ -125,22 +127,24 @@ function renderDashboardScreen({ width = 100, height = 30, activeId = 'overview'
   }
 
   if (compact) {
-    const nav = MENU_ITEMS.map((item, index) => `${index + 1}:${item.label}${item.id === activeId ? '*' : ''}`).join('  ');
+    const nav = MENU_ITEMS.map((item, index) => `${index === selectedIndex && focus === 'menu' ? '>' : item.id === activeId ? '*' : ' '}${index + 1}:${item.label}`).join('  ');
     const navLines = wrapText(nav, inner - 2);
     add(`| ${pad(model.title || 'DASHBOARD', inner - 2)} |`);
     add(`| ${pad(model.subtitle || '', inner - 2)} |`);
     add(paint(borderLine(actualWidth, '+', '-', '+'), 'cyan', color));
     const contentHeight = Math.max(1, height - 11 - navLines.length);
     let selectableIndex = 0;
+    const selectableCount = (model.rows || []).filter((item) => item && (item.selectable === true || item.module)).length;
     const allContentRows = (model.rows || []).flatMap((item, sourceIndex) => {
-      const selected = Boolean(item.module) && selectableIndex === contentIndex && focus === 'content';
+      const isSelectable = Boolean(item.selectable === true || item.module);
+      const selected = isSelectable && selectableIndex === contentIndex && focus === 'content';
       const text = item.section ? `-- ${item.section} --` : `${selected ? '>' : ' '}${' '.repeat(item.indent || 0)}${item.text || ''}`;
-      if (item.module) selectableIndex++;
+      if (isSelectable) selectableIndex++;
       return wrapText(text, inner - 4).map((line) => ({ text: line, tone: item.tone || (item.section ? 'magenta' : null), selected, sourceIndex }));
     });
     const selectedRow = allContentRows.findIndex((item) => item.selected);
     let start = selectedRow >= contentHeight ? selectedRow - contentHeight + 1 : 0;
-    if (focus === 'content' && activeId !== 'modules') {
+    if (focus === 'content' && selectableCount === 0) {
       const requestedRow = allContentRows.findIndex((item) => item.sourceIndex >= contentIndex);
       start = Math.min(Math.max(0, requestedRow), Math.max(0, allContentRows.length - contentHeight));
     }
@@ -153,9 +157,11 @@ function renderDashboardScreen({ width = 100, height = 30, activeId = 'overview'
     add(paint(borderLine(actualWidth, '+', '-', '+'), 'cyan', color));
   }
 
-  const toggleHint = activeId === 'modules' ? '  Space Toggle' : '';
-  const movementHint = focus === 'content' && activeId !== 'modules' ? '↑/↓ Scroll' : '↑/↓ Navigate';
-  const footer = `${movementHint}  Enter Open  Tab Focus${toggleHint}  1-9 Jump  R Refresh  Esc Nav  Q Exit`;
+  const hasSelectableRows = (model.rows || []).some((item) => item && (item.selectable === true || item.module));
+  const hasToggleRows = (model.rows || []).some((item) => item && item.control && item.control.type === 'toggle');
+  const toggleHint = hasToggleRows ? '  Space Toggle' : '';
+  const movementHint = focus === 'content' && !hasSelectableRows ? '↑/↓ Scroll' : '↑/↓ Navigate';
+  const footer = `${movementHint}  Enter Confirm  Tab Focus${toggleHint}  1-9 Select  R Refresh  Esc Nav  Q Exit`;
   const status = focus === 'menu' ? 'FOCUS: NAVIGATION' : 'FOCUS: CONTENT';
   add(`| ${pad(`${status}  ·  ${footer}`, inner - 2)} |`);
   add(paint(borderLine(actualWidth, '+', '-', '+'), 'cyan', color));

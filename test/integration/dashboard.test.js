@@ -11,6 +11,7 @@ const { TrustedBackupManager } = require('../../dashboard/backup');
 const { merkleRoot } = require('../../integrity/merkle');
 const { OpenAICompatibleProvider } = require('../../ai/provider');
 const { ToolRegistry } = require('../../ai/tool-registry');
+const { AIConfig } = require('../../ai/config');
 const { CalcDashboard } = require('../../dashboard');
 const { createStorage } = require('../../storage');
 const { UserDataBackupManager } = require('../../dashboard/user-data-backup');
@@ -204,9 +205,10 @@ module.exports = async function dashboardIntegrationTest() {
     const modules = [{ name: 'Matematika', file: 'matematika.js' }, { name: 'Fisika', file: 'fisika.js' }];
     const activeModules = [...modules];
     const toolRegistry = new ToolRegistry().register({ name: 'calculator.solve', description: 'test', parameters: { type: 'object' }, execute: () => ({ ok: true }) });
+    const dashboardAiConfig = new AIConfig(mockStorage, path.join(appData, 'dashboard-controller-data'));
     const dashboard = new CalcDashboard({
       root: project, directory: path.join(appData, 'dashboard-controller'), dataDir: appData,
-      aiConfig: { status: () => ({ enabled: false, provider: 'test', model: 'mock', apiKeyConfigured: false }), set() {} },
+      aiConfig: dashboardAiConfig,
       storage: mockStorage, aiBrain: { registry: toolRegistry }, allModules: modules, moduleRegistry: activeModules,
       out: () => {},
     });
@@ -215,6 +217,23 @@ module.exports = async function dashboardIntegrationTest() {
     assert.deepEqual(settingsMap.get('calcDashboardDisabledModules'), ['fisika.js']);
     assert.match(dashboard.setSetting('module.fisika', 'on'), /ON/);
     assert.equal(activeModules.length, 2);
+    assert.match(dashboard.setSetting('module.fisika', 'off'), /OFF/);
+    assert.throws(() => dashboard.setSetting('module.matematika', 'off'), /Minimal satu modul harus tetap aktif/,
+      'the settings service must reject disabling the last active module');
+    assert.deepEqual(activeModules.map((item) => item.file), ['matematika.js']);
+    assert.deepEqual(settingsMap.get('calcDashboardDisabledModules'), ['fisika.js'],
+      'a rejected last-module toggle must not persist the rejected state');
+    assert.match(dashboard.setSetting('module.fisika', 'on'), /ON/);
+    assert.equal(activeModules.length, 2);
+    assert.match(dashboard.setSetting('ai', 'off'), /OFF/);
+    assert.equal(dashboardAiConfig.status().enabled, false, 'AI toggle must use the persisted AIConfig service');
+    assert.match(dashboard.setSetting('ai', 'on'), /ON/);
+    assert.equal(dashboardAiConfig.status().enabled, true);
+    assert.match(dashboard.setSetting('metrics', 'off'), /OFF/);
+    assert.equal(dashboard.metrics.enabled, false);
+    assert.equal(settingsMap.get('calcDashboardMetricsEnabled'), false);
+    assert.match(dashboard.setSetting('metrics', 'on'), /ON/);
+    assert.equal(dashboard.metrics.enabled, true);
     assert.match(dashboard.setSetting('plugin.calculator.solve', 'off'), /OFF/);
     assert.equal(toolRegistry.schemas().length, 0);
     assert.equal(toolRegistry.get('calculator_solve'), undefined);
@@ -224,7 +243,6 @@ module.exports = async function dashboardIntegrationTest() {
 
     // Full diagnostics must work against a real database and classify an uninitialized Guardian as informational.
     const diagnosticsStorage = createStorage({ file: path.join(appData, 'diagnostics-db.json') });
-    const { AIConfig } = require('../../ai/config');
     const diagnosticsAi = new AIConfig(diagnosticsStorage, path.join(appData, 'diagnostics-data'));
     const diagnosticsDashboard = new CalcDashboard({
       root: project, directory: path.join(appData, 'diagnostics-dashboard'),

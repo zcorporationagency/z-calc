@@ -2,15 +2,18 @@
 
 **Track:** Engineering Experience Update
 **Status date:** 18 December 2026
-**Development branch:** `v7.1-dev`
-**Protected baseline:** `baseline-v7.0.0-2026-12-18`
-**Baseline commit:** `70ac945e9a318225dc9d1999f92f7a11fe11e55a`
+**Development branch:** `v7.1-dev` (local)
+**Protected baseline:** `baseline-v7.0.0-2026-12-18` (local tag)
+**Baseline commit:** `ae32b7cd472f709790b667461fb556e845f18a4a`
+**Source snapshot before this continuation:** `ac84b82f79e99e56ade478ea341ae59453fceff7`
 
-> This document records engineering work in progress. It does not mean that Z-CALC 7.1 has been released. Package metadata remains `7.0.0` until a release decision is made.
+> The uploaded archive contained the `main`/`origin/main` refs but not the earlier local development branch or baseline tag. The local `v7.1-dev` branch was recreated from the archived `main` snapshot. The baseline tag was recreated at the historical `7.0.0` release commit after checking its package metadata. These refs are local only.
+
+> This document records engineering work in progress. It does not mean that Z-CALC 7.1 has been released. The final patch metadata target for the current source snapshot is `7.0.1`; the 7.1 development track remains separate.
 
 ## Current cumulative status — Phase 0–5
 
-Phases 0–5 are present in the current development worktree. The Phase 0–3 validation figures below are historical checkpoints; later pre-commit bug/feature audit results are recorded in the final section below. The implementation is still development-only and package metadata remains `7.0.0`.
+Phases 0–5 are present in the current development worktree. The Phase 0–3 validation figures below are historical checkpoints; later pre-commit bug/feature audit results are recorded in the final section below. The implementation is still development-only; the package patch metadata target is now `7.0.1`.
 
 ### Phase 4 — Calculation Experience 2.0
 
@@ -33,7 +36,7 @@ Phases 0–5 are present in the current development worktree. The Phase 0–3 va
 
 ### Current worktree policy
 
-All Phase 0–5 changes are cumulative and remain uncommitted on local branch `v7.1-dev`. No commit or push is performed. Use `npm run dev:check` before the eventual combined review and commit. `npm run perf:audit` may be run independently to capture a local performance baseline.
+All Phase 0–5 changes are cumulative and remain uncommitted on local branch `v7.1-dev`. The continuation keeps source changes uncommitted for a combined review after all stages. No commit or push is performed. Use `npm run dev:check` before the eventual combined review and commit. `npm run perf:audit` may be run independently to capture a local performance baseline.
 
 ## Phase 0 — Baseline protection
 
@@ -227,3 +230,87 @@ Validated on Node.js `v22.16.0`, Linux x64:
 ### Remaining validation boundary
 
 The automated and pseudo-terminal checks do not replace testing on the project owner's actual Android/Termux and desktop terminal environments. Terminal rendering, device-specific key handling, and local account setup still require the planned direct test. The current worktree remains uncommitted on `v7.1-dev`; no commit or push has been performed. Package metadata remains `7.0.0` and this audit does not declare a stable 7.1 release.
+
+## Continuation checkpoint — dual-pane TUI, bug audit, and pre-README readiness
+
+**Checkpoint date:** 18 December 2026
+**Worktree:** local branch `v7.1-dev`; changes remain uncommitted
+**Package metadata at this checkpoint:** `7.0.0`
+**README:** deliberately unchanged; editorial overhaul remains the final stage.
+
+### Implemented in this continuation
+
+- Separated the highlighted navigation item from the page currently committed to the right pane. Arrow keys and numeric shortcuts only move the left-pane highlight; `Enter` confirms the page and moves focus to the right pane.
+- Implemented left/right pane focus movement and `Tab` as an alternative. Right Arrow changes focus without implicitly committing a different page.
+- Preserved the selected control position per page for the current TUI session and clamped the position when a page's available controls change.
+- Added actual toggle controls only where the existing configuration service supports them: AI Brain, registered AI tools, modules, and Metrics. Every change calls `CalcDashboard.setSetting()`; no parallel configuration store was introduced.
+- Kept pages without validated setters informational/scrollable. API key values remain masked as configured/not configured.
+- Expanded the AI tool listing beyond the previous first-12 display limit.
+- Updated `docs/calc-dashboard.md` to describe the current 7.1 TUI behavior and its real control boundaries. README images, badges, diagrams, and content have not been edited.
+
+### Bug audit and fixes/guards
+
+The continuation audit found and addressed these TUI contract gaps:
+
+- Left-pane navigation previously changed the active page immediately. It now requires explicit `Enter` confirmation.
+- Page confirmation previously did not consistently shift focus to the right pane. It now does so and loads the matching page model.
+- The right-pane control selection was not remembered per page. Session-local per-page positions are now retained.
+- Interactive changes were previously limited to the module list. AI Brain, registered AI tools, and Metrics are now exposed only through their existing validated settings path.
+- The last-active-module guard is exercised at both service and TUI levels. A rejected toggle is shown in the TUI and does not alter persisted configuration.
+
+The existing terminal lifecycle protections remain covered: raw mode and paused input restoration, cursor/alternate-screen cleanup, terminal write failure, process signals, and exit while a page load is pending. Responsive renderer tests cover 20–120 columns. This is automated pseudo-terminal coverage, not a substitute for testing on each target terminal application.
+
+### Pre-README verification evidence
+
+Final run on Node.js `v22.16.0`, Linux x64, branch `v7.1-dev`:
+
+- `npm run dev:check`: **ALL PASSED** across all seven gates.
+- Dedicated `zcalc_7_1_stage45` regression dataset: **7/7 passed**.
+- `npm test`: **83 passed, 0 failed** (includes the 77-case legacy smoke suite).
+- `npm run check:syntax`: **209/209 JavaScript files passed**.
+- `npm run dataset:check`: schema validation passed; **16,101 questions across 1,490 wording patterns**.
+- `npm run bench:quick`: **2,334/2,334 passed**.
+- `npm run perf:audit`: all five representative scenarios returned **VERIFIED**. On this run, p50 ranged from **0.213 to 0.807 ms** and p95 from **0.329 to 2.067 ms**. These are local observations, not portable performance guarantees.
+- `npm run release:check`: current stable package `7.0.0` passed. `npm pack --dry-run` audited **137 files / 1,151.0 KiB unpacked**; runtime user-data and secret-file checks passed.
+- `node index.js '2+2'`: returned **4**, verified by the independent-expression evaluator, exit code 0.
+- `node index.js calc-dashboard tui` without an interactive terminal: correctly rejected the invocation with the documented TTY requirement and exit code 1.
+- `git diff --check`: passed.
+
+### Readiness boundary and remaining deployment checks
+
+The automated pre-README quality and package gates pass. This is evidence that the current source passes the repository's local validation and package-content checks; it is **not** evidence that a deployment has already occurred. Interactive TUI behavior still needs a direct operator test on the intended Android/Termux and desktop terminal environments, including device-specific key handling, terminal resize, and first-run account setup. The final README/version editorial stage and its post-edit release check also remain outstanding. No commit, push, or deployment was performed.
+
+## Final Stage 7 — README editorial and metadata synchronization
+
+**Completion checkpoint:** 18 December 2026
+**Package/CLI metadata:** `7.0.1`
+**Development source identity:** `v7.1-dev` (not a Z-CALC 7.1 stable-release declaration)
+
+### Documentation and version updates
+
+- Updated `package.json` and both version fields in `package-lock.json` to `7.0.1`. The CLI banner reads the package metadata and now displays `Z-CALC V.7.0.1`.
+- Updated the package description to identify the `7.0.1` patch metadata line without renaming the `v7.1-dev` source track.
+- Added a `7.0.1 — Stable` changelog metadata entry and retained all Z-CALC 7.1 engineering work under the separate Unreleased development section. The changelog explicitly records that no NPM publication, release tag, or deployment was performed from this worktree.
+- Updated the current Calc Dashboard, Calculation Experience, Scientific Engine/NLP, and implementation-status references to distinguish the `7.0.1` package patch line from unreleased 7.1 development features. Historical `7.0.0` / `6.2.0` release references remain labelled as historical records.
+- Completed the README editorial overhaul in professional Indonesian while preserving official feature names, APIs, CLI commands, code examples, technical limitations, and the detailed project structure.
+- Updated the TUI documentation to match the implemented two-pane flow, explicit page confirmation, focus movement, per-page control-position retention, available validated toggles, and last-active-module protection.
+- Retained all seven existing HTML image elements (hero, badges, and support image), the existing remote image/badge references, and the existing text-based processing diagram. No existing image, badge, or visual asset was removed. The project tree now includes the 7.1 regression dataset and matches the current repository paths.
+
+### Final post-README validation
+
+Run on Node.js `v22.16.0`, Linux x64, local branch `v7.1-dev`:
+
+- `npm run release:check`: **passed** for package metadata `7.0.1`; NPM dry-run audited **137 files / 1,159.0 KiB unpacked**, and the curated release regression datasets passed.
+- `npm run dev:check`: **ALL PASSED** across all seven cumulative gates after the README and metadata updates.
+- Dedicated 7.1 regression dataset: **7/7 passed**.
+- `npm test`: **83 passed, 0 failed**.
+- JavaScript syntax: **209/209 passed**.
+- Dataset schema/diversity: **16,101 questions across 1,490 wording patterns**, valid.
+- Quick benchmark: **2,334/2,334 passed**.
+- Performance audit: five representative scenarios returned **VERIFIED**. Observed p50 ranged from **0.212 to 0.851 ms** and p95 from **0.471 to 1.322 ms** on this run; results are hardware/runtime dependent and are not portable guarantees.
+- README local links and heading anchors: **passed**. Source-tree path check: **no missing paths**.
+- README visual inventory: **7 image tags retained**; all seven previous image/badge URL references remain represented.
+- CLI `--help` banner: **`Z-CALC V.7.0.1`**.
+- `git diff --check`: passed.
+
+The worktree remains local and uncommitted. No Git commit, release tag, NPM publish, GitHub push, or deployment was performed. Direct interactive TUI testing on the intended Android/Termux and desktop terminal environments remains an external validation step before public deployment.

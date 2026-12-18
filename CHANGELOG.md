@@ -2,6 +2,13 @@
 
 ## Unreleased — Z-CALC 7.1 Engineering Experience Update (development only)
 
+### Interactive TUI Control Center
+- Memisahkan sorotan halaman di panel navigasi dari halaman aktif pada panel kontrol; halaman baru hanya dimuat setelah `Enter`.
+- Memindahkan fokus ke panel kanan setelah konfirmasi, menyediakan perpindahan panel melalui panah horizontal/`Tab`, dan mempertahankan posisi kontrol per halaman selama sesi.
+- Menambahkan toggle tervalidasi untuk AI Brain, AI tools internal, modul, dan Metrics melalui `CalcDashboard.setSetting()`.
+- Menampilkan penolakan saat perubahan akan menonaktifkan modul terakhir tanpa mengubah konfigurasi tersimpan.
+- Menyelaraskan renderer lebar/sempit dan panduan teknis dashboard dengan pemetaan tombol aktual.
+
 ### Calculation Experience 2.0
 - Menambahkan `run.experience` sebagai envelope penjelasan delapan tahap tanpa menghapus kontrak `run.final` dan `run.reasoning` yang sudah ada.
 - Menyajikan problem recognition, variable detection, formula selection, unit trace yang tersedia, calculation process, result verification, final answer, dan explanation.
@@ -14,8 +21,17 @@
 - Menambahkan `npm run dev:check` untuk menjalankan regresi 7.1, suite penuh, syntax, dataset/diversity, quick benchmark, observasi performa/memori, dan release safety check 7.0.
 - Menambahkan `npm run perf:audit` untuk merekam p50/p95/max latency dan delta RSS/heap pada lima jalur kalkulasi representatif; hasil observasional tidak memakai ambang waktu lintas mesin.
 - Menambahkan pengenalan pola narasi proyektil yang memerlukan gabungan kata kerja peluncuran, label kecepatan atau satuan kecepatan yang didukung, dan sudut; memperbaiki fall-through ke interpretasi statistik pada pola tersebut. Menormalkan residu floating-point sangat kecil di sekitar resonansi seri RLC ideal.
-- Package metadata tetap `7.0.0`; bagian ini belum merupakan catatan rilis stabil 7.1.
+- Metadata paket/CLI pada jalur patch diselaraskan ke `7.0.1`. Semua fitur pada bagian Unreleased tetap merupakan pekerjaan pengembangan `v7.1-dev`, bukan klaim rilis stabil 7.1.
 
+
+## 7.0.1 — Stable
+
+### Metadata paket dan kompatibilitas
+- Menyinkronkan versi `package.json`, `package-lock.json`, dan banner CLI ke metadata patch `7.0.1`.
+- Mempertahankan persyaratan Node.js `>=22`, format CommonJS, dan tanpa dependensi runtime pihak ketiga baru.
+- Perubahan pada branch `v7.1-dev` tetap dicatat secara terpisah pada bagian Unreleased dan tidak dinyatakan sebagai rilis stabil Z-CALC 7.1.
+
+**Status publikasi:** pembaruan metadata dan quality gate telah disiapkan pada worktree lokal; belum ada tag rilis, publikasi NPM, atau deployment yang dilakukan.
 
 
 ## 7.0.0 — Stable · Bug Slasher Update

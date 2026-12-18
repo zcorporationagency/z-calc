@@ -1,4 +1,4 @@
-# Z-CALC Calc Dashboard (6.2.0 Stable)
+# Z-CALC Calc Dashboard
 
 Calc Dashboard adalah **control center berbasis CLI** untuk menampilkan status dan mengatur subsistem Z-CALC. Tidak ada web server atau port dashboard yang dibuka.
 
@@ -129,7 +129,7 @@ Backup hanya dibuat, didaftar, dan diverifikasi. Calc Dashboard **tidak otomatis
 
 Kunci HMAC backup berada di `~/.zcalc/dashboard/backup-hmac.key` dengan permission `0600` pada POSIX. Simpan salinan offline jika backup perlu diverifikasi setelah pindah perangkat. Karena kunci dan backup berada pada akun/perangkat lokal yang sama secara default, mekanisme ini mendeteksi kerusakan/perubahan biasa tetapi tidak memberikan perlindungan penuh jika seluruh akun OS atau direktori dashboard telah diambil alih. Simpan backup dan key di media terpisah untuk threat model yang lebih kuat.
 
-## 6. Cakupan dan batasan rilis 6.2.0
+## 6. Batasan CLI pada rilis 6.2.0 (catatan historis)
 
 - Dashboard bersifat CLI-only; GUI/web UI tidak termasuk dalam cakupan rilis 6.2.0.
 - Plugin eksternal pihak ketiga belum dapat diinstal/diatur dari dashboard; yang dapat diatur adalah AI tools internal yang terdaftar di tool registry.
@@ -156,14 +156,48 @@ calc-dashboard data restore ./zcalc-data.zcbak.json --confirm --merge
 
 Selalu jalankan `preview` atau `verify` sebelum restore. `restore` tanpa `--confirm` ditolak. Sebelum data diubah, Z-CALC membuat rollback snapshot otomatis. Mode default mengganti database; `--merge` mempertahankan key yang tidak ada pada file backup dan menimpa key yang disertakan file.
 
-## 7.1 Development TUI (unreleased)
+## 7.1 Interactive TUI Z-CALC 7.1 (belum dirilis)
 
-The development branch `v7.1-dev` adds a separate interactive terminal mode. It does not replace the existing Calc Dashboard CLI commands and must be launched from a shell after the operator account is configured:
+Cabang pengembangan Z-CALC 7.1 menyediakan **Interactive TUI Control Center** sebagai mode terminal terpisah. Mode ini melengkapi perintah Calc Dashboard yang sudah ada dan tidak menggantikan CLI. Jalankan dari shell setelah akun operator dikonfigurasi:
 
 ```bash
 node index.js calc-dashboard tui
 ```
 
-The TUI currently exposes Overview, Scientific Engine, Electronics Lab, AI & Language, Database Manager, Module Manager, System Monitoring, Security, and Settings. Navigation is keyboard-first. Module Manager uses the existing dashboard setting service; the remaining settings view is read-only in this foundation. Terminal raw mode, cursor visibility, alternate-screen state, resize, and exit cleanup are managed by the TUI lifecycle controller.
+TUI memerlukan terminal interaktif yang mendukung TTY dan raw mode. Akun dashboard harus sudah disiapkan melalui `setusn` dan `setpw`; proses login tetap dilakukan sebelum layar TUI dibuka. Perintah ini tidak dapat mengambil alih sesi readline yang sedang berjalan.
 
-The TUI and all additional Phase 2–3 work remain local development changes. Package metadata stays at `7.0.0`; this section does not indicate a released 7.1 package.
+### Navigasi dua panel
+
+- **Panel kiri — Navigation:** memilih satu dari sembilan halaman: Overview, Scientific Engine, Electronics Lab, AI & Language, Database Manager, Module Manager, System Monitoring, Security, dan Settings.
+- **Panel kanan — Controls:** menampilkan data atau kontrol yang sesuai dengan halaman yang sudah dikonfirmasi. Perpindahan kursor di panel kiri tidak mengubah konteks panel kanan sampai pengguna menekan `Enter`.
+- Pada terminal dengan lebar di bawah 76 kolom, renderer beralih ke tata letak ringkas vertikal. Pada terminal yang lebih lebar, navigasi dan konten ditampilkan berdampingan.
+
+| Tombol | Fungsi |
+| --- | --- |
+| `↑` / `↓` | Memilih halaman di panel kiri; di panel kanan memilih kontrol yang tersedia atau menggulir informasi. |
+| `Enter` | Mengonfirmasi halaman terpilih, memuat konteksnya ke panel kanan, lalu memindahkan fokus ke kanan. |
+| `←` / `Esc` | Mengembalikan fokus ke panel navigasi tanpa menghapus pilihan halaman. |
+| `→` | Memindahkan fokus ke panel kanan tanpa mengonfirmasi halaman lain. |
+| `Space` | Menjalankan toggle ON/OFF hanya pada baris yang menyediakan kontrol toggle. |
+| `Tab` | Alternatif untuk berpindah fokus antar-panel. |
+| `1`–`9` | Memindahkan sorotan pilihan panel kiri; halaman baru tetap memerlukan konfirmasi `Enter`. |
+| `R` | Memuat ulang halaman yang sedang aktif. |
+| `Q` | Keluar dari TUI dan memulihkan keadaan terminal. |
+
+Posisi halaman yang terakhir disorot tetap dipertahankan saat fokus kembali ke panel kiri. Posisi kontrol juga dipertahankan per halaman selama sesi TUI yang sama; state navigasi ini tidak disimpan sebagai konfigurasi lintas-restart.
+
+### Kontrol yang tersedia
+
+Kontrol interaktif hanya ditampilkan jika sudah memiliki jalur konfigurasi resmi:
+
+- **AI & Language:** toggle AI Brain dan masing-masing AI tool internal yang terdaftar. Perubahan menggunakan `CalcDashboard.setSetting()` dan registry tool.
+- **Module Manager:** toggle status modul. Perubahan menggunakan `CalcDashboard.setSetting()`, menyimpan daftar modul nonaktif, memperbarui registry aktif, dan mencatat security audit. Layanan menolak perubahan yang akan menonaktifkan seluruh modul.
+- **Settings:** toggle Metrics melalui layanan pengaturan yang sama. Status tersimpan pada Storage settings dan diterapkan kembali ketika aplikasi dimulai ulang.
+
+Halaman Overview, Scientific Engine, Electronics Lab, Database Manager, System Monitoring, dan Security menyajikan informasi sesuai data atau kemampuan yang tersedia. Informasi provider/model AI pada halaman konfigurasi tidak berarti tersedia editor teks langsung di TUI; perubahan nilai tersebut tetap dilakukan melalui perintah CLI yang tervalidasi. API key tidak ditampilkan sebagai teks, dan operasi autentikasi maupun pemulihan data tetap menggunakan alur CLI yang dilindungi.
+
+### Lifecycle dan batasan rilis
+
+Controller terminal menangani raw mode, visibilitas kursor, alternate screen, resize, sinyal keluar, dan pemulihan terminal ketika proses berakhir atau terjadi kegagalan render. Data halaman dimuat ulang secara asinkron; tombol keluar tetap diproses ketika pemuatan berlangsung dan hasil pemuatan yang terlambat tidak boleh menulis ke terminal setelah TUI ditutup.
+
+TUI 7.1 masih berada pada jalur pengembangan dan belum dinyatakan sebagai rilis stabil. Metadata paket/CLI pada jalur patch disinkronkan ke `7.0.1`. Identitas branch pengembangan tetap `v7.1-dev`; pembaruan ini tidak menyatakan Z-CALC 7.1 telah dirilis.

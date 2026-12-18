@@ -90,6 +90,8 @@ module.exports = async function dashboardTuiUnitTest() {
   const aiPage = await getPageModel('ai', dashboard, 'operator');
   assert.ok(aiPage.rows.some((item) => /Natural Language Intelligence 2.0/.test(item.text || '')));
   assert.ok(aiPage.rows.some((item) => /projectile motion, kinetic energy, KCL and KVL/i.test(item.text || '')));
+  assert.ok(aiPage.rows.some((item) => item.control && item.control.key === 'ai'));
+  assert.ok(aiPage.rows.some((item) => item.control && item.control.key === 'plugin.calculator.solve'));
   const dbPage = await getPageModel('database', dashboard, 'operator');
   assert.ok(dbPage.rows.some((item) => /History\s+2/.test(item.text || '')));
   const monitoringPage = await getPageModel('monitoring', dashboard, 'operator');
@@ -97,7 +99,8 @@ module.exports = async function dashboardTuiUnitTest() {
   const securityPage = await getPageModel('security', dashboard, 'operator');
   assert.equal(securityPage.title, 'SECURITY');
   const settingsPage = await getPageModel('settings', dashboard, 'operator');
-  assert.ok(settingsPage.rows.some((item) => /read-only/.test(item.text || '')));
+  assert.ok(settingsPage.rows.some((item) => item.control && item.control.key === 'metrics'));
+  assert.ok(!settingsPage.rows.some((item) => /read-only/i.test(item.text || '')));
 
   const hostileScreen = renderDashboardScreen({
     width: 80, height: 24, color: false,
@@ -105,6 +108,15 @@ module.exports = async function dashboardTuiUnitTest() {
   });
   assert.ok(!hostileScreen.includes('\x1b'), 'untrusted content must not inject terminal control sequences');
   assert.match(hostileScreen, /Injected text/);
+  const controlScreen = renderDashboardScreen({
+    width: 100, height: 24, activeId: 'settings', focus: 'content', contentIndex: 1, color: false,
+    model: { title: 'CONTROL TEST', subtitle: 'Toggle controls', rows: [
+      { section: 'CONTROLS' },
+      { text: 'First control', selectable: true, control: { type: 'toggle', key: 'first', enabled: true } },
+      { text: 'Second control', selectable: true, control: { type: 'toggle', key: 'second', enabled: false } },
+    ] },
+  });
+  assert.match(controlScreen, /> Second control/, 'the right pane must visibly select the stored control index');
   const scrollRows = Array.from({ length: 30 }, (_, index) => ({ text: `ROW_${String(index).padStart(2, '0')}` }));
   const scrolledScreen = renderDashboardScreen({
     width: 100, height: 18, activeId: 'security', focus: 'content', contentIndex: 24,
@@ -131,9 +143,11 @@ module.exports = async function dashboardTuiUnitTest() {
   // Full keyboard interaction: open Module Manager, switch focus, toggle and exit.
   const interactiveSettings = new Map([['calcDashboardDisabledModules', []], ['lang', 'id'], ['angka', 'id'], ['angle', 'deg']]);
   const interactiveModule = { name: 'fisika', file: 'fisika.js', description: 'Fisika dasar', formulas: { projectile: 'R = v² sin(2θ)/g' } };
+  const secondInteractiveModule = { name: 'matematika', file: 'matematika.js', description: 'Matematika umum', formulas: { area: 'A = p·l' } };
+  const interactiveModules = [interactiveModule, secondInteractiveModule];
   const interactiveEvents = [];
   const interactiveDashboard = {
-    auth: {}, out() {}, allModules: [interactiveModule], moduleRegistry: [interactiveModule],
+    auth: {}, out() {}, allModules: interactiveModules, moduleRegistry: [...interactiveModules],
     storage: {
       settings: { get: (key, fallback) => interactiveSettings.has(key) ? interactiveSettings.get(key) : fallback },
       db: { file: '/tmp/zcalc-test/database.json', loaded: true, data: {} },
@@ -148,8 +162,10 @@ module.exports = async function dashboardTuiUnitTest() {
       const file = key.slice('module.'.length);
       const disabled = new Set(interactiveSettings.get('calcDashboardDisabledModules') || []);
       if (value === 'off') disabled.add(file); else disabled.delete(file);
+      const nextModules = this.allModules.filter((item) => !disabled.has(item.file));
+      if (!nextModules.length) throw new Error('Minimal satu modul harus tetap aktif.');
       interactiveSettings.set('calcDashboardDisabledModules', [...disabled]);
-      this.moduleRegistry.splice(0, this.moduleRegistry.length, ...this.allModules.filter((item) => !disabled.has(item.file)));
+      this.moduleRegistry.splice(0, this.moduleRegistry.length, ...nextModules);
       interactiveEvents.push({ event: 'setting.module', status: value, reason: file });
     },
     metrics: { enabled: true, snapshot: () => ({ enabled: true, ai: { requests: 0, promptTokens: 0, completionTokens: 0, totalTokens: 0 }, traffic: { requests: 0, failedRequests: 0, averageLatencyMs: 0, totalBytes: 0, requestBytes: 0, responseBytes: 0 } }) },
@@ -173,10 +189,24 @@ module.exports = async function dashboardTuiUnitTest() {
   const running = runDashboardTui({ dashboard: interactiveDashboard, username: 'operator', stdin: input, stdout: output });
   await new Promise((resolve) => setImmediate(resolve));
   input.emit('keypress', '6', { name: '6' });
+  assert.match(writes.at(-1), /SYSTEM OVERVIEW/, 'numeric shortcuts only highlight a menu item before confirmation');
+  assert.match(writes.at(-1), /FOCUS: NAVIGATION/);
+  input.emit('keypress', 'right', { name: 'right' });
+  assert.match(writes.at(-1), /SYSTEM OVERVIEW/, 'Right Arrow changes focus without committing the highlighted page');
+  assert.match(writes.at(-1), /FOCUS: CONTENT/);
+  input.emit('keypress', 'left', { name: 'left' });
+  input.emit('keypress', '\r', { name: 'enter' });
   await new Promise((resolve) => setImmediate(resolve));
-  input.emit('keypress', '\t', { name: 'tab' });
+  assert.match(writes.at(-1), /MODULE MANAGER/, 'Enter confirms the page and synchronizes the right pane');
+  assert.match(writes.at(-1), /FOCUS: CONTENT/, 'focus moves to the right pane after page confirmation');
   input.emit('keypress', ' ', { name: 'space' });
   await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(interactiveSettings.get('calcDashboardDisabledModules'), ['fisika.js']);
+  input.emit('keypress', 'down', { name: 'down' });
+  input.emit('keypress', ' ', { name: 'space' });
+  assert.match(writes.at(-1), /Minimal satu modul harus tetap aktif/);
+  assert.deepEqual(interactiveSettings.get('calcDashboardDisabledModules'), ['fisika.js'], 'rejected last-module toggle must not change persisted configuration');
+  assert.deepEqual(interactiveDashboard.moduleRegistry.map((item) => item.file), ['matematika.js']);
   input.emit('keypress', 'q', { name: 'q' });
   const closed = await running;
   assert.equal(closed.page, 'modules');
@@ -187,6 +217,68 @@ module.exports = async function dashboardTuiUnitTest() {
   assert.ok(writes.some((write) => write.includes('\x1b[?1049h')));
   assert.ok(writes.some((write) => write.includes('\x1b[?25h\x1b[?1049l')));
   assert.deepEqual(['SIGINT', 'SIGTERM', 'exit'].map((event) => process.listenerCount(event)), processListenerCounts, 'terminal lifecycle listeners must be removed');
+
+  // AI, tool, and metrics controls must all delegate to the existing setting service.
+  let aiEnabled = true;
+  let metricsEnabled = true;
+  const enabledTools = new Set(['calculator.solve', 'system.status']);
+  const settingCalls = [];
+  const controlDashboard = makeDashboard();
+  controlDashboard.auth = {};
+  controlDashboard.aiConfig.status = () => ({ enabled: aiEnabled, provider: 'local', model: 'none', apiKeyConfigured: false });
+  controlDashboard.metrics.snapshot = () => ({ enabled: metricsEnabled, ai: { requests: 0, promptTokens: 0, completionTokens: 0, totalTokens: 0 }, traffic: { requests: 0, failedRequests: 0, averageLatencyMs: 0, totalBytes: 0, requestBytes: 0, responseBytes: 0 } });
+  controlDashboard.aiBrain.registry.isEnabled = (name) => enabledTools.has(name);
+  controlDashboard.setSetting = (key, value) => {
+    settingCalls.push({ key, value });
+    if (key === 'ai') aiEnabled = value === 'on';
+    else if (key === 'metrics') metricsEnabled = value === 'on';
+    else if (key.startsWith('plugin.')) {
+      if (value === 'on') enabledTools.add(key.slice('plugin.'.length));
+      else enabledTools.delete(key.slice('plugin.'.length));
+    } else throw new Error(`Unexpected setting ${key}`);
+  };
+  const controlInput = new EventEmitter();
+  controlInput.isTTY = true; controlInput.isRaw = false; controlInput.paused = true;
+  controlInput.setRawMode = (value) => { controlInput.isRaw = value; };
+  controlInput.isPaused = () => controlInput.paused;
+  controlInput.resume = () => { controlInput.paused = false; };
+  controlInput.pause = () => { controlInput.paused = true; };
+  const controlOutput = new EventEmitter();
+  controlOutput.isTTY = true; controlOutput.columns = 100; controlOutput.rows = 30;
+  const controlWrites = [];
+  controlOutput.write = (chunk) => { controlWrites.push(String(chunk)); return true; };
+  const controlRunning = runDashboardTui({ dashboard: controlDashboard, username: 'operator', stdin: controlInput, stdout: controlOutput });
+  await new Promise((resolve) => setImmediate(resolve));
+  controlInput.emit('keypress', '4', { name: '4' });
+  controlInput.emit('keypress', '\r', { name: 'enter' });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.match(controlWrites.at(-1), /AI & LANGUAGE INTELLIGENCE/);
+  controlInput.emit('keypress', ' ', { name: 'space' });
+  await new Promise((resolve) => setImmediate(resolve));
+  controlInput.emit('keypress', 'down', { name: 'down' });
+  controlInput.emit('keypress', ' ', { name: 'space' });
+  await new Promise((resolve) => setImmediate(resolve));
+  controlInput.emit('keypress', 'left', { name: 'left' });
+  controlInput.emit('keypress', '9', { name: '9' });
+  controlInput.emit('keypress', '\r', { name: 'enter' });
+  await new Promise((resolve) => setImmediate(resolve));
+  controlInput.emit('keypress', ' ', { name: 'space' });
+  await new Promise((resolve) => setImmediate(resolve));
+  controlInput.emit('keypress', 'left', { name: 'left' });
+  controlInput.emit('keypress', '4', { name: '4' });
+  controlInput.emit('keypress', '\r', { name: 'enter' });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.match(controlWrites.at(-1), /> calculator\.solve/, 'control selection is restored when returning to its page');
+  controlInput.emit('keypress', 'q', { name: 'q' });
+  await controlRunning;
+  assert.deepEqual(settingCalls, [
+    { key: 'ai', value: 'off' },
+    { key: 'plugin.calculator.solve', value: 'off' },
+    { key: 'metrics', value: 'off' },
+  ]);
+  assert.equal(aiEnabled, false);
+  assert.equal(metricsEnabled, false);
+  assert.equal(enabledTools.has('calculator.solve'), false);
 
   // A failed initial screen write must still restore raw mode and the alternate screen.
   const brokenInput = new EventEmitter();

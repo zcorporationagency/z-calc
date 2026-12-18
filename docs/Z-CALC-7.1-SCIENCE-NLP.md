@@ -83,4 +83,4 @@ Supported inputs may use explicit labels or selected narrative patterns. A launc
 
 ## Development and release status
 
-These additions are present only in the local `v7.1-dev` worktree described by the implementation status document. Package metadata remains `7.0.0`; no 7.1 release, commit, or GitHub push is implied.
+These additions are present only in the local `v7.1-dev` worktree described by the implementation status document. The package patch metadata target is `7.0.1`; this does not imply a 7.1 release, Git commit, NPM publication, or GitHub push.

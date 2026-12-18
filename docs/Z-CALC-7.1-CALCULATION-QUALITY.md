@@ -2,7 +2,7 @@
 
 **Status:** development-only; not a stable release.
 **Branch:** `v7.1-dev`
-**Stable package metadata:** `7.0.0`
+**Stable package metadata:** `7.0.1` (patch line; Z-CALC 7.1 remains development-only)
 
 ## Calculation Experience 2.0
 
@@ -67,7 +67,7 @@ The command executes, in order:
 - a non-gating runtime latency/memory observation across arithmetic, physics/NLP, electronics, and matrix scenarios;
 - the existing stable-package/release safety gate.
 
-The `perf:audit` output is observational (p50/p95, max latency, and process memory deltas), not a performance pass/fail threshold. Hardware and Node.js differences make fixed latency thresholds unsuitable. The existing `release:check` is intentionally still validating stable package metadata `7.0.0`. Passing it does not declare Z-CALC 7.1 released. The `dev:check` script never creates commits, tags, or pushes.
+The `perf:audit` output is observational (p50/p95, max latency, and process memory deltas), not a performance pass/fail threshold. Hardware and Node.js differences make fixed latency thresholds unsuitable. The existing `release:check` validates package metadata `7.0.1` and package contents. Passing it does not declare Z-CALC 7.1 released. The `dev:check` script never creates commits, tags, or pushes.
 
 ## Known boundaries
 
@@ -75,4 +75,4 @@ The `perf:audit` output is observational (p50/p95, max latency, and process memo
 - Unit detail is only as complete as the information exposed by the source module; the experience renderer explicitly reports that limitation.
 - KCL/KVL remain aggregate consistency checks for supplied totals, not arbitrary network solvers.
 - The projectile model remains ideal (no air resistance and equal launch/landing elevation unless the user works within the stated model assumptions).
-- No package version bump, stable changelog section, Git commit, tag addition, or GitHub push is part of these development stages.
+- The package patch metadata target is `7.0.1`; this remains separate from the `v7.1-dev` source track. No Git commit, release tag, NPM publication, or GitHub push is performed by the development quality gate.
