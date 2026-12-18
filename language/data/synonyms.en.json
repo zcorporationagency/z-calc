@@ -1,0 +1,33 @@
+{
+  "version": "1.1.0",
+  "language": "en",
+  "groups": {
+    "projectileMotion": [
+      "projectile trajectory",
+      "projectile range",
+      "range of a projectile",
+      "motion of a projectile",
+      "trajectory of a launched object",
+      "motion of a thrown object",
+      "ballistic trajectory"
+    ],
+    "kineticEnergy": [
+      "energy of motion",
+      "motion energy",
+      "energy an object has while moving",
+      "moving object's energy"
+    ],
+    "kcl": [
+      "kirchhoff current rule",
+      "current law at a node",
+      "current balance at a junction",
+      "sum of currents at a node"
+    ],
+    "kvl": [
+      "kirchhoff loop law",
+      "voltage law around a loop",
+      "voltage balance in a loop",
+      "sum of voltages around a loop"
+    ]
+  }
+}

@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const { ZError, closest } = require('../utils/guard');
+const quantities = require('../modules/lib/quantities');
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -27,14 +28,65 @@ function loadModules(dir = path.join(__dirname, '..', 'modules')) {
   return mods;
 }
 
-/** Skor modul untuk sebuah teks: keyword (makin panjang makin spesifik) + pola regex berbobot. */
-function score(m, text) {
+const GENERIC_ROUTING_TERMS = new Set([
+  'bola', 'jangkauan', 'range', 'kecepatan', 'speed', 'jarak', 'distance',
+  'sudut', 'angle', 'tinggi', 'height', 'volume', 'luas', 'area',
+]);
+const MIN_ROUTE_SCORE = 5;
+const MIN_ROUTE_MARGIN = 1.5;
+
+/** Skor modul menyertakan bukti berbeda dari keyword, pola, dan kuantitas. */
+function score(m, text, scanned = null) {
   const low = text.toLowerCase();
   let s = 0;
   const hits = [];
-  for (const { k, re } of m._kw) if (re.test(low)) { s += 2 + k.length / 4; hits.push(k); }
-  for (const p of m.patterns || []) if (p.re.test(text)) { s += p.w || 3; hits.push(String(p.re).slice(0, 18)); }
-  return { s, hits };
+  const keywordHits = [];
+  for (const { k, re } of m._kw || []) {
+    re.lastIndex = 0;
+    if (re.test(low)) { s += 2 + k.length / 4; hits.push(k); keywordHits.push(k); }
+  }
+  const patternHits = [];
+  for (const p of m.patterns || []) {
+    if (!p || !p.re) continue;
+    p.re.lastIndex = 0;
+    if (p.re.test(text)) {
+      const weight = Number.isFinite(p.w) ? p.w : 3;
+      s += weight;
+      hits.push(String(p.re).slice(0, 18));
+      patternHits.push({ pattern: String(p.re), weight });
+    }
+  }
+  const foundQuantities = scanned || quantities.scan(text);
+  const unitDimensions = [...new Set(foundQuantities.map((item) => item.dimension))];
+  const genericKeywords = keywordHits.filter((keyword) => GENERIC_ROUTING_TERMS.has(keyword.toLowerCase()));
+  const specificKeywords = keywordHits.filter((keyword) => !GENERIC_ROUTING_TERMS.has(keyword.toLowerCase()));
+  const numericMatches = [...String(text).matchAll(/(?<![\p{L}\p{N}_])[+-]?\d+(?:[.,]\d+)?(?![\p{L}\p{N}_])/gu)];
+  const bareNumbers = numericMatches.filter((match) => !foundQuantities.some((item) => match.index >= item.start && match.index < item.end));
+  const explicitDataCue = /\b(?:data|dataset|deret|angka)\b/i.test(low);
+  const numericList = bareNumbers.length >= 2 && (explicitDataCue || specificKeywords.length > 0);
+  const strongPatterns = patternHits.filter((item) => item.weight >= 20);
+  const evidenceTypes = [];
+  if (specificKeywords.length) evidenceTypes.push('specific-keyword');
+  if (genericKeywords.length) evidenceTypes.push('generic-keyword');
+  if (unitDimensions.length) evidenceTypes.push('unit-dimension');
+  if (numericList) evidenceTypes.push('numeric-list');
+  if (strongPatterns.length) evidenceTypes.push('strong-pattern');
+  // Count independent clues, not merely categories: two distinct terms such as
+  // "volume" + "bola" are stronger than either term alone.
+  const independentSignals = new Set([
+    ...specificKeywords.map((item) => `specific:${item.toLowerCase()}`),
+    ...genericKeywords.map((item) => `generic:${item.toLowerCase()}`),
+    ...unitDimensions.map((item) => `unit:${item}`),
+    ...(numericList ? ['numeric-list'] : []),
+    ...(strongPatterns.length ? ['strong-pattern'] : []),
+  ]).size;
+  const evidence = {
+    keywordHits, genericKeywords, specificKeywords,
+    patternHits, strongPatterns: strongPatterns.length,
+    unitDimensions, numericList, independentSignals,
+    evidenceTypes,
+  };
+  return { s, hits, evidence };
 }
 
 /** Pecah input bertingkat: "volume bola r=7 lalu dibagi 2" → 2 segmen. */
@@ -62,10 +114,15 @@ function relative(part, idx) {
   return part;
 }
 
-/** Pilih modul terbaik. Melempar ZError ramah (+ saran) bila tak ada yang cocok. */
+/**
+ * Pilih modul terbaik. Bukti dan margin selalu dikembalikan untuk observability.
+ * Pengaman ambang hanya diterapkan pada istilah generik yang dikenal ambigu;
+ * parser ekspresi dan intent spesifik yang telah mapan tetap memakai kontrak lama.
+ */
 function route(text, registry) {
+  const scanned = quantities.scan(text);
   const ranked = registry
-    .map((m) => ({ m, ...score(m, text) }))
+    .map((m) => ({ m, ...score(m, text, scanned) }))
     .filter((x) => x.s > 0)
     .sort((a, b) => b.s - a.s || (b.m.priority || 0) - (a.m.priority || 0));
   if (!ranked.length) {
@@ -75,7 +132,48 @@ function route(text, registry) {
     for (const w of words) { sug = closest(w, all, 2); if (sug) break; }
     throw new ZError('Saya belum paham input ini', sug ? `Maksud kamu "${sug}"? Ketik "help" untuk contoh` : 'Ketik "help" untuk melihat contoh sintaks');
   }
-  return { module: ranked[0].m, input: text, ranking: ranked.slice(0, 3).map((x) => ({ file: x.m.file, score: +x.s.toFixed(2) })) };
+  const first = ranked[0], second = ranked[1] || null;
+  const margin = second ? +(first.s - second.s).toFixed(2) : null;
+  const hasStrongPattern = first.evidence.strongPatterns > 0;
+  const hasSpecificIntent = first.evidence.specificKeywords.length > 0;
+  const normalized = String(text).toLowerCase();
+  const ambiguousTokens = [...GENERIC_ROUTING_TERMS].filter((term) =>
+    new RegExp(`(^|[^\\p{L}\\d_])${esc(term)}(?=$|[^\\p{L}\\d_])`, 'iu').test(normalized),
+  );
+  const hasExplicitContext =
+    hasSpecificIntent || first.evidence.unitDimensions.length > 0 || first.evidence.numericList || hasStrongPattern ||
+    /\b(?:data|dataset|deret|angka|jari[ -]?jari|radius|diameter|sisi|panjang|lebar|balok|kubus|tabung|kerucut|persegi|segitiga|proyektil|projectile|parabola|gerak|kinematika|peluncuran|diluncurkan|ditendang|dilempar|dilontarkan|ditembakkan)\b/i.test(normalized) ||
+    /\br\s*=|\b(?:v|s|t|a|h)\s*=/i.test(normalized);
+  const isAmbiguousNaturalLanguage = ambiguousTokens.length > 0 && !hasExplicitContext;
+
+  // A bare generic word (or only generic word plus unlabelled numbers) is not
+  // sufficient evidence for choosing a domain. Avoid applying this to ordinary
+  // algebraic expressions and established, specific module intents.
+  if (isAmbiguousNaturalLanguage && (first.s < MIN_ROUTE_SCORE || first.evidence.independentSignals < 2)) {
+    throw new ZError(
+      'Bukti intent belum cukup untuk memilih modul kalkulasi dengan aman',
+      'Istilah ini bisa memiliki beberapa makna. Tambahkan konteks, jenis besaran, data, atau satuan agar saya tidak menebak modul.',
+    );
+  }
+  if (isAmbiguousNaturalLanguage && second && margin < MIN_ROUTE_MARGIN) {
+    const alternatives = ranked.slice(0, 2).map((item) => item.m.name || item.m.file || 'modul').join(' atau ');
+    throw new ZError(
+      `Input masih ambigu antara modul ${alternatives}`,
+      'Tambahkan konteks, label parameter, atau satuan yang membedakan maksud soal.',
+    );
+  }
+  return {
+    module: first.m,
+    input: text,
+    margin,
+    evidence: first.evidence,
+    ambiguousTokens,
+    ranking: ranked.slice(0, 3).map((x) => ({
+      file: x.m.file,
+      score: +x.s.toFixed(2),
+      evidence: x.evidence,
+    })),
+  };
 }
 
-module.exports = { loadModules, score, route, splitSegments, relative };
+module.exports = { loadModules, score, route, splitSegments, relative, MIN_ROUTE_SCORE, MIN_ROUTE_MARGIN, GENERIC_ROUTING_TERMS };

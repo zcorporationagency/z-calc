@@ -82,6 +82,14 @@ function build(run) {
   }
 
   const verification = final.verification && typeof final.verification === 'object' ? final.verification : null;
+  const suppliedInterpretation = source.interpretation && typeof source.interpretation === 'object'
+    ? source.interpretation : null;
+  const interpretation = {
+    status: String(suppliedInterpretation && suppliedInterpretation.status || 'UNCHECKED').toUpperCase(),
+    reason: suppliedInterpretation && suppliedInterpretation.reason
+      ? String(suppliedInterpretation.reason)
+      : 'Kecocokan makna input belum diperiksa secara independen.',
+  };
   const verificationItems = verification
     ? [`Status: ${verification.status}`, `Method: ${verification.method || 'not specified'}`, `Reason: ${verification.reason || 'No reason supplied.'}`]
     : ['The calculation did not expose a verification record; no verification pass is claimed.'];
@@ -124,6 +132,7 @@ function build(run) {
   return {
     version: 1,
     status: verification ? verification.status : 'UNVERIFIED',
+    interpretation,
     domain,
     topic,
     sections,
@@ -132,10 +141,15 @@ function build(run) {
 
 function renderLines(experience) {
   if (!experience || !Array.isArray(experience.sections)) return [];
-  return experience.sections.flatMap((section, index) => [
+  const interpretation = experience.interpretation || { status: 'UNCHECKED', reason: 'Kecocokan makna input belum diperiksa secara independen.' };
+  return [
+    `Interpretation Match [${String(interpretation.status || 'UNCHECKED').toUpperCase()}]`,
+    `   ${interpretation.reason || 'Kecocokan makna input belum diperiksa secara independen.'}`,
+    ...experience.sections.flatMap((section, index) => [
     `${String(index + 1).padStart(2, '0')}. ${section.title} [${String(section.status).toUpperCase()}]`,
-    ...section.items.map((item) => `   ${item}`),
-  ]);
+      ...section.items.map((item) => `   ${item}`),
+    ]),
+  ];
 }
 function render(experience) {
   return ['Z-CALC // CALCULATION EXPERIENCE 2.0', ...renderLines(experience)].join('\n');

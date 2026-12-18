@@ -8,6 +8,7 @@ const { ZError } = require('../utils/guard');
 const fmt = require('../utils/format');
 const { Fraction } = require('../core/engines/fraction');
 const numeric = require('../core/engines/numeric');
+const quantities = require('./lib/quantities');
 
 const NUM = '(-?(?:\\d{1,3}(?:\\.\\d{3})+|\\d+)(?:[.,]\\d+)?)';
 /** "34.000" → 34000 (titik ribuan), "3,5" → 3.5, "3.5" → 3.5 */
@@ -17,7 +18,7 @@ const PER = '(?:per|tiap|setiap|masing-masing|satuan)';
 const show = (v) => fmt.num(v, { digits: 12, thousands: true });
 const rp = (v) => `Rp ${show(v)}`;
 
-function out({ formula, subst, steps, result, label, unit, resultLines, notes, verification }) {
+function out({ formula, subst, steps, result, label, unit, resultLines, notes, verification, interpretationFit }) {
   if (typeof result === 'number' && !Number.isFinite(result)) throw new ZError('Hasil soal cerita berada di luar rentang numerik yang didukung');
   const verificationSpec = typeof verification === 'string'
     ? { kind: 'numeric', input: verification }
@@ -26,6 +27,7 @@ function out({ formula, subst, steps, result, label, unit, resultLines, notes, v
     formula: [].concat(formula || []), subst, steps: steps || [], result,
     label, unit, resultLines, notes,
     ...(verificationSpec ? { verificationSpec } : {}),
+    ...(interpretationFit ? { interpretationFit } : {}),
   };
 }
 function fractionInteger(text, label) {
@@ -607,6 +609,69 @@ FAMILIES.push({ // "harga 3 baju 150000, berapa harga 7 baju"
   id: 'harga-proporsional', re: new RegExp(`\\bharga\\s+${NUM}\\s+([a-z]+)\\s+(?:adalah\\s+|yaitu\\s+)?${NUM}${MONEY}[\\s,.]+(?:maka\\s+)?(?:berapa(?:kah)?\\s+)?harga\\s+${NUM}\\s+\\2\\b`, 'i'),
   run(m) { const q = n(m[1]), total = n(m[3]), q2 = n(m[4]); if (!q) throw new ZError('Jumlah tidak boleh 0'); return simple('harga satuan × jumlah baru', `${show(total)} / ${show(q)} × ${show(q2)}`, total / q * q2, { unit: 'rupiah' }); },
 });
+
+// Quantity-first slot filling for straight-line travel. Units determine the
+// roles of the numbers; sentence word order and the vehicle noun are irrelevant.
+const SPEED_TO_MPS = Object.freeze({
+  'm/s': 1, 'km/h': 1 / 3.6, 'km/jam': 1 / 3.6,
+  'cm/s': 0.01, 'mm/s': 0.001, mph: 0.44704, 'mi/h': 0.44704, 'ft/s': 0.3048,
+});
+const TIME_TO_SECONDS = Object.freeze({
+  s: 1, sec: 1, detik: 1, sekon: 1, ms: 1e-3, us: 1e-6, 'µs': 1e-6,
+  ns: 1e-9, min: 60, menit: 60, minute: 60, second: 1, seconds: 1,
+  jam: 3600, h: 3600, hour: 3600, hours: 3600,
+});
+function linearMotionSlots(text) {
+  if (!/\b(?:jaraknya|berapa(?:kah)?\s+(?:(?:km|kilometer|meter)\s+)?jarak|berapa(?:kah)?\s+(?:km|kilometer|meter)|berapa\s+jauh|seberapa\s+jauh)\b/i.test(text)) return null;
+  const found = quantities.scan(text);
+  const speeds = found.filter((item) => item.dimension === 'speed');
+  const times = found.filter((item) => item.dimension === 'time');
+  if (!speeds.length || !times.length) return null;
+  return { speeds, times };
+}
+const LINEAR_MOTION_SLOTS = {
+  id: 'gerak-lurus-quantity-slots',
+  re: { exec(text) { return linearMotionSlots(text) ? [text] : null; } },
+  run(_match, text) {
+    const slots = linearMotionSlots(text);
+    if (!slots || slots.speeds.length !== 1 || slots.times.length !== 1) {
+      throw new ZError(
+        'Soal jarak memiliki lebih dari satu kandidat kecepatan atau waktu',
+        'Tegaskan satu nilai kecepatan dan satu nilai durasi yang harus dipakai.',
+      );
+    }
+    const speed = slots.speeds[0], time = slots.times[0];
+    const speedFactor = SPEED_TO_MPS[speed.unit];
+    const timeFactor = TIME_TO_SECONDS[time.unit];
+    if (!speedFactor || !timeFactor) {
+      throw new ZError(
+        `Kombinasi satuan ${speed.unit} dan ${time.unit} belum didukung untuk soal jarak`,
+        'Gunakan satuan kecepatan dan waktu yang dikenal, misalnya 60 km/jam selama 2,5 jam.',
+      );
+    }
+    const distanceMeters = speed.value * speedFactor * time.value * timeFactor;
+    const useKilometers = ['km/h', 'km/jam'].includes(speed.unit) && ['jam', 'h', 'hour', 'hours'].includes(time.unit);
+    const result = useKilometers ? distanceMeters / 1000 : distanceMeters;
+    const unit = useKilometers ? 'km' : 'm';
+    const expected = Number(result.toPrecision(12));
+    return out({
+      formula: ['s = v × t'],
+      subst: `${show(speed.value)} ${speed.unit} × ${show(time.value)} ${time.unit}`,
+      steps: [
+        `Kecepatan yang dikenali: ${show(speed.value)} ${speed.unit}`,
+        `Waktu yang dikenali: ${show(time.value)} ${time.unit}`,
+        `Jarak = kecepatan × waktu = ${show(expected)} ${unit}`,
+      ],
+      result: expected, unit,
+      verification: { kind: 'numeric-substitution', input: `${speed.value}*${speedFactor}*${time.value}*${timeFactor}${useKilometers ? '/1000' : ''}` },
+      interpretationFit: {
+        status: 'CONFIRMED',
+        reason: 'Intent jarak gerak lurus cocok; satu slot kecepatan dan satu slot waktu diisi dari satuan eksplisit.',
+      },
+    });
+  },
+};
+FAMILIES.unshift(LINEAR_MOTION_SLOTS);
 
 // keluarga kalimat bebas hanya menjawab bila SEMUA angka di soal terpakai; angka tambahan = jangan menebak
 const STRICT = { 'persen-untung-bebas': 2, 'waktu-jarak': 2, 'kecepatan-tempuh': 2, 'bagi-rata-bebas': 2, 'persen-dari-jumlah': 2, 'kali-kemasan': 2, kembalian: 3, 'sisa-uang-satuan': 3, 'harga-proporsional': 3, 'pythagoras-bebas': 2 };

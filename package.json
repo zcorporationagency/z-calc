@@ -1,7 +1,7 @@
 {
   "name": "z-calc",
-  "version": "7.0.0",
-  "description": "Z-CALC 7.0 Bug Slasher Update — Math/Science/Electronics Solver Module; bilingual local-first terminal engine (Node.js >= 22, no runtime dependencies)",
+  "version": "7.1.0",
+  "description": "Z-CALC 7.1.0 — Math/Science/Electronics Solver Module; bilingual local-first terminal engine (Node.js >= 22, no runtime dependencies)",
   "main": "index.js",
   "files": [
     "index.js",
@@ -50,8 +50,8 @@
     "audit": "node tools/audit.js",
     "check:syntax": "node tools/check-syntax.js",
     "release:check": "node tools/release-check.js",
-    "dev:check": "node tools/development-check.js",
-    "perf:audit": "node tools/performance-audit.js"
+    "perf:audit": "node tools/performance-audit.js",
+    "quality:check": "node tools/quality-check.js"
   },
   "engines": {
     "node": ">=22"

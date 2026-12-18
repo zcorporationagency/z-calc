@@ -9,6 +9,31 @@ const locale = require('../../utils/locale');
 module.exports = () => {
   const pipeline = createPipeline({});
 
+  assert.equal(intent.detect('Gerak parabola').topic, 'projectileMotion');
+  assert.equal(intent.detect('Energi kinetiknya').topic, 'kineticEnergy');
+  assert.equal(intent.detect('Hukum Kirchhoff tentang arus').topic, 'kcl');
+  assert.equal(intent.detect('Hukum Kirchhoff tentang tegangan').topic, 'kvl');
+  assert.equal(intent.matchTopic('Proyektil', 'projectileMotion'), 'Proyektil');
+
+  const competingIntents = 'gerak proyektil dan energi kinetik';
+  assert.equal(intent.matchTopics(competingIntents).length, 2);
+  assert.equal(intent.detect(competingIntents).intent, 'ambiguous');
+  assert.throws(() => pipeline.execute(competingIntents), /lebih dari satu maksud/i);
+
+  const projectileSynonym = pipeline.execute('Gerak parabola kecepatan awal 20 m/s sudut 30 derajat');
+  near(projectileSynonym.final.result, 35.3240058036, 1e-9);
+  assert.equal(projectileSynonym.nlp.topic, 'projectileMotion');
+
+  const projectileConversationalId = pipeline.execute('Bola meluncur 20 m/s membentuk sudut 30 derajat.');
+  near(projectileConversationalId.final.result, 35.3240058036, 1e-9);
+  assert.equal(projectileConversationalId.nlp.topic, 'projectileMotion');
+  const projectileAliasEn = pipeline.execute('A ball is tossed at 20 m/s at an angle of 30 degrees. Calculate projectile range.');
+  near(projectileAliasEn.final.result, 35.3240058036, 1e-9);
+  assert.equal(projectileAliasEn.nlp.topic, 'projectileMotion');
+  const projectileEnglishTypos = pipeline.execute('Plz calcluate projectile range: initial speed 20 m/s, angle 30 degrees.');
+  near(projectileEnglishTypos.final.result, 35.3240058036, 1e-9);
+  assert.equal(projectileEnglishTypos.nlp.topic, 'projectileMotion');
+
   const projectileId = pipeline.execute('Sebuah benda diluncurkan dengan kecepatan 20 m/s pada sudut 30 derajat. Hitung gerak proyektil.');
   near(projectileId.final.result, 35.3240058036, 1e-9);
   assert.equal(projectileId.nlp.domain, 'physics');
@@ -19,13 +44,33 @@ module.exports = () => {
   assert.match(projectileId.final.formulaReason, /topik gerak proyektil/i);
   assert.ok(projectileId.reasoning.steps.some((item) => item.kind === 'variable-detection'));
 
+  const projectileKicked = pipeline.execute('bola ditendang 20 m/s sudut 30 derajat berapa jangkauannya');
+  near(projectileKicked.final.result, 35.3240058036, 1e-9);
+  assert.equal(projectileKicked.nlp.topic, 'projectileMotion');
+  assert.equal(projectileKicked.nlp.variables.initialSpeed, '20 m/s');
+  assert.equal(projectileKicked.nlp.variables.angle, '30 deg');
+
+  const projectileKeyword = pipeline.execute('kecepatan 20 m/s sudut 30 derajat proyektil jangkauan');
+  near(projectileKeyword.final.result, 35.3240058036, 1e-9);
+  assert.equal(projectileKeyword.nlp.topic, 'projectileMotion');
+
   const projectileEn = pipeline.execute('A ball is projected at 20 m/s at an angle of 30 degrees. Calculate projectile motion.');
   near(projectileEn.final.result, projectileId.final.result, 1e-10);
   assert.equal(projectileEn.nlp.topic, 'projectileMotion');
 
+  const kineticTypingVariant = pipeline.execute('Sebuah benda bermassa 2 kg bergerak dengan kecepatan 3 m/s, brp energi kinetiknya?');
+  assert.equal(kineticTypingVariant.final.result, 9);
+  assert.equal(kineticTypingVariant.nlp.topic, 'kineticEnergy');
+
   const kineticId = pipeline.execute('Sebuah benda memiliki massa 5 kg dan bergerak dengan kecepatan 20 m/s. Berapa energi kinetiknya?');
   assert.equal(kineticId.final.result, 1000);
   assert.equal(kineticId.nlp.topic, 'kineticEnergy');
+  const kineticConversationalId = pipeline.execute('Benda bermassa 5 kg melaju dengan kecepatan 20 m/s, hitung energi gerak.');
+  assert.equal(kineticConversationalId.final.result, 1000);
+  assert.equal(kineticConversationalId.nlp.topic, 'kineticEnergy');
+  const kineticAliasEn = pipeline.execute('An object has a mass of 5 kg and is moving at 20 m/s. Calculate energy of motion.');
+  assert.equal(kineticAliasEn.final.result, 1000);
+  assert.equal(kineticAliasEn.nlp.topic, 'kineticEnergy');
   assert.equal(kineticId.suggestedFormula.id, 'kineticEnergy');
   const kineticEn = pipeline.execute('An object has a mass of 5 kg and moves at 20 m/s. Calculate kinetic energy.');
   assert.equal(kineticEn.final.result, 1000);
@@ -89,9 +134,13 @@ module.exports = () => {
   assert.equal(kvlId.nlp.topic, 'kvl');
 
   assert.throws(() => pipeline.execute('Gerak proyektil dengan kecepatan awal 20 m/s.'), /Informasi yang belum diberikan: angle/i);
+  assert.throws(() => pipeline.execute('Gerak proyektil dengan kecepatan awal 20 m/s.'), /Berapa sudut peluncurannya/i);
   assert.throws(() => pipeline.execute('Projectile motion initial speed=20 m/s speed=30 m/s angle=30 degrees'), /beberapa nilai yang berbeda/i);
   assert.throws(() => pipeline.execute('KCL arus masuk=2 A'), /Informasi yang belum diberikan: outgoingCurrent/i);
   assert.throws(() => pipeline.execute('Projectile motion launched at 20 parsecs at an angle of 30 degrees'), /Satuan "parsecs" tidak dikenali/i);
+  assert.throws(() => pipeline.execute('Energi kinetik massa=5 m kecepatan=20 m/s'), /dimensi length.*membutuhkan mass/i);
+  assert.throws(() => pipeline.execute('Energi kinetik massa=5 kg kecepatan=20 derajat'), /dimensi angle.*membutuhkan speed/i);
+  assert.throws(() => pipeline.execute('Gerak proyektil kecepatan awal=20 kg sudut=30 derajat'), /dimensi mass.*membutuhkan speed/i);
 
   const detected = intent.detect('elektronika KCL arus masuk=2 A arus keluar=2 A');
   assert.equal(detected.domain, 'electronics');

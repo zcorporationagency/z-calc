@@ -1,0 +1,73 @@
+{
+  "version": "1.1.0",
+  "domains": {
+    "physics": {
+      "projectileMotion": {
+        "requiredSlots": [
+          "initialSpeed",
+          "angle"
+        ],
+        "optionalSlots": [
+          "gravity"
+        ],
+        "slotDimensions": {
+          "initialSpeed": "speed",
+          "angle": "angle",
+          "gravity": "acceleration"
+        },
+        "clarifications": {
+          "initialSpeed": "Berapa kecepatan awalnya beserta satuannya?",
+          "angle": "Berapa sudut peluncurannya?",
+          "gravity": "Gravitasi tidak wajib; bila tidak diberikan, solver memakai asumsi default yang didokumentasikan."
+        }
+      },
+      "kineticEnergy": {
+        "requiredSlots": [
+          "mass",
+          "speed"
+        ],
+        "optionalSlots": [],
+        "slotDimensions": {
+          "mass": "mass",
+          "speed": "speed"
+        },
+        "clarifications": {
+          "mass": "Berapa massa benda beserta satuannya?",
+          "speed": "Berapa kecepatan benda beserta satuannya?"
+        }
+      }
+    },
+    "electronics": {
+      "kcl": {
+        "requiredSlots": [
+          "incomingCurrent",
+          "outgoingCurrent"
+        ],
+        "optionalSlots": [],
+        "slotDimensions": {
+          "incomingCurrent": "current",
+          "outgoingCurrent": "current"
+        },
+        "clarifications": {
+          "incomingCurrent": "Berapa total arus yang masuk?",
+          "outgoingCurrent": "Berapa total arus yang keluar?"
+        }
+      },
+      "kvl": {
+        "requiredSlots": [
+          "sourceVoltage",
+          "voltageDrops"
+        ],
+        "optionalSlots": [],
+        "slotDimensions": {
+          "sourceVoltage": "voltage",
+          "voltageDrops": "voltage"
+        },
+        "clarifications": {
+          "sourceVoltage": "Berapa tegangan sumbernya?",
+          "voltageDrops": "Berapa total penurunan tegangannya?"
+        }
+      }
+    }
+  }
+}

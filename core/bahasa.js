@@ -1,4 +1,5 @@
 'use strict';
+const nlpData = require('../language/data');
 /**
  * Pemahaman bahasa Indonesia sehari-hari (berbasis aturan, offline).
  *
@@ -62,22 +63,13 @@ function numberWords(s) {
 
 /* ------------------------------------------------------------------ ejaan & basa-basi */
 function spelling(s) {
-  return s
-    .replace(/\b(?:brp|brapa|brpa|berap)(kah)?\b/gi, 'berapa$1')
-    .replace(/\b(?:kalo|klo|kalu)\b/gi, 'kalau')
-    .replace(/\b(?:dgn|dg|dngn)\b/gi, 'dengan')
-    .replace(/\b(?:yg)\b/gi, 'yang')
-    .replace(/\btrus\b/gi, 'terus')
-    .replace(/\b(?:dri|dr)\b/gi, 'dari')
+  return nlpData.normalizeTypingVariants(s, 'id')
+    // Multi-token and context-sensitive transformations remain in JavaScript.
     .replace(/\brata(?:2|-2)(?![\d.,])|\brata\s?rata\b/gi, 'rata-rata')
-    .replace(/\bcelcius\b/gi, 'celsius')
     .replace(/\bdi[\s-]+(kali|kalikan|bagi|tambah|tambahkan|kurang|kurangi|pangkatkan|akar|akarkan|kuadratkan|jumlahkan)\b/gi, 'di$1')
     .replace(/\bd(kali|bagi|tambah|kurang)\b/gi, 'di$1')
     .replace(/\bdikurang\b/gi, 'dikurangi')
     .replace(/\bdipangkatkan\b|\bdipangkat\b/gi, 'pangkat')
-    .replace(/\b(?:tambh|tmbh|tamba)\b/gi, 'tambah')
-    .replace(/\b(?:kurng|krg)\b/gi, 'kurang')
-    .replace(/\bkli\b/gi, 'kali')
     .replace(/\bbg\b(?=\s+\d)/gi, 'bagi');
 }
 

@@ -91,6 +91,9 @@ class Animator {
     const { ui } = this, segs = run.segments;
     if (debug) await this.line(`${ui.paint('secondary', ui.g.icons.module)} ${ui.paint('text', this.text('Modul terpilih:'))} ${ui.paint('primary', run.chain.join(` ${ui.g.arrow} `))}`);
     if (run.experience && segs.length <= 1) {
+      const interpretation = run.experience.interpretation || { status: 'UNCHECKED', reason: 'Kecocokan makna input belum diperiksa secara independen.' };
+      await this.line(ui.paint('secondary', `Interpretation Match [${String(interpretation.status || 'UNCHECKED').toUpperCase()}]`));
+      await this.emit('info', 'Interpretation', 'purple', [interpretation.reason]);
       for (const [index, section] of run.experience.sections.entries()) {
         await this.line(ui.paint('secondary', `${String(index + 1).padStart(2, '0')}. ${this.text(section.title)} [${String(section.status).toUpperCase()}]`));
         if (section.id === 'formula-selection') {

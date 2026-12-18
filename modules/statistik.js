@@ -3,6 +3,7 @@
 const { ZError } = require('../utils/guard');
 const fmt = require('../utils/format');
 const StatisticsEngine = require('../core/engines/statistics');
+const quantities = require('./lib/quantities');
 
 const STATS = {
   mean: { kw: /\b(mean|rata-?\s?rata|rerata|average|avg)\b/, label: 'Rata-rata' },
@@ -86,12 +87,29 @@ function compute(key, d, sample) {
 module.exports = {
   name: 'statistik',
   description: 'mean, median, modus, simpangan baku, varians, jumlah, min, max, jangkauan',
-  keywords: ['mean', 'median', 'modus', 'mode', 'rata-rata', 'rata rata', 'rerata', 'stdev', 'simpangan baku', 'standar deviasi', 'varians', 'statistik', 'jangkauan', 'rentang', 'minimum', 'maximum', 'terkecil', 'terbesar', 'min', 'max', 'sum', 'jumlah', 'total', 'kovarians', 'covariance', 'korelasi', 'correlation', 'regresi', 'regression', 'uji t', 'uji z'],
+  keywords: ['mean', 'median', 'modus', 'mode', 'rata-rata', 'rata rata', 'rerata', 'stdev', 'simpangan baku', 'standar deviasi', 'varians', 'statistik', 'jangkauan', 'range', 'rentang', 'minimum', 'maximum', 'terkecil', 'terbesar', 'min', 'max', 'sum', 'jumlah', 'total', 'kovarians', 'covariance', 'korelasi', 'correlation', 'regresi', 'regression', 'uji t', 'uji z'],
   patterns: [{ re: /\b(?:mean|median|modus|stdev|varians|rata-?\s?rata|statistik|korelasi|kovarians|regresi|uji\s+[tz]|minimum|maximum|terkecil|terbesar|\bmin\b|\bmax\b|\bsum\b|jumlah|total|jangkauan|range)\b/i, w: 7 }],
   formulas: { mean: 'x̄ = Σx / n', median: 'nilai tengah data terurut', modus: 'nilai paling sering muncul', varians: 'σ² = Σ(x−x̄)² / n', stdev: 'σ = √σ²' },
   note: 'Statistik deskriptif',
   solve(input, ctx) {
     const low = input.toLowerCase();
+    const physicalQuantities = quantities.scan(input);
+    const explicitDataList = /\b(?:data|dataset|deret(?:\s+data)?|daftar\s+(?:data|angka))\b/i.test(input);
+    if (physicalQuantities.length && !explicitDataList) {
+      const summary = physicalQuantities.map((item) => `${item.raw} ${item.unit}`).join(', ');
+      const hasSpeed = physicalQuantities.some((item) => item.dimension === 'speed');
+      const hasAngle = physicalQuantities.some((item) => item.dimension === 'angle');
+      if (hasSpeed && hasAngle) {
+        throw new ZError(
+          `Kombinasi kecepatan dan sudut (${summary}) bukan daftar data statistik. Apakah yang dimaksud gerak proyektil? Mohon klarifikasi.`,
+          'Tegaskan bahwa yang dicari adalah jangkauan proyektil, atau tulis daftar data statistik secara eksplisit.',
+        );
+      }
+      throw new ZError(
+        `Angka bersatuan (${summary}) tidak dapat dianggap sebagai data statistik secara otomatis`,
+        'Tulis daftar data secara eksplisit, misalnya "jangkauan data 3 7 9 15", atau jelaskan besaran fisika yang ingin dihitung.',
+      );
+    }
     if (/\b(?:covariance|kovarians|correlation|korelasi|regression|regresi)\b/.test(low)) {
       const pair=input.match(/(.+?)(?:\s*(?:\||;|\bvs\b|\bversus\b|\bterhadap\b)\s*)(.+)/i);
       if(!pair)throw new ZError('Pisahkan dua deret data dengan vs, |, atau terhadap');

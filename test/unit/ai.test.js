@@ -56,25 +56,27 @@ module.exports = function run() {
     const registry = new ToolRegistry();
     registry.register({ name: 'safe.echo', description: 'echo', parameters: { type: 'object' }, execute: ({ value }) => value });
     const controller = new ToolController(registry, { maxCalls: 1 });
+    const metricEvents = [];
+    let trackedBrain = null;
     return controller.execute('safe.echo', '{"value":"ok"}').then(value => {
       assert.strictEqual(value, 'ok');
       return assert.rejects(() => controller.execute('unsafe.shell', '{}'), /tidak diizinkan|Batas/);
     }).then(() => {
-      const brain = new AIBrain({ config, pipeline: { registry: [{ name: 'aritmatika', file: 'aritmatika.js', description: 'Aritmatika' }], execute: () => ({ input: '2+2', final: { result: 4, origin: 'hitungan engine' }, path: 'canonical' }) }, storage, dataDir: dir });
+      const brain = new AIBrain({ config, pipeline: { registry: [{ name: 'aritmatika', file: 'aritmatika.js', description: 'Aritmatika' }], execute: () => ({ input: '2+2', final: { result: 4, origin: 'hitungan engine' }, path: 'canonical' }) }, storage, dataDir: dir, metrics: { recordLanguageEvent: event => metricEvents.push(event) } });
       assert.deepStrictEqual(brain.registry.list().map(x => x.name), ['calculator.solve']);
       return brain.registry.get('calculator.solve').execute({ input: '2+2' });
     }).then(result => {
       assert.strictEqual(result.ok, true);
       assert.strictEqual(result.result, 4);
       assert.ok(result.run && result.run.final.result === 4, 'AI tool should return the local run for one-pass rendering');
-      const brain = new AIBrain({ config, pipeline: { registry: [], execute: () => ({ input: '2+2', final: { result: 4 }, path: 'canonical' }) }, storage, dataDir: dir });
+      trackedBrain = new AIBrain({ config, pipeline: { registry: [], execute: () => ({ input: '2+2', final: { result: 4 }, path: 'canonical' }) }, storage, dataDir: dir, metrics: { recordLanguageEvent: event => metricEvents.push(event) } });
       let turn = 0;
-      brain.provider.chat = async () => {
+      trackedBrain.provider.chat = async () => {
         turn++;
         if (turn === 1) return { role: 'assistant', tool_calls: [{ id: 'call-1', type: 'function', function: { name: 'calculator.solve', arguments: '{\"input\":\"2+2\"}' } }] };
         return { role: 'assistant', content: 'Hasil dari engine Z-CALC adalah 4.' };
       };
-      return brain.ask('berapa dua tambah dua?');
+      return trackedBrain.ask('berapa dua tambah dua?');
     }).then(response => {
       // AI hanya menerjemahkan: teksnya dibuang, yang tersisa input untuk engine lokal.
       assert.strictEqual(response.answer, '');
@@ -90,7 +92,15 @@ module.exports = function run() {
       const log = logRows[1];
       assert.strictEqual(Object.prototype.hasOwnProperty.call(log, 'input'), false);
       assert.strictEqual(log.inputLength, 'berapa dua tambah dua?'.length);
+      assert.strictEqual(log.fallbackReason, 'unknown_intent');
       assert.strictEqual(Object.prototype.hasOwnProperty.call(log, 'error'), false);
+      assert.ok(metricEvents.some(event => event.outcome === 'ai_fallback' && event.reason === 'unknown_intent'));
+      trackedBrain.provider.chat = async () => { const error = new Error('provider offline'); error.name = 'ProviderError'; throw error; };
+      return assert.rejects(() => trackedBrain.ask('permintaan lain', { fallbackReason: 'unsupported_domain' }), /provider offline/).then(() => {
+        assert.ok(metricEvents.some(event => event.outcome === 'ai_fallback' && event.reason === 'unsupported_domain'));
+        assert.ok(metricEvents.some(event => event.outcome === 'provider_unavailable'));
+      });
+    }).then(() => {
       const brain = new AIBrain({ config, pipeline: { registry: [], execute: () => ({ input: '2+2', final: { result: 4 }, path: 'canonical' }) }, storage, dataDir: dir });
       brain.provider.chat = async () => ({ role: 'assistant', content: 'Hasilnya 4.' });
       return assert.rejects(() => brain.ask('berapa dua tambah dua?'), /tidak memanggil engine/).then(() => {

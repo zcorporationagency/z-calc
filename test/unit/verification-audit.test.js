@@ -1,13 +1,19 @@
 'use strict';
 const { assert } = require('../util');
 const { audit } = require('../../tools/audit');
+const { expectedClarification } = require('../../tools/audit');
 const { createPipeline } = require('../../core/pipeline');
 const verifier = require('../../core/answer_verifier');
+const { ZError } = require('../../utils/guard');
 module.exports = () => {
   // audit penuh diperlukan karena beberapa golden test membentuk state melalui definisi fungsi sebelumnya
   const r = audit({ sample: 1 });
   for (const bad of ['FAILED', 'INCOMPLETE', 'APPROXIMATE', 'UNEXPECTED-ERROR', 'EXPECTED-ERROR-MISSED']) assert.equal(r.counts[bad] || 0, 0, `${bad}: ${JSON.stringify(r.examples[bad])}`);
   assert.ok((r.counts['EXPECTED-ERROR'] || 0) > 0, 'kasus error yang memang diharapkan harus dicatat terpisah');
+  const clarification = new ZError('Gerak proyektil: Mohon lengkapi nilai yang belum diberikan.');
+  assert.equal(expectedClarification({ acceptError: ['gerak\\s+proyektil.*mohon\\s+lengkapi'] }, clarification), true);
+  assert.equal(expectedClarification({ acceptError: ['statistik.*mohon\\s+lengkapi'] }, clarification), false);
+  assert.equal(require('../../tools/audit').expectedError({ expect: 'error', errorMatch: 'dimensi angle.*membutuhkan speed' }, new ZError('dimensi angle, sedangkan slot ini membutuhkan speed')), true);
   const p = createPipeline({});
   // kalimat soal yang memuat "=" (π = 22/7) bukan persamaan untuk diverifikasi
   const circle = p.execute('Sebuah lingkaran memiliki jari-jari 7 cm. Hitung kelilingnya dengan π = 22/7.');

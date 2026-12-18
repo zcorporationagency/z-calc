@@ -24,4 +24,15 @@ module.exports = () => {
   assert.equal(evaluate(make(friendly), { question: 'q', expect: 'error', error_match: 'akar' }).ok, false);
   assert.equal(evaluate(make(ok(1)), { question: 'q', expect: 'error' }).ok, false);          // seharusnya galat
   assert.equal(evaluate(make(() => { throw new TypeError('boom'); }), { question: 'q', expect: 'error' }).ok, false); // crash mentah
+
+  const clarification = () => { throw new ZError('Gerak proyektil: Informasi yang belum diberikan: angle. Mohon lengkapi.'); };
+  assert.equal(evaluate(make(clarification), {
+    question: 'q', answer: 35.324, accept_error: ['gerak proyektil.*mohon lengkapi'],
+  }).ok, true, 'a specific friendly clarification may be a safe alternative to a numeric answer');
+  assert.equal(evaluate(make(clarification), {
+    question: 'q', answer: 35.324, accept_error: ['statistik.*mohon lengkapi'],
+  }).ok, false, 'unrelated errors must not be accepted as clarification');
+  assert.equal(evaluate(make(() => { throw new TypeError('boom'); }), {
+    question: 'q', answer: 35.324, accept_error: ['boom'],
+  }).ok, false, 'raw crashes must never count as clarification');
 };

@@ -123,7 +123,12 @@ async function getPageModel(id, dashboard, username) {
     const activeTools = tools.filter((tool) => dashboard.aiBrain.registry.isEnabled(tool.name)).length;
     const rows = [
       { section: 'AI BRAIN' },
-      { text: `Status             ${ai.enabled ? 'ENABLED' : 'DISABLED'}`, tone: ai.enabled ? 'green' : 'yellow' },
+      {
+        text: `AI Brain           ${ai.enabled ? 'ON' : 'OFF'}`,
+        tone: ai.enabled ? 'green' : 'yellow',
+        selectable: true,
+        control: { type: 'toggle', key: 'ai', enabled: Boolean(ai.enabled), description: 'Enable or disable the configured AI Brain.' },
+      },
       { text: `Provider           ${ai.provider}` },
       { text: `Model              ${ai.model}` },
       { text: `API key            ${ai.apiKeyConfigured ? 'CONFIGURED' : 'NOT CONFIGURED'}`, tone: ai.apiKeyConfigured ? 'green' : 'yellow' },
@@ -138,7 +143,16 @@ async function getPageModel(id, dashboard, username) {
       { text: 'Missing / conflicting values and unsupported units trigger clarification or rejection.', tone: 'dim' },
       { text: 'Broader free-form language coverage remains planned.', tone: 'yellow' },
     ];
-    for (const tool of tools.slice(0, 12)) rows.push({ text: `${tool.name} · ${dashboard.aiBrain.registry.isEnabled(tool.name) ? 'ON' : 'OFF'}`, tone: dashboard.aiBrain.registry.isEnabled(tool.name) ? 'green' : 'dim', indent: 2 });
+    for (const tool of tools) {
+      const enabled = Boolean(dashboard.aiBrain.registry.isEnabled(tool.name));
+      rows.push({
+        text: `${tool.name} · ${enabled ? 'ON' : 'OFF'}`,
+        tone: enabled ? 'green' : 'dim',
+        indent: 2,
+        selectable: true,
+        control: { type: 'toggle', key: `plugin.${tool.name}`, enabled, description: `Enable or disable the ${tool.name} AI tool.` },
+      });
+    }
     return { title: 'AI & LANGUAGE INTELLIGENCE', subtitle: 'Configuration, local language routing and tools', rows };
   }
 
@@ -177,6 +191,7 @@ async function getPageModel(id, dashboard, username) {
           text: `${item.enabled ? '[ON] ' : '[OFF]'} ${item.label} · ${item.formulaCount} formulas`,
           tone: item.enabled ? 'green' : 'dim',
           selectable: true,
+          control: { type: 'toggle', key: `module.${item.module.file}`, enabled: item.enabled, description: item.description },
           module: item.module,
           description: item.description,
         })),
@@ -206,6 +221,15 @@ async function getPageModel(id, dashboard, username) {
         { text: `HTTP requests      ${metrics.traffic.requests} · failed ${metrics.traffic.failedRequests}` },
         { text: `Average latency    ${metrics.traffic.averageLatencyMs} ms` },
         { text: `Traffic            ${formatBytes(metrics.traffic.totalBytes)} (TX ${formatBytes(metrics.traffic.requestBytes)} / RX ${formatBytes(metrics.traffic.responseBytes)})` },
+        { section: 'LOCAL LANGUAGE & FALLBACK' },
+        { text: `Inputs             ${metrics.language?.inputs || 0}` },
+        { text: `Local resolved     ${metrics.language?.localResolved || 0}` },
+        { text: `Clarifications     ${metrics.language?.localClarifications || 0}` },
+        { text: `Unresolved         ${metrics.language?.localUnresolved || 0}` },
+        { text: `AI fallbacks       ${metrics.language?.aiFallbacks || 0}` },
+        { text: `Provider failures  ${metrics.language?.providerUnavailable || 0}` },
+        { text: `Local reasons      ${Object.entries(metrics.language?.reasons || {}).filter(([, value]) => value > 0).map(([key, value]) => `${key}:${value}`).join(' · ') || 'none'}` },
+        { text: `Fallback reasons   ${Object.entries(metrics.language?.fallbackReasons || {}).filter(([, value]) => value > 0).map(([key, value]) => `${key}:${value}`).join(' · ') || 'none'}` },
       ],
     };
   }
@@ -227,6 +251,8 @@ async function getPageModel(id, dashboard, username) {
 
   if (id === 'settings') {
     const ai = dashboard.aiConfig.status();
+    const metrics = dashboard.metrics.snapshot();
+    const metricsEnabled = Boolean(metrics.enabled);
     const rows = [
       { section: 'APPLICATION PREFERENCES' },
       { text: `Theme              ${dashboard.getTheme()}` },
@@ -234,15 +260,19 @@ async function getPageModel(id, dashboard, username) {
       { text: `Number format      ${dashboard.storage.settings.get('angka', 'id')}` },
       { text: `Angle mode         ${dashboard.storage.settings.get('angle', 'deg')}` },
       { section: 'SERVICES' },
-      { text: `AI Brain           ${ai.enabled ? 'ON' : 'OFF'}`, tone: ai.enabled ? 'green' : 'yellow' },
-      { text: `Metrics            ${dashboard.metrics.enabled ? 'ON' : 'OFF'}`, tone: dashboard.metrics.enabled ? 'green' : 'yellow' },
+      {
+        text: `Metrics            ${metricsEnabled ? 'ON' : 'OFF'}`,
+        tone: metricsEnabled ? 'green' : 'yellow',
+        selectable: true,
+        control: { type: 'toggle', key: 'metrics', enabled: metricsEnabled, description: 'Enable or disable local AI/API telemetry.' },
+      },
       { text: `AI provider        ${ai.provider}` },
       { text: `AI model           ${ai.model}` },
-      { section: 'SAFE OPERATIONS' },
-      { text: 'Settings are currently read-only in TUI foundation.', tone: 'yellow' },
-      { text: 'Use calc-dashboard set <key> <value> for supported changes.', tone: 'dim' },
+      { section: 'SUPPORTED CONTROLS' },
+      { text: 'Select a control and press Space to toggle it.', tone: 'dim' },
+      { text: 'Other configuration values remain available through the validated CLI settings service.', tone: 'dim' },
     ];
-    return { title: 'SETTINGS', subtitle: 'Preferences and service configuration', rows };
+    return { title: 'SETTINGS', subtitle: 'Preferences and supported interactive controls', rows };
   }
 
   return { title: 'DASHBOARD', subtitle: '', rows: [{ text: 'Page not found.', tone: 'yellow' }] };

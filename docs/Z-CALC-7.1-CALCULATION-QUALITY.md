@@ -1,8 +1,8 @@
-# Z-CALC 7.1 — Calculation Experience and Quality Gates
+# Z-CALC 7.1.0 — Calculation Experience and Quality Gates
 
-**Status:** development-only; not a stable release.
-**Branch:** `v7.1-dev`
-**Stable package metadata:** `7.0.0`
+**Status:** included in the 7.1.0 stable source package.
+**Package metadata:** `7.1.0`
+**Runtime:** Node.js `>=22`
 
 ## Calculation Experience 2.0
 
@@ -49,12 +49,12 @@ The current storage schema and database safety behavior are retained. Additional
 
 The benchmark dataset `bench/dataset/zcalc_7_1_stage45.json` stores curated bilingual regression cases for projectile motion, SI unit conversion in kinetic energy, balanced KCL/KVL checks, and expected clarification errors. It is quality evidence for the supported examples, not a claim of broad scientific coverage.
 
-## Cumulative development quality gate
+## Stable source-package quality gate
 
 Run:
 
 ```bash
-npm run dev:check
+npm run quality:check
 ```
 
 The command executes, in order:
@@ -67,7 +67,7 @@ The command executes, in order:
 - a non-gating runtime latency/memory observation across arithmetic, physics/NLP, electronics, and matrix scenarios;
 - the existing stable-package/release safety gate.
 
-The `perf:audit` output is observational (p50/p95, max latency, and process memory deltas), not a performance pass/fail threshold. Hardware and Node.js differences make fixed latency thresholds unsuitable. The existing `release:check` is intentionally still validating stable package metadata `7.0.0`. Passing it does not declare Z-CALC 7.1 released. The `dev:check` script never creates commits, tags, or pushes.
+The `perf:audit` output is observational (p50/p95, max latency, and process memory deltas), not a performance pass/fail threshold. Hardware and Node.js differences make fixed latency thresholds unsuitable. The `release:check` validates stable package metadata `7.1.0` and package contents. The quality gate never creates commits, tags, or pushes.
 
 ## Known boundaries
 
@@ -75,4 +75,4 @@ The `perf:audit` output is observational (p50/p95, max latency, and process memo
 - Unit detail is only as complete as the information exposed by the source module; the experience renderer explicitly reports that limitation.
 - KCL/KVL remain aggregate consistency checks for supplied totals, not arbitrary network solvers.
 - The projectile model remains ideal (no air resistance and equal launch/landing elevation unless the user works within the stated model assumptions).
-- No package version bump, stable changelog section, Git commit, tag addition, or GitHub push is part of these development stages.
+- The package metadata in this source package is `7.1.0`. No Git commit, release tag, NPM publication, or GitHub push is performed by the local quality gate.

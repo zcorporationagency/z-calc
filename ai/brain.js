@@ -22,6 +22,18 @@ const SYSTEM_PROMPT_EN = `You are the natural-language interpreter for Z-CALC, n
 
 const MATH_FINAL_ERROR = /akar real|tidak ada solusi|tidak memiliki solusi|tak terdefinisi|tidak terdefinisi|pembagian dengan nol|di luar domain|Tidak ditemukan|no real (?:roots?|solutions?)|no solution|division by zero|undefined|outside (?:the )?domain/i;
 
+const FALLBACK_REASONS = new Set([
+  'unknown_intent', 'unsupported_domain', 'ambiguous_input', 'parser_failure',
+  'missing_data', 'unit_mismatch', 'conflicting_values',
+]);
+
+function isProviderUnavailable(error) {
+  if (!error) return false;
+  if (error.name === 'ProviderError') return true;
+  if (['ECONNRESET', 'ECONNREFUSED', 'ETIMEDOUT', 'EAI_AGAIN', 'ENOTFOUND', 'UND_ERR_CONNECT_TIMEOUT'].includes(error.code)) return true;
+  return error.name === 'TypeError' && /fetch failed|network error|socket|connect/i.test(String(error.message || ''));
+}
+
 /** Protokol cadangan untuk model yang tidak mendukung tool calling bawaan: tool dipanggil lewat JSON di dalam teks. */
 function textProtocol(language = 'id') {
   if (language === 'en') {
@@ -195,6 +207,8 @@ class AIBrain {
   async ask(input, options = {}) {
     const started = Date.now();
     const c = this.config.all();
+    const fallbackReason = FALLBACK_REASONS.has(options.fallbackReason) ? options.fallbackReason : 'unknown_intent';
+    if (this.metrics) { try { this.metrics.recordLanguageEvent({ outcome: 'ai_fallback', reason: fallbackReason }); } catch { /* Telemetry must never fail an AI request. */ } }
     const language = options.language === 'en' || options.language === 'id'
       ? options.language
       : (this.pipeline && typeof this.pipeline.getLanguage === 'function' ? this.pipeline.getLanguage() : 'id');
@@ -224,10 +238,11 @@ class AIBrain {
         } else { called = (error && error.called) || []; throw error; }
       }
       called = result.called;
-      this.logger.add({ inputLength: input.length, provider: c.provider, model: c.model, mode: textMode ? 'text' : 'native', tools: called, usage: result.usage, ok: true, durationMs: Date.now() - started });
+      this.logger.add({ inputLength: input.length, provider: c.provider, model: c.model, mode: textMode ? 'text' : 'native', tools: called, usage: result.usage, fallbackReason, ok: true, durationMs: Date.now() - started });
       return { answer: result.clarification || '', clarification: result.clarification || null, unsupported: result.unsupported === undefined ? null : result.unsupported, engineError: result.engineError || null, solved: result.solved, tools: called, mode: textMode ? 'text' : 'native', usage: result.usage };
     } catch (error) {
-      this.logger.add({ inputLength: input.length, provider: c.provider, model: c.model, mode: textMode ? 'text' : 'native', tools: called, ok: false, errorType: error.name || 'Error', durationMs: Date.now() - started });
+      if (this.metrics && isProviderUnavailable(error)) { try { this.metrics.recordLanguageEvent({ outcome: 'provider_unavailable' }); } catch { /* Telemetry must never replace the provider error. */ } }
+      this.logger.add({ inputLength: input.length, provider: c.provider, model: c.model, mode: textMode ? 'text' : 'native', tools: called, fallbackReason, ok: false, errorType: error.name || 'Error', durationMs: Date.now() - started });
       throw error;
     }
   }
@@ -243,4 +258,4 @@ class AIBrain {
     } catch (error) { return { ok: false, ms: Date.now() - started, error: String(error.message), toolsUnsupported: Boolean(error.toolsUnsupported) }; }
   }
 }
-module.exports = { AIBrain, SYSTEM_PROMPT, SYSTEM_PROMPT_EN, extractTextToolCall };
+module.exports = { AIBrain, SYSTEM_PROMPT, SYSTEM_PROMPT_EN, extractTextToolCall, isProviderUnavailable };

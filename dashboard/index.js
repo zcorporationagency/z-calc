@@ -38,7 +38,7 @@ function formatBytes(value) {
 }
 
 class CalcDashboard {
-  constructor({ root, directory, dataDir, aiConfig, storage, aiBrain, allModules = [], moduleRegistry = [], out, paint, setTheme, getTheme, guardianKeyDir = null }) {
+  constructor({ root, directory, dataDir, aiConfig, storage, aiBrain, metrics = null, allModules = [], moduleRegistry = [], out, paint, setTheme, getTheme, guardianKeyDir = null }) {
     this.root = path.resolve(root);
     this.guardianKeyDir = guardianKeyDir ? path.resolve(guardianKeyDir) : null;
     this.directory = path.resolve(directory);
@@ -54,7 +54,7 @@ class CalcDashboard {
     this.getTheme = typeof getTheme === 'function' ? getTheme : (() => 'neon');
     this.auth = new DashboardAuth(this.directory);
     const metricsEnabled = this.storage.settings.get('calcDashboardMetricsEnabled', true) !== false;
-    this.metrics = new DashboardMetrics(this.directory, { enabled: metricsEnabled });
+    this.metrics = metrics || new DashboardMetrics(this.directory, { enabled: metricsEnabled });
     this.audit = new SecurityAuditLog(this.directory);
     this.backups = new TrustedBackupManager({ root: this.root, directory: this.directory });
     this.userDataBackups = this.storage && this.storage.db ? new UserDataBackupManager({ directory: this.directory, storage: this.storage }) : null;
@@ -109,6 +109,15 @@ class CalcDashboard {
     boxLine(`Total tokens: ${metrics.ai.totalTokens}   HTTP requests: ${metrics.traffic.requests}   Failed: ${metrics.traffic.failedRequests}`);
     boxLine(`API body bytes: ${formatBytes(metrics.traffic.totalBytes)}   TX: ${formatBytes(metrics.traffic.requestBytes)}   RX: ${formatBytes(metrics.traffic.responseBytes)}`);
     boxLine(`Average API latency: ${metrics.traffic.averageLatencyMs} ms   Telemetry: ${metrics.enabled ? 'ON' : 'OFF'}   Last: ${metrics.traffic.lastAt || 'n/a'}`);
+    this.out(this.paint('primary', '╠══════════════════════════════════════════════════════════════════════╣'));
+    const languageMetrics = metrics.language || {};
+    boxLine('LOCAL LANGUAGE & FALLBACK', 'accent');
+    boxLine(`Inputs: ${languageMetrics.inputs || 0}   Local resolved: ${languageMetrics.localResolved || 0}   Clarifications: ${languageMetrics.localClarifications || 0}`);
+    boxLine(`Unresolved: ${languageMetrics.localUnresolved || 0}   AI fallbacks: ${languageMetrics.aiFallbacks || 0}   Provider unavailable: ${languageMetrics.providerUnavailable || 0}`);
+    const reasonCounts = Object.entries(languageMetrics.reasons || {}).filter(([, count]) => count > 0).map(([reason, count]) => `${reason}:${count}`).join('  ');
+    const fallbackCounts = Object.entries(languageMetrics.fallbackReasons || {}).filter(([, count]) => count > 0).map(([reason, count]) => `${reason}:${count}`).join('  ');
+    if (reasonCounts) boxLine(`Local reasons: ${reasonCounts}`);
+    if (fallbackCounts) boxLine(`Fallback reasons: ${fallbackCounts}`);
     this.out(this.paint('primary', '╠══════════════════════════════════════════════════════════════════════╣'));
     boxLine('RUNTIME TELEMETRY', 'accent');
     boxLine(`Memory RSS: ${formatBytes(memory.rss)}   Heap: ${formatBytes(memory.heapUsed)}   Uptime: ${Math.floor(process.uptime())}s`);
