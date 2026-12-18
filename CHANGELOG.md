@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased — Z-CALC 7.1 Engineering Experience Update (development only)
+
+### Calculation Experience 2.0
+- Menambahkan `run.experience` sebagai envelope penjelasan delapan tahap tanpa menghapus kontrak `run.final` dan `run.reasoning` yang sudah ada.
+- Menyajikan problem recognition, variable detection, formula selection, unit trace yang tersedia, calculation process, result verification, final answer, dan explanation.
+- Menampilkan delapan tahap pada hasil interaktif satu segmen dan mode batch `--langkah`; perhitungan multi-segmen tetap memakai trace setiap segmen.
+- Menandai verifikasi yang tidak tersedia sebagai `UNVERIFIED`; report tidak mengarang status, faktor konversi, maupun variabel.
+
+### Quality and release hardening
+- Menambahkan regresi bilingual Stage 2–5 untuk projectile motion, kinetic energy dengan konversi SI, pemeriksaan KCL/KVL, dan input yang wajib meminta klarifikasi.
+- Menambahkan tes kualitas penyimpanan untuk allowlist schema, prototype pollution, depth/map limits, dan atomic rejection atas impor berbahaya.
+- Menambahkan `npm run dev:check` untuk menjalankan regresi 7.1, suite penuh, syntax, dataset/diversity, quick benchmark, observasi performa/memori, dan release safety check 7.0.
+- Menambahkan `npm run perf:audit` untuk merekam p50/p95/max latency dan delta RSS/heap pada lima jalur kalkulasi representatif; hasil observasional tidak memakai ambang waktu lintas mesin.
+- Menambahkan pengenalan pola narasi proyektil yang memerlukan gabungan kata kerja peluncuran, label kecepatan atau satuan kecepatan yang didukung, dan sudut; memperbaiki fall-through ke interpretasi statistik pada pola tersebut. Menormalkan residu floating-point sangat kecil di sekitar resonansi seri RLC ideal.
+- Package metadata tetap `7.0.0`; bagian ini belum merupakan catatan rilis stabil 7.1.
+
+
 
 ## 7.0.0 — Stable · Bug Slasher Update
 

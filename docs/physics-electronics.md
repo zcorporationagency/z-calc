@@ -1,4 +1,4 @@
-# Modul Fisika dan Elektronika Z-CALC 6.2.0
+# Modul Fisika dan Elektronika — Referensi historis dan pengembangan 7.1
 
 Modul ini menambah perhitungan rumus teknik ke kalkulator matematika. Input dihitung secara lokal, hasil disertai formula, substitusi, langkah, satuan SI, dan pemeriksaan numerik independen.
 
@@ -70,3 +70,30 @@ Untuk label bernama, bentuk `nama=angka satuan` direkomendasikan. Simbol satu hu
 - Elektronika menghitung rumus komponen/rangkaian ideal, bukan simulasi SPICE, analisis transient rangkaian umum, toleransi komponen, suhu, ESR, parasitik, atau efek nonlinier.
 - Input dengan satuan yang tidak dikenali tidak boleh dianggap telah dikonversi; masukkan nilai dalam satuan SI yang sesuai.
 - Hasil teknik tetap memerlukan pemeriksaan konteks, batas komponen, dan kondisi nyata sebelum dipakai di luar pembelajaran.
+
+## Tambahan pada branch pengembangan `v7.1-dev` (belum dirilis)
+
+Bagian berikut mendokumentasikan tambahan yang sedang diuji pada branch pengembangan. Bagian ini bukan pernyataan bahwa fitur tersebut sudah masuk ke paket stabil 7.0.0.
+
+### Gerak proyektil ideal
+
+```text
+fisika gerak proyektil kecepatan awal=20 m/s sudut=30 derajat
+```
+
+Solver menampilkan jangkauan horizontal, waktu terbang, dan tinggi maksimum. Model mengabaikan hambatan udara dan mengasumsikan ketinggian awal sama dengan ketinggian akhir. Gravitasi default `9.80665 m/s²` hanya digunakan bila tidak diberikan. Sudut peluncuran harus berada pada 0–90 derajat.
+
+### Pemeriksaan KCL dan KVL
+
+```text
+elektronika KCL arus masuk=2 A arus keluar=2 A
+elektronika KVL tegangan sumber=12 V total jatuh tegangan=12 V
+```
+
+Kedua mode membandingkan jumlah total yang diberikan dan melaporkan residual serta status `BALANCED` atau `NOT BALANCED`. Ini belum merupakan solver jaringan multi-cabang atau solver rangkaian umum.
+
+### Impedansi seri RLC
+
+Output tambahan mencakup bentuk kompleks `Z = R + j(XL − XC)`, magnitudo, dan sudut fase. Hasil utama tetap magnitudo impedansi.
+
+Lihat [`Z-CALC-7.1-SCIENCE-NLP.md`](Z-CALC-7.1-SCIENCE-NLP.md) untuk cakupan dan batasan rinci.

@@ -49,7 +49,9 @@
     "golden": "node tools/golden.js",
     "audit": "node tools/audit.js",
     "check:syntax": "node tools/check-syntax.js",
-    "release:check": "node tools/release-check.js"
+    "release:check": "node tools/release-check.js",
+    "dev:check": "node tools/development-check.js",
+    "perf:audit": "node tools/performance-audit.js"
   },
   "engines": {
     "node": ">=22"

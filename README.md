@@ -12,7 +12,8 @@
 <p align="center">
   <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-%3E%3D22-339933?logo=node.js&logoColor=white" alt="Node.js 22+"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/Version-7.0.0-informational" alt="Version 7.0.0">
+  <img src="https://img.shields.io/badge/Stable%20package-7.0.0-informational" alt="Stable package 7.0.0">
+  <img src="https://img.shields.io/badge/Development-v7.1--dev-orange" alt="Development branch v7.1-dev">
   <img src="https://img.shields.io/badge/Mode-Local--First-success" alt="Local First">
 </p>
 
@@ -31,6 +32,8 @@
 **Z-CALC** adalah mesin penyelesai soal matematika, sains, dan elektronika yang dijalankan melalui terminal. Aplikasi ini memproses pola input Bahasa Indonesia dan English yang telah didukung, lalu meneruskannya ke modul solver lokal yang sesuai.
 
 Di dalamnya terdapat parser ekspresi, router bahasa, 22 modul domain, sistem satuan, penjelasan langkah, penyimpanan lokal, serta pemeriksa hasil independen untuk jenis soal tertentu. **AI Brain bersifat opsional** dan digunakan sebagai lapisan bantuan bahasa serta orkestrasi tool internal—bukan sebagai pengganti mesin kalkulasi.
+
+Repository ini sedang membawa pengembangan **Z-CALC 7.1 — Engineering Experience Update** pada branch `v7.1-dev`. Fitur TUI interaktif, perluasan Scientific Engine, Natural Language Intelligence 2.0, dan Calculation Experience 2.0 yang dijelaskan di bagian terkait masih berstatus pengembangan. Metadata paket dan rilis stabil tetap `7.0.0` sampai rilis 7.1 diputuskan secara terpisah.
 
 > **Local First, AI When Needed.** Hasil kalkulasi inti berasal dari engine lokal. Input yang belum didukung seharusnya ditolak atau diberi status yang sesuai, bukan dijawab dengan tebakan.
 
@@ -64,8 +67,12 @@ Di dalamnya terdapat parser ekspresi, router bahasa, 22 modul domain, sistem sat
 | Fitur | Keterangan |
 |---|---|
 | **Local-first** | Kalkulasi inti berjalan secara lokal dan tidak membutuhkan API key. |
-| **Bilingual** | Router Bahasa Indonesia dan English untuk pola input yang telah didukung. |
-| **22 modul solver** | Mencakup matematika, kalkulus, fisika dasar, elektronika, keuangan, tanggal, dan domain terkait. |
+| **Bilingual** | Router Bahasa Indonesia dan English untuk pola input yang telah didukung. Branch 7.1-dev menambahkan NLI deterministik untuk empat topik sains/elektronika terpilih. |
+| **22 modul solver** | Mencakup matematika, kalkulus, fisika dasar, elektronika, keuangan, tanggal, dan domain terkait. Jumlah modul tetap 22; peningkatan 7.1 memperluas beberapa modul yang sudah ada. |
+| **Scientific Engine 7.1-dev** | Menambahkan model gerak proyektil ideal, pemeriksaan residual KCL/KVL, serta keluaran impedansi kompleks dan sudut fase seri RLC. |
+| **Interactive TUI 7.1-dev** | Dashboard terminal sembilan halaman dengan navigasi keyboard, autentikasi dashboard, dan pengelolaan modul. |
+| **Calculation Experience 2.0 (7.1-dev)** | Menyediakan `run.experience` dengan delapan tahap penyelesaian tanpa menghapus kontrak hasil 7.0 yang sudah ada. |
+| **Development quality gate** | `npm run dev:check` menjalankan regresi 7.1, test, pemeriksaan sintaks, dataset, benchmark, observasi performa, dan pemeriksaan paket stabil. |
 | **Hasil eksak** | Mendukung pecahan, integer besar, dan penyederhanaan akar pada operasi tertentu. |
 | **Langkah penyelesaian** | Menampilkan rumus, substitusi, dan uraian sesuai kemampuan modul. |
 | **Verifikasi independen** | Sebagian hasil numerik diperiksa ulang melalui interpreter referensi terpisah. |
@@ -82,7 +89,8 @@ Di dalamnya terdapat parser ekspresi, router bahasa, 22 modul domain, sistem sat
 |---|---|
 | Aritmatika, aljabar, kalkulus terpilih, geometri, statistik, dan matriks | Pemahaman sempurna atas seluruh kalimat bebas |
 | Soal cerita terstruktur dalam Bahasa Indonesia dan English | AI sebagai pengganti mesin hitung lokal |
-| Fisika dasar dan elektronika dasar dengan rumus serta satuan SI | Simulasi rangkaian kompleks atau SPICE penuh |
+| Fisika dasar; pada branch 7.1-dev termasuk gerak proyektil ideal | Simulasi rangkaian kompleks atau SPICE penuh |
+| Elektronika dasar; pada branch 7.1-dev termasuk pemeriksaan total KCL/KVL dan fase seri RLC | Solver jaringan multi-cabang/nodal/mesh umum |
 | Kalkulus numerik untuk ekspresi yang dapat dievaluasi | Integral simbolik universal untuk semua fungsi |
 | ODE linear homogen orde dua dengan koefisien konstan | Solver ODE umum untuk sistem nonlinier atau koefisien berubah |
 | Konversi satuan, fungsi pengguna, tabel, dan plot | Solver kimia khusus atau simulasi multiphysics |
@@ -382,6 +390,9 @@ Sanitasi dan pemeriksaan input
 Router bahasa (Indonesia / English)
      │
      ▼
+NLI domain terpilih (branch 7.1-dev)
+     │
+     ▼
 Normalisasi simbol, angka, dan satuan
      │
      ▼
@@ -397,6 +408,9 @@ Engine lokal melakukan kalkulasi
 Verifikasi independen (jika didukung)
      │
      ▼
+Calculation Experience 2.0 (branch 7.1-dev)
+     │
+     ▼
 Penjelasan, langkah, dan hasil
      │
      ▼
@@ -408,6 +422,8 @@ Komponen inti:
 - `language/router.js` — memilih router bahasa.
 - `language/router.id.js` — menormalisasi pola input Bahasa Indonesia.
 - `language/router.en.js` — menormalisasi pola input English.
+- `reasoning/nlp.js` — ekstraksi variabel, deteksi informasi kurang/ambigu, dan pemilihan topik untuk pola 7.1-dev yang didukung.
+- `reasoning/calculation_experience.js` — menyusun delapan tahap pengalaman kalkulasi pada hasil pipeline 7.1-dev.
 - `core/prepare.js` — membersihkan dan menormalkan input.
 - `core/pipeline.js` — mengatur alur pemrosesan.
 - `core/router.js` — memilih modul domain.
@@ -497,6 +513,44 @@ Dashboard menampilkan metrik proses dan AI yang tersedia, termasuk request, late
 
 Dokumentasi: [`docs/calc-dashboard.md`](docs/calc-dashboard.md).
 
+#### Interactive TUI Dashboard (`v7.1-dev`)
+
+Branch pengembangan `v7.1-dev` menyediakan dashboard terminal interaktif berbasis ANSI dan API terminal Node.js, tanpa dependensi runtime pihak ketiga. TUI merupakan mode penggunaan tambahan; dashboard CLI dan prompt kalkulator 7.0 tetap dipertahankan. Fitur ini belum termasuk rilis stabil 7.0.0 dan belum dinyatakan sebagai rilis Z-CALC 7.1.
+
+Setelah membuat akun dashboard melalui `setusn` dan `setpw`, jalankan dari shell (bukan dari prompt REPL yang sedang berjalan):
+
+```bash
+node index.js calc-dashboard tui
+```
+
+TUI menyediakan sembilan halaman: Overview, Scientific Engine, Electronics Lab, AI & Language, Database Manager, Module Manager, System Monitoring, Security, dan Settings. Gunakan `↑` / `↓` untuk memilih, `Enter` atau `→` untuk membuka, `Tab` untuk berpindah fokus, `Space` untuk mengaktifkan/menonaktifkan modul pada Module Manager, `1`–`9` untuk berpindah halaman, `R` untuk refresh, `Esc` untuk kembali, dan `Q` / `Ctrl+C` untuk keluar. Pada fondasi ini, halaman Settings masih read-only; aksi pengelolaan modul menggunakan layanan dashboard yang sudah ada.
+
+#### Scientific Engine dan Natural Language Intelligence (`v7.1-dev`)
+
+Peningkatan pada modul yang sudah ada mencakup:
+
+- **Fisika:** gerak proyektil ideal untuk jangkauan horizontal, waktu terbang, dan tinggi maksimum. Model mengasumsikan tanpa hambatan udara dan ketinggian awal/akhir sama; gravitasi default `9.80665 m/s²` bila tidak diberikan.
+- **Elektronika:** pemeriksaan residual KCL untuk total arus masuk/keluar dan KVL untuk tegangan sumber/total jatuh tegangan. Seri RLC melaporkan impedansi kompleks, magnitudo, serta sudut fase.
+- **Natural Language Intelligence 2.0:** pola deterministik Bahasa Indonesia dan English untuk gerak proyektil, energi kinetik, KCL, dan KVL. Variabel yang kurang, nilai yang bertentangan, serta satuan yang tidak didukung pada jalur terkait diminta untuk diperjelas/ditolak, bukan ditebak.
+
+Ini bukan solver rangkaian multi-cabang, simulator SPICE, model proyektil dengan hambatan udara, atau pemahaman percakapan bebas. Detail cakupan, contoh, dan batas model: [`docs/Z-CALC-7.1-SCIENCE-NLP.md`](docs/Z-CALC-7.1-SCIENCE-NLP.md).
+
+#### Calculation Experience 2.0 (`v7.1-dev`)
+
+Hasil pipeline memperoleh objek tambahan `run.experience` yang memuat delapan tahap: Problem Recognition, Variable Detection, Formula Selection, Unit Normalization, Calculation Process, Result Verification, Final Answer, dan Explanation. Mode batch `--langkah` memakai struktur tahap yang sama. Field lama seperti `run.final` dan `run.reasoning` serta label output 7.0 tetap dipertahankan. Status formula kandidat dan hasil yang belum diverifikasi tidak dinaikkan secara otomatis menjadi selesai/terverifikasi.
+
+Laporan implementasi: [`docs/Z-CALC-7.1-IMPLEMENTATION-STATUS.md`](docs/Z-CALC-7.1-IMPLEMENTATION-STATUS.md). Rincian pengalaman kalkulasi dan batas jejak satuan/verifikasi: [`docs/Z-CALC-7.1-CALCULATION-QUALITY.md`](docs/Z-CALC-7.1-CALCULATION-QUALITY.md).
+
+#### Quality gate pengembangan
+
+Sebelum review/commit kumulatif pada branch pengembangan, jalankan:
+
+```bash
+npm run dev:check
+```
+
+Gerbang ini menjalankan dataset regresi 7.1, seluruh automated test, pemeriksaan sintaks, validasi/diversitas dataset, quick benchmark, observasi performa/memori, dan `release:check` untuk paket stabil 7.0.0. `npm run perf:audit` dapat dijalankan terpisah untuk mengukur p50/p95 tanpa ambang waktu lintas perangkat. Perintah ini tidak membuat commit, tag, atau push. Kompatibilitas terminal Android/Termux dan desktop tetap perlu diuji langsung pada perangkat target.
+
 ## Penyimpanan dan Backup
 
 Secara default, database dan state lokal disimpan di:
@@ -542,6 +596,14 @@ npm run audit
 npm run check:syntax
 npm run release:check
 ```
+
+Untuk branch pengembangan `v7.1-dev`, gunakan gerbang kumulatif berikut setelah perubahan fitur atau sebelum review gabungan:
+
+```bash
+npm run dev:check
+```
+
+Gerbang development turut menjalankan regresi `zcalc_7_1_stage45`, seluruh test, pemeriksaan sintaks, validasi dataset, quick benchmark, observasi performa/memori, dan pemeriksaan paket stabil 7.0.0. Jalankan `npm run perf:audit` untuk observasi performa terpisah. Angka p50/p95 bergantung pada perangkat dan bukan jaminan performa universal. `release:check` tetap memeriksa metadata paket stabil; kelulusannya tidak berarti 7.1 telah dirilis.
 
 Menjalankan evaluasi English atau dataset tertentu:
 
@@ -649,10 +711,18 @@ z-calc/
 │   ├── backup.js
 │   ├── index.js
 │   ├── metrics.js
-│   └── user-data-backup.js
+│   ├── user-data-backup.js
+│   └── tui/                  # TUI dashboard pada branch 7.1-dev
+│       ├── index.js
+│       ├── pages.js
+│       ├── renderer.js
+│       └── terminal.js
 ├── docs/
 │   ├── ai.md
 │   ├── calc-dashboard.md
+│   ├── Z-CALC-7.1-CALCULATION-QUALITY.md
+│   ├── Z-CALC-7.1-IMPLEMENTATION-STATUS.md
+│   ├── Z-CALC-7.1-SCIENCE-NLP.md
 │   ├── database-safety-6.2.0.md
 │   ├── hashing.md
 │   ├── integrity-guardian.md
@@ -700,9 +770,11 @@ z-calc/
 │   ├── tanggal.js
 │   └── trigonometri.js
 ├── reasoning/
+│   ├── calculation_experience.js  # Calculation Experience 2.0 (7.1-dev)
 │   ├── explainer.js
 │   ├── formula_selector.js
 │   ├── intent.js
+│   ├── nlp.js                    # NLI bilingual untuk topik terpilih (7.1-dev)
 │   └── problem_solver.js
 ├── storage/
 │   ├── atomic_writer.js
@@ -780,6 +852,11 @@ z-calc/
 │   │   ├── bigint-discrete.test.js
 │   │   └── mathematical-stress.test.js
 │   ├── unit/
+│   │   ├── calculation-experience.test.js
+│   │   ├── dashboard-tui.test.js
+│   │   ├── natural-language-intelligence.test.js
+│   │   ├── performance-audit.test.js
+│   │   ├── storage-quality.test.js
 │   │   ├── ai-tools.test.js
 │   │   ├── ai.test.js
 │   │   ├── ast.test.js
@@ -820,6 +897,8 @@ z-calc/
 │   ├── audit.js
 │   ├── bench.js
 │   ├── check-syntax.js
+│   ├── development-check.js      # Gerbang kumulatif 7.1-dev
+│   ├── performance-audit.js      # Observasi p50/p95 dan memori
 │   ├── golden.js
 │   └── release-check.js
 ├── utils/
@@ -853,6 +932,9 @@ z-calc/
 | [`docs/hashing.md`](docs/hashing.md) | Hashing dan HMAC. |
 | [`docs/integrity-guardian.md`](docs/integrity-guardian.md) | Pemeriksaan integritas source dan Merkle Tree. |
 | [`docs/physics-electronics.md`](docs/physics-electronics.md) | Referensi fisika dan elektronika. |
+| [`docs/Z-CALC-7.1-SCIENCE-NLP.md`](docs/Z-CALC-7.1-SCIENCE-NLP.md) | Cakupan tambahan Scientific Engine dan NLP pada branch pengembangan 7.1. |
+| [`docs/Z-CALC-7.1-IMPLEMENTATION-STATUS.md`](docs/Z-CALC-7.1-IMPLEMENTATION-STATUS.md) | Status implementasi dan validasi kumulatif Z-CALC 7.1. |
+| [`docs/Z-CALC-7.1-CALCULATION-QUALITY.md`](docs/Z-CALC-7.1-CALCULATION-QUALITY.md) | Calculation Experience 2.0, batas unit trace, regresi, dan quality gate development. |
 | [`docs/database-safety-6.2.0.md`](docs/database-safety-6.2.0.md) | Penyimpanan, backup, dan keamanan database. |
 | [`docs/push-to-github.md`](docs/push-to-github.md) | Penerapan source ZIP dan validasi Termux/GitHub. |
 | [`docs/language-routing.md`](docs/language-routing.md) | Penjelasan router bahasa. |
@@ -860,13 +942,30 @@ z-calc/
 
 ## Catatan Perubahan
 
+### Pengembangan 7.1 — Engineering Experience Update
 
-- **Versi:** `[7.0.0]`
-- **Tanggal rilis:** `[2026-12-17]`
-- **Ringkasan:** `[perbaikan banyak bug]`
-- **Perubahan utama:** `[perbaiki bug.]`
-- **Breaking changes:** `[API KEY]`
-- **Migrasi / catatan tambahan:** `[upgrade Node JS.]`
+**Status:** development-only pada branch `v7.1-dev`; belum menjadi rilis stabil.
+
+**Tanggal catatan:** 18 Desember 2026
+
+**Versi paket stabil:** `7.0.0` (metadata `package.json` belum dinaikkan).
+
+Perubahan kumulatif yang tersedia pada branch pengembangan:
+
+- **Interactive TUI Dashboard:** menambahkan mode terminal interaktif sembilan halaman, navigasi keyboard, autentikasi dashboard, rendering responsif, dan pengelolaan modul melalui layanan dashboard yang sudah ada. Dashboard CLI lama tetap dipertahankan.
+- **Scientific Engine:** menambahkan model gerak proyektil ideal; pemeriksaan keseimbangan agregat KCL/KVL; serta keluaran impedansi kompleks, magnitudo, dan sudut fase untuk seri RLC.
+- **Natural Language Intelligence 2.0:** menambahkan ekstraksi variabel dan pemilihan formula deterministik bilingual untuk gerak proyektil, energi kinetik, KCL, dan KVL, termasuk penanganan variabel yang kurang, nilai ambigu, serta unit yang tidak didukung pada jalur terkait.
+- **Calculation Experience 2.0:** menambahkan `run.experience` dengan delapan tahap terstruktur dan mode batch `--langkah`, tanpa menghapus kontrak hasil lama.
+- **Quality dan observability:** menambahkan regresi khusus 7.1, pengujian TUI/NLP/Calculation Experience, pemeriksaan kualitas penyimpanan, `npm run dev:check`, dan `npm run perf:audit`.
+- **Perbaikan regresi:** mencakup interpretasi pemisah angka ID/EN, alias satuan naratif yang didukung, input RLC simbolik, kasus sudut proyektil/resonansi, dan pemulihan lifecycle terminal.
+
+**Breaking changes:** tidak ada breaking change CLI yang disengaja; field hasil lama dipertahankan. Perubahan tetap harus melalui pengujian integrasi pada perangkat target sebelum rilis.
+
+**Migrasi:** tidak ada migrasi database atau kenaikan versi paket pada tahap development ini. Gunakan Node.js `>=22`. Fitur TUI dan perluasan 7.1 belum tersedia sebagai klaim pada rilis stabil 7.0.0.
+
+**Batas penting:** gerak proyektil memakai model ideal; KCL/KVL hanya membandingkan total besaran yang diberikan; NLP hanya mengenali pola terpilih; TUI masih memerlukan pengujian langsung pada Termux dan terminal desktop. Rincian berada pada dokumen implementasi 7.1 di folder `docs/`.
+
+Untuk status stabil 7.0.0, lihat [`CHANGELOG.md`](CHANGELOG.md) dan [`docs/release-7.0.0.md`](docs/release-7.0.0.md).
 
 ## Dukungan
 
@@ -901,7 +1000,7 @@ Z-CALC menggunakan lisensi **MIT**. Lihat file [`LICENSE`](LICENSE) untuk ketent
 ---
 
 <p align="center">
-  <strong>Z-CALC 7.0.0</strong><br>
-  Math • Science • Electronics Solver<br>
-  Local-First · Bahasa Indonesia / English
+  <strong>Z-CALC · Stable package 7.0.0</strong><br>
+  Engineering Experience Update · Development branch v7.1-dev (unreleased)<br>
+  Math • Science • Electronics Solver · Local-First · Bahasa Indonesia / English
 </p>

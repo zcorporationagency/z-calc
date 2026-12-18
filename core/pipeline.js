@@ -27,6 +27,8 @@ const fnTools = require('./functions');
 const explainer = require('../reasoning/explainer');
 const problemSolver = require('../reasoning/problem_solver');
 const formulaSelector = require('../reasoning/formula_selector');
+const naturalLanguage = require('../reasoning/nlp');
+const calculationExperience = require('../reasoning/calculation_experience');
 const config = require('../config');
 const numeric = require('./engines/numeric');
 const legacyAdapter = require('./legacy_adapter');
@@ -44,7 +46,11 @@ const isScalar = (v) => typeof v === 'number' || typeof v === 'bigint' || v inst
 function isClearlyEnglishRequest(input) {
   return /\b(?:find|calculate|compute|convert|differentiate|integrate|solve|what\s+is)\b[\s\S]{0,48}\b(?:distance|speed|force|probability|discount|voltage|derivative|integral|limit|system|permutation|combination|mean|median|area|volume)\b/i.test(input)
     || /\b(?:a\s+)?(?:car|vehicle|train|bus|truck|motorcycle|bike)\s+(?:travels?|drives?|moves?|rides?)\b/i.test(input)
-    || /\b(?:voltage\s+divider|implicit\s+derivative|system\s+of\s+equations|simultaneous\s+equations|probability|dice|die|permutation|combination)\b/i.test(input)
+    || /\b(?:voltage\s+divider|implicit\s+derivative|system\s+of\s+equations|simultaneous\s+equations|probability|dice|die|permutation|combination|rlc\s+impedance|inductive\s+reactance|capacitive\s+reactance|resonant\s+frequency)\b/i.test(input)
+    || /\b(?:kinetic\s+energy|projectile\s+motion|check\s+kcl|check\s+kvl|kirchhoff(?:'s)?\s+(?:current|voltage)\s+law)\b/i.test(input)
+    || /\b(?:incoming\s+current|outgoing\s+current|total\s+incoming\s+current|total\s+outgoing\s+current|current\s+entering|current\s+leaving|source\s+voltage|total\s+voltage\s+drops|voltage\s+drops\s+total)\b/i.test(input)
+    || /\b(?:launched|projected|fired|thrown)\b[\s\S]{0,100}\b(?:initial\s+speed|initial\s+velocity|launch\s+speed|speed|velocity)\b[\s\S]{0,100}\b(?:angle|degrees?|derajat)\b/i.test(input)
+    || /\b(?:ball|object|projectile)\s+(?:is\s+)?(?:launched|projected|fired|thrown)\b/i.test(input)
     || (/\bdifferentiate\b/i.test(input) && /=/.test(input))
     || /\b(?:plus|minus|add|subtract)\s+\d+\s+(?:days?|weeks?|months?|years?)\b/i.test(input)
     || /^\s*(?:solve\s+)?system\s+(?=[\s\S]*=)/i.test(input)
@@ -128,8 +134,9 @@ class Pipeline {
     if (run) {
       run.intent = run.intent || intent.detect(run.input);
       run = this.finish(run);
+      run.suggestedFormula = formulaSelector.select(run.intent, { variables: run.final && run.final.variableDetection || {} });
       run.reasoning = this.explain(run);
-      run.suggestedFormula = formulaSelector.select(run.intent.intent);
+      run.experience = calculationExperience.build(run);
     }
     return run;
   }
@@ -140,12 +147,41 @@ class Pipeline {
     if (original.length > config.get().limits.inputLength) throw new ZError('Input terlalu panjang');
     const opts = { thousands: locale.get() !== 'en' };
     const activeRouter = this.language === 'id' && isClearlyEnglishRequest(original) ? languageRouters.get('en') : this.languageRouter;
+    const nlpAnalysis = naturalLanguage.analyze(original, { language: activeRouter.id });
+    if (nlpAnalysis && nlpAnalysis.status === 'needs_clarification') {
+      const message = naturalLanguage.clarificationMessage(nlpAnalysis);
+      const hint = 'Jangan menebak nilai. Berikan nilai yang hilang atau jelaskan nilai mana yang benar bila satu variabel muncul lebih dari sekali.';
+      throw new ZError(message, hint);
+    }
     const rawDivider = /\b(?:vin|tegangan(?:\s+masuk)?)\s*=/i.test(original) && /\br1\s*=/i.test(original) && /\br2\s*=/i.test(original) && /\b(?:pembagi|divider)\b/i.test(original);
     const dividerValues = original.replace(/\b(?:voltage\s+divider|pembagi\s+tegangan)\b/ig, '').trim();
-    const normalized = rawDivider ? `elektronika pembagi tegangan ${dividerValues}` : activeRouter.normalize(original, opts);
+    // NLP parses numbers canonically using the detected language, then adapts the
+    // normalized expression to the active numeric parser/display locale. This keeps
+    // English 1.234 (decimal) distinct from Indonesian 1.234 (thousands).
+    const normalized = nlpAnalysis?.normalizedInput
+      ? locale.localize(nlpAnalysis.normalizedInput, locale.get())
+      : (rawDivider ? `elektronika pembagi tegangan ${dividerValues}` : activeRouter.normalize(original, opts));
     const many = bahasa.splitTasks(normalized);
     if (many.length > 1) return this.executeMany(original, many, true);
-    return this._executeOne(original, normalized);
+    const run = this._executeOne(original, normalized);
+    if (nlpAnalysis && run && run.final) {
+      run.nlp = {
+        domain: nlpAnalysis.domain, topic: nlpAnalysis.topic,
+        confidence: nlpAnalysis.confidence, variables: nlpAnalysis.variables,
+        missing: nlpAnalysis.missing, ambiguous: nlpAnalysis.ambiguous,
+      };
+      run.final.variableDetection = nlpAnalysis.variables;
+      run.final.formulaReason = nlpAnalysis.formulaReason;
+      if (nlpAnalysis.assumptions.length) run.final.assumptions = nlpAnalysis.assumptions;
+      const detected = Object.entries(nlpAnalysis.variables)
+        .filter(([, value]) => value !== null)
+        .map(([name, value]) => `${name}: ${value}`);
+      if (detected.length) run.final.notes = [`Natural Language Intelligence: ${detected.join('; ')}`, ...[].concat(run.final.notes || [])];
+      run.suggestedFormula = nlpAnalysis.formula || run.suggestedFormula;
+      run.reasoning = this.explain(run);
+      run.experience = calculationExperience.build(run);
+    }
+    return run;
   }
   /** Satu soal: router bahasa menormalkan input; solver bersama memecah langkah dan menghitung. */
   _executeOne(original, preNormalized = null) {
@@ -192,6 +228,7 @@ class Pipeline {
     };
     const run = { input: original, segments: done.flatMap((d) => d.run.segments || []), chain: [...new Set(done.flatMap((d) => d.run.chain || []))], final, ans: this.ctx.ans, path: last.path, intent: last.intent, tasks: done.map((d) => d.run) };
     run.reasoning = this.explain(run);
+    run.experience = calculationExperience.build(run);
     return run;
   }
   executeSequence(line, tasks) {

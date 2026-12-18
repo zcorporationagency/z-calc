@@ -4,6 +4,10 @@ function explain(result, options = {}) {
   const add = (kind, text) => { if (text !== undefined && text !== null && text !== '') steps.push({ kind, text: String(text) }); };
   add('known', result && result.givens ? `Diketahui: ${typeof result.givens === 'string' ? result.givens : JSON.stringify(result.givens)}` : null);
   add('asked', result && result.asked ? `Ditanya: ${result.asked}` : null);
+  if (result && result.variableDetection) {
+    const detected = Object.entries(result.variableDetection).filter(([, value]) => value !== null).map(([name, value]) => `${name} = ${value}`);
+    add('variable-detection', detected.length ? `Variabel terdeteksi: ${detected.join('; ')}` : null);
+  }
   if (result && Array.isArray(result.formula)) for (const formula of result.formula) add('formula', formula);
   else if (result && result.formula) add('formula', result.formula);
   add('formula-reason', result && result.formulaReason ? `Alasan pemilihan rumus: ${result.formulaReason}` : null);

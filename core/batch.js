@@ -3,6 +3,7 @@
 const fs = require('fs');
 const fmt = require('../utils/format');
 const guard = require('../utils/guard');
+const calculationExperience = require('../reasoning/calculation_experience');
 
 function display(run) {
   const f = run.final;
@@ -39,8 +40,11 @@ const { localize } = require('../utils/locale');
 function explainLines(run) {
   const f = run.final, out = [];
   const list = (label, v) => { const arr = [].concat(v || []).filter(Boolean); arr.forEach((x, i) => out.push(`${i ? ' '.repeat(label.length + 2) : label + ': '}${x}`)); };
+  // Keep the established batch text contract first; the structured experience
+  // is appended so scripts written for 7.0 keep finding Rumus/Substitusi/Langkah.
   list('Rumus', f.formula); list('Substitusi', f.subst); list('Langkah', f.steps); list('Catatan', f.notes);
   if (f.verification) out.push(`Verifikasi: ${f.verification.status} — ${f.verification.reason}`);
+  if (run && run.experience) out.push(...calculationExperience.renderLines(run.experience));
   return out;
 }
 

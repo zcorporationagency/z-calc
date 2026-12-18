@@ -46,6 +46,11 @@ function looksLikeNextField(text) {
     'final speed', 'time interval', 'velocity change', 'change in velocity',
     'specific heat', 'spring constant', 'wavelength', 'wave speed',
     'hydrostatic pressure', 'buoyant force', 'resonant frequency',
+    'arus masuk total', 'arus keluar total', 'arus masuk', 'arus keluar',
+    'total jatuh tegangan', 'jumlah jatuh tegangan', 'jatuh tegangan total',
+    'tegangan sumber', 'sumber tegangan', 'incoming current', 'outgoing current',
+    'total incoming current', 'total outgoing current', 'current entering', 'current leaving', 'current entering node', 'current leaving node',
+    'source voltage', 'supply voltage', 'total voltage drops', 'voltage drops total', 'sum of voltage drops',
   ].map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   const oneWord = '[\\p{L}_][\\p{L}\\p{N}_]*';
   const twoWords = `(?:${labels.join('|')})`;
@@ -63,7 +68,7 @@ function read(input, options = {}) {
     name = 'nilai', allowUnknownUnit = false,
   } = options;
   const candidates = [
-    ...labels.map(label => ({ label, strict: false })),
+    ...[...labels].sort((a, b) => b.length - a.length).map(label => ({ label, strict: false })),
     ...symbols.map(label => ({ label, strict: true })),
   ];
   const unitKeys = Object.keys(units).sort((a, b) => b.length - a.length);

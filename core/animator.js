@@ -7,6 +7,7 @@ const locale = require('../utils/locale');
 const fmt = require('../utils/format');
 const { mix } = require('../config/theme');
 const english = require('../language/output.en');
+const calculationExperience = require('../reasoning/calculation_experience');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -89,15 +90,33 @@ class Animator {
   async play(run, { debug = true } = {}) {
     const { ui } = this, segs = run.segments;
     if (debug) await this.line(`${ui.paint('secondary', ui.g.icons.module)} ${ui.paint('text', this.text('Modul terpilih:'))} ${ui.paint('primary', run.chain.join(` ${ui.g.arrow} `))}`);
-    for (let i = 0; i < segs.length; i++) {
-      const s = segs[i].solved;
-      if (segs.length > 1) await this.line(ui.dim(`── ${this.text('Tahap')} ${i + 1}/${segs.length}: ${segs[i].input}`));
-      await this.pick(s.chain || run.chain || []);
-      await this.emit('formula', 'Rumus', 'primary', s.formula);
-      await this.emit('subst', s.substLabel || 'Substitusi', 'secondary', s.subst);
-      await this.emit('steps', 'Langkah', 'yellow', s.steps);
-      await this.emit('info', 'Catatan', 'purple', s.notes);
-      if (i < segs.length - 1) await this.line(`${ui.paint('accent', ui.g.arrow)} ${ui.paint('text', this.text('hasil sementara:'))} ${ui.bold(ui.paint('accent', locale.localize(this.resultLines(s).join(' | '))))}`);
+    if (run.experience && segs.length <= 1) {
+      for (const [index, section] of run.experience.sections.entries()) {
+        await this.line(ui.paint('secondary', `${String(index + 1).padStart(2, '0')}. ${this.text(section.title)} [${String(section.status).toUpperCase()}]`));
+        if (section.id === 'formula-selection') {
+          await this.emit('formula', 'Formula', 'primary', section.items.filter((item) => !/^Reason:/.test(item) && !/^Candidate/.test(item)));
+          await this.emit('info', 'Formula note', 'purple', section.items.filter((item) => /^Reason:|^Candidate/.test(item)));
+        } else if (section.id === 'calculation-process') {
+          await this.emit('steps', 'Steps', 'yellow', section.items);
+        } else if (section.id === 'unit-normalization') {
+          await this.emit('info', 'Units', 'purple', section.items);
+        } else if (section.id === 'final-answer') {
+          await this.emit('info', 'Answer detail', 'accent', section.items);
+        } else {
+          await this.emit('info', 'Detail', index === 5 ? 'accent' : 'purple', section.items);
+        }
+      }
+    } else {
+      for (let i = 0; i < segs.length; i++) {
+        const s = segs[i].solved;
+        if (segs.length > 1) await this.line(ui.dim(`── ${this.text('Tahap')} ${i + 1}/${segs.length}: ${segs[i].input}`));
+        await this.pick(s.chain || run.chain || []);
+        await this.emit('formula', 'Rumus', 'primary', s.formula);
+        await this.emit('subst', s.substLabel || 'Substitusi', 'secondary', s.subst);
+        await this.emit('steps', 'Langkah', 'yellow', s.steps);
+        await this.emit('info', 'Catatan', 'purple', s.notes);
+        if (i < segs.length - 1) await this.line(`${ui.paint('accent', ui.g.arrow)} ${ui.paint('text', this.text('hasil sementara:'))} ${ui.bold(ui.paint('accent', locale.localize(this.resultLines(s).join(' | '))))}`);
+      }
     }
     const f = run.final, lines = this.resultLines(f).slice();
     if (typeof f.result === 'number' && !f.resultLines) {

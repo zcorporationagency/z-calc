@@ -1,8 +1,10 @@
-# Z-CALC 7.0 — Math/Science/Electronics Solver Module Catalog
+# Z-CALC — Math/Science/Electronics Solver Module Catalog
 
-**Bug Slasher Update · package version 7.0.0**
+**Stable package:** `7.0.0` · **Development branch:** `v7.1-dev` · **Track:** Engineering Experience Update
 
-Katalog ini mencatat 22 modul solver yang tersedia di Z-CALC. Nama modul merujuk pada file implementasi di `modules/`. Contoh input menunjukkan pola yang didukung, bukan jaminan bahwa semua variasi kalimat bebas dapat dipahami.
+Katalog ini mencatat 22 modul solver yang tersedia di Z-CALC. Jumlah modul tidak berubah pada pengembangan 7.1; peningkatan Scientific Engine memperluas beberapa kemampuan di modul `fisika` dan `elektronika` yang sudah ada. Nama modul merujuk pada file implementasi di `modules/`. Contoh input menunjukkan pola yang didukung, bukan jaminan bahwa semua variasi kalimat bebas dapat dipahami.
+
+> **Status versi:** tambahan yang diberi label `7.1-dev` masih berada pada branch pengembangan dan bukan klaim rilis stabil. Metadata paket tetap `7.0.0` sampai rilis 7.1 diputuskan.
 
 ## Cara membaca katalog
 
@@ -20,8 +22,8 @@ Solver inti berjalan lokal. AI Brain tidak diperlukan untuk perhitungan yang tel
 | 1 | `aritmatika` | Operasi hitung, persen, faktorial |
 | 2 | `aljabar` | Persamaan dan sistem linear |
 | 3 | `bilangan` | Teori bilangan dan representasi |
-| 4 | `elektronika` | Rangkaian DC dasar dan besaran listrik |
-| 5 | `fisika` | Mekanika, kalor, dan gelombang dasar |
+| 4 | `elektronika` | Elektronika dasar, pemeriksaan KCL/KVL, impedansi RLC |
+| 5 | `fisika` | Mekanika dasar, proyektil ideal, kalor, dan gelombang |
 | 6 | `geometri_2d` | Bangun datar |
 | 7 | `geometri_3d` | Bangun ruang |
 | 8 | `graphing` | Tabel sampel dan plot ASCII |
@@ -41,6 +43,19 @@ Solver inti berjalan lokal. AI Brain tidak diperlukan untuk perhitungan yang tel
 | 22 | `trigonometri` | Trigonometri |
 
 ---
+
+## Engineering Experience Update — tambahan branch `v7.1-dev`
+
+Bagian ini mencatat kemampuan lintas-modul dan pengalaman pengguna. Fitur-fitur berikut **tidak menambah jumlah modul solver** dan belum menjadi rilis stabil.
+
+| Area | Implementasi development | Batas utama |
+|---|---|---|
+| Interactive TUI Dashboard | Sembilan halaman terminal: Overview, Scientific Engine, Electronics Lab, AI & Language, Database Manager, Module Manager, System Monitoring, Security, dan Settings. | Settings masih read-only pada fondasi ini; uji langsung Termux/desktop tetap diperlukan. |
+| Natural Language Intelligence 2.0 | Pola deterministik Indonesia/English untuk gerak proyektil, energi kinetik, KCL, dan KVL; ekstraksi variabel, pemilihan formula, dan permintaan klarifikasi. | Bukan pemahaman kalimat bebas; hanya pola dan satuan yang didukung. |
+| Calculation Experience 2.0 | `run.experience` dengan delapan fase: pengenalan masalah, variabel, formula, satuan, proses, verifikasi, jawaban, dan penjelasan. | Jejak satuan/verifikasi mengikuti data yang benar-benar disediakan modul; status tidak dinaikkan secara otomatis. |
+| Development quality gate | Dataset regresi 7.1, test tambahan, `npm run dev:check`, dan `npm run perf:audit`. | `release:check` tetap memeriksa paket stabil 7.0.0; lulus bukan berarti 7.1 dirilis. |
+
+Dokumentasi cakupan: [`docs/Z-CALC-7.1-SCIENCE-NLP.md`](docs/Z-CALC-7.1-SCIENCE-NLP.md), [`docs/Z-CALC-7.1-IMPLEMENTATION-STATUS.md`](docs/Z-CALC-7.1-IMPLEMENTATION-STATUS.md), dan [`docs/Z-CALC-7.1-CALCULATION-QUALITY.md`](docs/Z-CALC-7.1-CALCULATION-QUALITY.md).
 
 ## 1. `aritmatika` — Operasi hitung
 
@@ -87,9 +102,9 @@ prima 97
 
 ## 4. `elektronika` — Elektronika dasar
 
-**Cakupan:** Hukum Ohm, daya listrik, resistor dan kapasitor seri/paralel, pembagi tegangan, muatan, energi kapasitor, konstanta waktu RC, reaktansi, dan impedansi RLC ideal.
+**Cakupan:** Hukum Ohm, daya listrik, resistor dan kapasitor seri/paralel, pembagi tegangan, muatan, energi kapasitor, konstanta waktu RC, reaktansi, dan impedansi RLC ideal. Branch `v7.1-dev` menambahkan pemeriksaan total KCL/KVL serta keluaran bentuk kompleks dan fase pada perhitungan seri RLC.
 
-**Contoh:**
+**Contoh dasar:**
 
 ```text
 elektronika hukum ohm tegangan=12 V hambatan=4 ohm
@@ -98,22 +113,46 @@ elektronika pembagi tegangan Vin=12V R1=1kΩ R2=2kΩ
 Vin=12 R1=1k R2=2k voltage divider
 ```
 
-**Asumsi:** komponen dan model rangkaian ideal. Pembagi tegangan menggunakan `Vout = Vin × R2 / (R1 + R2)` dengan `R1` sebagai resistor sisi sumber dan `R2` sebagai resistor sisi ground.
+**Contoh tambahan `v7.1-dev`:**
 
-**Batas:** bukan simulator SPICE. Toleransi komponen, suhu, ESR, noise, parasitik, beban output, respons frekuensi kompleks, dan proteksi rangkaian tidak dihitung kecuali model khusus menyatakannya.
+```text
+elektronika KCL arus masuk=2 A arus keluar=2 A
+elektronika KVL tegangan sumber=12 V total jatuh tegangan=12 V
+```
+
+Untuk RLC seri, input parameter `R`, `L`, `C`, dan `f` yang dikenali menghasilkan `Z = R + j(XL − XC)`, magnitudo `|Z|`, serta sudut fase `φ`.
+
+```text
+elektronika impedansi rlc R=10 ohm L=100 mH C=100 uF f=50 Hz
+```
+
+Parser menerima parameter bernama maupun simbol `R`, `L`, `C`, dan `f` pada konteks impedansi RLC.
+
+**Asumsi:** komponen dan model rangkaian ideal. Pembagi tegangan menggunakan `Vout = Vin × R2 / (R1 + R2)` dengan `R1` sebagai resistor sisi sumber dan `R2` sebagai resistor sisi ground. KCL membandingkan dua magnitudo total arus yang diberikan; KVL membandingkan tegangan sumber dengan jumlah jatuh tegangan pada satu loop.
+
+**Batas:** pemeriksaan KCL/KVL bukan solver jaringan multi-cabang, nodal, atau mesh. Modul bukan simulator SPICE. Toleransi komponen, suhu, ESR, noise, parasitik, beban output, transien, dan proteksi rangkaian tidak dihitung kecuali model khusus menyatakannya. Fitur tambahan 7.1 masih development-only.
 
 ## 5. `fisika` — Fisika dasar
 
-**Cakupan:** persamaan mekanika, gerak, gaya, energi, usaha, momentum, kalor, gelombang, dan besaran yang memiliki model serta satuan terdaftar.
+**Cakupan:** persamaan mekanika, gerak, gaya, energi, usaha, momentum, kalor, gelombang, dan besaran yang memiliki model serta satuan terdaftar. Branch `v7.1-dev` menambahkan gerak proyektil ideal.
 
-**Contoh:**
+**Contoh dasar:**
 
 ```text
 fisika kecepatan jarak=100 m waktu=5 s
 Calculate force mass=10 kg acceleration=2 m/s2
 ```
 
-**Batas:** harus ada besaran yang cukup untuk menentukan variabel yang diminta. Konsistensi dimensi dan konversi satuan mengikuti daftar satuan yang didukung. Model fisika tingkat lanjut tidak otomatis disimpulkan dari narasi bebas.
+**Contoh gerak proyektil `v7.1-dev`:**
+
+```text
+fisika gerak proyektil kecepatan awal=20 m/s sudut=30 derajat
+A ball is launched with initial speed 20 m/s at an angle of 30 degrees.
+```
+
+Model menghitung jangkauan horizontal `R = v₀² sin(2θ) / g`, waktu terbang `T = 2v₀ sin(θ) / g`, dan tinggi maksimum `H = v₀² sin²(θ) / (2g)`. Gravitasi default `9.80665 m/s²` digunakan bila tidak diberikan. Sudut yang diterima adalah 0–90 derajat; pembaca satuan juga mendukung masukan radian pada jalur solver.
+
+**Asumsi dan batas:** model mengabaikan hambatan udara dan menganggap ketinggian peluncuran sama dengan ketinggian pendaratan. Input harus menyebutkan kecepatan awal dan sudut. NLP mengenali pola bilingual terpilih, bukan narasi bebas apa pun. Konsistensi dimensi dan konversi satuan mengikuti daftar satuan yang didukung; model fisika tingkat lanjut tidak otomatis disimpulkan dari konteks.
 
 ## 6. `geometri_2d` — Geometri dua dimensi
 
@@ -373,7 +412,7 @@ sin(pi/6)
 
 ## Bug Slasher regression suite
 
-Dataset khusus rilis tersedia pada `bench/dataset/bug_slasher_7_0.json`. Suite ini mereproduksi masalah di kategori:
+Dataset stabil 7.0 tersedia pada `bench/dataset/bug_slasher_7_0.json`. Suite ini mereproduksi masalah di kategori:
 
 - routing English pada profil bahasa Indonesia, termasuk pola geometri natural-language;
 - sistem persamaan dengan kata pembuka `system`;
@@ -413,11 +452,32 @@ npm run release:check
 
 Dataset bukan data training dan benchmark bukan pembuktian bahwa semua soal dunia nyata benar. Tambahkan golden/unit test untuk setiap perbaikan; jangan ubah expected output hanya untuk membuat benchmark hijau.
 
+### Regression set development 7.1
+
+Branch `v7.1-dev` menambahkan `bench/dataset/zcalc_7_1_stage45.json` dengan tujuh kasus terkurasi: narasi proyektil Indonesia/English, konversi satuan pada energi kinetik, KCL/KVL seimbang, serta input proyektil yang harus meminta klarifikasi karena variabel hilang atau ambigu.
+
+Jalankan kasus khusus dan gerbang kumulatif:
+
+```bash
+node tools/bench.js --file zcalc_7_1_stage45
+npm run dev:check
+npm run perf:audit
+```
+
+`dev:check` memanggil keseluruhan test, syntax check, validasi dataset, quick benchmark, observasi performa/memori, dan pemeriksaan paket stabil 7.0.0. `perf:audit` hanya mencatat observasi p50/p95 dan penggunaan memori; hasilnya bergantung pada mesin. Kelulusan quality gate development bukan pengumuman rilis 7.1.
+
 ## Referensi internal
 
-- `modules/` — source code solver.
+- `modules/` — source code 22 modul solver.
+- `reasoning/nlp.js` — pola NLI bilingual terpilih pada branch 7.1-dev.
+- `reasoning/calculation_experience.js` — delapan tahap Calculation Experience 2.0.
+- `dashboard/tui/` — fondasi dashboard terminal interaktif 7.1-dev.
 - `core/engines/` — engine kalkulus, statistik, matriks, probabilitas, dan verifier.
 - `language/` — router dan leksikon ID/EN.
 - `test/modules/bug-slasher.test.js` — tes regresi tambahan 7.0.
-- `bench/dataset/bug_slasher_7_0.json` — dataset benchmark khusus Bug Slasher.
-- `docs/release-7.0.0.md` — ringkasan pengujian rilis.
+- `bench/dataset/bug_slasher_7_0.json` — dataset benchmark stabil Bug Slasher 7.0.
+- `bench/dataset/zcalc_7_1_stage45.json` — regresi tambahan pada branch development 7.1.
+- `docs/Z-CALC-7.1-SCIENCE-NLP.md` — rincian batas fitur sains dan NLP development.
+- `docs/Z-CALC-7.1-IMPLEMENTATION-STATUS.md` — catatan tahap implementasi dan audit.
+- `docs/Z-CALC-7.1-CALCULATION-QUALITY.md` — Calculation Experience dan quality gate.
+- `docs/release-7.0.0.md` — ringkasan pengujian rilis stabil.

@@ -155,3 +155,15 @@ calc-dashboard data restore ./zcalc-data.zcbak.json --confirm --merge
 ```
 
 Selalu jalankan `preview` atau `verify` sebelum restore. `restore` tanpa `--confirm` ditolak. Sebelum data diubah, Z-CALC membuat rollback snapshot otomatis. Mode default mengganti database; `--merge` mempertahankan key yang tidak ada pada file backup dan menimpa key yang disertakan file.
+
+## 7.1 Development TUI (unreleased)
+
+The development branch `v7.1-dev` adds a separate interactive terminal mode. It does not replace the existing Calc Dashboard CLI commands and must be launched from a shell after the operator account is configured:
+
+```bash
+node index.js calc-dashboard tui
+```
+
+The TUI currently exposes Overview, Scientific Engine, Electronics Lab, AI & Language, Database Manager, Module Manager, System Monitoring, Security, and Settings. Navigation is keyboard-first. Module Manager uses the existing dashboard setting service; the remaining settings view is read-only in this foundation. Terminal raw mode, cursor visibility, alternate-screen state, resize, and exit cleanup are managed by the TUI lifecycle controller.
+
+The TUI and all additional Phase 2–3 work remain local development changes. Package metadata stays at `7.0.0`; this section does not indicate a released 7.1 package.

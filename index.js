@@ -11,6 +11,7 @@ const path = require('path');
 const os = require('os');
 const { DashboardMetrics } = require('./dashboard/metrics');
 const { CalcDashboard } = require('./dashboard');
+const { runDashboardTui } = require('./dashboard/tui');
 const { tokenize: tokenizeGuardianArgs } = require('./terminal/guardian-command');
 const theme = require('./config/theme');
 const router = require('./core/router');
@@ -57,6 +58,7 @@ if (flag('--help') || flag('-h')) {
   guardian watch --interval 5    pantau integritas berkala (detik)
   guardian restore-manifest      pulihkan manifest dari trusted head
   calc-dashboard login          masuk ke dashboard sistem
+  node index.js calc-dashboard tui  buka Interactive TUI Dashboard (TTY)
   setusn:"nama" / setpw         atur akun dashboard lokal
   echo "2+3" | node index.js       batch dari stdin\n\nBahasa:\n  lang:id | lang:en | lang:info | lang:reset\n  --lang=id | --lang=en (hanya sesi ini)\n\nOpsi:\n  --fast  --no-anim  --debug  --no-blink  --ascii  --no-color  --theme=<nama>  -v  -h\n\nKetik "help" di dalam program untuk membuka pusat bantuan lengkap.\nDi pusat bantuan, gunakan panah/Page Up/Page Down untuk navigasi dan Ctrl+C untuk kembali ke prompt.\nEaster egg: ketik "gua - dia" pada mode interaktif; Ctrl+C untuk kembali.`);
   process.exit(0);
@@ -754,6 +756,7 @@ async function handleCalcDashboard(line) {
     out('  setusn:"nama"                 simpan username');
     out('  setpw                         input password tersembunyi; inline dinonaktifkan');
     out('  calc-dashboard login          autentikasi dan buka dashboard');
+    out('  node index.js calc-dashboard tui  buka Interactive TUI Dashboard (TTY)');
     out('  calc-dashboard status         ringkasan Core/Modules/AI/Storage/Plugin');
     out('  calc-dashboard settings       lihat konfigurasi dan opsi pengaturan');
     out('  calc-dashboard set <key> <v>  ubah pengaturan');
@@ -766,6 +769,10 @@ async function handleCalcDashboard(line) {
     out('  calc-dashboard watch [2-3600] pemantauan berkala');
     out('  calc-dashboard logout');
     return true;
+  }
+  if (action === 'tui') {
+    out(ui.paint('yellow', 'TUI berjalan sebagai mode terminal terpisah. Jalankan dari shell: node index.js calc-dashboard tui'));
+    return false;
   }
   if (action === 'login') {
     try {
@@ -978,10 +985,60 @@ function startBlink() { // prompt berkedip halus (cyan ↔ magenta) hanya saat b
   blinkTimer.unref();
 }
 
+async function runDashboardTuiCommand() {
+  if (!process.stdin.isTTY || !process.stdout.isTTY || typeof process.stdin.setRawMode !== 'function') {
+    process.stderr.write('Calc Dashboard TUI membutuhkan terminal interaktif (TTY).\n');
+    return false;
+  }
+  const account = dashboard.auth.status();
+  if (!account.configured) {
+    process.stderr.write('Akun dashboard belum siap. Jalankan mode CLI lalu atur setusn:"nama" dan setpw, kemudian ulangi perintah ini.\n');
+    return false;
+  }
+
+  const authRl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true });
+  let username = '';
+  let password = '';
+  const askLine = (prompt) => new Promise((resolve) => authRl.question(prompt, resolve));
+  try {
+    username = (await askLine('Z-CALC Dashboard username: ')).trim();
+    const originalWriter = authRl._writeToOutput;
+    authRl._writeToOutput = () => {};
+    process.stdout.write('Z-CALC Dashboard password: ');
+    try { password = await askLine(''); }
+    finally {
+      authRl._writeToOutput = originalWriter;
+      process.stdout.write('\n');
+    }
+  } finally { authRl.close(); }
+
+  const result = await dashboard.auth.verify(username, password);
+  password = '';
+  if (!result.ok) {
+    dashboard.audit.add('auth.login-failed', { status: result.reason || 'invalid' });
+    process.stderr.write(result.reason === 'locked'
+      ? `Login dikunci sementara. Coba lagi dalam ${Math.ceil((result.retryAfterMs || 0) / 1000)} detik.\n`
+      : 'Username atau password salah.\n');
+    return false;
+  }
+
+  dashboard.audit.add('auth.login-success', { username: result.username, status: 'ok' });
+  try {
+    await runDashboardTui({ dashboard, username: result.username });
+  } finally {
+    dashboard.audit.add('auth.logout', { username: result.username, status: 'ok' });
+  }
+  return true;
+}
+
 async function main() {
   const oneShotArgs = argv.filter((a, i) => !OPTION_FLAGS.has(a) && !a.startsWith('--theme=') && !a.startsWith('--lang=') && a !== '-f' && a !== '-o' && !/^--?langkah$/.test(a) && !(fileIdx >= 0 && i === fileIdx + 1) && !(outIdx >= 0 && i === outIdx + 1));
   const oneShot = oneShotArgs.join(' ').trim();
   if (oneShot) {
+    if (/^calc-dashboard\s+tui$/i.test(oneShot)) {
+      const ok = await runDashboardTuiCommand();
+      process.exit(ok ? 0 : 1);
+    }
     if (easterEgg.isTrigger(oneShot)) { await runEasterEgg(); process.exit(0); }
     if (/^solve\s+/i.test(oneShot) || /^(?:doctor|dokter|ai|aisetting|lang|hash|guardian|calc-dashboard|setusn|setpw|setup|first-run)(?::|\s|$)/i.test(oneShot)) { const ok = await handle(oneShot, oneShotArgs); process.exit(ok === false ? 1 : 0); }
     const input = guard.sanitize(oneShot, config.get().limits.inputLength + 1);
@@ -1003,7 +1060,7 @@ async function main() {
 
   await banner();
   const tty = Boolean(process.stdin.isTTY && process.stdout.isTTY && typeof process.stdin.setRawMode === 'function');
-  const suggestions = ['help', 'bantuan', 'contoh', 'setup', 'lang', 'lang:id', 'lang:en', 'lang:info', 'lang:reset', 'mode deg', 'mode rad', 'variables', 'angka id', 'angka en', 'hapus ', 'fungsi', 'riwayat', 'modules', 'hash', 'hash text ', 'hash file ', 'hash verify ', 'hash algorithms', 'guardian', 'guardian init', 'guardian verify', 'guardian status', 'guardian baseline', 'guardian restore-manifest', 'guardian watch', 'setusn:', 'setpw', 'calc-dashboard', 'calc-dashboard login', 'calc-dashboard status', 'calc-dashboard settings', 'calc-dashboard security', 'calc-dashboard backup create', 'calc-dashboard data backup', 'calc-dashboard doctor --full', 'calc-dashboard watch', 'aisetting', 'doctor', 'ai doctor', 'ai status', 'ai test', 'ai models', 'ai logs', 'ai on', 'ai off', 'theme ', 'clear', 'exit', ...examples.flat()];
+  const suggestions = ['help', 'bantuan', 'contoh', 'setup', 'lang', 'lang:id', 'lang:en', 'lang:info', 'lang:reset', 'mode deg', 'mode rad', 'variables', 'angka id', 'angka en', 'hapus ', 'fungsi', 'riwayat', 'modules', 'hash', 'hash text ', 'hash file ', 'hash verify ', 'hash algorithms', 'guardian', 'guardian init', 'guardian verify', 'guardian status', 'guardian baseline', 'guardian restore-manifest', 'guardian watch', 'setusn:', 'setpw', 'calc-dashboard', 'calc-dashboard login', 'calc-dashboard tui', 'calc-dashboard status', 'calc-dashboard settings', 'calc-dashboard security', 'calc-dashboard backup create', 'calc-dashboard data backup', 'calc-dashboard doctor --full', 'calc-dashboard watch', 'aisetting', 'doctor', 'ai doctor', 'ai status', 'ai test', 'ai models', 'ai logs', 'ai on', 'ai off', 'theme ', 'clear', 'exit', ...examples.flat()];
   const completer = (line) => { const hits = suggestions.filter(x => x.startsWith(line.toLowerCase())); return [hits.length ? hits : suggestions, line]; };
   rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: tty, historySize: 200, prompt: promptStr(), completer });
   if (tty && !storage.settings.get('firstRunComplete', false)) await runFirstRunSetup();

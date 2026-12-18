@@ -24,15 +24,22 @@ function get(input, kind, required = true) {
     charge: [['muatan', 'charge'], ['q'], { C: 1, c: 1, mC: 1e-3, uC: 1e-6, 'µC': 1e-6 }],
     c1: [['kapasitansi 1', 'kapasitor 1', 'capacitance 1', 'capacitor 1'], ['c1'], CU],
     c2: [['kapasitansi 2', 'kapasitor 2', 'capacitance 2', 'capacitor 2'], ['c2'], CU],
+    incomingCurrent: [['arus masuk total', 'total arus masuk', 'arus masuk', 'arus yang masuk', 'incoming current', 'total incoming current', 'current entering', 'current entering node'], ['iin'], IU],
+    outgoingCurrent: [['arus keluar total', 'total arus keluar', 'arus keluar', 'arus yang keluar', 'outgoing current', 'total outgoing current', 'current leaving', 'current leaving node'], ['iout'], IU],
+    sourceVoltage: [['tegangan sumber', 'sumber tegangan', 'source voltage', 'supply voltage'], ['vs', 'vsource'], VU],
+    voltageDrops: [['total jatuh tegangan', 'jumlah jatuh tegangan', 'jatuh tegangan total', 'voltage drops total', 'total voltage drops', 'sum of voltage drops'], ['vdrops', 'vdrop'], VU],
   }[kind];
   return Q.read(input, { labels: def[0], symbols: def[1], units: def[2], required, name: kind });
 }
-function make(formula, subst, value, unit, verification, steps, notes = []) {
-  return Q.result({ formula, subst, value, unit, verification, steps, notes });
+function make(formula, subst, value, unit, verification, steps, notes = [], resultLines = null) {
+  const solved = Q.result({ formula, subst, value, unit, verification, steps, notes });
+  if (resultLines) solved.resultLines = resultLines;
+  return solved;
 }
 function solve(input) {
   const s = input.toLowerCase();
   let value, formula, subst, unit, verification, steps, ohmInconsistent = false;
+  let scopedNotes = [], resultLines = null;
 
   if (isBareSeriesExpression(input) || /\b(?:resistor|hambatan)\s+(?:seri|series)\b/.test(s)) {
     const vals = parseResistorList(input);
@@ -43,6 +50,32 @@ function solve(input) {
     if (vals.length < 2 || vals.length > 100 || vals.some(x => !(x > 0))) throw new ZError('Rangkaian paralel membutuhkan 2–100 resistor positif');
     const minR = Math.min(...vals);
     value = minR / vals.reduce((sum, r) => sum + minR / r, 0); formula = '1/Rₜ = 1/R₁ + 1/R₂ + … + 1/Rₙ'; subst = `1 / (${vals.map(x => `1/${fmt(x)}`).join(' + ')})`; unit = 'Ω'; verification = `1/(${vals.map(x => `1/${fmt(x)}`).join('+')})`; steps = [`Kebalikan hambatan total = jumlah kebalikan tiap resistor`, `Rₜ = ${fmt(value)} Ω`];
+  } else if (/\b(?:kcl|hukum kirchhoff arus|kirchhoff(?:'s)? current law)\b/.test(s)) {
+    const entering = get(input, 'incomingCurrent').value, leaving = get(input, 'outgoingCurrent').value;
+    if (entering < 0 || leaving < 0) throw new ZError('Besaran arus masuk dan keluar harus berupa magnitudo non-negatif');
+    const rawResidual = Math.abs(entering - leaving);
+    const tolerance = 1e-9 * Math.max(Number.MIN_VALUE, Math.abs(entering), Math.abs(leaving));
+    const residual = rawResidual <= tolerance ? 0 : rawResidual;
+    value = residual; formula = 'ΣIₘₐₛᵤₖ = ΣIₖₑₗᵤₐᵣ';
+    subst = `${fmt(entering)} A dibandingkan dengan ${fmt(leaving)} A`;
+    unit = 'A residual'; verification = residual === 0 ? '0' : `abs(${fmt(entering)}-${fmt(leaving)})`;
+    steps = [`KCL: jumlah arus yang masuk harus sama dengan jumlah arus yang keluar`, `Residual = |${fmt(entering)} − ${fmt(leaving)}| = ${fmt(residual)} A`, `Status: ${residual === 0 ? 'BALANCED' : 'NOT BALANCED'}`];
+    if (residual !== 0) steps.push('Periksa kembali arus cabang atau arah referensi yang digunakan.');
+    resultLines = [`Arus masuk total: ${fmt(entering)} A`, `Arus keluar total: ${fmt(leaving)} A`, `KCL: ${residual === 0 ? 'BALANCED' : 'NOT BALANCED'}`];
+    scopedNotes.push('Mode KCL ini memeriksa kesetaraan dua nilai total arus pada satu node; bukan solver jaringan multi-cabang otomatis.');
+  } else if (/\b(?:kvl|hukum kirchhoff tegangan|kirchhoff(?:'s)? voltage law)\b/.test(s)) {
+    const source = get(input, 'sourceVoltage').value, drops = get(input, 'voltageDrops').value;
+    if (source < 0 || drops < 0) throw new ZError('Tegangan sumber dan total jatuh tegangan harus berupa magnitudo non-negatif');
+    const rawResidual = Math.abs(source - drops);
+    const tolerance = 1e-9 * Math.max(Number.MIN_VALUE, Math.abs(source), Math.abs(drops));
+    const residual = rawResidual <= tolerance ? 0 : rawResidual;
+    value = residual; formula = 'ΣVₗₒₒₚ = 0; Vₛᵤₘᵦₑᵣ = ΣVⱼₐₜᵤₕ';
+    subst = `${fmt(source)} V dibandingkan dengan ${fmt(drops)} V`;
+    unit = 'V residual'; verification = residual === 0 ? '0' : `abs(${fmt(source)}-${fmt(drops)})`;
+    steps = [`KVL: jumlah aljabar tegangan dalam satu loop tertutup harus nol`, `Residual = |${fmt(source)} − ${fmt(drops)}| = ${fmt(residual)} V`, `Status: ${residual === 0 ? 'BALANCED' : 'NOT BALANCED'}`];
+    if (residual !== 0) steps.push('Periksa polaritas sumber dan seluruh jatuh tegangan pada loop.');
+    resultLines = [`Tegangan sumber: ${fmt(source)} V`, `Total jatuh tegangan: ${fmt(drops)} V`, `KVL: ${residual === 0 ? 'BALANCED' : 'NOT BALANCED'}`];
+    scopedNotes.push('Mode KVL ini memeriksa tegangan sumber terhadap jumlah jatuh tegangan dalam satu loop; bukan solver jaringan umum.');
   } else if (/^\s*(?:elektronika\s+)?(?:hitung\s+)?(?:hukum ohm|ohm|tegangan|arus|hambatan|resistansi)\b/.test(s) && !/\b(?:daya|power|pembagi)\b/.test(s)) {
     const v = get(input, 'voltage', false), i = get(input, 'current', false), r = get(input, 'resistance', false);
     const known = [v, i, r].filter(Boolean).length;
@@ -76,9 +109,21 @@ function solve(input) {
     const r = get(input, 'resistance').value, l = get(input, 'inductance').value, c = get(input, 'capacitance').value, f = get(input, 'frequency').value;
     if (r < 0 || l <= 0 || c <= 0 || f <= 0) throw new ZError('R tidak boleh negatif; L, C, dan frekuensi harus positif');
     const xl = 2 * Math.PI * f * l, xc = 1 / (2 * Math.PI * f * c);
-    value = Math.hypot(r, xl - xc); formula = 'Z = √(R² + (Xₗ − X꜀)²)';
-    subst = `√(${fmt(r)}² + (${fmt(xl)} − ${fmt(xc)})²)`; unit = 'Ω'; verification = `sqrt(${fmt(r)}^2+(${fmt(xl)}-${fmt(xc)})^2)`;
-    steps = [`Hitung Xₗ = 2πfL = ${fmt(xl)} Ω`, `Hitung X꜀ = 1/(2πfC) = ${fmt(xc)} Ω`, `Impedansi seri RLC = √(R² + (Xₗ − X꜀)²)`, `Z = ${fmt(value)} Ω`];
+    const rawNetReactance = xl - xc;
+    // Suppress floating-point residue at ideal resonance while preserving
+    // meaningful reactance at both very small and very large component scales.
+    const resonanceTolerance = 1e-12 * Math.max(Number.MIN_VALUE, Math.abs(xl), Math.abs(xc));
+    const netReactance = Math.abs(rawNetReactance) <= resonanceTolerance ? 0 : rawNetReactance;
+    value = Math.hypot(r, netReactance); formula = 'Z = R + j(Xₗ − X꜀); |Z| = √(R² + (Xₗ − X꜀)²)';
+    // The phase of a zero complex impedance is mathematically undefined;
+    // Math.atan2(0, 0) returns 0 by convention, which would be misleading here.
+    const phase = value === 0 ? null : Math.atan2(netReactance, r) * 180 / Math.PI;
+    const phaseText = phase === null ? 'undefined (impedansi nol)' : `${fmt(phase)}°`;
+    subst = `R=${fmt(r)} Ω, Xₗ=${fmt(xl)} Ω, X꜀=${fmt(xc)} Ω`;
+    unit = 'Ω'; verification = `sqrt(${fmt(r)}^2+(${fmt(xl)}-${fmt(xc)})^2)`;
+    steps = [`Hitung Xₗ = 2πfL = ${fmt(xl)} Ω`, `Hitung X꜀ = 1/(2πfC) = ${fmt(xc)} Ω`, `Impedansi kompleks: Z = ${fmt(r)} + j(${fmt(netReactance)}) Ω`, `Magnitudo: |Z| = ${fmt(value)} Ω`, `Sudut fase: φ = ${phaseText}`];
+    resultLines = [`Impedansi kompleks: ${fmt(r)} + j(${fmt(netReactance)}) Ω`, `Magnitudo: ${fmt(value)} Ω`, `Sudut fase: ${phaseText}`];
+    if (phase === null) scopedNotes.push('Sudut fase tidak terdefinisi karena impedansi kompleks bernilai nol.');
   } else if (/\b(?:frekuensi resonansi|resonant frequency)\b/.test(s)) {
     const l = get(input, 'inductance').value, c = get(input, 'capacitance').value;
     if (l <= 0 || c <= 0) throw new ZError('Induktansi dan kapasitansi harus lebih besar dari nol');
@@ -120,15 +165,16 @@ function solve(input) {
   }
   const notes = ['Model rangkaian ideal dan komponen ideal; toleransi, suhu, ESR, dan efek parasitik tidak dihitung kecuali disebutkan.'];
   if (ohmInconsistent) notes.push('Nilai tegangan, arus, dan hambatan yang diberikan tidak memenuhi hukum Ohm secara konsisten; hasil yang ditampilkan adalah besar residualnya.');
-  return make(formula, subst, value, unit, verification, steps, notes);
+  notes.push(...scopedNotes);
+  return make(formula, subst, value, unit, verification, steps, notes, resultLines);
 }
 
 module.exports = {
   name: 'elektronika', priority: 11,
-  description: 'Elektronika dasar: hukum Ohm, daya, resistor/kondensator seri-paralel, pembagi tegangan, RC, reaktansi, dan impedansi RLC',
-  keywords: ['elektronika', 'hukum ohm', 'resistor seri', 'resistor paralel', 'kapasitor seri', 'kapasitor paralel', 'pembagi tegangan', 'daya listrik', 'energi kapasitor', 'konstanta waktu rc', 'resistor led', 'reaktansi induktif', 'reaktansi kapasitif', 'impedansi rlc'],
+  description: 'Elektronika: hukum Ohm, KCL/KVL, daya, resistor/kondensator seri-paralel, pembagi tegangan, RC, reaktansi, dan analisis impedansi RLC',
+  keywords: ['elektronika', 'kcl', 'kvl', 'hukum kirchhoff arus', 'hukum kirchhoff tegangan', 'hukum ohm', 'resistor seri', 'resistor paralel', 'kapasitor seri', 'kapasitor paralel', 'pembagi tegangan', 'daya listrik', 'energi kapasitor', 'konstanta waktu rc', 'resistor led', 'reaktansi induktif', 'reaktansi kapasitif', 'impedansi rlc'],
   patterns: [{ re: /^\s*elektronika\b/i, w: 50 }, { re: /^\s*(?:hitung|cari)\s+(?:arus|tegangan|hambatan|daya listrik|muatan|energi kapasitor|konstanta waktu rc)\b(?=.*\w+\s*=)/i, w: 38 }, { re: /^(?=.*\b(?:tegangan|vin)\b)(?=.*\b(?:pembagi|divider)\b)(?=.*\br1\s*=)(?=.*\br2\s*=)/i, w: 42 }, { re: /^(?=.*\bvin\s*=)(?=.*\br1\s*=)(?=.*\br2\s*=)/i, w: 38 }],
-  formulas: { ohm: 'V = I·R', daya: 'P = V·I = I²R = V²/R', seri: 'Rₜ = R₁ + R₂ + …', paralel: '1/Rₜ = 1/R₁ + 1/R₂ + …', kapasitor_seri: '1/Cₜ = 1/C₁ + 1/C₂', kapasitor_paralel: 'Cₜ = C₁ + C₂', pembagi_tegangan: 'Vout = Vin·R₂/(R₁+R₂)', muatan: 'Q = I·t', energi_kapasitor: 'E = ½CV²', konstanta_rc: 'τ = R·C', reaktansi_induktif: 'Xₗ = 2πfL', reaktansi_kapasitif: 'X꜀ = 1/(2πfC)', impedansi_rlc: 'Z = √(R² + (Xₗ − X꜀)²)' },
+  formulas: { kcl: 'ΣI_masuk = ΣI_keluar', kvl: 'ΣV_loop = 0', ohm: 'V = I·R', daya: 'P = V·I = I²R = V²/R', seri: 'Rₜ = R₁ + R₂ + …', paralel: '1/Rₜ = 1/R₁ + 1/R₂ + …', kapasitor_seri: '1/Cₜ = 1/C₁ + 1/C₂', kapasitor_paralel: 'Cₜ = C₁ + C₂', pembagi_tegangan: 'Vout = Vin·R₂/(R₁+R₂)', muatan: 'Q = I·t', energi_kapasitor: 'E = ½CV²', konstanta_rc: 'τ = R·C', reaktansi_induktif: 'Xₗ = 2πfL', reaktansi_kapasitif: 'X꜀ = 1/(2πfC)', impedansi_rlc: 'Z = √(R² + (Xₗ − X꜀)²)' },
   note: 'Modul elektronika; model ideal dengan satuan SI.',
   solve(input) { try { return solve(input); } catch (error) { if (error && error.isZ) throw error; throw new ZError(error.message); } },
 };
