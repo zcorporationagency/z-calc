@@ -6,10 +6,13 @@
  * asks for clarification when a required value is missing or contradictory.
  */
 const formulaSelector = require('./formula_selector');
+const intent = require('./intent');
+const nlpData = require('../language/data');
+const toolRegistry = require('./semantic_tool_registry');
 const { ZError } = require('../utils/guard');
 
 const NUMBER = '[+-]?(?:\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:[.,]\\d+)?|[.,]\\d+)';
-const UNIT = '(?:meters?\\s+per\\s+second\\s+squared|metres?\\s+per\\s+second\\s+squared|centimeters?\\s+per\\s+second\\s+squared|centimetres?\\s+per\\s+second\\s+squared|meters?\\s+per\\s+second|metres?\\s+per\\s+second|centimeters?\\s+per\\s+second|centimetres?\\s+per\\s+second|millimeters?\\s+per\\s+second|millimetres?\\s+per\\s+second|kilometers?\\s+per\\s+hour|kilometres?\\s+per\\s+hour|miles?\\s+per\\s+hour|feet\\s+per\\s+second|foot\\s+per\\s+second|m\\s*\\/\\s*s(?:\\s*\\^?\\s*2|²)?|km\\s*\\/\\s*(?:h|jam)|cm\\s*\\/\\s*s|mm\\s*\\/\\s*s|mph|mi\\s*\\/\\s*h|ft\\s*\\/\\s*s|degrees?|degree|derajat|deg|°|radians?|rad|kilograms?|kg|micrograms?|ug|µg|grams?|g|mg|pounds?|lbs?|ounces?|oz|tonnes?|tons?|microamperes?|microamps?|milliamperes?|milliamps?|amperes?|amps?|millivolts?|kilovolts?|volts?|mA|uA|µA|mV|kV|A|V|ohms?|Ω|kΩ|mΩ|MΩ|H|mH|uH|µH|nH|F|mF|uF|µF|nF|pF|Hz|kHz|MHz)';
+const UNIT = '(?:meters?\\s+per\\s+second\\s+squared|metres?\\s+per\\s+second\\s+squared|centimeters?\\s+per\\s+second\\s+squared|centimetres?\\s+per\\s+second\\s+squared|meters?\\s+per\\s+second|metres?\\s+per\\s+second|centimeters?\\s+per\\s+second|centimetres?\\s+per\\s+second|millimeters?\\s+per\\s+second|millimetres?\\s+per\\s+second|kilometers?\\s+per\\s+hour|kilometres?\\s+per\\s+hour|miles?\\s+per\\s+hour|feet\\s+per\\s+second|foot\\s+per\\s+second|m\\s*\\/\\s*s(?:\\s*\\^?\\s*2|²)?|km\\s*\\/\\s*(?:h|jam)|cm\\s*\\/\\s*s|mm\\s*\\/\\s*s|mph|mi\\s*\\/\\s*h|ft\\s*\\/\\s*s|degrees?|degree|derajat|deg|°|radians?|rad|kilograms?|kg|micrograms?|ug|µg|grams?|g|mg|pounds?|lbs?|ounces?|oz|tonnes?|tons?|microamperes?|microamps?|milliamperes?|milliamps?|amperes?|amps?|millivolts?|kilovolts?|volts?|mA|uA|µA|mV|kV|A|V|ohms?|Ω|kΩ|mΩ|MΩ|H|mH|uH|µH|nH|F|mF|uF|µF|nF|pF|Hz|kHz|MHz|kilometers?|kilometres?|centimeters?|centimetres?|millimeters?|millimetres?|meters?|metres?|km|cm|mm|dm|ft|in|mi|m)';
 const SPEED_UNIT = '(?:meters?\\s+per\\s+second|metres?\\s+per\\s+second|centimeters?\\s+per\\s+second|centimetres?\\s+per\\s+second|millimeters?\\s+per\\s+second|millimetres?\\s+per\\s+second|kilometers?\\s+per\\s+hour|kilometres?\\s+per\\s+hour|miles?\\s+per\\s+hour|feet\\s+per\\s+second|foot\\s+per\\s+second|m\\s*\\/\\s*s|km\\s*\\/\\s*(?:h|jam)|cm\\s*\\/\\s*s|mm\\s*\\/\\s*s|mph|mi\\s*\\/\\s*h|ft\\s*\\/\\s*s)';
 const UNIT_ALIASES = Object.freeze({
   meters: 'm', metres: 'm', meter: 'm', metre: 'm', kilometers: 'km', kilometres: 'km', kilometer: 'km', kilometre: 'km',
@@ -38,6 +41,22 @@ function normalizeUnit(unit) {
   if (UNIT_ALIASES[key]) return UNIT_ALIASES[key];
   return unit.trim().replace(/\s*\/\s*/g, '/').replace(/μ/g, 'µ').replace(/Ω/g, 'Ω');
 }
+const UNIT_DIMENSIONS = Object.freeze({
+  'm/s': 'speed', 'km/h': 'speed', 'km/jam': 'speed', 'cm/s': 'speed', 'mm/s': 'speed',
+  'mi/h': 'speed', 'ft/s': 'speed', mph: 'speed',
+  deg: 'angle', '°': 'angle', rad: 'angle',
+  m: 'length', km: 'length', cm: 'length', mm: 'length', dm: 'length', ft: 'length', in: 'length', mi: 'length',
+  kg: 'mass', g: 'mass', mg: 'mass', ug: 'mass', 'µg': 'mass', tonne: 'mass', ton: 'mass', lb: 'mass', oz: 'mass',
+  'm/s2': 'acceleration', 'm/s²': 'acceleration', 'cm/s2': 'acceleration', 'cm/s²': 'acceleration',
+  A: 'current', mA: 'current', uA: 'current', 'µA': 'current',
+  V: 'voltage', mV: 'voltage', kV: 'voltage',
+  s: 'time', sec: 'time', min: 'time', jam: 'time', h: 'time', hour: 'time', day: 'time', ms: 'time', us: 'time',
+});
+function dimensionForUnit(unit) {
+  const normalized = normalizeUnit(unit);
+  return UNIT_DIMENSIONS[normalized] || UNIT_DIMENSIONS[normalized.toLowerCase()] || null;
+}
+
 function normalizeNumber(raw, language = 'id') {
   const value = String(raw).trim();
   if (language === 'en') {
@@ -95,36 +114,61 @@ function describeVariable(result) {
   return result && result.value ? describeMatch(result.value) : null;
 }
 function buildAnalysis({ domain, topic, label, variables, required, normalizedInput, formulaIntent, assumptions = [] }) {
+  const schema = nlpData.getDomainSchema(domain, topic);
+  const requiredSlots = schema ? schema.requiredSlots : (required || []);
+  if (schema) {
+    const schemaSlots = [...schema.requiredSlots, ...schema.optionalSlots];
+    const extractedSlots = Object.keys(variables);
+    const missingDefinitions = schemaSlots.filter((slot) => !extractedSlots.includes(slot));
+    const undocumentedDefinitions = extractedSlots.filter((slot) => !schemaSlots.includes(slot));
+    if (missingDefinitions.length || undocumentedDefinitions.length) {
+      throw new Error(`Schema ${domain}.${topic} tidak sinkron dengan extractor; tidak ada kalkulasi dijalankan.`);
+    }
+  }
   const ambiguous = Object.entries(variables)
     .filter(([, item]) => item.matches.length > 1)
     .map(([name, item]) => ({ name, values: item.matches.map(describeMatch) }));
   const ambiguousNames = new Set(ambiguous.map((item) => item.name));
-  const missing = required.filter((name) => !variables[name]?.value && !ambiguousNames.has(name));
+  const invalidUnits = [];
+  if (schema) {
+    for (const [slot, item] of Object.entries(variables)) {
+      const expected = schema.slotDimensions[slot];
+      for (const match of item.matches) {
+        if (!match.unit) continue;
+        const actual = dimensionForUnit(match.unit);
+        if (actual && expected && actual !== expected) {
+          invalidUnits.push({ name: slot, expected, actual, value: describeMatch(match) });
+        }
+      }
+    }
+  }
+  const missing = requiredSlots.filter((name) => !variables[name]?.value && !ambiguousNames.has(name));
   const selected = formulaSelector.select({ intent: formulaIntent, topic });
-  const ready = missing.length === 0 && ambiguous.length === 0;
+  const ready = missing.length === 0 && ambiguous.length === 0 && invalidUnits.length === 0;
   const variableValues = Object.fromEntries(Object.entries(variables).map(([name, item]) => [name, item.value ? describeVariable(item) : null]));
   return {
     status: ready ? 'ready' : 'needs_clarification', domain, topic, label,
     confidence: ready ? 0.98 : 0.93,
     variables: variableValues,
     extracted: Object.fromEntries(Object.entries(variables).map(([name, item]) => [name, item.matches])),
-    missing, ambiguous, formula: selected,
+    missing, ambiguous, invalidUnits, formula: selected,
     formulaReason: selected ? `Dipilih untuk topik ${label} berdasarkan domain dan variabel yang dikenali.` : null,
     assumptions, normalizedInput: ready ? normalizedInput(variableValues) : null,
+    schema: schema ? { requiredSlots: schema.requiredSlots, optionalSlots: schema.optionalSlots, slotDimensions: schema.slotDimensions } : null,
   };
 }
 
 function analyzeProjectile(text, language = 'id') {
   const variables = {
     initialSpeed: extractQuantity(text,
-      ['kecepatan awal', 'kelajuan awal', 'initial velocity', 'initial speed', 'launch speed', 'speed', 'velocity'],
+      ['kecepatan awal', 'kelajuan awal', 'kecepatan', 'kelajuan', 'initial velocity', 'initial speed', 'launch velocity', 'launch speed', 'starting speed', 'speed', 'velocity'],
       { language, narrative: [
-        new RegExp(`(?:launched|projected|fired|thrown)\\s+(?:horizontally\\s+)?at\\s*(${NUMBER})\\s*(${UNIT})?`, 'giu'),
-        new RegExp(`diluncurkan\\s+(?:dengan\\s+)?kecepatan\\s*(${NUMBER})\\s*(${UNIT})?`, 'giu'),
+        new RegExp(`(?:launched|projected|fired|thrown|tossed|hurled|kicked|shot|released)\\s+(?:(?:horizontally\\s+)?at\\s+|with\\s+(?:an?\\s+)?(?:initial\\s+)?speed(?:\\s+of)?\\s*)(${NUMBER})\\s*(${UNIT})?`, 'giu'),
+        new RegExp(`(?:diluncurkan|meluncur|meluncurkan|dilempar(?:kan)?|melempar(?:kan)?|ditendang(?:kan)?|menendang|dilontarkan|melontarkan|ditembakkan|menembakkan|dilepaskan|dilepas)\\s+(?:(?:dengan|pada)\\s+)?(?:kecepatan(?:\\s+awal)?\\s*)?(?:sebesar\\s*)?(${NUMBER})\\s*(${SPEED_UNIT})`, 'giu'),
       ] }),
     angle: extractQuantity(text,
-      ['sudut elevasi', 'sudut peluncuran', 'launch angle', 'elevation angle', 'angle', 'sudut'],
-      { language, narrative: [new RegExp(`(?:at|dengan\\s+sudut)\\s*(${NUMBER})\\s*(degrees?|deg|°|radians?|rad)`, 'giu')] }),
+      ['sudut elevasi', 'sudut peluncuran', 'sudut', 'kemiringan', 'launch angle', 'elevation angle', 'angle of elevation', 'inclination', 'angle'],
+      { language, narrative: [new RegExp(`(?:at(?:\\s+an?)?\\s+angle(?:\\s+of)?|with\\s+(?:an?\\s+)?angle(?:\\s+of)?|dengan\\s+sudut|membentuk\\s+sudut|kemiringan|miring)\\s*(${NUMBER})\\s*(degrees?|deg|derajat|°|radians?|rad)`, 'giu')] }),
     gravity: extractQuantity(text,
       ['percepatan gravitasi', 'gravitasi', 'gravitational acceleration', 'gravity'],
       { language, narrative: [new RegExp(`(?:gravity|gravitasi)\\s*(?:of|=|is)?\\s*(${NUMBER})\\s*(m\\s*\\/\\s*s(?:\\s*\\^?\\s*2|²)?)`, 'giu')] }),
@@ -142,11 +186,12 @@ function analyzeProjectile(text, language = 'id') {
 
 function analyzeKineticEnergy(text, language = 'id') {
   const variables = {
-    mass: extractQuantity(text, ['massa', 'mass', 'mass of', 'bermassa'], {
+    mass: extractQuantity(text, ['massa', 'mass', 'mass of', 'bermassa', 'weighs', 'weighing'], {
       language, narrative: [new RegExp(`\\b(${NUMBER})\\s*(kg|grams?|g|mg)\\s+(?:object|benda|body|block)\\b`, 'giu')],
     }),
     speed: extractQuantity(text, ['kecepatan', 'kelajuan', 'velocity', 'speed', 'moving at'], {
-      language, narrative: [new RegExp(`(?:moves?|moving|travels?|traveling)\\s+at\\s*(${NUMBER})\\s*(${UNIT})?`, 'giu')],
+      language, narrative: [new RegExp(`(?:moves?|moving|travels?|traveling|runs?|running|accelerates?|accelerating)\\s+(?:at\\s+)?(${NUMBER})\\s*(${UNIT})?`, 'giu'),
+        new RegExp(`(?:melaju|bergerak|berlari|meluncur)\\s+(?:(?:dengan|pada)\\s+)?(?:kecepatan\\s*)?(${NUMBER})\\s*(${SPEED_UNIT})`, 'giu')],
     }),
   };
   return buildAnalysis({
@@ -158,16 +203,18 @@ function analyzeKineticEnergy(text, language = 'id') {
 
 function analyzeKcl(text, language = 'id') {
   const variables = {
-    incomingCurrent: extractQuantity(text, ['total arus masuk', 'arus masuk total', 'arus masuk', 'arus yang masuk', 'incoming current', 'total incoming current', 'current entering node', 'current entering'], {
+    incomingCurrent: extractQuantity(text, ['total arus masuk', 'arus masuk total', 'arus masuk', 'arus yang masuk', 'incoming current', 'total incoming current', 'current entering node', 'current entering', 'current flowing into the node', 'arus menuju simpul', 'arus yang mengalir masuk'], {
       language, narrative: [
         new RegExp(`(${NUMBER})\\s*(microamperes?|microamps?|milliamperes?|milliamps?|amperes?|amps?|mA|uA|µA|A)\\s+(?:of\\s+)?(?:current|arus)\\s+(?:enters?|flows?\\s+into)(?:\\s+(?:the\\s+)?(?:node|junction))?`, 'giu'),
         new RegExp(`(${NUMBER})\\s*(microamperes?|microamps?|milliamperes?|milliamps?|amperes?|amps?|mA|uA|µA|A)\\s+(?:enters?|entering)\\s+(?:the\\s+)?(?:node|junction)`, 'giu'),
+        new RegExp(`(${NUMBER})\\s*(microamperes?|microamps?|milliamperes?|milliamps?|amperes?|amps?|mA|uA|µA|A)\\s+(?:(?:arus\\s+)?(?:mengalir\\s+)?)?(?:masuk|menuju)\\s+(?:ke\\s+)?(?:simpul|node)`, 'giu'),
       ],
     }),
-    outgoingCurrent: extractQuantity(text, ['total arus keluar', 'arus keluar total', 'arus keluar', 'arus yang keluar', 'outgoing current', 'total outgoing current', 'current leaving node', 'current leaving'], {
+    outgoingCurrent: extractQuantity(text, ['total arus keluar', 'arus keluar total', 'arus keluar', 'arus yang keluar', 'outgoing current', 'total outgoing current', 'current leaving node', 'current leaving', 'current flowing out of the node', 'arus meninggalkan simpul', 'arus yang mengalir keluar'], {
       language, narrative: [
         new RegExp(`(${NUMBER})\\s*(microamperes?|microamps?|milliamperes?|milliamps?|amperes?|amps?|mA|uA|µA|A)\\s+(?:of\\s+)?(?:current|arus)\\s+(?:leaves?|flows?\\s+out)(?:\\s+(?:the\\s+)?(?:node|junction))?`, 'giu'),
         new RegExp(`(${NUMBER})\\s*(microamperes?|microamps?|milliamperes?|milliamps?|amperes?|amps?|mA|uA|µA|A)\\s+(?:leaves?|leaving)(?:\\s+(?:the\\s+)?(?:node|junction))?`, 'giu'),
+        new RegExp(`(${NUMBER})\\s*(microamperes?|microamps?|milliamperes?|milliamps?|amperes?|amps?|mA|uA|µA|A)\\s+(?:(?:arus\\s+)?(?:mengalir\\s+)?)?(?:keluar|meninggalkan)\\s+(?:dari\\s+)?(?:simpul|node)`, 'giu'),
       ],
     }),
   };
@@ -180,8 +227,8 @@ function analyzeKcl(text, language = 'id') {
 
 function analyzeKvl(text, language = 'id') {
   const variables = {
-    sourceVoltage: extractQuantity(text, ['tegangan sumber', 'sumber tegangan', 'source voltage', 'supply voltage'], { language }),
-    voltageDrops: extractQuantity(text, ['total jatuh tegangan', 'jumlah jatuh tegangan', 'jatuh tegangan total', 'total voltage drops', 'voltage drops total', 'sum of voltage drops'], { language }),
+    sourceVoltage: extractQuantity(text, ['tegangan sumber', 'sumber tegangan', 'tegangan yang disuplai', 'source voltage', 'supply voltage', 'supplied voltage'], { language }),
+    voltageDrops: extractQuantity(text, ['total jatuh tegangan', 'jumlah jatuh tegangan', 'jatuh tegangan total', 'total penurunan tegangan', 'jumlah tegangan jatuh', 'total voltage drops', 'total voltage drop', 'voltage drops total', 'sum of voltage drops'], { language }),
   };
   return buildAnalysis({
     domain: 'electronics', topic: 'kvl', label: 'Kirchhoff Voltage Law (KVL)', variables,
@@ -191,28 +238,61 @@ function analyzeKvl(text, language = 'id') {
 }
 
 function analyze(input, options = {}) {
-  const text = String(input ?? '').trim();
-  if (!text) return null;
-  const normalized = text.toLowerCase();
+  const rawText = String(input ?? '').trim();
+  if (!rawText) return null;
   const language = options.language === 'en' ? 'en' : 'id';
-  const explicitProjectile = /\b(?:gerak proyektil|gerak parabola|projectile motion|projectile)\b/u.test(normalized);
+  const text = nlpData.normalizeTypingVariants(rawText, language).normalize('NFKC');
+  const normalized = text.toLowerCase();
+  const resolution = toolRegistry.resolve(normalized);
+  if (resolution.status === 'ambiguous') {
+    return {
+      status: 'needs_clarification', reason: 'ambiguous_intent',
+      domain: null, topic: null, label: 'permintaan', confidence: 0.5,
+      variables: {}, missing: [], ambiguous: [], invalidUnits: [],
+      ambiguousIntents: resolution.candidates,
+      formula: null, formulaReason: null, assumptions: [], normalizedInput: null, schema: null,
+    };
+  }
+  if (resolution.status === 'resolved') return toolRegistry.execute(resolution, text, { language });
+
   const hasExplicitSpeedValue = new RegExp(`${NUMBER}\\s*${SPEED_UNIT}(?![\\p{L}\\p{N}_])`, 'iu').test(text);
-  const narrativeProjectile = /\b(?:diluncurkan|dilempar(?:kan)?|ditembakkan|launched|projected|fired|thrown)\b/u.test(normalized)
-    && (/\b(?:kecepatan awal|initial speed|initial velocity|launch speed|kecepatan)\b/u.test(normalized) || hasExplicitSpeedValue)
-    && /\b(?:sudut|angle|derajat|degrees?|deg)\b/u.test(normalized);
-  if (explicitProjectile || narrativeProjectile) return analyzeProjectile(text, language);
-  if (/\b(?:energi kinetik(?:nya)?|kinetic energy)\b/u.test(normalized)) return analyzeKineticEnergy(text, language);
-  if (/\b(?:kcl|kirchhoff(?:'s)? current law|hukum kirchhoff arus|hukum kirchhoff tentang arus)\b/u.test(normalized)) return analyzeKcl(text, language);
-  if (/\b(?:kvl|kirchhoff(?:'s)? voltage law|hukum kirchhoff tegangan|hukum kirchhoff tentang tegangan)\b/u.test(normalized)) return analyzeKvl(text, language);
+  const narrativeProjectile = /\b(?:diluncurkan|meluncur|meluncurkan|dilempar(?:kan)?|melempar(?:kan)?|ditendang(?:kan)?|menendang|dilontarkan|melontarkan|ditembakkan|menembakkan|dilepaskan|dilepas|launched|projected|fired|thrown|tossed|hurled|kicked|shot|released)\b/u.test(normalized)
+    && (/\b(?:kecepatan awal|initial speed|initial velocity|launch speed|launch velocity|kecepatan)\b/u.test(normalized) || hasExplicitSpeedValue)
+    && /\b(?:sudut|kemiringan|miring|angle|derajat|degrees?|deg)\b/u.test(normalized);
+  if (narrativeProjectile) {
+    const projectileRoute = toolRegistry.resolve('gerak proyektil');
+    return toolRegistry.execute(projectileRoute, text, { language });
+  }
   return null;
 }
 
 function clarificationMessage(analysis) {
   if (!analysis || analysis.status !== 'needs_clarification') return null;
+  if (analysis.reason === 'ambiguous_intent' && analysis.ambiguousIntents?.length > 1) {
+    const names = analysis.ambiguousIntents.map((item) => item.label || item.tool).join(' dan ');
+    return `Saya menemukan lebih dari satu maksud: ${names}. Mau menjalankan perhitungan yang mana terlebih dahulu?`;
+  }
   const parts = [];
-  if (analysis.missing.length) parts.push(`Informasi yang belum diberikan: ${analysis.missing.join(', ')}.`);
+  const schema = nlpData.getDomainSchema(analysis.domain, analysis.topic);
+  if (analysis.missing.length) {
+    parts.push(`Informasi yang belum diberikan: ${analysis.missing.join(', ')}.`);
+    for (const slot of analysis.missing) {
+      const prompt = schema?.clarifications?.[slot];
+      if (prompt) parts.push(prompt);
+    }
+  }
   for (const item of analysis.ambiguous) parts.push(`${item.name} memiliki beberapa nilai yang berbeda (${item.values.join(' dan ')}).`);
+  for (const item of analysis.invalidUnits || []) {
+    parts.push(`Satuan untuk ${item.name} tidak sesuai: ${item.value} memiliki dimensi ${item.actual}, sedangkan slot ini membutuhkan ${item.expected}. Berikan nilai dengan satuan yang sesuai.`);
+  }
   return `${analysis.label}: ${parts.join(' ')} Mohon lengkapi atau tegaskan nilai yang dimaksud.`;
 }
 
-module.exports = { analyze, clarificationMessage, extractQuantity, normalizeUnit, normalizeNumber };
+// Tool metadata is declarative; handlers and every operation remain JavaScript.
+toolRegistry.register('projectileMotion', analyzeProjectile);
+toolRegistry.register('kineticEnergy', analyzeKineticEnergy);
+toolRegistry.register('kcl', analyzeKcl);
+toolRegistry.register('kvl', analyzeKvl);
+toolRegistry.assertComplete();
+
+module.exports = { analyze, clarificationMessage, extractQuantity, normalizeUnit, normalizeNumber, dimensionForUnit, toolRegistry };

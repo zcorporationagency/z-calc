@@ -34,6 +34,8 @@ const numeric = require('./engines/numeric');
 const legacyAdapter = require('./legacy_adapter');
 const { attachVerification } = require('./verification_attach');
 const { ZError, sanitize } = require('../utils/guard');
+const quantities = require('../modules/lib/quantities');
+const { classifyLanguageReason } = require('../dashboard/metrics');
 
 const CONSTS = ['pi', 'e', 'tau', 'ans'];
 const UNIT_HINT = /\d\s?(?:mm|cm|dm|km|mg|kg|ml|ton|liter|detik|menit|jam|hari|m|g)(?![\p{L}\p{N}_])/u;
@@ -48,6 +50,7 @@ function isClearlyEnglishRequest(input) {
     || /\b(?:a\s+)?(?:car|vehicle|train|bus|truck|motorcycle|bike)\s+(?:travels?|drives?|moves?|rides?)\b/i.test(input)
     || /\b(?:voltage\s+divider|implicit\s+derivative|system\s+of\s+equations|simultaneous\s+equations|probability|dice|die|permutation|combination|rlc\s+impedance|inductive\s+reactance|capacitive\s+reactance|resonant\s+frequency)\b/i.test(input)
     || /\b(?:kinetic\s+energy|projectile\s+motion|check\s+kcl|check\s+kvl|kirchhoff(?:'s)?\s+(?:current|voltage)\s+law)\b/i.test(input)
+    || /\b(?:projectile\s+trajectory|projectile\s+range|range\s+of\s+a\s+projectile|motion\s+of\s+a\s+projectile|trajectory\s+of\s+a\s+launched\s+object|motion\s+of\s+a\s+thrown\s+object|ballistic\s+trajectory|energy\s+of\s+motion|motion\s+energy|current\s+law\s+at\s+a\s+node|current\s+balance\s+at\s+a\s+junction|sum\s+of\s+currents\s+at\s+a\s+node|kirchhoff\s+loop\s+law|voltage\s+law\s+around\s+a\s+loop|voltage\s+balance\s+in\s+a\s+loop)\b/i.test(input)
     || /\b(?:incoming\s+current|outgoing\s+current|total\s+incoming\s+current|total\s+outgoing\s+current|current\s+entering|current\s+leaving|source\s+voltage|total\s+voltage\s+drops|voltage\s+drops\s+total)\b/i.test(input)
     || /\b(?:launched|projected|fired|thrown)\b[\s\S]{0,100}\b(?:initial\s+speed|initial\s+velocity|launch\s+speed|speed|velocity)\b[\s\S]{0,100}\b(?:angle|degrees?|derajat)\b/i.test(input)
     || /\b(?:ball|object|projectile)\s+(?:is\s+)?(?:launched|projected|fired|thrown)\b/i.test(input)
@@ -65,6 +68,7 @@ class Pipeline {
   constructor(options = {}) {
     this.ctx = options.context || legacy.createContext({ registry: router.loadModules(), unicode: true });
     this.storage = options.storage || null;
+    this.metrics = options.metrics || null;
     this.registry = this.ctx.registry || [];
     const requestedLanguage = options.language || (this.storage && this.storage.settings ? this.storage.settings.get('lang', 'id') : 'id');
     this.language = languageRouters.normalizeCode(requestedLanguage) || 'id';
@@ -142,6 +146,23 @@ class Pipeline {
   }
 
   execute(raw) {
+    const internalToolExecution = Boolean(this._forceSolve);
+    try {
+      const run = this._execute(raw);
+      if (!internalToolExecution && this.metrics) { try { this.metrics.recordLanguageEvent({ outcome: 'local_resolved' }); } catch { /* Telemetry must never break a calculation. */ } }
+      return run;
+    } catch (error) {
+      if (!internalToolExecution && this.metrics) {
+        const reason = classifyLanguageReason(error, raw);
+        const clarification = ['ambiguous_input', 'missing_data', 'unit_mismatch', 'conflicting_values'].includes(reason);
+        try { this.metrics.recordLanguageEvent({ outcome: clarification ? 'local_clarification' : 'local_unresolved', reason }); }
+        catch { /* Telemetry must never hide the original calculation error. */ }
+      }
+      throw error;
+    }
+  }
+
+  _execute(raw) {
     const original = sanitize(String(raw ?? ''), Number.MAX_SAFE_INTEGER).trim();
     if (!original) throw new ZError('Input kosong');
     if (original.length > config.get().limits.inputLength) throw new ZError('Input terlalu panjang');
@@ -179,6 +200,18 @@ class Pipeline {
       if (detected.length) run.final.notes = [`Natural Language Intelligence: ${detected.join('; ')}`, ...[].concat(run.final.notes || [])];
       run.suggestedFormula = nlpAnalysis.formula || run.suggestedFormula;
       run.reasoning = this.explain(run);
+    }
+    if (run && run.final) {
+      const suppliedInterpretation = run.final.interpretationFit;
+      run.interpretation = nlpAnalysis && nlpAnalysis.status === 'ready'
+        ? {
+            status: 'CONFIRMED',
+            reason: `Intent ${nlpAnalysis.topic || nlpAnalysis.label} cocok dengan keluarga NLP lokal yang didukung; slot wajib terisi dari input.`,
+          }
+        : suppliedInterpretation || {
+            status: 'UNCHECKED',
+            reason: 'Jalur solver berhasil menghitung, tetapi kecocokan makna input belum diperiksa secara independen.',
+          };
       run.experience = calculationExperience.build(run);
     }
     return run;
@@ -333,7 +366,19 @@ class Pipeline {
     catch (parseError) { return this._module(line, detected, parseError); }
 
     if (ast.type === 'Equation' && (this._freeVariables(ast) || this._forceSolve)) return this._module(line, detected);
-    if (this._unknownIdentifier(ast) && this.registry.some(module => router.score(module, line).s > 0)) return this._module(line, detected);
+    if (this._unknownIdentifier(ast)) {
+      const hasModuleCandidate = this.registry.some(module => router.score(module, line).s > 0);
+      if (hasModuleCandidate) return this._module(line, detected);
+      const naturalWords = line.match(/\p{L}{3,}/gu) || [];
+      const explicitOperator = /[+*/^=<>]/.test(line) || /\b(?:ditambah|dikurangi|dikali|dibagi)\b/i.test(line);
+      if (naturalWords.length >= 5 && !explicitOperator) {
+        const quantitiesFound = quantities.scan(line);
+        const hint = quantitiesFound.length
+          ? 'Jelaskan besaran yang diketahui, satuannya, dan nilai yang ditanyakan; jangan menulis kalimat cerita sebagai ekspresi variabel.'
+          : 'Tulis ulang dengan besaran atau operasi yang jelas, atau gunakan sintaks ekspresi matematika.';
+        throw new ZError('Kalimat belum dipahami oleh modul lokal; perhitungan tidak dijalankan agar tidak menebak.', hint);
+      }
+    }
 
     let unitText = '';
     if (unitsOn && units.hasUnits(ast)) { ast = units.normalizeUnits(ast); unitText = units.format(units.dimensions(ast)); }

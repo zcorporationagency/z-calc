@@ -1,5 +1,7 @@
 # Terapkan Z-CALC 7.0 Bug Slasher dari Termux
 
+> **Catatan historis:** panduan dan nama arsip pada dokumen ini khusus untuk penerapan rilis 7.0.0 Bug Slasher. Untuk source package 7.1.0, periksa konfigurasi workflow rilis saat ini dan lakukan tag/publikasi hanya setelah review serta persetujuan pemilik proyek.
+
 Repository tujuan: `https://github.com/zcorporationagency/z-calc` (branch `main`). Dokumen ini sengaja berakhir pada tahap **validasi lokal**. Tidak ada commit atau push otomatis. Jangan commit sebelum seluruh hasil uji Anda periksa dan Anda memang siap.
 
 ## 1. Siapkan Termux

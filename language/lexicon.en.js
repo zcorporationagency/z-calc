@@ -15,6 +15,7 @@ const FRACTION = { half: 2, third: 3, quarter: 4, fifth: 5, tenth: 10 };
 const TIMES = { double: 2, twice: 2, triple: 3 };
 const LEN = '(km|m|cm)';
 const DUR = '(h|min|s)';
+const languageData = require('./data');
 
 const RULES = [
   // Arithmetic words
@@ -78,7 +79,7 @@ const RULES = [
 const FILLER = /^(?:(?:please|kindly|hey|can you|could you|would you|calculate|compute|evaluate|find|determine|tell me|give me|what is|what's|whats|how much is)\s+)+/i;
 
 function prepare(input) {
-  let s = String(input ?? '').normalize('NFKC').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+  let s = languageData.normalizeTypingVariants(String(input ?? ''), 'en').normalize('NFKC').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
   s = s.replace(/\s*\?+$/, '').replace(/(\d|\))\.$/, '$1');
   // English thousands separator (1,000 -> 1000); function arguments and matrices are left alone.
   if (!/[([]/.test(s)) s = s.replace(/\b\d{1,3}(?:,\d{3})+\b/g, (n) => n.replace(/,/g, ''));

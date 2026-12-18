@@ -1,0 +1,36 @@
+{
+  "version": "1.1.0",
+  "language": "id",
+  "groups": {
+    "projectileMotion": [
+      "gerak parabola",
+      "parabola",
+      "proyektil",
+      "gerak peluru",
+      "lintasan proyektil",
+      "lintasan parabola",
+      "gerak benda yang dilempar",
+      "jangkauan peluru",
+      "jangkauan proyektil",
+      "lintasan bola yang ditendang"
+    ],
+    "kineticEnergy": [
+      "energi kinetiknya",
+      "energi gerak",
+      "energi benda bergerak",
+      "energi karena gerakan"
+    ],
+    "kcl": [
+      "hukum kirchhoff tentang arus",
+      "aturan arus kirchhoff",
+      "keseimbangan arus pada simpul",
+      "jumlah arus di simpul"
+    ],
+    "kvl": [
+      "hukum kirchhoff tentang tegangan",
+      "aturan tegangan kirchhoff",
+      "keseimbangan tegangan dalam loop",
+      "jumlah tegangan satu loop"
+    ]
+  }
+}

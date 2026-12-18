@@ -21,6 +21,7 @@ function collectInputs() {
       language: record.language || 'id',
       expect: record.expect || 'answer',
       errorMatch: record.error_match || null,
+      acceptError: record.accept_error || null,
       source: file,
       id: record.id || null,
     });
@@ -44,9 +45,18 @@ function collectInputs() {
 function expectedError(item, error) {
   if (item.expect !== 'error' || !error || error.isZ !== true) return false;
   const message = String(error.message || error);
-  if (item.errorMatch && !message.toLowerCase().includes(String(item.errorMatch).toLowerCase())) return false;
+  if (item.errorMatch) {
+    try { if (!new RegExp(String(item.errorMatch), 'i').test(message)) return false; }
+    catch { return false; }
+  }
   if (item.expectedError && !message.toLowerCase().includes(item.expectedError.toLowerCase())) return false;
   return true;
+}
+function expectedClarification(item, error) {
+  if (!item.acceptError || !error || error.isZ !== true) return false;
+  const patterns = Array.isArray(item.acceptError) ? item.acceptError : [item.acceptError];
+  const message = String(error.message || error);
+  return patterns.some((pattern) => new RegExp(pattern, 'i').test(message));
 }
 function audit({ sample = 1 } = {}) {
   // Keep language-specific session state isolated: English records must not
@@ -73,7 +83,9 @@ function audit({ sample = 1 } = {}) {
         if (['FAILED', 'INCOMPLETE', 'APPROXIMATE', 'TANPA-VERIFIKASI'].includes(status)) examples[status] = examples[status] || { q: item.question, reason: run.final.verification && run.final.verification.reason || 'Run tidak menyediakan metadata verifikasi.' };
       }
     } catch (error) {
-      status = expectedError(item, error) ? 'EXPECTED-ERROR' : 'UNEXPECTED-ERROR';
+      status = expectedError(item, error)
+        ? 'EXPECTED-ERROR'
+        : expectedClarification(item, error) ? 'EXPECTED-CLARIFICATION' : 'UNEXPECTED-ERROR';
       if (status === 'UNEXPECTED-ERROR') examples[status] = examples[status] || {
         q: item.question,
         reason: `${error && error.name || 'Error'}${error && error.isZ ? ' (ZError)' : ''}: ${String(error && error.message || error).slice(0, 300)}`,
@@ -91,4 +103,4 @@ if (require.main === module) {
   for (const [k, v] of Object.entries(r.examples)) console.log(`\ncontoh ${k}: ${v.q.slice(0, 100)}\n   ${v.reason}`);
   process.exitCode = ['FAILED', 'INCOMPLETE', 'APPROXIMATE', 'UNEXPECTED-ERROR', 'EXPECTED-ERROR-MISSED'].some(key => (r.counts[key] || 0) > 0) ? 1 : 0;
 }
-module.exports = { audit, collectInputs, expectedError };
+module.exports = { audit, collectInputs, expectedError, expectedClarification };

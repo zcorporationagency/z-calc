@@ -1,6 +1,8 @@
+> **Arsip historis:** dokumen ini merekam keadaan worktree sebelum promosi metadata 7.1.0. Angka validasi dan kebijakan branch/package di dalam checkpoint lama bukan status saat ini; lihat `CHANGELOG.md` dan `docs/Z-CALC-7.1-SCIENCE-NLP.md` untuk keadaan source package 7.1.0.
+
 # Z-CALC 7.1 — Implementation Status
 
-**Track:** Engineering Experience Update
+**Track:** Understanding and Experience Update
 **Status date:** 18 December 2026
 **Development branch:** `v7.1-dev` (local)
 **Protected baseline:** `baseline-v7.0.0-2026-12-18` (local tag)
@@ -11,9 +13,55 @@
 
 > This document records engineering work in progress. It does not mean that Z-CALC 7.1 has been released. The final patch metadata target for the current source snapshot is `7.0.1`; the 7.1 development track remains separate.
 
-## Current cumulative status — Phase 0–5
+## Earlier cumulative status — Phase 0–5
 
-Phases 0–5 are present in the current development worktree. The Phase 0–3 validation figures below are historical checkpoints; later pre-commit bug/feature audit results are recorded in the final section below. The implementation is still development-only; the package patch metadata target is now `7.0.1`.
+Phases 0–5 describe the earlier development sequence; their validation figures and all `7.0.0` package statements in those historical checkpoints must not be read as current metadata. The current stable patch metadata is `7.0.1`; the 7.1 development track remains unreleased. The anti-wrong-routing continuation and its latest validation are recorded below.
+
+## Continuation checkpoint — anti-wrong-routing and version consistency
+
+**Checkpoint:** 18 December 2026 · **Branch:** `v7.1-dev` · **Package metadata:** `7.0.1`
+
+- Added negative regression cases for two projectile misroutes and one unhandled straight-line story, with two existing geometry/statistics controls.
+- Added unit-aware quantity scanning, geometry/statistics dimensional guards, bounded Indonesian projectile cues, speed/time slot extraction for straight-line distance, and a guard against treating unrecognized natural-language sentences as algebraic expressions.
+- Added separate interpretation-match metadata so arithmetic verification does not imply that the input intent was independently confirmed.
+- Router output now exposes keyword/pattern/unit evidence and candidate margin; ambiguity safeguards are restricted to known generic natural-language terms to preserve established expression and solver routes.
+- The dedicated anti-misrouting dataset passes **5/5**; the original three failing inputs now return projectile results or `150 km`, and the two controls remain correct.
+- Latest `npm run dev:check`: **ALL PASSED** on Node.js `v22.16.0`; complete suite **84/84**, syntax **210/210**, dataset **16,106** questions / **1,495** wording patterns, quick benchmark **2,339/2,339**, cross benchmark **72/72**, dedicated Stage 2–5 dataset **7/7**, performance observation passed, and stable package `7.0.1` release safety gate passed.
+- `npm run release:check` validates stable package metadata only; this checkpoint does not declare a 7.1 release. Android/Termux and desktop TUI manual checks remain outstanding. No commit, push, publication, release tag, or deployment was performed.
+
+### Continuation Phase 4 — NLP JSON data layer (18 December 2026)
+
+- Added `language/data.js`, a dependency-free loader that validates and freezes the NLP data files and their cross-references.
+- Added `typing_variants.id.json`, `synonyms.id.json`, `intent_patterns.json`, and `domain_schemas.json` as a small P0 seed for Indonesian normalization and four bilingual topic families: projectile motion, kinetic energy, KCL, and KVL.
+- Connected token-aware typing normalization to `core/bahasa.js`; connected synonym/phrase matching to `reasoning/intent.js`; connected schema-defined required slots and local clarification prompts to `reasoning/nlp.js`.
+- Added malformed-data, duplicate, unknown-field, unsupported-dimension, immutability, and token-boundary tests in `test/unit/language-data.test.js`; expanded natural-language topic regressions.
+- Added `docs/language-data.md` with schema and contributor guidance. Broader natural-language rules remain in JavaScript and are not claimed to be fully migrated.
+- CLI smoke checks: `brp 2+2` returns `4`; a kinetic-energy synonym input resolves to `9 J`; the straight-line word problem still returns `150 km`. Pure expression input retains `Interpretation Match [UNCHECKED]`, which avoids claiming a structured NLP intent was confirmed.
+- Latest validation after this phase: `npm test` **85/85**, unit tests **36/36**, dataset valid (**16,106 questions / 1,495 wording patterns**), `bench:quick` **2,339/2,339**, `bench:cross` **72/72**, and syntax **212/212**. The full `dev:check` still needs to be rerun after all phase-4 changes.
+
+### Continuation Phase 5 — Local clarification and semantic tool routing (18 December 2026)
+
+- Added `reasoning/semantic_tool_registry.js` to bind canonical topics to explicit JavaScript handlers and JSON route metadata. The registry rejects duplicate handlers, verifies complete intent-to-handler coverage, exposes tool/slot metadata, and refuses execution unless exactly one route was resolved.
+- Extended `intent_patterns.json` with stable `domain.topic` tool IDs, user-facing labels, and short descriptions; strengthened loader validation for those fields.
+- Added `intent.matchTopics()` so the system can enumerate all supported topic matches. `intent.detect()` now reports `ambiguous` when more than one of the four registered topic families appears; the NLP pipeline asks which calculation to handle first instead of selecting the first match.
+- Applied schema slot dimensions to explicitly unit-bearing values before solver dispatch. Recognized mismatches (for example speed expressed in degrees or kilograms) produce a local clarification/error; unknown units remain rejected. Unitless legacy inputs are preserved where the existing solver accepts them.
+- Expanded `bench/dataset/anti_misrouting_7_1.json` with competing-intent and wrong-dimension negatives. The dedicated set now passes **8/8**.
+- Added `test/unit/semantic-tool-registry.test.js` plus natural-language regressions for multi-intent clarification and wrong-dimension rejection.
+- Broader ambiguity handling across all 22 legacy modules is not claimed; the new registry currently covers the four declared NLP topic families only.
+
+### Continuation Phase 6 — Local-language observability (18 December 2026)
+
+- Extended schema-1 dashboard metrics additively with language outcome counters: inputs, local resolutions, local clarifications, unresolved inputs, AI fallback attempts, and provider failures. Existing schema-1 metrics files without a `language` section remain readable and preserve AI token/traffic counters.
+- Instrumented the local pipeline to record only outcome/reason enums. AI-internal `calculator.solve` calls are excluded from external-input counts so one translated request is not counted twice.
+- AI fallback records a bounded `fallbackReason`; provider failures are counted separately. The AI experience log accepts only the allowlisted reason identifiers.
+- Added summary rows to CLI dashboard Overview and TUI System Monitoring. Reason counts distinguish local outcomes from fallback triggers.
+- Metrics deliberately exclude raw input, question text, prompt, provider response, API key, and raw error text. Telemetry errors are caught and cannot interrupt the calculation or replace the original provider error.
+- Added unit tests for schema-1 migration, disabled metrics, category allowlisting, no-content persistence, pipeline outcome classification, AI fallback metadata, provider failure events, and TUI display.
+- CLI smoke validation with an isolated HOME recorded one local success and one local clarification with the `ambiguous_input` reason, and confirmed that metrics storage contains no input text.
+- Latest cumulative validation after Phase 6: full suite **87/87**, unit tests **38/38**, dataset **16,109 questions / 1,498 wording patterns**, anti-misrouting **8/8**, quick benchmark **2,342/2,342**, cross benchmark **72/72**, syntax **215/215**, Stage 2–5 dataset **7/7**, performance audit passed, and `npm run dev:check` **ALL PASSED**. Stable package `7.0.1` release safety check passed.
+- Android/Termux and desktop TUI manual checks remain outstanding. No commit, push, NPM publication, release tag, or deployment was performed.
+
+> The Phase 4 and Phase 5 sections below preserve records from earlier engineering checkpoints. Their historical package-version and test-count statements are not the current cumulative state; see Continuation Phases 6–7 above.
 
 ### Phase 4 — Calculation Experience 2.0
 
@@ -34,9 +82,18 @@ Phases 0–5 are present in the current development worktree. The Phase 0–3 va
 - Kept the `release:check` semantics intact: it checks stable package `7.0.0`; passing it is not a 7.1 release declaration.
 - No new runtime dependency was added. Package version remains `7.0.0`; no release metadata bump was made. The lockfile remains in sync.
 
+### Continuation Phase 7 — Release-readiness audit (18 December 2026)
+
+- Confirmed active branch `v7.1-dev` and local baseline tag `baseline-v7.0.0-2026-12-18`; current package and lockfile metadata remain synchronized at `7.0.1`.
+- Confirmed `package.json` still declares Node.js `>=22` and no runtime dependencies. No dependency was added for the continuation.
+- Re-ran the cumulative development gate successfully: **87/87** tests, **215/215** JavaScript syntax files, dataset validation (**16,109 / 1,498 patterns**), quick benchmark **2,342/2,342**, Stage 2–5 regression **7/7**, performance audit passed, and stable `7.0.1` package release safety audit passed. Cross benchmark separately passed **72/72**.
+- NPM package audit included **145 files / 1,240.3 KiB unpacked**. This checks package contents and metadata; no package was published.
+- Automated TUI tests and CLI integration passed, but the application was not manually exercised on a physical Android/Termux device or a separate desktop terminal. These remain pre-release manual checks.
+- 7.1 is still unreleased. There is no 7.1.0 version bump, release tag, GitHub push, NPM publish, or deployment.
+
 ### Current worktree policy
 
-All Phase 0–5 changes are cumulative and remain uncommitted on local branch `v7.1-dev`. The continuation keeps source changes uncommitted for a combined review after all stages. No commit or push is performed. Use `npm run dev:check` before the eventual combined review and commit. `npm run perf:audit` may be run independently to capture a local performance baseline.
+All Phase 0–7 changes are cumulative and remain uncommitted on local branch `v7.1-dev`. Preserve the existing local modifications. No commit, push, package publication, release tag, or deployment has been performed. The owner should review the combined diff and perform any later release action explicitly.
 
 ## Phase 0 — Baseline protection
 

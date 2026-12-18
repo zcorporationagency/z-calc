@@ -19,6 +19,7 @@
  *   question (wajib), category (wajib), answer (wajib kecuali expect:"error"), id, topic, difficulty, group, tags[]
  *   answer      string (atau angka); array = beberapa nilai yang SEMUA harus muncul (mis. akar-akar [-3, -3])
  *   answer_any  array string: salah satu cukup (mis. format tanggal berbeda)
+ *   accept_error string/array regex: galat ramah yang diterima sebagai alternatif jawaban
  *   expect      "error" = soal HARUS menghasilkan galat ramah (ZError); crash mentah dihitung gagal
  *   error_match regex (opsional) yang harus cocok dengan pesan galat
  *   known_fail  true = celah yang sudah diketahui (wajib beri "note"); dilaporkan sebagai XFAIL, tidak menggagalkan tes.
@@ -129,7 +130,13 @@ function evaluate(pipeline, r) {
     if (r.error_match && !new RegExp(r.error_match, 'i').test(error.message)) return { ok: false, got: `galat tidak cocok /${r.error_match}/: ${error.message}` };
     return { ok: true };
   }
-  if (error) return { ok: false, got: `ERROR: ${error.message}` };
+  if (error) {
+    const acceptable = error.isZ && r.accept_error
+      && [].concat(r.accept_error).some((pattern) => new RegExp(pattern, 'i').test(error.message));
+    return acceptable
+      ? { ok: true, got: `klarifikasi: ${error.message}` }
+      : { ok: false, got: `ERROR: ${error.message}` };
+  }
   const ok = Array.isArray(r.answer_any) ? r.answer_any.some((a) => judge(a, output)) : judge(r.answer, output);
   return { ok, got: String(output).slice(0, 140) };
 }
@@ -151,6 +158,16 @@ function validate({ dir = DIR } = {}) {
       const okAny = Array.isArray(r.answer_any) && r.answer_any.length > 0 && r.answer_any.every(scalar);
       if (r.expect !== 'error' && !okAnswer && !okAny) problems.push(`${at}: answer (string/angka/array) atau answer_any wajib ada`);
       if (r.error_match) { try { new RegExp(r.error_match); } catch { problems.push(`${at}: error_match bukan regex valid`); } }
+      if (r.accept_error !== undefined) {
+        const patterns = Array.isArray(r.accept_error) ? r.accept_error : [r.accept_error];
+        if (!patterns.length || patterns.some((pattern) => typeof pattern !== 'string' || !pattern)) {
+          problems.push(`${at}: accept_error harus berupa regex string atau array regex string`);
+        } else {
+          for (const pattern of patterns) {
+            try { new RegExp(pattern); } catch { problems.push(`${at}: accept_error berisi regex tidak valid (${pattern})`); }
+          }
+        }
+      }
       if (r.known_fail && !r.note) problems.push(`${at}: known_fail wajib punya note`);
       if (r.id !== undefined) { if (ids.has(r.id)) problems.push(`${at}: id ganda dengan ${ids.get(r.id)}`); else ids.set(r.id, at); }
       if (questions.has(r.question)) problems.push(`${at}: pertanyaan ganda dengan ${questions.get(r.question)}`); else questions.set(r.question, at);

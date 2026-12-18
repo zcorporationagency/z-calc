@@ -1,10 +1,9 @@
-# Z-CALC 7.1 Development — Scientific Engine and NLP Scope
+# Z-CALC 7.1.0 — Scientific Engine and Natural Language Intelligence
 
-**Status:** development worktree only; not a stable release.
-**Branch:** `v7.1-dev`
-**Baseline:** Z-CALC 7.0.0
+**Status:** included in the 7.1.0 stable source package.
+**Runtime:** Node.js `>=22`; local-first and dependency-free.
 
-This document describes the current Phase 2 and Phase 3 implementation. It is intentionally explicit about the supported model and its limits.
+This document describes the scientific/NLP capabilities, bilingual data layer, anti-misrouting safeguards, and semantic routing included in Z-CALC 7.1.0. It is intentionally explicit about the supported model and its limits.
 
 ## Scientific Engine additions
 
@@ -74,13 +73,37 @@ Supported inputs may use explicit labels or selected narrative patterns. A launc
 - Formula selection uses an explicit topic catalog and provides a reason for the selection.
 - The current confidence value is a heuristic parser indicator, not a calibrated probability of correctness.
 
+### Declarative bilingual JSON data layer
+
+The 7.1.0 source package includes a strict local data layer under `language/data/`, loaded by `language/data.js`:
+
+- `typing_variants.id.json` contains token-aware Indonesian spelling/shorthand normalization.
+- `typing_variants.en.json` contains conservative English typo normalization.
+- `synonyms.id.json` and `synonyms.en.json` map reviewed phrases in both languages to canonical topics.
+- `intent_patterns.json` stores canonical topic metadata and Indonesian/English phrase patterns.
+- `domain_schemas.json` declares required/optional slots, expected dimensions, and local clarification prompts.
+
+The first data-driven topics are projectile motion, kinetic energy, KCL, and KVL. JavaScript performs normalization, phrase matching, quantity extraction, schema validation, clarification, routing, and calculation. The loader rejects unknown fields, malformed or duplicate phrases, invalid slot dimensions, and broken cross-file references. Data is frozen after loading.
+
+This remains a bounded NLP data catalog, not a complete natural-language model: broader routing rules and other domain patterns remain in JavaScript until they can be moved with explicit schemas and regression tests. Contributor guidance and examples are in [`language-data.md`](language-data.md).
+
+### Semantic tool adapter and local intent clarification
+
+The continuation adds `reasoning/semantic_tool_registry.js`. The four supported topic handlers are registered by stable identifiers (`physics.projectileMotion`, `physics.kineticEnergy`, `electronics.kcl`, and `electronics.kvl`). The registry binds the JSON metadata and slot schema to explicit JavaScript functions, rejects duplicate registrations, and checks that every declared intent has a handler. The registry will execute only after resolving exactly one intent.
+
+`intent.matchTopics()` now returns all supported topic matches. When one input contains more than one supported topic family, the pipeline stops before calculation and asks which calculation should be handled first. It does not select the first match by array order. `intent.detect()` exposes the same condition as `ambiguous` for diagnostics.
+
+For a recognized tool, `domain_schemas.json` slot dimensions are checked against explicit recognized units before the normalized input reaches the solver. For example, a speed slot containing a degree or mass unit is rejected with a local clarification. Unknown unit suffixes remain errors. Unitless legacy inputs are retained where existing solvers already accept them; the schema does not invent a missing unit or conversion.
+
+Regression coverage includes competing projectile/kinetic-energy intents, wrong-dimension speed values, duplicate tool registration, unresolved execution attempts, and the original anti-misrouting cases.
+
 ### Current limitations
 
 - This is not unrestricted conversational understanding. It is a deliberately bounded set of domain templates and extraction rules.
 - Requests outside the supported topic families continue through the existing language router and calculation modules.
-- Complex multi-step physics/electronics word problems, arbitrary equation inference, and broad free-form ambiguity resolution remain future work.
+- Competing explicit intents are clarified only for the four registered NLP topic families; ambiguity across the wider catalog of modules is still future work. Complex multi-step physics/electronics word problems and arbitrary equation inference also remain future work.
 - The NLP path runs locally and does not require an AI provider or network access.
 
-## Development and release status
+## Release and deployment status
 
-These additions are present only in the local `v7.1-dev` worktree described by the implementation status document. The package patch metadata target is `7.0.1`; this does not imply a 7.1 release, Git commit, NPM publication, or GitHub push.
+These capabilities and the `7.1.0` package metadata are included in this source package. This local preparation does not itself create a Git commit or tag, publish the package to NPM, push to GitHub, or deploy a hosted service. Terminal behavior still requires direct verification on the target Termux and desktop environments.

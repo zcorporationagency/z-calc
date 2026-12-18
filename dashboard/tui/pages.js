@@ -221,6 +221,15 @@ async function getPageModel(id, dashboard, username) {
         { text: `HTTP requests      ${metrics.traffic.requests} · failed ${metrics.traffic.failedRequests}` },
         { text: `Average latency    ${metrics.traffic.averageLatencyMs} ms` },
         { text: `Traffic            ${formatBytes(metrics.traffic.totalBytes)} (TX ${formatBytes(metrics.traffic.requestBytes)} / RX ${formatBytes(metrics.traffic.responseBytes)})` },
+        { section: 'LOCAL LANGUAGE & FALLBACK' },
+        { text: `Inputs             ${metrics.language?.inputs || 0}` },
+        { text: `Local resolved     ${metrics.language?.localResolved || 0}` },
+        { text: `Clarifications     ${metrics.language?.localClarifications || 0}` },
+        { text: `Unresolved         ${metrics.language?.localUnresolved || 0}` },
+        { text: `AI fallbacks       ${metrics.language?.aiFallbacks || 0}` },
+        { text: `Provider failures  ${metrics.language?.providerUnavailable || 0}` },
+        { text: `Local reasons      ${Object.entries(metrics.language?.reasons || {}).filter(([, value]) => value > 0).map(([key, value]) => `${key}:${value}`).join(' · ') || 'none'}` },
+        { text: `Fallback reasons   ${Object.entries(metrics.language?.fallbackReasons || {}).filter(([, value]) => value > 0).map(([key, value]) => `${key}:${value}`).join(' · ') || 'none'}` },
       ],
     };
   }

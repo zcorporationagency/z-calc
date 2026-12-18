@@ -7,6 +7,7 @@
  * Modul geometri hanya menyuplai DATA bangun + rumus; langkah dihitung evaluator.
  */
 const { ZError } = require('./guard');
+const quantities = require('../modules/lib/quantities');
 
 const NUM = '(-?\\d+(?:\\.\\d+)?)';
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -69,10 +70,41 @@ function makeSolver(def) {
     const { vals, pos } = extract(found.text, sh);
     const allCands = (g) => sh.variants.filter((v) => v.goals[g]);
     const cands = allCands(goals.find((g) => allCands(g).length) || goals[0]);
+    const scannedQuantities = quantities.scan(input);
+    const incompatible = scannedQuantities.filter((item) => item.dimension !== 'length');
+    if (incompatible.length) {
+      const summary = incompatible.map((item) => `${item.raw} ${item.unit}`).join(', ');
+      const hasSpeed = incompatible.some((item) => item.dimension === 'speed');
+      const hasAngle = incompatible.some((item) => item.dimension === 'angle');
+      if (hasSpeed && hasAngle) {
+        throw new ZError(
+          `Input memuat kecepatan dan sudut (${summary}) yang bukan parameter geometri ${name}. Apakah yang dimaksud gerak proyektil? Mohon klarifikasi.`,
+          'Tegaskan apakah yang dicari adalah jangkauan proyektil; jangan menafsirkan kecepatan atau sudut sebagai jari-jari.',
+        );
+      }
+      throw new ZError(
+        `Satuan ${summary} bukan parameter panjang untuk geometri ${name}`,
+        'Gunakan nilai panjang untuk parameter bangun, atau tulis soal fisika dengan besaran dan satuannya secara jelas.',
+      );
+    }
+    let consumedPositional = 0;
     if (pos.length && cands.length) { // isi posisional ke variant yang paling cocok
       const unk = (v) => v.need.filter((k) => vals[k] === undefined);
       const best = cands.find((v) => unk(v).length === pos.length) || cands.find((v) => unk(v).length <= pos.length) || cands[0];
-      unk(best).forEach((k, i) => { if (i < pos.length) vals[k] = pos[i]; });
+      const missing = unk(best);
+      if (pos.length > missing.length) {
+        throw new ZError(
+          `Ada ${pos.length - missing.length} angka tambahan yang tidak dipakai oleh rumus ${name}`,
+          `Berikan hanya parameter yang diperlukan: ${best.need.join(', ')}.`,
+        );
+      }
+      missing.forEach((k, i) => { if (i < pos.length) { vals[k] = pos[i]; consumedPositional++; } });
+    }
+    if (scannedQuantities.length > Object.keys(vals).length + consumedPositional) {
+      throw new ZError(
+        'Ada angka bersatuan yang tidak terhubung ke parameter geometri',
+        'Pastikan setiap angka memiliki label parameter yang tepat dan satuannya sesuai.',
+      );
     }
     const notes = [];
     for (const [k, d] of Object.entries(sh.derive || {})) {

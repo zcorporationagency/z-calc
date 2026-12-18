@@ -71,9 +71,9 @@ Untuk label bernama, bentuk `nama=angka satuan` direkomendasikan. Simbol satu hu
 - Input dengan satuan yang tidak dikenali tidak boleh dianggap telah dikonversi; masukkan nilai dalam satuan SI yang sesuai.
 - Hasil teknik tetap memerlukan pemeriksaan konteks, batas komponen, dan kondisi nyata sebelum dipakai di luar pembelajaran.
 
-## Tambahan pada branch pengembangan `v7.1-dev` (belum dirilis)
+## Tambahan pada rilis stabil 7.1.0
 
-Bagian berikut mendokumentasikan tambahan yang sedang diuji pada branch pengembangan. Bagian ini bukan pernyataan bahwa fitur tersebut sudah masuk ke paket stabil 7.0.0.
+Bagian berikut mendokumentasikan tambahan yang termasuk dalam source package Z-CALC 7.1.0. Model dan batas solver tetap berlaku sebagaimana dijelaskan di bawah ini.
 
 ### Gerak proyektil ideal
 

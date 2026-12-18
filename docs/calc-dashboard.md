@@ -77,11 +77,12 @@ Panel menampilkan:
 - **Plugin / AI Tools:** status tool internal (misalnya `calculator.solve`); tool dapat diaktifkan/dinonaktifkan agar tidak dikirim ke provider dan tidak dapat dipanggil. Pengelolaan instalasi plugin eksternal pihak ketiga belum tersedia pada rilis 6.2.0.
 - **AI tokens:** prompt, completion, dan total token yang dilaporkan provider.
 - **AI API traffic:** byte body request/response, jumlah request, kegagalan, dan latency rata-rata.
+- **Local language telemetry:** jumlah input yang selesai secara lokal, klarifikasi lokal, input yang belum terselesaikan, AI fallback, dan kegagalan provider. Alasan lokal/fallback dibatasi pada kategori seperti `unknown_intent`, `unsupported_domain`, `ambiguous_input`, `parser_failure`, `missing_data`, `unit_mismatch`, dan `conflicting_values`.
 - **Runtime:** RSS, heap, uptime, backup count, tema, dan Merkle root Guardian.
 
 Traffic yang diukur adalah body request/response dari panggilan AI provider melalui Z-CALC. Ini **bukan** pengukuran semua trafik jaringan perangkat dan tidak memasukkan seluruh overhead header/TLS. Jumlah token hanya akurat ketika provider mengirim data usage.
 
-Metrics disimpan lokal di `~/.zcalc/dashboard/metrics.json`, tanpa prompt, isi soal, response teks, atau API key. Logging metrics dapat dimatikan menggunakan `calc-dashboard set metrics off`. Modul dapat dikontrol dengan `calc-dashboard set module.<nama-file> on|off`; tool internal dapat dikontrol dengan `calc-dashboard set plugin.<tool-name> on|off`. Perubahan ini disimpan di Storage settings dan diterapkan lagi saat Z-CALC dimulai ulang.
+Metrics disimpan lokal di `~/.zcalc/dashboard/metrics.json`, tanpa prompt, isi soal, response teks, atau API key. Metrik bahasa hanya menyimpan penghitung kategori dan waktu pembaruan; AI fallback ditautkan ke alasan terpilih tanpa menyimpan teks input. Logging metrics dapat dimatikan menggunakan `calc-dashboard set metrics off`. Modul dapat dikontrol dengan `calc-dashboard set module.<nama-file> on|off`; tool internal dapat dikontrol dengan `calc-dashboard set plugin.<tool-name> on|off`. Perubahan ini disimpan di Storage settings dan diterapkan lagi saat Z-CALC dimulai ulang.
 
 ## 4. Integrity, runtime watch, dan security log
 
@@ -156,9 +157,9 @@ calc-dashboard data restore ./zcalc-data.zcbak.json --confirm --merge
 
 Selalu jalankan `preview` atau `verify` sebelum restore. `restore` tanpa `--confirm` ditolak. Sebelum data diubah, Z-CALC membuat rollback snapshot otomatis. Mode default mengganti database; `--merge` mempertahankan key yang tidak ada pada file backup dan menimpa key yang disertakan file.
 
-## 7.1 Interactive TUI Z-CALC 7.1 (belum dirilis)
+## 7.1.0 Interactive TUI Z-CALC
 
-Cabang pengembangan Z-CALC 7.1 menyediakan **Interactive TUI Control Center** sebagai mode terminal terpisah. Mode ini melengkapi perintah Calc Dashboard yang sudah ada dan tidak menggantikan CLI. Jalankan dari shell setelah akun operator dikonfigurasi:
+Rilis stabil Z-CALC 7.1.0 menyediakan **Interactive TUI Control Center** sebagai mode terminal terpisah. Mode ini melengkapi perintah Calc Dashboard yang sudah ada dan tidak menggantikan CLI. Jalankan dari shell setelah akun operator dikonfigurasi:
 
 ```bash
 node index.js calc-dashboard tui
@@ -196,8 +197,8 @@ Kontrol interaktif hanya ditampilkan jika sudah memiliki jalur konfigurasi resmi
 
 Halaman Overview, Scientific Engine, Electronics Lab, Database Manager, System Monitoring, dan Security menyajikan informasi sesuai data atau kemampuan yang tersedia. Informasi provider/model AI pada halaman konfigurasi tidak berarti tersedia editor teks langsung di TUI; perubahan nilai tersebut tetap dilakukan melalui perintah CLI yang tervalidasi. API key tidak ditampilkan sebagai teks, dan operasi autentikasi maupun pemulihan data tetap menggunakan alur CLI yang dilindungi.
 
-### Lifecycle dan batasan rilis
+### Lifecycle dan batasan
 
 Controller terminal menangani raw mode, visibilitas kursor, alternate screen, resize, sinyal keluar, dan pemulihan terminal ketika proses berakhir atau terjadi kegagalan render. Data halaman dimuat ulang secara asinkron; tombol keluar tetap diproses ketika pemuatan berlangsung dan hasil pemuatan yang terlambat tidak boleh menulis ke terminal setelah TUI ditutup.
 
-TUI 7.1 masih berada pada jalur pengembangan dan belum dinyatakan sebagai rilis stabil. Metadata paket/CLI pada jalur patch disinkronkan ke `7.0.1`. Identitas branch pengembangan tetap `v7.1-dev`; pembaruan ini tidak menyatakan Z-CALC 7.1 telah dirilis.
+TUI termasuk dalam source package stabil 7.1.0. Pengujian langsung pada perangkat Android/Termux dan beberapa terminal desktop tetap diperlukan karena perilaku TTY, raw mode, dan input keyboard bergantung pada lingkungan. Metadata source package/CLI disinkronkan pada `7.1.0`; publikasi ke registry atau hosting eksternal merupakan langkah terpisah.

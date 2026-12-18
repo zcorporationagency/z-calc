@@ -17,7 +17,7 @@ Semua hasil numerik berasal dari `calculator.solve` dan pipeline/evaluator Z-CAL
 
 ## Bahasa AI Brain (Indonesia / English)
 
-AI Brain mengikuti router bahasa aktif (`lang:id` atau `lang:en`). Dalam mode English, system prompt dan fallback JSON memakai instruksi berbahasa Inggris; pertanyaan klarifikasi, deteksi `NOT_SUPPORTED`, pesan error, status, dan pengaturan AI juga ditampilkan dalam bahasa Inggris. Mode Indonesia tetap memakai prompt dan pesan Indonesia. `ask()` menerima opsi `{ language: "en" | "id" }`; bila opsi tidak diberikan, bahasa diambil dari `pipeline.getLanguage()`.
+AI Brain mengikuti router bahasa aktif (`lang:id` atau `lang:en`). Dalam mode English, system prompt dan fallback JSON memakai instruksi berbahasa Inggris; pertanyaan klarifikasi, deteksi `NOT_SUPPORTED`, pesan error, status, dan pengaturan AI juga ditampilkan dalam bahasa Inggris. Mode Indonesia tetap memakai prompt dan pesan Indonesia. `ask()` menerima opsi `{ language: "en" | "id", fallbackReason }`; bila bahasa tidak diberikan, bahasa diambil dari `pipeline.getLanguage()`. `fallbackReason` adalah kategori metadata yang dibatasi (`unknown_intent`, `unsupported_domain`, `ambiguous_input`, `parser_failure`, `missing_data`, `unit_mismatch`, atau `conflicting_values`), bukan teks bebas.
 
 Contoh mengaktifkan English:
 
@@ -154,7 +154,7 @@ Penambahan kemampuan AI dilakukan dengan membuat modul/tool JavaScript yang jela
 Riwayat kalkulasi Z-CALC, konteks sesi, log AI, dan dataset benchmark adalah hal berbeda:
 
 - **History/session:** data lokal untuk fitur riwayat dan rujukan percakapan.
-- **AI logs:** metadata provider/model, panjang input (bukan isi input), tool yang dipakai, status, pemakaian token, durasi, dan error. Maksimal 500 entri disimpan lokal. Log nonaktif secara default dan dapat diaktifkan atau dihapus.
+- **AI logs:** metadata provider/model, panjang input (bukan isi input), tool yang dipakai, status, pemakaian token, durasi, error type, dan kategori `fallbackReason` yang diizinkan. Maksimal 500 entri disimpan lokal. Log nonaktif secara default dan dapat diaktifkan atau dihapus.
 - **Benchmark dataset:** kumpulan soal dan jawaban untuk mengukur regresi/akurasi engine. Bukan data training model.
 - **Training:** tidak dilakukan otomatis. Menyimpan log tidak berarti model provider dilatih menggunakan log tersebut.
 

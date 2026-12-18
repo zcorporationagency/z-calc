@@ -25,6 +25,46 @@ function canonicalUnit(raw) {
   return String(raw || '').replace(/μ/g, 'µ').replace(/Ω|ω/g, 'Ω').trim();
 }
 
+// Unit vocabulary for quantity-first NLP checks. This is intentionally a
+// lightweight scanner, not a replacement for each solver's dimension schema.
+const SCAN_UNITS = [
+  ['m/s^2', 'acceleration'], ['m/s²', 'acceleration'], ['m/s2', 'acceleration'],
+  ['cm/s^2', 'acceleration'], ['cm/s²', 'acceleration'], ['cm/s2', 'acceleration'],
+  ['km/jam', 'speed'], ['km/h', 'speed'], ['cm/s', 'speed'], ['mm/s', 'speed'],
+  ['mi/h', 'speed'], ['ft/s', 'speed'], ['m/s', 'speed'], ['mph', 'speed'],
+  ['derajat', 'angle'], ['degrees', 'angle'], ['degree', 'angle'],
+  ['radian', 'angle'], ['rad', 'angle'], ['deg', 'angle'], ['°', 'angle'],
+  ['menit', 'time'], ['detik', 'time'], ['sekon', 'time'], ['seconds', 'time'],
+  ['second', 'time'], ['minute', 'time'], ['hours', 'time'], ['hour', 'time'],
+  ['jam', 'time'], ['min', 'time'], ['sec', 'time'], ['ms', 'time'],
+  ['µs', 'time'], ['μs', 'time'], ['us', 'time'], ['ns', 'time'], ['s', 'time'], ['h', 'time'],
+  ['inches', 'length'], ['inch', 'length'], ['feet', 'length'], ['ft', 'length'],
+  ['mm', 'length'], ['cm', 'length'], ['dm', 'length'], ['km', 'length'], ['m', 'length'],
+  ['kg', 'mass'], ['mg', 'mass'], ['g', 'mass'],
+  ['newton', 'force'], ['N', 'force'], ['joule', 'energy'], ['J', 'energy'],
+].sort((a, b) => b[0].length - a[0].length);
+
+/**
+ * Scan unlabelled numeric quantities before a solver interprets bare numbers.
+ * Returned offsets refer to the original input and let callers audit whether
+ * every unit-bearing value has a compatible parameter slot.
+ */
+function scan(input) {
+  const units = SCAN_UNITS.map(([unit]) => escapeRegExp(unit)).join('|');
+  const re = new RegExp(`(?<![\\p{L}\\p{N}_])(${numberPattern()})\\s*(${units})(?![\\p{L}\\p{N}_])`, 'gu');
+  const found = [];
+  for (const match of String(input || '').matchAll(re)) {
+    const raw = match[1];
+    const value = parseNumber(raw);
+    if (!Number.isFinite(value)) continue;
+    const unit = canonicalUnit(match[2]);
+    const descriptor = SCAN_UNITS.find(([candidate]) => canonicalUnit(candidate) === unit);
+    if (!descriptor) continue;
+    found.push({ value, raw, unit, dimension: descriptor[1], start: match.index, end: match.index + match[0].length });
+  }
+  return found;
+}
+
 function looksLikeNextField(text) {
   let rest = String(text || '').trimStart();
   rest = rest.replace(/^(?:(?:dan|serta|dengan)\s+|[,;]\s*)+/iu, '');
@@ -163,5 +203,5 @@ function result({ formula, subst, steps, value, unit, verification, notes = [] }
   };
 }
 
-module.exports = { parseNumber, read, get, result, canonicalUnit };
+module.exports = { parseNumber, read, get, result, canonicalUnit, scan };
 Object.defineProperty(module.exports, 'NUMBER', { enumerable: true, get: numberPattern });

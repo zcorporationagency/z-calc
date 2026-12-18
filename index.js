@@ -9,7 +9,7 @@ const readline = require('readline');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { DashboardMetrics } = require('./dashboard/metrics');
+const { DashboardMetrics, classifyLanguageReason } = require('./dashboard/metrics');
 const { CalcDashboard } = require('./dashboard');
 const { runDashboardTui } = require('./dashboard/tui');
 const { tokenize: tokenizeGuardianArgs } = require('./terminal/guardian-command');
@@ -94,12 +94,12 @@ if (!registry.length) {
   storage.settings.set('calcDashboardDisabledModules', []);
 }
 const ctx = evaluator.createContext({ registry, unicode });
-const pipeline = createPipeline({ context: ctx, storage });
+const dashboardDirectory = path.join(os.homedir(), '.zcalc', 'dashboard');
+const dashboardMetrics = new DashboardMetrics(dashboardDirectory, { enabled: storage.settings.get('calcDashboardMetricsEnabled', true) !== false });
+const pipeline = createPipeline({ context: ctx, storage, metrics: dashboardMetrics });
 const langArg = (argv.find((a) => a.startsWith('--lang=')) || '').split('=')[1];
 if (langArg) { try { pipeline.setLanguage(langArg, false); } catch (error) { process.stderr.write(`${error.message}\n`); process.exit(2); } }
 const aiConfig = new AIConfig(storage, config.get().runtime.dataDir);
-const dashboardDirectory = path.join(os.homedir(), '.zcalc', 'dashboard');
-const dashboardMetrics = new DashboardMetrics(dashboardDirectory, { enabled: storage.settings.get('calcDashboardMetricsEnabled', true) !== false });
 const aiBrain = new AIBrain({ config: aiConfig, pipeline, storage, dataDir: config.get().runtime.dataDir, metrics: dashboardMetrics });
 const savedDisabledTools = storage.settings.get('calcDashboardDisabledTools', []);
 if (Array.isArray(savedDisabledTools)) for (const toolName of savedDisabledTools) {
@@ -115,7 +115,7 @@ let dashboardAuthInputMode = false;
 let dashboardAuthInputHidden = false;
 const dashboard = new CalcDashboard({
   root: __dirname, directory: dashboardDirectory, dataDir: config.get().runtime.dataDir,
-  aiConfig, storage, aiBrain, allModules, moduleRegistry: registry, out,
+  aiConfig, storage, aiBrain, metrics: dashboardMetrics, allModules, moduleRegistry: registry, out,
   paint: (color, text) => ui.paint(color, text),
   getTheme: () => ui.label || selectedTheme,
   setTheme: (name) => { if (!ui.setTheme(name)) return false; rl && rl.setPrompt(promptStr()); return true; },
@@ -180,9 +180,9 @@ function printAIError(e) {
 let pendingClarification = null; // { original, qa: [{q,a}], question, at } — menyambungkan jawaban pengguna ke pertanyaan AI
 
 /** AI hanya menerjemahkan; hasil & langkah selalu dari engine lokal. Melempar galat bila AI/provider gagal. */
-async function translateWithAI(prompt, original, qa = []) {
+async function translateWithAI(prompt, original, qa = [], fallbackReason = 'unknown_intent') {
   const english = pipeline.getLanguage() === 'en';
-  const response = await aiBrain.ask(prompt, { language: pipeline.getLanguage() });
+  const response = await aiBrain.ask(prompt, { language: pipeline.getLanguage(), fallbackReason });
   if (response.usage && response.usage.totalTokens > 0) {
     out(ui.dim(`  ${english ? 'AI usage' : 'Penggunaan AI'}: ${response.usage.totalTokens} ${english ? 'tokens' : 'token'} · ${response.usage.requests} ${english ? 'requests' : 'request'}`));
   }
@@ -199,7 +199,7 @@ async function translateWithAI(prompt, original, qa = []) {
     return false;
   }
   if (response.clarification) {
-    pendingClarification = { original, qa, question: response.clarification, at: Date.now() };
+    pendingClarification = { original, qa, question: response.clarification, at: Date.now(), fallbackReason };
     out(ui.paint('primary', english ? '  AI Brain asks: ' : '  AI Brain bertanya: ') + response.clarification);
     out(ui.dim(english ? '  (reply on the next line; AI will not guess missing values)' : '  (jawab langsung di baris berikutnya; AI tidak akan menebak nilainya)'));
     return true;
@@ -233,7 +233,7 @@ async function solveBlock(lines) {
     return anim.error({ title: aiText('Soal multi-baris butuh AI Brain', 'Multi-line problems require AI Brain'), hint: aiText('Aktifkan dengan "ai on" dan atur API key (aisetting key), atau tulis bagian hitungnya satu baris.', 'Enable it with "ai on" and configure an API key (aisetting key), or enter the calculation on one line.') }).then(() => false);
   }
   out(ui.dim(`  ${aiText(`${lines.length} baris terdeteksi sebagai satu soal. Meminta bantuan AI Brain…`, `${lines.length} lines detected as one problem. Asking AI Brain…`)}`));
-  try { return await translateWithAI(text, lines[0].slice(0, 120)); }
+  try { return await translateWithAI(text, lines[0].slice(0, 120), [], 'parser_failure'); }
   catch (aiError) { printAIError(aiError); return false; }
 }
 
@@ -257,7 +257,7 @@ async function calculate(line, opts2 = {}) {
         const prompt = english
           ? `Original question: "${pend.original}". ${chain} Combine ALL answers above. If the last answer is actually a new complete problem, solve that new problem instead.`
           : `Soal awal: "${pend.original}". ${chain} Gabungkan SEMUA jawaban di atas. Jika jawaban terakhir sebenarnya soal baru yang lengkap, selesaikan soal baru itu.`;
-        return await translateWithAI(prompt, pend.original, qa);
+        return await translateWithAI(prompt, pend.original, qa, pend.fallbackReason || 'unknown_intent');
       } catch (aiError) { printAIError(aiError); return false; }
     }
   }
@@ -298,7 +298,7 @@ async function calculate(line, opts2 = {}) {
       }
       out(ui.dim(aiText('  Input belum dikenali secara lokal. Meminta bantuan AI Brain…', '  Input was not recognized locally. Asking AI Brain to translate it…')));
       try {
-        return await translateWithAI(line, line);
+        return await translateWithAI(line, line, [], classifyLanguageReason(e, line));
       } catch (aiError) {
         printAIError(aiError);
         out(ui.dim(`  ${h.title}${h.hint ? ` — ${h.hint}` : ''}`));

@@ -7,6 +7,14 @@ const Electronics = require('../../modules/elektronika');
 const { createPipeline } = require('../../core/pipeline');
 
 module.exports = () => {
+  // Quantity-first scanning retains values, units, dimensions, and source offsets.
+  const scanned = Q.scan('bola ditendang 20 m/s sudut 30 derajat; mobil 60 km/jam selama 2.5 jam; jari 7 cm');
+  assert.deepEqual(scanned.map(({ value, unit, dimension }) => [value, unit, dimension]), [
+    [20, 'm/s', 'speed'], [30, 'derajat', 'angle'], [60, 'km/jam', 'speed'],
+    [2.5, 'jam', 'time'], [7, 'cm', 'length'],
+  ]);
+  assert.ok(scanned.every((item) => Number.isInteger(item.start) && item.end > item.start));
+
   // SI prefixes are case-sensitive: milli and mega must never collapse.
   near(Q.read('tegangan=12 mV', { labels: ['tegangan'], units: { V: 1, mV: 1e-3, MV: 1e6 }, required: true }).value, 0.012);
   near(Q.read('tegangan=12 MV', { labels: ['tegangan'], units: { V: 1, mV: 1e-3, MV: 1e6 }, required: true }).value, 12e6);
@@ -26,6 +34,8 @@ module.exports = () => {
   near(Q.read('massa=1,5 kg', { labels: ['massa'], units: { kg: 1 }, required: true }).value, 1.5);
   near(Q.read('massa=1.234,56 g', { labels: ['massa'], units: { g: 1e-3 }, required: true }).value, 1.23456);
   near(Q.read('massa=1.234 kg', { labels: ['massa'], units: { kg: 1 }, required: true }).value, 1234);
+  assert.deepEqual(Q.scan('data 3 7 9 15'), []);
+
   const previousLocale = locale.get();
   locale.set('en');
   near(Q.read('massa=1.234 kg', { labels: ['massa'], units: { kg: 1 }, required: true }).value, 1.234);

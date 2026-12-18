@@ -1,6 +1,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const FALLBACK_REASONS = new Set(['unknown_intent', 'unsupported_domain', 'ambiguous_input', 'parser_failure', 'missing_data', 'unit_mismatch', 'conflicting_values']);
 class ExperienceLogger {
   constructor(config, dataDir, limit = 500) {
     this.config = config;
@@ -15,6 +16,7 @@ class ExperienceLogger {
     // Hanya metadata boleh disimpan. Hapus bidang yang bisa memuat isi soal,
     // prompt, payload provider, atau teks galat yang mungkin mengutip input.
     for (const key of ['input', 'prompt', 'messages', 'content', 'question', 'userInput', 'rawInput', 'request', 'requestBody', 'responseBody', 'raw', 'body', 'error', 'message']) delete safe[key];
+    if (!FALLBACK_REASONS.has(safe.fallbackReason)) delete safe.fallbackReason;
     return safe;
   }
   _writeRows(rows) {

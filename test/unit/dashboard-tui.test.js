@@ -41,7 +41,7 @@ function makeDashboard() {
     },
     aiConfig: { status: () => ({ enabled: false, provider: 'local', model: 'none', apiKeyConfigured: false }) },
     aiBrain: { registry: toolRegistry },
-    metrics: { enabled: true, snapshot: () => ({ enabled: true, ai: { requests: 2, promptTokens: 10, completionTokens: 5, totalTokens: 15 }, traffic: { requests: 3, failedRequests: 1, averageLatencyMs: 12, totalBytes: 120, requestBytes: 70, responseBytes: 50 } }) },
+    metrics: { enabled: true, snapshot: () => ({ enabled: true, ai: { requests: 2, promptTokens: 10, completionTokens: 5, totalTokens: 15 }, traffic: { requests: 3, failedRequests: 1, averageLatencyMs: 12, totalBytes: 120, requestBytes: 70, responseBytes: 50 }, language: { inputs: 5, localResolved: 3, localClarifications: 1, localUnresolved: 1, aiFallbacks: 1, providerUnavailable: 0, reasons: { ambiguous_input: 1 }, fallbackReasons: { unknown_intent: 1 } } }) },
     backups: { list: () => [] },
     userDataBackups: { list: () => [] },
     audit: { list: () => [] },
@@ -96,6 +96,8 @@ module.exports = async function dashboardTuiUnitTest() {
   assert.ok(dbPage.rows.some((item) => /History\s+2/.test(item.text || '')));
   const monitoringPage = await getPageModel('monitoring', dashboard, 'operator');
   assert.ok(monitoringPage.rows.some((item) => /AI API TELEMETRY/.test(item.section || '')));
+  assert.ok(monitoringPage.rows.some((item) => /LOCAL LANGUAGE & FALLBACK/.test(item.section || '')));
+  assert.ok(monitoringPage.rows.some((item) => /Local resolved\s+3/.test(item.text || '')));
   const securityPage = await getPageModel('security', dashboard, 'operator');
   assert.equal(securityPage.title, 'SECURITY');
   const settingsPage = await getPageModel('settings', dashboard, 'operator');

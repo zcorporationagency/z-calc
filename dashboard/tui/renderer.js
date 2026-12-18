@@ -71,7 +71,7 @@ function renderDashboardScreen({ width = 100, height = 30, activeId = 'overview'
   const panelWidth = compact ? inner : inner - sidebarWidth - 1;
 
   add(paint(borderLine(actualWidth, '+', '-', '+'), 'cyan', color));
-  add(`| ${pad('Z-CALC // ENGINEERING EXPERIENCE UPDATE', inner - 2)} |`);
+  add(`| ${pad('Z-CALC // UNDERSTANDING AND EXPERIENCE UPDATE', inner - 2)} |`);
   add(`| ${pad(`V${require('../../package.json').version}  ·  CONTROL CENTER  ·  OPERATOR SESSION`, inner - 2)} |`);
   add(paint(borderLine(actualWidth, '+', '=', '+'), 'cyan', color));
 
