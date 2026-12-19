@@ -16,8 +16,7 @@ module.exports = () => {
     ['kurangkan 5 dari 10', '5'],
     ['kalikan 4 dan 5', '20'],
     ['berapa persen 25 dari 200', '12.5'],
-    ['1.000 + 2.500', '3500'],
-    ['1.234 + 0,1', '1234.1'],
+    ['Rp 1.000 + Rp 2.500', '3500'],
     ['1,234 + 0,1', '1.334'],
     ['round(2.567, 2)', '2.57'],
     ['3,5 x 2', '7'],
@@ -31,6 +30,8 @@ module.exports = () => {
     if (list.length > 1) assert.ok(list.every((w, i) => got.split(' | ')[i].endsWith(`= ${w}`)), `${q} → ${got}`);
     else assert.ok(judge(want, got), `${q} → ${got}`);
   }
+  assert.throws(() => p.execute('1.234 + 0,1'), /ambigu/i, 'a single dot-group in plain math must not be silently treated as thousands');
+  assert.throws(() => p.execute('1.000 + 2.500'), /ambigu/i, 'two ambiguous dot-groups still require an explicit number format');
   p.execute('6 kali 7');
   assert.ok(judge('84', out(p.execute('dikali 2'))), 'lanjutan memakai hasil sebelumnya');
   // angka tambahan yang tidak terpakai tidak boleh diabaikan diam-diam

@@ -6,7 +6,12 @@ const config = require('../../config');
 const STATUS = Object.freeze({
   VERIFIED: 'VERIFIED',
   APPROXIMATE: 'APPROXIMATE',
+  // Deprecated aliases remain exported for consumers that still inspect older runs.
   INCOMPLETE: 'INCOMPLETE',
+  UNVERIFIED: 'UNVERIFIED',
+  CALCULATION_OK: 'CALCULATION_OK',
+  PARTIAL: 'PARTIAL',
+  PRECISION_LIMITED: 'PRECISION_LIMITED',
   FAILED: 'FAILED',
   NOT_APPLICABLE: 'NOT_APPLICABLE',
 });
@@ -28,7 +33,7 @@ function parseExpression(input) {
 function finite(value) { return typeof value === 'number' && Number.isFinite(value); }
 
 // Reference evaluator kecil yang terpisah dari expression-evaluator.js.
-// Jika bentuk ekspresi tidak didukung di sini, statusnya INCOMPLETE (bukan VERIFIED).
+// Jika bentuk ekspresi tidak didukung di sini, statusnya UNVERIFIED (bukan VERIFIED).
 const REF_FUNCTIONS = Object.freeze({
   sin: x => Math.sin(x), cos: x => Math.cos(x),
   tan: x => { if (Math.abs(Math.cos(x)) < 1e-12) throw new Error('tan tidak terdefinisi'); return Math.tan(x); },
@@ -623,6 +628,256 @@ function referenceWordProblem(operation, p) {
   }
 }
 
+function bigintDigits(value) {
+  const digits = (value < 0n ? -value : value).toString().length;
+  if (digits > config.get().limits.bigIntDigits) throw new Error('Hasil BigInt melewati batas digit verifier');
+  return value;
+}
+function evaluateIntegerReferenceAst(node) {
+  switch (node && node.type) {
+    case 'NumberLiteral': {
+      const raw = String(node.raw ?? '');
+      if (node.unit || !/^\d+$/.test(raw)) throw new Error('AST bukan ekspresi integer murni');
+      return bigintDigits(BigInt(raw));
+    }
+    case 'UnaryExpression': {
+      const value = evaluateIntegerReferenceAst(node.argument);
+      if (node.operator === '-') return -value;
+      if (node.operator === '+') return value;
+      throw new Error(`Operator unary ${node.operator} tidak didukung untuk BigInt`);
+    }
+    case 'BinaryExpression': {
+      const a = evaluateIntegerReferenceAst(node.left);
+      const b = evaluateIntegerReferenceAst(node.right);
+      if (node.operator === '+') return bigintDigits(a + b);
+      if (node.operator === '-') return bigintDigits(a - b);
+      if (node.operator === '*') return bigintDigits(a * b);
+      if (node.operator === '%') {
+        if (b === 0n) throw new Error('Modulo dengan nol');
+        return bigintDigits(((a % (b < 0n ? -b : b)) + (b < 0n ? -b : b)) % (b < 0n ? -b : b));
+      }
+      if (node.operator === '^') {
+        if (b < 0n || b > 10000n) throw new Error('Eksponen integer di luar batas verifier');
+        if (a !== 0n && a !== 1n && a !== -1n) {
+          const minDigits = BigInt(Math.max(0, (a < 0n ? -a : a).toString().length - 1)) * b + 1n;
+          if (minDigits > BigInt(config.get().limits.bigIntDigits)) throw new Error('Hasil pangkat melewati batas digit verifier');
+        }
+        return bigintDigits(a ** b);
+      }
+      throw new Error(`Operator ${node.operator} belum didukung verifier integer`);
+    }
+    case 'FunctionCall': {
+      const args = node.args.map(evaluateIntegerReferenceAst);
+      const gcd = (x, y) => { x = x < 0n ? -x : x; y = y < 0n ? -y : y; while (y) [x, y] = [y, x % y]; return x; };
+      if (node.name === 'sum') return bigintDigits(args.reduce((a, b) => a + b, 0n));
+      if (node.name === 'gcd' && args.length >= 2) return args.reduce(gcd);
+      if (node.name === 'lcm' && args.length >= 2) return args.reduce((a, b) => a === 0n || b === 0n ? 0n : bigintDigits((a / gcd(a, b)) * b));
+      if (node.name === 'fact' && args.length === 1) {
+        if (args[0] < 0n || args[0] > BigInt(config.get().limits.bigIntFactorial || 10000)) throw new Error('Argumen faktorial di luar batas verifier');
+        let result = 1n; for (let i = 2n; i <= args[0]; i++) result = bigintDigits(result * i); return result;
+      }
+      if (node.name === 'comb' && args.length === 2) {
+        const [n, k] = args;
+        if (n < 0n || k < 0n || k > n) throw new Error('Argumen kombinasi tidak valid');
+        const count = k > n - k ? n - k : k;
+        if (count > BigInt(config.get().limits.bigIntFactorial || 10000)) throw new Error('Langkah kombinasi melewati batas verifier');
+        let value = 1n; for (let i = 1n; i <= count; i++) value = bigintDigits(value * (n - count + i) / i); return value;
+      }
+      if (node.name === 'perm' && args.length === 2) {
+        const [n, k] = args;
+        if (n < 0n || k < 0n || k > n || k > BigInt(config.get().limits.bigIntFactorial || 10000)) throw new Error('Argumen permutasi tidak valid atau melewati batas verifier');
+        let value = 1n; for (let i = 0n; i < k; i++) value = bigintDigits(value * (n - i)); return value;
+      }
+      if (node.name === 'fib' && args.length === 1) {
+        const n = args[0]; if (n < 0n || n > 5000n) throw new Error('Indeks Fibonacci di luar batas verifier');
+        let a = 0n, b = 1n; for (let i = 0n; i < n; i++) { [a, b] = [b, bigintDigits(a + b)]; } return a;
+      }
+      if (node.name === 'pow' && args.length === 2) {
+        const [base, exponent] = args;
+        if (exponent < 0n || exponent > 10000n) throw new Error('Eksponen integer di luar batas verifier');
+        if (base !== 0n && base !== 1n && base !== -1n) {
+          const minDigits = BigInt(Math.max(0, (base < 0n ? -base : base).toString().length - 1)) * exponent + 1n;
+          if (minDigits > BigInt(config.get().limits.bigIntDigits)) throw new Error('Hasil pangkat melewati batas digit verifier');
+        }
+        return bigintDigits(base ** exponent);
+      }
+      throw new Error(`Fungsi ${node.name} belum didukung verifier integer`);
+    }
+    default: throw new Error(`Bentuk AST ${node && node.type} bukan ekspresi integer yang didukung`);
+  }
+}
+function rationalPair(n, d = 1n) {
+  if (d === 0n) throw new Error('Penyebut rasional tidak boleh nol');
+  if (d < 0n) { n = -n; d = -d; }
+  const gcd = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a || 1n; };
+  const g = gcd(n, d);
+  return { n: bigintDigits(n / g), d: bigintDigits(d / g) };
+}
+function evaluateRationalReferenceAst(node) {
+  switch (node && node.type) {
+    case 'NumberLiteral': {
+      if (node.unit) throw new Error('Satuan tidak termasuk aritmetika rasional murni');
+      const raw = String(node.raw ?? '');
+      const match = raw.match(/^([+-]?)(\d+)(?:\.(\d+))?$/);
+      if (!match) throw new Error('Literal rasional tidak didukung');
+      const fraction = match[3] || '';
+      const numerator = BigInt(`${match[1]}${match[2]}${fraction}`);
+      return rationalPair(numerator, 10n ** BigInt(fraction.length));
+    }
+    case 'UnaryExpression': {
+      const value = evaluateRationalReferenceAst(node.argument);
+      return node.operator === '-' ? rationalPair(-value.n, value.d) : node.operator === '+' ? value : (() => { throw new Error('Operator unary rasional tidak didukung'); })();
+    }
+    case 'BinaryExpression': {
+      const a = evaluateRationalReferenceAst(node.left), b = evaluateRationalReferenceAst(node.right);
+      if (node.operator === '+') return rationalPair(a.n * b.d + b.n * a.d, a.d * b.d);
+      if (node.operator === '-') return rationalPair(a.n * b.d - b.n * a.d, a.d * b.d);
+      if (node.operator === '*') return rationalPair(a.n * b.n, a.d * b.d);
+      if (node.operator === '/') return rationalPair(a.n * b.d, a.d * b.n);
+      if (node.operator === '^') {
+        if (b.d !== 1n || b.n < -128n || b.n > 128n) throw new Error('Pangkat rasional harus integer dalam rentang -128..128');
+        if (b.n >= 0n) return rationalPair(a.n ** b.n, a.d ** b.n);
+        if (a.n === 0n) throw new Error('Nol tidak dapat dipangkatkan dengan eksponen negatif');
+        return rationalPair(a.d ** (-b.n), a.n ** (-b.n));
+      }
+      throw new Error(`Operator ${node.operator} tidak didukung pada verifier rasional`);
+    }
+    case 'FunctionCall': {
+      if (node.name !== 'abs' || node.args.length !== 1) throw new Error(`Fungsi ${node.name} tidak didukung pada verifier rasional`);
+      const value = evaluateRationalReferenceAst(node.args[0]);
+      return rationalPair(value.n < 0n ? -value.n : value.n, value.d);
+    }
+    default: throw new Error(`Bentuk AST ${node && node.type} bukan ekspresi rasional yang didukung`);
+  }
+}
+function estimatePolynomialDegree(node, variable = 'x') {
+  if (!node) return null;
+  if (node.type === 'NumberLiteral') return node.unit ? null : 0;
+  if (node.type === 'Variable') return node.name.toLowerCase() === variable.toLowerCase() ? 1 : (['pi', 'e', 'tau'].includes(node.name.toLowerCase()) ? 0 : null);
+  if (node.type === 'UnaryExpression') return estimatePolynomialDegree(node.argument, variable);
+  if (node.type === 'Equation') {
+    const left = estimatePolynomialDegree(node.left, variable), right = estimatePolynomialDegree(node.right, variable);
+    return left === null || right === null ? null : Math.max(left, right);
+  }
+  if (node.type === 'BinaryExpression') {
+    const left = estimatePolynomialDegree(node.left, variable), right = estimatePolynomialDegree(node.right, variable);
+    if (left === null || right === null) return null;
+    if (node.operator === '+' || node.operator === '-') return Math.max(left, right);
+    if (node.operator === '*') return left + right;
+    if (node.operator === '/') return right === 0 ? left : null;
+    if (node.operator === '^' && node.right.type === 'NumberLiteral' && /^\d+$/.test(String(node.right.raw || ''))) {
+      const exponent = Number(node.right.raw);
+      return Number.isSafeInteger(exponent) && exponent <= 100 ? left * exponent : null;
+    }
+    return null;
+  }
+  return null;
+}
+
+function polynomialCoefficients(node, variable = 'x') {
+  const constant = value => Number.isFinite(value) ? [value, 0, 0] : null;
+  const add = (a, b, sign = 1) => a && b ? a.map((value, index) => value + sign * b[index]) : null;
+  const multiply = (a, b) => {
+    if (!a || !b) return null;
+    const out = [0, 0, 0, 0, 0];
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) out[i + j] += a[i] * b[j];
+    if (out.slice(3).some(value => value !== 0)) return null;
+    return out.slice(0, 3).every(Number.isFinite) ? out.slice(0, 3) : null;
+  };
+  const scale = (a, factor) => a && Number.isFinite(factor) ? a.map(value => value * factor) : null;
+  switch (node && node.type) {
+    case 'NumberLiteral':
+      return node.unit ? null : constant(Number(node.raw));
+    case 'Variable': {
+      const name = String(node.name || '').toLowerCase();
+      if (name === String(variable).toLowerCase()) return [0, 1, 0];
+      if (name === 'pi') return constant(Math.PI);
+      if (name === 'e') return constant(Math.E);
+      if (name === 'tau') return constant(2 * Math.PI);
+      return null;
+    }
+    case 'UnaryExpression': {
+      const value = polynomialCoefficients(node.argument, variable);
+      return node.operator === '-' ? scale(value, -1) : node.operator === '+' ? value : null;
+    }
+    case 'Equation': {
+      const left = polynomialCoefficients(node.left, variable);
+      const right = polynomialCoefficients(node.right, variable);
+      return add(left, right, -1);
+    }
+    case 'BinaryExpression': {
+      const left = polynomialCoefficients(node.left, variable);
+      const right = polynomialCoefficients(node.right, variable);
+      if (!left || !right) return null;
+      if (node.operator === '+') return add(left, right);
+      if (node.operator === '-') return add(left, right, -1);
+      if (node.operator === '*') return multiply(left, right);
+      if (node.operator === '/') {
+        if (right[1] !== 0 || right[2] !== 0 || right[0] === 0) return null;
+        return scale(left, 1 / right[0]);
+      }
+      if (node.operator === '^' && right[1] === 0 && right[2] === 0 && Number.isInteger(right[0]) && right[0] >= 0 && right[0] <= 2) {
+        let value = [1, 0, 0];
+        for (let i = 0; i < right[0]; i++) value = multiply(value, left);
+        return value;
+      }
+      return null;
+    }
+    default: return null;
+  }
+}
+function expectedPolynomialRoots(coefficients) {
+  if (!Array.isArray(coefficients) || coefficients.length !== 3 || coefficients.some(value => !Number.isFinite(value))) return null;
+  const [c, b, a] = coefficients;
+  if (a === 0 && b === 0) return null;
+  if (a === 0) {
+    const root = -c / b;
+    return Number.isFinite(root) ? { degree: 1, real: [root], complex: [{ re: root, im: 0 }] } : null;
+  }
+  const discriminant = b * b - 4 * a * c;
+  if (!Number.isFinite(discriminant)) return null;
+  const epsilon = Number.EPSILON * 16 * Math.max(Number.MIN_VALUE, Math.abs(b * b), Math.abs(4 * a * c));
+  if (discriminant < -epsilon) {
+    const re = -b / (2 * a), im = Math.sqrt(-discriminant) / (2 * Math.abs(a));
+    return [re, im].every(Number.isFinite) ? { degree: 2, real: [], complex: [{ re, im }, { re, im: -im }] } : null;
+  }
+  if (Math.abs(discriminant) <= epsilon) {
+    const root = -b / (2 * a);
+    return Number.isFinite(root) ? { degree: 2, real: [root], complex: [{ re: root, im: 0 }] } : null;
+  }
+  const squareRoot = Math.sqrt(discriminant);
+  const q = -0.5 * (b + (b < 0 ? -squareRoot : squareRoot));
+  const roots = q === 0 ? [(-b - squareRoot) / (2 * a), (-b + squareRoot) / (2 * a)] : [q / a, c / q];
+  const unique = [...new Set(roots)].sort((x, y) => x - y);
+  return unique.every(Number.isFinite) ? { degree: 2, real: unique, complex: unique.map(re => ({ re, im: 0 })) } : null;
+}
+function compareRealRootSets(actual, expected, tolerance = 1e-7) {
+  const a = actual.map(numeric).sort((x, y) => x - y);
+  const e = expected.slice().sort((x, y) => x - y);
+  if (a.length !== e.length) return { ok: false, residual: null, limit: tolerance, reason: `Jumlah akar berbeda: ditemukan ${a.length}, referensi ${e.length}` };
+  let residual = 0, limit = tolerance;
+  for (let i = 0; i < a.length; i++) {
+    const allowed = Math.max(tolerance, tolerance * Math.max(1, Math.abs(a[i]), Math.abs(e[i])));
+    const delta = Math.abs(a[i] - e[i]);
+    residual = Math.max(residual, delta); limit = Math.max(limit, allowed);
+    if (delta > allowed) return { ok: false, residual, limit, reason: `Akar ${a[i]} tidak cocok dengan referensi ${e[i]}` };
+  }
+  return { ok: true, residual, limit, reason: 'Seluruh akar real cocok dengan himpunan akar kuadrat independen' };
+}
+function compareComplexRootSets(actual, expected, tolerance = 1e-7) {
+  const sort = roots => roots.slice().sort((a, b) => a.re - b.re || a.im - b.im);
+  const a = sort(actual), e = sort(expected);
+  if (a.length !== e.length) return { ok: false, residual: null, limit: tolerance, reason: `Jumlah akar kompleks berbeda: ditemukan ${a.length}, referensi ${e.length}` };
+  let residual = 0, limit = tolerance;
+  for (let i = 0; i < a.length; i++) {
+    const delta = Math.hypot(a[i].re - e[i].re, a[i].im - e[i].im);
+    const allowed = Math.max(tolerance, tolerance * Math.max(1, Math.hypot(a[i].re, a[i].im), Math.hypot(e[i].re, e[i].im)));
+    residual = Math.max(residual, delta); limit = Math.max(limit, allowed);
+    if (delta > allowed) return { ok: false, residual, limit, reason: 'Akar kompleks tidak cocok dengan himpunan akar referensi' };
+  }
+  return { ok: true, residual, limit, reason: 'Seluruh akar kompleks cocok dengan himpunan akar independen' };
+}
+
 function verify(input = {}) {
   const started = Date.now();
   const timeout = config.get().limits.verifierTimeoutMs || 1500;
@@ -635,15 +890,15 @@ function verify(input = {}) {
       const expression = String(context.expression || '');
       const variable = String(context.variable || 'x');
       const sign = context.sign === -1 ? -1 : 1;
-      if (!expression || !/^[a-z_]\w*$/i.test(variable)) return result(STATUS.INCOMPLETE, 'independent-limit-input', null, tolerance, 'Ekspresi limit atau nama variabel tidak valid');
+      if (!expression || !/^[a-z_]\w*$/i.test(variable)) return result(STATUS.UNVERIFIED, 'independent-limit-input', null, tolerance, 'Ekspresi limit atau nama variabel tidak valid');
       const ast = parseExpression(expression);
       const magnitudes = [1e4, 1e6, 1e8, 1e10];
       const samples = magnitudes.map(magnitude => evaluateReference(ast, { variables: { [variable]: sign * magnitude }, angle: context.angle || 'rad' }));
-      if (samples.some(value => !finite(value))) return result(STATUS.INCOMPLETE, 'independent-limit-sampling', null, tolerance, 'Sampel limit tak hingga tidak finite');
+      if (samples.some(value => !finite(value))) return result(STATUS.UNVERIFIED, 'independent-limit-sampling', null, tolerance, 'Sampel limit tak hingga tidak finite');
       const expected = samples[samples.length - 1];
       const stability = Math.abs(samples[samples.length - 1] - samples[samples.length - 2]);
       const actual = numeric(input.answer);
-      if (!finite(actual)) return result(STATUS.INCOMPLETE, 'independent-limit-sampling', null, tolerance, 'Hasil limit bukan bilangan finite');
+      if (!finite(actual)) return result(STATUS.UNVERIFIED, 'independent-limit-sampling', null, tolerance, 'Hasil limit bukan bilangan finite');
       const residual = Math.abs(expected - actual);
       const limit = Math.max(context.absoluteTolerance || 5e-7, (context.relativeTolerance || 1e-7) * Math.max(1, Math.abs(expected), Math.abs(actual)), stability * 5);
       const stable = stability <= Math.max(1e-6, Math.abs(expected) * 1e-6);
@@ -662,10 +917,23 @@ function verify(input = {}) {
       }
       const expected = prime ? 1 : 0;
       const actual = numeric(input.answer);
-      if (![actual, expected].every(Number.isFinite)) return result(STATUS.INCOMPLETE, 'independent-primality-trial-division', null, 0, 'Hasil uji prima bukan angka finite');
+      if (![actual, expected].every(Number.isFinite)) return result(STATUS.UNVERIFIED, 'independent-primality-trial-division', null, 0, 'Hasil uji prima bukan angka finite');
       const ok = actual === expected;
       out = result(ok ? STATUS.VERIFIED : STATUS.FAILED, 'independent-primality-trial-division', ok ? 0 : 1, 0, ok ? 'Status prima cocok dengan uji pembagi independen sampai akar kuadrat' : 'Status prima tidak cocok dengan uji pembagi independen');
-    } else if (kind === 'integer-sequence' || kind === 'integer-combinatorics' || kind === 'integer-discrete' || kind === 'integer-remainder' || kind === 'integer-factorization' || kind === 'integer-divisors' || kind === 'integer-fibonacci' || kind === 'integer-factorial' || kind === 'integer-base') {
+    } else if (kind === 'integer-expression') {
+      const expected = evaluateIntegerReferenceAst(input.ast);
+      const actualText = String(input.answer);
+      if (!/^-?\d+$/.test(actualText)) return result(STATUS.UNVERIFIED, 'independent-bigint-expression', null, 0, 'Jawaban integer tidak memiliki representasi desimal yang valid');
+      const actual = BigInt(actualText);
+      const ok = actual === expected;
+      out = result(ok ? STATUS.VERIFIED : STATUS.FAILED, 'independent-bigint-expression', ok ? 0 : 1, 0, ok ? 'Ekspresi integer cocok dengan evaluator BigInt independen' : `Hasil berbeda dari referensi BigInt (${expected})`);
+    } else if (kind === 'rational-expression') {
+      const expected = evaluateRationalReferenceAst(input.ast);
+      const answer = rationalPair(BigInt(context.answerNumerator), BigInt(context.answerDenominator));
+      const ok = answer.n === expected.n && answer.d === expected.d;
+      out = result(ok ? STATUS.VERIFIED : STATUS.FAILED, 'independent-rational-expression', ok ? 0 : 1, 0, ok ? `Nilai rasional eksak cocok: ${expected.n}/${expected.d}` : `Pecahan berbeda dari referensi eksak (${expected.n}/${expected.d})`);
+      out.exact = { numerator: expected.n.toString(), denominator: expected.d.toString() };
+    } else if (kind === 'integer-sequence' || kind === 'integer-combinatorics'  || kind === 'integer-discrete' || kind === 'integer-remainder' || kind === 'integer-factorization' || kind === 'integer-divisors' || kind === 'integer-fibonacci' || kind === 'integer-factorial' || kind === 'integer-base') {
       const asBigInt = (value, label) => {
         if (!/^-?\d+$/.test(String(value))) throw new Error(`${label} bukan integer desimal yang valid`);
         const parsed = BigInt(value);
@@ -810,7 +1078,7 @@ function verify(input = {}) {
       out = result(compared.ok ? STATUS.VERIFIED : STATUS.FAILED, 'independent-quadratic-polynomial-identity', compared.residual, compared.limit, compared.ok ? `Faktorisasi konsisten pada tiga titik referensi; kedua bentuk polinomial berderajat ≤2` : 'Bentuk hasil faktorisasi tidak ekuivalen dengan polinomial asal');
     } else if (kind === 'function-table') {
       const samples = Array.isArray(context.samples) ? context.samples : [];
-      if (!samples.length || samples.length > 200) return result(STATUS.INCOMPLETE, 'independent-function-table', null, tolerance, 'Sampel tabel kosong atau melewati batas verifier');
+      if (!samples.length || samples.length > 200) return result(STATUS.UNVERIFIED, 'independent-function-table', null, tolerance, 'Sampel tabel kosong atau melewati batas verifier');
       const ast = parseExpression(context.expression);
       let maxResidual=0,maxLimit=0; const failures=[]; let verified=0;
       for (const sample of samples) {
@@ -832,28 +1100,41 @@ function verify(input = {}) {
       const expected = referenceMatrixOperation(String(context.operator || ''), context.left, context.right);
       const compared = compareMatrices(input.answer, expected);
       out = result(compared.ok ? STATUS.VERIFIED : STATUS.FAILED, 'independent-matrix-operation-reference', compared.residual, compared.limit, compared.ok ? 'Seluruh elemen matriks cocok dengan operasi referensi independen' : 'Bentuk atau nilai matriks berbeda dari hasil referensi independen');
+    } else if (kind === 'finance-discount-tax') {
+      const price = Number(context.price), discountRate = Number(context.discountRate), taxRate = Number(context.taxRate);
+      if (![price, discountRate, taxRate].every(Number.isFinite) || price < 0 || discountRate < 0 || discountRate > 100 || taxRate < 0 || context.order !== 'discount-then-tax') {
+        return result(STATUS.UNVERIFIED, 'independent-discount-tax-input', null, tolerance, 'Harga, tarif, atau urutan diskon/pajak tidak valid atau tidak dinyatakan');
+      }
+      const money = value => Math.round((value + Number.EPSILON) * 100) / 100;
+      const discounted = money(price - money(price * discountRate / 100));
+      const expected = money(discounted + money(discounted * taxRate / 100));
+      const actual = numeric(input.answer);
+      if (![expected, actual].every(Number.isFinite)) return result(STATUS.UNVERIFIED, 'independent-discount-tax-reference', null, tolerance, 'Hasil transaksi bukan nilai uang finite');
+      const compared = closeNumber(actual, expected, 0.005, 1e-10);
+      out = result(compared.ok ? STATUS.VERIFIED : STATUS.FAILED, 'independent-discount-then-tax', compared.residual, compared.limit, compared.ok ? 'Harga akhir cocok dengan diskon lebih dahulu dan pajak atas harga setelah diskon' : `Total berbeda dari perhitungan independen (${expected})`);
+      out.assumptions = { order: 'discount-then-tax', taxBase: 'post-discount-price' };
     } else if (kind === 'finance-annuity') {
       const expected = referenceAnnuity(context);
       const actual = numeric(input.answer);
-      if (![expected, actual].every(Number.isFinite)) return result(STATUS.INCOMPLETE, 'independent-annuity-reference', null, tolerance, 'Cicilan bukan skalar finite');
+      if (![expected, actual].every(Number.isFinite)) return result(STATUS.UNVERIFIED, 'independent-annuity-reference', null, tolerance, 'Cicilan bukan skalar finite');
       const compared = closeNumber(actual, expected, 1e-7, 1e-10);
       out = result(compared.ok ? STATUS.VERIFIED : STATUS.FAILED, 'independent-annuity-stable-formula', compared.residual, compared.limit, compared.ok ? 'Cicilan sesuai rumus anuitas referensi dengan log1p/expm1 dan pembulatan dua desimal' : `Cicilan berbeda dari referensi anuitas (${expected})`);
     } else if (kind === 'trigonometry') {
       const expected = referenceTrigonometry(context);
       const actual = numeric(input.answer);
-      if (![expected, actual].every(Number.isFinite)) return result(STATUS.INCOMPLETE, 'independent-trigonometry-reference', null, tolerance, 'Hasil trigonometri bukan finite');
+      if (![expected, actual].every(Number.isFinite)) return result(STATUS.UNVERIFIED, 'independent-trigonometry-reference', null, tolerance, 'Hasil trigonometri bukan finite');
       const compared = closeNumber(actual, expected, 2e-11, 2e-10);
       out = result(compared.ok ? STATUS.VERIFIED : STATUS.FAILED, 'independent-trigonometric-functions', compared.residual, compared.limit, compared.ok ? 'Hasil cocok dengan fungsi trigonometri Math independen dan konversi sudut' : 'Hasil trigonometri tidak cocok dengan referensi independen');
     } else if (kind === 'calendar') {
       const expected = referenceCalendar(String(context.operation || ''), context);
       const actual = numeric(input.answer);
-      if (![expected, actual].every(Number.isFinite)) return result(STATUS.INCOMPLETE, 'independent-gregorian-calendar', null, 0, 'Hasil kalender bukan integer finite');
+      if (![expected, actual].every(Number.isFinite)) return result(STATUS.UNVERIFIED, 'independent-gregorian-calendar', null, 0, 'Hasil kalender bukan integer finite');
       const compared = closeNumber(actual, expected, 0, 0);
       out = result(compared.ok ? STATUS.VERIFIED : STATUS.FAILED, 'independent-gregorian-calendar', compared.residual, 0, compared.ok ? 'Hasil sesuai perhitungan kalender Gregorian UTC independen' : `Hasil kalender berbeda dari referensi (${expected})`);
     } else if (kind === 'unit-conversion') {
       const expected = referenceUnitConversion(context);
       const actual = numeric(input.answer);
-      if (![expected, actual].every(Number.isFinite)) return result(STATUS.INCOMPLETE, 'independent-unit-conversion', null, tolerance, 'Hasil konversi bukan skalar finite');
+      if (![expected, actual].every(Number.isFinite)) return result(STATUS.UNVERIFIED, 'independent-unit-conversion', null, tolerance, 'Hasil konversi bukan skalar finite');
       const compared = closeNumber(actual, expected, 2e-10, 2e-9);
       out = result(compared.ok ? STATUS.VERIFIED : STATUS.FAILED, 'independent-unit-conversion-reference', compared.residual, compared.limit, compared.ok ? 'Hasil cocok dengan tabel faktor/transformasi satuan referensi independen' : 'Hasil konversi tidak cocok dengan referensi independen');
     } else if (kind === 'fraction-approximation') {
@@ -861,7 +1142,7 @@ function verify(input = {}) {
       if (denominator <= 0n) throw new Error('Penyebut pecahan harus positif');
       const answer = Number(input.answer);
       const expected = Number(numerator) / Number(denominator);
-      if (!finite(answer) || !finite(expected)) return result(STATUS.INCOMPLETE, 'fraction-number-range', null, tolerance, 'Pecahan berada di luar rentang Number untuk pemeriksaan pendekatan');
+      if (!finite(answer) || !finite(expected)) return result(STATUS.UNVERIFIED, 'fraction-number-range', null, tolerance, 'Pecahan berada di luar rentang Number untuk pemeriksaan pendekatan');
       const residual = Math.abs(answer - expected);
       const limit = Math.max(Number.MIN_VALUE, Number.EPSILON * 4 * Math.max(1, Math.abs(expected)));
       const decimal = String(answer).toLowerCase();
@@ -881,7 +1162,7 @@ function verify(input = {}) {
     } else if (kind === 'statistics-summary') {
       const reference = referenceStatistics(context.values, Boolean(context.sample));
       const checks = Array.isArray(context.checks) ? context.checks : [];
-      if (!checks.length) return result(STATUS.INCOMPLETE, 'independent-statistics-welford', null, tolerance, 'Daftar hasil statistik yang perlu diperiksa kosong');
+      if (!checks.length) return result(STATUS.UNVERIFIED, 'independent-statistics-welford', null, tolerance, 'Daftar hasil statistik yang perlu diperiksa kosong');
       const failures = [];
       let maxResidual = 0, maxLimit = 0;
       for (const check of checks) {
@@ -966,12 +1247,12 @@ function verify(input = {}) {
         default: throw new Error(`Operasi probabilitas ${op} belum didukung verifier`);
       }
       const actual = numeric(input.answer);
-      if (!finite(actual) || !finite(expected)) return result(STATUS.INCOMPLETE, 'independent-probability-reference', null, tolerance, 'Hasil probabilitas bukan skalar finite');
+      if (!finite(actual) || !finite(expected)) return result(STATUS.UNVERIFIED, 'independent-probability-reference', null, tolerance, 'Hasil probabilitas bukan skalar finite');
       const compared = closeNumber(actual, expected, op === 'normal-cdf' ? 2e-6 : 2e-9, op === 'normal-cdf' ? 2e-6 : 2e-8);
       out = result(compared.ok ? STATUS.VERIFIED : compared.residual <= compared.limit*100 ? STATUS.APPROXIMATE : STATUS.FAILED, `independent-probability-${op}`, compared.residual, compared.limit, compared.ok ? `Cocok dengan perhitungan referensi independen (${op})` : `Hasil tidak cocok dengan referensi independen (${op})`);
     } else if (kind === 'geometry') {
       const checks = Array.isArray(context.checks) ? context.checks : [];
-      if (!checks.length) return result(STATUS.INCOMPLETE, 'independent-geometry-formula', null, tolerance, 'Tidak ada hasil geometri untuk diperiksa');
+      if (!checks.length) return result(STATUS.UNVERIFIED, 'independent-geometry-formula', null, tolerance, 'Tidak ada hasil geometri untuk diperiksa');
       let maxResidual=0,maxLimit=0; const failures=[];
       for (const check of checks) {
         const expected = referenceGeometry(String(context.family),String(context.shape),String(check.goal),context.parameters || {});
@@ -984,14 +1265,14 @@ function verify(input = {}) {
     } else if (kind === 'word-problem') {
       const expected = referenceWordProblem(String(context.operation || ''), context.givens || {});
       const actual = numeric(input.answer);
-      if (!finite(actual) || !finite(expected)) return result(STATUS.INCOMPLETE, 'independent-word-problem-reference', null, tolerance, 'Hasil soal cerita bukan skalar finite');
+      if (!finite(actual) || !finite(expected)) return result(STATUS.UNVERIFIED, 'independent-word-problem-reference', null, tolerance, 'Hasil soal cerita bukan skalar finite');
       const compared = closeNumber(actual, expected, 2e-9, 2e-8);
       out = result(compared.ok ? STATUS.VERIFIED : compared.residual <= compared.limit*100 ? STATUS.APPROXIMATE : STATUS.FAILED, `independent-word-problem-${context.operation}`, compared.residual, compared.limit, compared.ok ? 'Jawaban sesuai model matematika dan givens soal cerita' : 'Jawaban tidak cocok dengan model referensi soal cerita');
     } else if (kind === 'numeric' || kind === 'numeric-substitution') {
       const ast = input.ast || parseExpression(input.input);
       const calculated = evaluateReference(ast, { variables: context.variables || {}, ans: context.ans, angle: context.angle, userFunctions: context.userFunctions });
       const expected = numeric(input.answer);
-      if (!finite(calculated) || !finite(expected)) return result(STATUS.INCOMPLETE, 'numeric-residual', null, tolerance, 'Nilai bukan skalar real finite');
+      if (!finite(calculated) || !finite(expected)) return result(STATUS.UNVERIFIED, 'numeric-residual', null, tolerance, 'Nilai bukan skalar real finite');
       const residual = Math.abs(calculated - expected);
       const limit = Math.max(tolerance.absolute || absTol, (tolerance.relative || relTol) * Math.max(1, Math.abs(calculated), Math.abs(expected)));
       const method = kind === 'numeric-substitution' ? 'independent-substitution-evaluation' : 'independent-expression-evaluation';
@@ -1001,24 +1282,24 @@ function verify(input = {}) {
       out = result(residual <= limit ? STATUS.VERIFIED : residual <= limit * 100 ? STATUS.APPROXIMATE : STATUS.FAILED, method, residual, limit, reason);
     } else if (kind === 'definite-integral') {
       const expression = String(context.expression || '');
-      if (!expression || !finite(context.a) || !finite(context.b)) return result(STATUS.INCOMPLETE, 'independent-definite-integral', null, tolerance, 'Ekspresi dan batas integral diperlukan');
+      if (!expression || !finite(context.a) || !finite(context.b)) return result(STATUS.UNVERIFIED, 'independent-definite-integral', null, tolerance, 'Ekspresi dan batas integral diperlukan');
       const ast = parseExpression(expression);
       const reference = referenceAdaptiveSimpson(ast, context.variable || 'x', context.a, context.b, { angle: context.angle, tolerance: context.integrationTolerance || 1e-9 });
-      if (!reference.converged) return result(STATUS.INCOMPLETE, 'independent-adaptive-simpson', reference.error, tolerance, 'Integral referensi belum konvergen');
+      if (!reference.converged) return result(STATUS.UNVERIFIED, 'independent-adaptive-simpson', reference.error, tolerance, 'Integral referensi belum konvergen');
       const expected = numeric(input.answer);
-      if (!finite(expected)) return result(STATUS.INCOMPLETE, 'independent-adaptive-simpson', null, tolerance, 'Hasil integral engine bukan Number finite');
+      if (!finite(expected)) return result(STATUS.UNVERIFIED, 'independent-adaptive-simpson', null, tolerance, 'Hasil integral engine bukan Number finite');
       const residual = Math.abs(reference.value - expected);
       const limit = Math.max(context.absoluteTolerance || 1e-7, (context.relativeTolerance || 1e-6) * Math.max(1, Math.abs(reference.value), Math.abs(expected)), reference.error * 2);
       out = result(residual <= limit ? STATUS.VERIFIED : residual <= limit * 100 ? STATUS.APPROXIMATE : STATUS.FAILED, 'independent-adaptive-simpson-reference', residual, limit, residual <= limit ? 'Integral cocok dengan integrasi adaptif referensi independen' : 'Integral tidak cocok dengan integrasi adaptif referensi independen');
       out.referenceEvaluations = reference.evaluations;
     } else if (kind === 'matrix-solve-expression') {
       const ast = input.ast || parseExpression(input.input);
-      if (ast.type !== 'FunctionCall' || ast.name !== 'solve' || ast.args.length !== 2) return result(STATUS.INCOMPLETE, 'independent-matrix-input', null, tolerance, 'Input harus solve(A,b)');
+      if (ast.type !== 'FunctionCall' || ast.name !== 'solve' || ast.args.length !== 2) return result(STATUS.UNVERIFIED, 'independent-matrix-input', null, tolerance, 'Input harus solve(A,b)');
       const A = evaluateReference(ast.args[0], { variables: context.variables || {}, ans: context.ans, angle: context.angle });
       let b = evaluateReference(ast.args[1], { variables: context.variables || {}, ans: context.ans, angle: context.angle });
       if (Array.isArray(b) && b.length === 1 && Array.isArray(b[0])) b = b[0];
       const x = input.answer;
-      if (!Array.isArray(A) || !Array.isArray(b) || !Array.isArray(x) || A.length !== b.length || A.some(row => !Array.isArray(row) || row.length !== x.length)) return result(STATUS.INCOMPLETE, 'independent-matrix-input', null, tolerance, 'Dimensi A, b, atau x tidak cocok');
+      if (!Array.isArray(A) || !Array.isArray(b) || !Array.isArray(x) || A.length !== b.length || A.some(row => !Array.isArray(row) || row.length !== x.length)) return result(STATUS.UNVERIFIED, 'independent-matrix-input', null, tolerance, 'Dimensi A, b, atau x tidak cocok');
       const residuals = A.map((row, i) => Math.abs(row.reduce((sum, value, j) => sum + value * numeric(x[j]), 0) - b[i]));
       const residual = Math.max(...residuals);
       const scale = Math.max(Number.MIN_VALUE, ...A.map(row => row.reduce((sum, value, j) => sum + Math.abs(value * numeric(x[j])), 0)), ...b.map(Math.abs));
@@ -1028,8 +1309,8 @@ function verify(input = {}) {
       out.rawResidual = residual;
     } else if (kind === 'numeric-compare') {
       const calculated = Number(input.answer), expected = Number(context.reference);
-      if (!finite(calculated) || !finite(expected)) return result(STATUS.INCOMPLETE, 'numeric-cross-check', null, tolerance, 'Nilai pembanding bukan skalar real finite');
-      if (context.referenceConverged === false) return result(STATUS.INCOMPLETE, 'numeric-cross-check', null, tolerance, 'Integrasi numerik pembanding belum konvergen');
+      if (!finite(calculated) || !finite(expected)) return result(STATUS.UNVERIFIED, 'numeric-cross-check', null, tolerance, 'Nilai pembanding bukan skalar real finite');
+      if (context.referenceConverged === false) return result(STATUS.UNVERIFIED, 'numeric-cross-check', null, tolerance, 'Integrasi numerik pembanding belum konvergen');
       const residual = Math.abs(calculated - expected);
       const limit = Math.max(1e-7, 1e-6 * Math.max(1, Math.abs(calculated), Math.abs(expected)), finite(context.referenceError) ? context.referenceError * 2 : 0);
       out = result(residual <= limit ? STATUS.VERIFIED : residual <= limit * 100 ? STATUS.APPROXIMATE : STATUS.FAILED, 'numeric-cross-check', residual, limit, residual <= limit ? 'Cocok dengan integrasi numerik independen' : 'Tidak cocok dengan integrasi numerik independen');
@@ -1041,7 +1322,7 @@ function verify(input = {}) {
       const values = input.answer || {};
       const equations = Array.isArray(context.equations) ? context.equations : [];
       if (!equations.length || !Object.keys(values).length || Object.values(values).some(value => !finite(value))) {
-        return result(STATUS.INCOMPLETE, 'system-substitution', null, tolerance, 'Solusi sistem kosong atau tidak numerik');
+        return result(STATUS.UNVERIFIED, 'system-substitution', null, tolerance, 'Solusi sistem kosong atau tidak numerik');
       }
       const scope = { ...(context.variables || {}), ...values };
       const residuals = equations.map(equation => {
@@ -1056,7 +1337,7 @@ function verify(input = {}) {
     } else if (kind === 'equation') {
       const source = context.equation || input.input;
       const ast = parseExpression(source);
-      if (ast.type !== 'Equation') return result(STATUS.INCOMPLETE, 'substitution', null, tolerance, 'Input bukan persamaan');
+      if (ast.type !== 'Equation') return result(STATUS.UNVERIFIED, 'substitution', null, tolerance, 'Input bukan persamaan');
 
       const complexRoots = Array.isArray(context.complexRoots) ? context.complexRoots : [];
       if (complexRoots.length) {
@@ -1067,7 +1348,18 @@ function verify(input = {}) {
           return cAbs(cSub(left, right));
         });
         const residual = Math.max(...residuals), limit = context.absoluteTolerance || 1e-7;
-        out = result(residual <= limit ? STATUS.VERIFIED : residual <= limit * 100 ? STATUS.APPROXIMATE : STATUS.FAILED, 'complex-root-substitution', residual, limit, residual <= limit ? `Semua ${complexRoots.length} akar kompleks lolos substitusi` : 'Akar kompleks tidak memenuhi persamaan');
+        const degree = estimatePolynomialDegree(ast, context.variable || 'x');
+        const rootsReference = expectedPolynomialRoots(polynomialCoefficients(ast, context.variable || 'x'));
+        const setComparison = rootsReference ? compareComplexRootSets(complexRoots, rootsReference.complex, limit) : null;
+        const complete = context.completenessGuaranteed === true || Boolean(setComparison);
+        const passed = residual <= limit;
+        const setPassed = context.completenessGuaranteed === true || (setComparison && setComparison.ok);
+        const status = !passed || (complete && !setPassed)
+          ? (residual <= limit * 100 && !complete ? STATUS.APPROXIMATE : STATUS.FAILED)
+          : (complete ? STATUS.VERIFIED : STATUS.PARTIAL);
+        out = result(status, 'complex-root-substitution-and-set', Math.max(residual, setComparison?.residual || 0), Math.max(limit, setComparison?.limit || 0), !passed ? 'Akar kompleks tidak memenuhi persamaan' : complete ? (setPassed ? 'Akar kompleks cocok dengan himpunan akar referensi independen' : setComparison?.reason || 'Kelengkapan akar kompleks tidak terbukti') : `Akar yang ditemukan lolos substitusi, tetapi kelengkapan akar kompleks tidak dijamin (derajat ${degree ?? 'tidak diketahui'})`);
+        out.completeness = complete && setPassed ? 'GUARANTEED_FOR_VERIFIED_POLYNOMIAL_SCOPE' : complete ? 'CHECKED_FOR_POLYNOMIAL_SCOPE' : 'NOT_GUARANTEED';
+        out.polynomialDegree = degree;
       } else {
         const roots = Array.isArray(input.answer) ? input.answer : (Array.isArray(context.roots) ? context.roots : [input.answer]);
         if (!roots.length) {
@@ -1078,9 +1370,9 @@ function verify(input = {}) {
           if (reduced.type === 'NumberLiteral' && Math.abs(reduced.value) > limit) {
             return result(STATUS.NOT_APPLICABLE, 'no-solution-proof', Math.abs(reduced.value), limit, 'Persamaan tidak memiliki solusi; verifikasi substitusi tidak berlaku');
           }
-          return result(STATUS.INCOMPLETE, 'substitution', null, tolerance, 'Daftar akar kosong atau bentuk persamaan belum dapat dipastikan');
+          return result(STATUS.UNVERIFIED, 'substitution', null, tolerance, 'Daftar akar kosong atau bentuk persamaan belum dapat dipastikan');
         }
-        if (roots.some(value => !finite(numeric(value)))) return result(STATUS.INCOMPLETE, 'substitution', null, tolerance, 'Daftar akar tidak numerik');
+        if (roots.some(value => !finite(numeric(value)))) return result(STATUS.UNVERIFIED, 'substitution', null, tolerance, 'Daftar akar tidak numerik');
         const residuals = roots.map(root => {
           const scope = { ...(context.variables || {}), [context.variable || 'x']: numeric(root) };
           const left = evaluateReference(ast.left, { variables: scope, angle: context.angle, userFunctions: context.userFunctions });
@@ -1088,11 +1380,27 @@ function verify(input = {}) {
           return Math.abs(left - right);
         });
         const residual = Math.max(...residuals), limit = context.absoluteTolerance || 1e-7;
-        out = result(residual <= limit ? STATUS.VERIFIED : residual <= limit * 100 ? STATUS.APPROXIMATE : STATUS.FAILED, 'substitution-all-roots', residual, limit, residual <= limit ? `Semua ${roots.length} akar lolos substitusi` : 'Setidaknya satu akar tidak memenuhi persamaan');
+        const degree = estimatePolynomialDegree(ast, context.variable || 'x');
+        const rootsReference = expectedPolynomialRoots(polynomialCoefficients(ast, context.variable || 'x'));
+        const setComparison = rootsReference ? compareRealRootSets(roots, rootsReference.real, limit) : null;
+        const calculationPassed = residual <= limit;
+        const completenessKnown = context.completenessGuaranteed === true || Boolean(setComparison);
+        const setPassed = context.completenessGuaranteed === true || (setComparison && setComparison.ok);
+        const status = !calculationPassed || (completenessKnown && !setPassed)
+          ? (calculationPassed ? STATUS.FAILED : (residual <= limit * 100 ? STATUS.APPROXIMATE : STATUS.FAILED))
+          : (completenessKnown ? STATUS.VERIFIED : STATUS.PARTIAL);
+        const reason = !calculationPassed
+          ? 'Setidaknya satu akar tidak memenuhi persamaan'
+          : completenessKnown
+            ? (setPassed ? `Himpunan ${roots.length} akar cocok dengan referensi polinomial independen` : setComparison?.reason || 'Kelengkapan akar tidak terbukti')
+            : `Semua ${roots.length} akar yang ditemukan lolos substitusi, tetapi kelengkapan akar tidak dijamin (derajat ${degree ?? 'tidak diketahui'})`;
+        out = result(status, 'substitution-and-independent-root-set', Math.max(residual, setComparison?.residual || 0), Math.max(limit, setComparison?.limit || 0), reason);
+        out.completeness = completenessKnown && setPassed ? 'GUARANTEED_FOR_VERIFIED_POLYNOMIAL_SCOPE' : 'NOT_GUARANTEED';
+        out.polynomialDegree = degree;
       }
     } else if (kind === 'matrix-solve') {
       const A = context.A, b = context.b, x = input.answer;
-      if (!Array.isArray(A) || !Array.isArray(b) || !Array.isArray(x) || A.length !== b.length || A.some(row => !Array.isArray(row) || row.length !== x.length)) return result(STATUS.INCOMPLETE, 'matrix-residual', null, tolerance, 'Konteks A, b, atau vektor solusi tidak cocok');
+      if (!Array.isArray(A) || !Array.isArray(b) || !Array.isArray(x) || A.length !== b.length || A.some(row => !Array.isArray(row) || row.length !== x.length)) return result(STATUS.UNVERIFIED, 'matrix-residual', null, tolerance, 'Konteks A, b, atau vektor solusi tidak cocok');
       const residuals = A.map((row, i) => Math.abs(row.reduce((sum, value, j) => sum + value * numeric(x[j]), 0) - b[i]));
       const residual = Math.max(...residuals);
       const scale = Math.max(Number.MIN_VALUE, ...A.map(row => row.reduce((sum, value, j) => sum + Math.abs(value * numeric(x[j])), 0)), ...b.map(Math.abs));
@@ -1104,7 +1412,7 @@ function verify(input = {}) {
       const variable = context.variable || 'x';
       const source = String(context.expression || input.input || '');
       const candidate = String(context.candidate || input.answer || '');
-      if (!source || !candidate) return result(STATUS.INCOMPLETE, 'finite-difference', null, tolerance, 'Ekspresi sumber dan kandidat diperlukan');
+      if (!source || !candidate) return result(STATUS.UNVERIFIED, 'finite-difference', null, tolerance, 'Ekspresi sumber dan kandidat diperlukan');
       const f = parseExpression(source), g = parseExpression(candidate);
       const residuals = [];
       for (const x of points) {
@@ -1120,22 +1428,26 @@ function verify(input = {}) {
           if (finite(expected) && finite(actual)) residuals.push(Math.abs(expected - actual) / Math.max(1, Math.abs(expected))); // selisih relatif terhadap besar nilai
         } catch { /* titik singular dilewati */ }
       }
-      if (residuals.length < 3) return result(STATUS.INCOMPLETE, 'finite-difference-multi-point', null, tolerance, 'Kurang dari tiga titik uji valid');
+      if (residuals.length < 3) return result(STATUS.UNVERIFIED, 'finite-difference-multi-point', null, tolerance, 'Kurang dari tiga titik uji valid');
       const residual = Math.max(...residuals), limit = context.absoluteTolerance || 1e-5;
       out = result(residual <= limit ? STATUS.VERIFIED : residual <= limit * 100 ? STATUS.APPROXIMATE : STATUS.FAILED, 'finite-difference-multi-point', residual, limit, residual <= limit ? 'Lolos pemeriksaan numerik pada beberapa titik' : 'Turunan/antiturunan tidak cocok pada titik uji');
     } else {
-      return result(STATUS.INCOMPLETE, 'unsupported-kind', null, tolerance, `Jenis verifikasi tidak didukung: ${kind || '(kosong)'}`);
+      return result(STATUS.UNVERIFIED, 'unsupported-kind', null, tolerance, `Jenis verifikasi tidak didukung: ${kind || '(kosong)'}`);
     }
 
-    if (Date.now() - started > timeout) return result(STATUS.INCOMPLETE, 'timeout-guard', out.residual, out.tolerance, 'Pemeriksaan melewati batas waktu konfigurasi');
+    if (Date.now() - started > timeout) return result(STATUS.UNVERIFIED, 'timeout-guard', out.residual, out.tolerance, 'Pemeriksaan melewati batas waktu konfigurasi');
+    if (out.status === STATUS.VERIFIED && context.interpretationVerified === false) {
+      out.status = STATUS.CALCULATION_OK;
+      out.reason = `${out.reason}; perhitungan cocok tetapi interpretasi input belum dikonfirmasi`;
+    }
     return out;
   } catch (error) {
     const reason = String(error && error.message || error);
-    if (/Variabel .* belum didefinisikan|Fungsi .* tidak tersedia|Token tidak diharapkan|Token berlebih|AST tidak dikenal/i.test(reason)) return result(STATUS.INCOMPLETE, 'unsupported-expression', null, tolerance, reason);
+    if (/Variabel .* belum didefinisikan|Fungsi .* tidak tersedia|Token tidak diharapkan|Token berlebih|AST tidak dikenal/i.test(reason)) return result(STATUS.UNVERIFIED, 'unsupported-expression', null, tolerance, reason);
     const domain = /nol|domain|negatif|logaritma|finite|terdefinisi/i.test(reason);
     // Galat milik pemeriksa sendiri (mis. teks soal tidak bisa diparse) bukan bukti jawabannya salah:
     // hanya galat domain matematika yang dilaporkan FAILED; sisanya "tidak dapat diverifikasi".
-    if (!domain) return result(STATUS.INCOMPLETE, 'verifier-unavailable', null, tolerance, `Verifikasi tidak dapat dijalankan: ${reason}`);
+    if (!domain) return result(STATUS.UNVERIFIED, 'verifier-unavailable', null, tolerance, `Verifikasi tidak dapat dijalankan: ${reason}`);
     return result(STATUS.FAILED, 'domain-check', null, tolerance, reason);
   }
 }

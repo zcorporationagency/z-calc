@@ -8,7 +8,7 @@
 - Added safe merge semantics, prototype-pollution protections, and symlink checks for backup directories.
 - Added curated bilingual release cases and deterministic property-based mathematical tests.
 - Added multi-Node CI and a gated release workflow for NPM/source ZIP artifacts and SHA-256 checksums.
-- Re-audited Phase 1–2 and fixed source archive leakage, exact rollback preservation, merge behavior, token redaction, and checksum validation in backup listings.
+- Re-audited Stage 1–2 and fixed source archive leakage, exact rollback preservation, merge behavior, token redaction, and checksum validation in backup listings.
 
 ## Final local validation
 

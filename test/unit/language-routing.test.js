@@ -22,6 +22,12 @@ module.exports = () => {
   assert.equal(pipeline.getLanguage(), 'id', 'default locale must remain Indonesian');
   assert.equal(pipeline.execute('fisika gaya massa=10 kg percepatan=2 m/s2').final.result, 20);
 
+  // Clearly English requests are auto-routed even when the pipeline defaults to Indonesian.
+  assert.equal(pipeline.execute('what is 15% of 80').final.result, 12);
+  assert.equal(pipeline.execute('average of 1, 2, 3, 4').final.result, 2.5);
+  assert.equal(pipeline.execute('sum of 1 to 100').final.result, 5050);
+  assert.equal(pipeline.execute('sum from 1 to 100').final.result, 5050);
+
   pipeline.setLanguage('en', false);
   const englishCases = [
     ['What is 2 plus 3?', 5],

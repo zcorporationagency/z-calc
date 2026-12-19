@@ -13,9 +13,9 @@
 
 > This document records engineering work in progress. It does not mean that Z-CALC 7.1 has been released. The final patch metadata target for the current source snapshot is `7.0.1`; the 7.1 development track remains separate.
 
-## Earlier cumulative status — Phase 0–5
+## Earlier cumulative status — Stage 0–5
 
-Phases 0–5 describe the earlier development sequence; their validation figures and all `7.0.0` package statements in those historical checkpoints must not be read as current metadata. The current stable patch metadata is `7.0.1`; the 7.1 development track remains unreleased. The anti-wrong-routing continuation and its latest validation are recorded below.
+Stages 0–5 describe the earlier development sequence; their validation figures and all `7.0.0` package statements in those historical checkpoints must not be read as current metadata. The current stable patch metadata is `7.0.1`; the 7.1 development track remains unreleased. The anti-wrong-routing continuation and its latest validation are recorded below.
 
 ## Continuation checkpoint — anti-wrong-routing and version consistency
 
@@ -29,7 +29,7 @@ Phases 0–5 describe the earlier development sequence; their validation figures
 - Latest `npm run dev:check`: **ALL PASSED** on Node.js `v22.16.0`; complete suite **84/84**, syntax **210/210**, dataset **16,106** questions / **1,495** wording patterns, quick benchmark **2,339/2,339**, cross benchmark **72/72**, dedicated Stage 2–5 dataset **7/7**, performance observation passed, and stable package `7.0.1` release safety gate passed.
 - `npm run release:check` validates stable package metadata only; this checkpoint does not declare a 7.1 release. Android/Termux and desktop TUI manual checks remain outstanding. No commit, push, publication, release tag, or deployment was performed.
 
-### Continuation Phase 4 — NLP JSON data layer (18 December 2026)
+### Continuation Stage 4 — NLP JSON data layer (18 December 2026)
 
 - Added `language/data.js`, a dependency-free loader that validates and freezes the NLP data files and their cross-references.
 - Added `typing_variants.id.json`, `synonyms.id.json`, `intent_patterns.json`, and `domain_schemas.json` as a small P0 seed for Indonesian normalization and four bilingual topic families: projectile motion, kinetic energy, KCL, and KVL.
@@ -37,9 +37,9 @@ Phases 0–5 describe the earlier development sequence; their validation figures
 - Added malformed-data, duplicate, unknown-field, unsupported-dimension, immutability, and token-boundary tests in `test/unit/language-data.test.js`; expanded natural-language topic regressions.
 - Added `docs/language-data.md` with schema and contributor guidance. Broader natural-language rules remain in JavaScript and are not claimed to be fully migrated.
 - CLI smoke checks: `brp 2+2` returns `4`; a kinetic-energy synonym input resolves to `9 J`; the straight-line word problem still returns `150 km`. Pure expression input retains `Interpretation Match [UNCHECKED]`, which avoids claiming a structured NLP intent was confirmed.
-- Latest validation after this phase: `npm test` **85/85**, unit tests **36/36**, dataset valid (**16,106 questions / 1,495 wording patterns**), `bench:quick` **2,339/2,339**, `bench:cross` **72/72**, and syntax **212/212**. The full `dev:check` still needs to be rerun after all phase-4 changes.
+- Latest validation after this stage: `npm test` **85/85**, unit tests **36/36**, dataset valid (**16,106 questions / 1,495 wording patterns**), `bench:quick` **2,339/2,339**, `bench:cross` **72/72**, and syntax **212/212**. The full `dev:check` still needs to be rerun after all phase-4 changes.
 
-### Continuation Phase 5 — Local clarification and semantic tool routing (18 December 2026)
+### Continuation Stage 5 — Local clarification and semantic tool routing (18 December 2026)
 
 - Added `reasoning/semantic_tool_registry.js` to bind canonical topics to explicit JavaScript handlers and JSON route metadata. The registry rejects duplicate handlers, verifies complete intent-to-handler coverage, exposes tool/slot metadata, and refuses execution unless exactly one route was resolved.
 - Extended `intent_patterns.json` with stable `domain.topic` tool IDs, user-facing labels, and short descriptions; strengthened loader validation for those fields.
@@ -49,7 +49,7 @@ Phases 0–5 describe the earlier development sequence; their validation figures
 - Added `test/unit/semantic-tool-registry.test.js` plus natural-language regressions for multi-intent clarification and wrong-dimension rejection.
 - Broader ambiguity handling across all 22 legacy modules is not claimed; the new registry currently covers the four declared NLP topic families only.
 
-### Continuation Phase 6 — Local-language observability (18 December 2026)
+### Continuation Stage 6 — Local-language observability (18 December 2026)
 
 - Extended schema-1 dashboard metrics additively with language outcome counters: inputs, local resolutions, local clarifications, unresolved inputs, AI fallback attempts, and provider failures. Existing schema-1 metrics files without a `language` section remain readable and preserve AI token/traffic counters.
 - Instrumented the local pipeline to record only outcome/reason enums. AI-internal `calculator.solve` calls are excluded from external-input counts so one translated request is not counted twice.
@@ -58,12 +58,12 @@ Phases 0–5 describe the earlier development sequence; their validation figures
 - Metrics deliberately exclude raw input, question text, prompt, provider response, API key, and raw error text. Telemetry errors are caught and cannot interrupt the calculation or replace the original provider error.
 - Added unit tests for schema-1 migration, disabled metrics, category allowlisting, no-content persistence, pipeline outcome classification, AI fallback metadata, provider failure events, and TUI display.
 - CLI smoke validation with an isolated HOME recorded one local success and one local clarification with the `ambiguous_input` reason, and confirmed that metrics storage contains no input text.
-- Latest cumulative validation after Phase 6: full suite **87/87**, unit tests **38/38**, dataset **16,109 questions / 1,498 wording patterns**, anti-misrouting **8/8**, quick benchmark **2,342/2,342**, cross benchmark **72/72**, syntax **215/215**, Stage 2–5 dataset **7/7**, performance audit passed, and `npm run dev:check` **ALL PASSED**. Stable package `7.0.1` release safety check passed.
+- Latest cumulative validation after Stage 6: full suite **87/87**, unit tests **38/38**, dataset **16,109 questions / 1,498 wording patterns**, anti-misrouting **8/8**, quick benchmark **2,342/2,342**, cross benchmark **72/72**, syntax **215/215**, Stage 2–5 dataset **7/7**, performance audit passed, and `npm run dev:check` **ALL PASSED**. Stable package `7.0.1` release safety check passed.
 - Android/Termux and desktop TUI manual checks remain outstanding. No commit, push, NPM publication, release tag, or deployment was performed.
 
-> The Phase 4 and Phase 5 sections below preserve records from earlier engineering checkpoints. Their historical package-version and test-count statements are not the current cumulative state; see Continuation Phases 6–7 above.
+> The Stage 4 and Stage 5 sections below preserve records from earlier engineering checkpoints. Their historical package-version and test-count statements are not the current cumulative state; see Continuation Stages 6–7 above.
 
-### Phase 4 — Calculation Experience 2.0
+### Stage 4 — Calculation Experience 2.0
 
 - Added `reasoning/calculation_experience.js`, which builds a versioned `run.experience` structure with eight ordered sections: Problem Recognition, Variable Detection, Formula Selection, Unit Normalization, Calculation Process, Result Verification, Final Answer, and Explanation.
 - Integrated the experience object into normal pipeline results, sequence results, and multi-question results without removing the existing `run.final` or `run.reasoning` contract.
@@ -73,7 +73,7 @@ Phases 0–5 describe the earlier development sequence; their validation figures
 - Added regression coverage for the eight-stage order, a verified projectile calculation in both languages, unit-converted kinetic energy, ordinary arithmetic without physical unit normalization, and an unavailable-verification path.
 - Integration testing found that some natural projectile narratives were routed to statistics when the explicit words `projectile motion` / `gerak proyektil` were absent. `reasoning/nlp.js` now recognizes a bounded narrative pattern only when launch, speed, and angle cues are all present.
 
-### Phase 5 — Quality and release hardening
+### Stage 5 — Quality and release hardening
 
 - Added `bench/dataset/zcalc_7_1_stage45.json` with seven curated cases: Indonesian/English narrative projectile motion, kinetic-energy SI conversion, balanced KCL/KVL, and expected clarification errors.
 - Added storage-quality tests for database root allowlisting, forbidden prototype keys, nesting limits, map entry limits, rejected imports, and proof that a rejected import does not change the on-disk database.
@@ -82,7 +82,7 @@ Phases 0–5 describe the earlier development sequence; their validation figures
 - Kept the `release:check` semantics intact: it checks stable package `7.0.0`; passing it is not a 7.1 release declaration.
 - No new runtime dependency was added. Package version remains `7.0.0`; no release metadata bump was made. The lockfile remains in sync.
 
-### Continuation Phase 7 — Release-readiness audit (18 December 2026)
+### Continuation Stage 7 — Release-readiness audit (18 December 2026)
 
 - Confirmed active branch `v7.1-dev` and local baseline tag `baseline-v7.0.0-2026-12-18`; current package and lockfile metadata remain synchronized at `7.0.1`.
 - Confirmed `package.json` still declares Node.js `>=22` and no runtime dependencies. No dependency was added for the continuation.
@@ -93,9 +93,9 @@ Phases 0–5 describe the earlier development sequence; their validation figures
 
 ### Current worktree policy
 
-All Phase 0–7 changes are cumulative and remain uncommitted on local branch `v7.1-dev`. Preserve the existing local modifications. No commit, push, package publication, release tag, or deployment has been performed. The owner should review the combined diff and perform any later release action explicitly.
+All Stage 0–7 changes are cumulative and remain uncommitted on local branch `v7.1-dev`. Preserve the existing local modifications. No commit, push, package publication, release tag, or deployment has been performed. The owner should review the combined diff and perform any later release action explicitly.
 
-## Phase 0 — Baseline protection
+## Stage 0 — Baseline protection
 
 - Created local development branch `v7.1-dev` from `main`.
 - Created lightweight local tag `baseline-v7.0.0-2026-12-18` at the original 7.0.0 commit.
@@ -108,7 +108,7 @@ All Phase 0–7 changes are cumulative and remain uncommitted on local branch `v
 
 The baseline tag and branch are local repository refs. They have not been pushed to GitHub. Per the project owner's instruction, all development source changes intentionally remain uncommitted so the completed stages can be reviewed and committed together later. No commit or push has been performed.
 
-## Phase 1 — Interactive TUI foundation
+## Stage 1 — Interactive TUI foundation
 
 ### Added
 
@@ -134,7 +134,7 @@ The baseline tag and branch are local repository refs. They have not been pushed
 6. Module Manager — module registry with enable/disable action.
 7. System Monitoring — process memory, uptime and recorded AI traffic metrics.
 8. Security — Guardian status and recent audit entries.
-9. Settings — current preferences and service configuration (read-only in this initial phase).
+9. Settings — current preferences and service configuration (read-only in this initial stage).
 
 ### Keyboard controls
 
@@ -147,10 +147,10 @@ The baseline tag and branch are local repository refs. They have not been pushed
 - `Esc`: return focus to navigation.
 - `Q` / `Ctrl+C`: exit and restore terminal state.
 
-### Validation after Phase 1 changes
+### Validation after Stage 1 changes
 
-- `npm test`: 79 passed, 0 failed at the Phase 1 checkpoint (80 passed after Phase 2–3 additions).
-- `npm run check:syntax`: 198/198 JavaScript files passed at the Phase 1 checkpoint.
+- `npm test`: 79 passed, 0 failed at the Stage 1 checkpoint (80 passed after Stage 2–3 additions).
+- `npm run check:syntax`: 198/198 JavaScript files passed at the Stage 1 checkpoint.
 - `npm run release:check`: passed; package metadata intentionally remains `7.0.0`.
 - `npm run bench:quick`: 2,327/2,327 benchmark cases passed.
 - Pseudo-terminal smoke test: username/password prompt, password non-echo, Overview, Electronics Lab, Module Manager, module toggle audit event, and terminal cursor/alternate-screen restoration passed.
@@ -164,7 +164,7 @@ The baseline tag and branch are local repository refs. They have not been pushed
 - The TUI is not a replacement for the stable CLI mode.
 
 
-## Phase 2 — Scientific Engine gap update
+## Stage 2 — Scientific Engine gap update
 
 ### Implemented in the development worktree
 
@@ -181,13 +181,13 @@ The baseline tag and branch are local repository refs. They have not been pushed
 - `modules/elektronika.js`: series RLC output now includes the complex impedance form, magnitude, and phase angle. Magnitude remains the primary scalar result.
 - `modules/lib/quantities.js`: quantity-field boundary recognition is extended for KCL/KVL labels; longer labels are matched first to avoid prefix collisions.
 
-### Phase 2 boundaries
+### Stage 2 boundaries
 
 - No SPICE engine, transient circuit simulator, arbitrary multi-branch DC solver, or general AC phasor network solver is claimed.
 - No resistor-color decoder or broad component database is claimed.
 - Projectile motion is an ideal model only; it does not model drag, changing gravity, or unequal launch/landing elevation.
 
-## Phase 3 — Natural Language Intelligence 2.0 foundation
+## Stage 3 — Natural Language Intelligence 2.0 foundation
 
 ### Implemented in the development worktree
 
@@ -204,7 +204,7 @@ The baseline tag and branch are local repository refs. They have not been pushed
 - Variable detection, topic/formula reasoning, a heuristic confidence indicator (not a calibrated probability), and explicit model assumptions are added to supported calculation results.
 - `reasoning/explainer.js` renders the detected-variable stage when NLP metadata is available.
 
-### Phase 3 boundaries
+### Stage 3 boundaries
 
 - This is not general-purpose natural-language understanding or a generative reasoning engine.
 - The supported topic families are explicit and limited; all other requests continue through the existing language router and solver behavior.
@@ -212,7 +212,7 @@ The baseline tag and branch are local repository refs. They have not been pushed
 - Ambiguous phrasing outside the covered patterns may still require a more explicit label/value form.
 - No external LLM/API is required for this NLP path.
 
-## Cumulative validation after Phase 0–3 changes
+## Cumulative validation after Stage 0–3 changes
 
 The current development worktree was validated on Node.js 22 with:
 
@@ -236,7 +236,7 @@ node index.js calc-dashboard tui
 
 The TUI command requires an interactive TTY and a configured Calc Dashboard account (`setusn` and `setpw`).
 
-## Cumulative validation checkpoint after Phase 0–5
+## Cumulative validation checkpoint after Stage 0–5
 
 Validated on Node.js `v22.16.0`:
 

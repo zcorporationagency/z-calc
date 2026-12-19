@@ -1,6 +1,6 @@
-# Z-CALC 6.2.0 — Phase 1–4 implementation and audit notes
+# Z-CALC 6.2.0 — Stage 1–4 implementation and audit notes
 
-## Phase 1 — Core stabilization
+## Stage 1 — Core stabilization
 
 - `package.json` is the single application-version source.
 - Minimum runtime is Node.js 22. `.nvmrc` selects Node.js 22 and runtime diagnostics report the actual version, platform, and architecture.
@@ -11,7 +11,7 @@
 - API-key and database reads reject symlink/non-regular files where supported and verify file identity before and after reading.
 - NPM package contents are allowlisted and exclude local runtime databases, backups, and temporary files.
 
-## Phase 2 — Dashboard and storage
+## Stage 2 — Dashboard and storage
 
 - First Run Setup selects language, number format, angle mode, and terminal theme. Run `setup` to repeat it.
 - `calc-dashboard doctor --full` checks runtime, package version, data directory, database schema, module registry, language, number format, angle mode, terminal theme, backup directories, Guardian, AI configuration, and invalid user-data backups.
@@ -20,7 +20,7 @@
 - Exact rollback snapshots are stored separately in a private local directory, retain pre-restore fields (including secrets), and keep the last 10 snapshots.
 - `--merge` recursively merges map-like stores and appends unique history/recent entries within configured limits.
 
-## Phase 1–2 audit fixes
+## Stage 1–2 audit fixes
 
 A second audit found defects not covered by the original test suite:
 
@@ -33,13 +33,13 @@ A second audit found defects not covered by the original test suite:
 
 Regression coverage now includes those cases in `test/integration/dashboard.test.js` and `test/integration/storage.test.js`. The test runner also gives child CLI processes an isolated temporary `ZCALC_DATA_DIR`, then removes it, preventing test runs from writing device data into the source tree.
 
-## Phase 3 — Engine and quality
+## Stage 3 — Engine and quality
 
 - `bench/dataset/quality_6_2_0.json` adds 21 curated cases with 21 distinct natural-language/input patterns across arithmetic, algebra, statistics, geometry, physics, electronics, and calculus.
 - `test/quality/property-based.test.js` uses a fixed PRNG seed so failing cases are reproducible. It checks arithmetic metamorphic identities, degree-mode trigonometry, symbolic derivatives against central differences, Simpson integration for cubic polynomials, and matrix inverse invariants.
 - `npm run test:quality` runs the property suite; `npm run bench:release` runs the curated release dataset.
 
-## Phase 4 — Stable release gates
+## Stage 4 — Stable release gates
 
 - CI and tagged release run Node.js 22.x, 24.x, and 26.x matrices.
 - Gates include syntax validation, the complete test suite, property tests, dataset schema/diversity validation, full benchmark, curated release benchmark, cross-path checks, golden tests, independent verification audit, and NPM package/release checks.

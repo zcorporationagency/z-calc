@@ -35,12 +35,26 @@ function parseResistorList(input) {
     throw new ZError('Masukkan minimal dua nilai resistor dengan satuan Ω, mΩ, kΩ, atau MΩ');
   }
 
-  // Remove recognized quantities, then reject any bare numeric value left behind.
+  // A leading component count (e.g. "two resistors") is a quantity
+  // descriptor, not a bare resistance value. Validate it separately.
+  const countWords = { one: 1, two: 2, three: 3, four: 4, five: 5, satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5 };
+  const declared = source.match(/\b(\d+|one|two|three|four|five|satu|dua|tiga|empat|lima)\s+resistors?\b/iu);
+  if (declared) {
+    const token = declared[1].toLowerCase();
+    const count = /^\d+$/.test(token) ? Number(token) : countWords[token];
+    if (count !== matches.length) throw new ZError(`Jumlah resistor yang disebut (${count}) tidak cocok dengan ${matches.length} nilai resistor yang ditemukan`);
+  }
+
+  // Remove recognized quantities and a declared component count, then reject
+  // any remaining bare numeric value (which could be mistaken for ohms).
   const residue = source.split('');
   for (const match of matches) {
     for (let i = match.index; i < match.index + match[0].length; i++) residue[i] = ' ';
   }
-  const remaining = residue.join('').replace(/\b(?:resistors?|hambatan|seri|series|paralel|parallel|dan|and|elektronika)\b/giu, ' ');
+  if (declared) {
+    for (let i = declared.index; i < declared.index + declared[0].length; i++) residue[i] = ' ';
+  }
+  const remaining = residue.join('').replace(/\b(?:resistors?|hambatan|seri|series|paralel|parallel|dan|and|elektronika|in)\b/giu, ' ');
   if (new RegExp(`(?:^|[^\\p{L}\\p{N}_])${Q.NUMBER}(?=$|[^\\p{L}\\p{N}_])`, 'u').test(remaining)) {
     throw new ZError('Setiap nilai resistor harus diikuti satuan yang dikenal (Ω, mΩ, kΩ, atau MΩ)');
   }

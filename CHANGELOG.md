@@ -1,5 +1,42 @@
 # Changelog
 
+## 7.2.0 — Stable · Headless Embedding & Integration Release
+
+### Additive update — Custom LLM Adapter SDK
+- Menambahkan `createCustomLlmAdapter()` dan alias `createUniversalLlmAdapter()` untuk model LLM buatan developer/private/local melalui kontrak protocol-neutral `rest`, `json-rpc`, `websocket`, `local`, dan `custom`.
+- Menambahkan callback `normalizeRequest`, `normalizeResponse`, `send`, dan `formatToolResults`, plus helper `createRequest()`, `executeResponse()`, dan `run()`.
+- Menambahkan pemeriksaan struktur JSON, penolakan accessor/circular reference, allowlist tool name/argumen, trusted host session ID, serta batas jumlah tool call.
+- Menjaga transport, provider credentials, autentikasi, retry, dan kelanjutan percakapan sebagai tanggung jawab host; tidak menambah dependency runtime atau koneksi jaringan internal.
+- Menambahkan deklarasi TypeScript, ekspor CommonJS/ESM, dokumentasi katalog, dan uji consumer package untuk API custom.
+
+### Headless API and session model
+- Mempromosikan `createZCalc()` sebagai public API untuk CommonJS dan ESM, lengkap dengan deklarasi TypeScript, result contract JSON-safe, dan package subpath exports.
+- Memisahkan public library dari CLI; import root tidak menjalankan prompt interaktif, membuka server, atau mengaktifkan persistence.
+- Menyediakan session isolation untuk variabel, `ans`, fungsi pengguna, bahasa, dan mode sudut, dengan batas jumlah sesi, idle TTL, dan rate limit opsional per sesi.
+
+### Platform adapters and LLM tools
+- Menambahkan adapter bridge tanpa SDK wajib untuk Telegram, Discord, WhatsApp Cloud API, dan web app.
+- Menambahkan normalisasi event dan callback pengiriman pesan dengan session identity berbasis platform, tenant, conversation, dan user.
+- Menambahkan schema/tool bridge native untuk OpenAI, Anthropic, dan Gemini; session identity berasal dari host dan provider credentials tetap di luar package.
+- Menambahkan bounded webhook deduplication dan cached reply replay setelah kegagalan delivery agar retry provider tidak menjalankan kalkulasi stateful dua kali.
+- Menambahkan `handleBatch()` untuk payload multi-message, dengan batas batch terkonfigurasi.
+
+### Bug fixes from final audit
+- Memperbaiki Telegram `channel_post` dan `edited_channel_post` yang tidak memiliki `from`; channel/sender identity kini menjadi fallback yang stabil.
+- Mengisolasi Telegram forum topics berdasarkan `message_thread_id` tanpa mengubah chat ID yang dipakai untuk mengirim balasan.
+- Memperbaiki pemrosesan webhook WhatsApp yang membawa beberapa pesan; seluruh pesan yang didukung diproses melalui `handleBatch()`.
+- Menyinkronkan metadata lisensi paket/lockfile ke `Apache-2.0` sesuai `LICENSE` dan badge README; release check kini menguji konsistensinya.
+
+### Security, quality, and release engineering
+- Menambahkan validasi input dan session identifier, perlindungan accessor/getter pada konteks tool, batas ukuran pesan, dedupe-cache bounds, serta error redaction pada adapter.
+- Menambahkan regression tests untuk Telegram channel post/forum topics dan batch webhook WhatsApp.
+- Menambahkan NPM consumer smoke test untuk CommonJS, ESM, adapter/LLM subpaths, CLI, dan TypeScript strict declarations.
+- Memperbarui release quality gate, benchmark regresi 7.2, metadata package/lockfile, dokumentasi, dan ringkasan rilis.
+
+**Runtime:** Node.js `>=22`. **License:** Apache-2.0. **Breaking note:** integrasi WhatsApp yang menerima webhook multi-message harus menggunakan `bridge.handleBatch()`; `bridge.handle()` tetap memproses satu pesan pertama demi kompatibilitas.
+
+**Batas operasional:** signature verification webhook, kredensial provider, request jaringan, shared idempotency untuk deployment multi-instance, serta hard timeout worker tetap menjadi tanggung jawab aplikasi host. Tes provider lokal memakai fixture/mock; tidak ada klaim bahwa akun provider nyata telah dihubungkan.
+
 ## 7.1.0 — Stable · Understanding and Experience Update
 
 ### Natural Language Intelligence — perluasan bahasa manusia

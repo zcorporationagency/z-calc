@@ -225,7 +225,8 @@
    "language": "id",
    "difficulty": "easy",
    "question": "1.000 + 2.000",
-   "answer": "3000",
+   "expect": "error",
+   "error_match": "Format angka.*ambigu",
    "tags": [
     "locale"
    ]
@@ -261,7 +262,8 @@
    "language": "id",
    "difficulty": "easy",
    "question": "24.000 : 6",
-   "answer": "4000",
+   "expect": "error",
+   "error_match": "Format angka.*ambigu",
    "tags": [
     "locale"
    ]

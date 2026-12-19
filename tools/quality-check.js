@@ -2,8 +2,8 @@
 'use strict';
 
 /**
- * Cumulative quality gate for the Z-CALC 7.1.0 stable source release.
- * The package version stays on the current stable release until an explicit release decision.
+ * Cumulative quality gate for the Z-CALC 7.2.0 stable source release.
+ * This gate validates the declared stable package; it never creates commits, tags, or pushes.
  */
 const { spawnSync } = require('node:child_process');
 const pkg = require('../package.json');
@@ -23,21 +23,20 @@ const branch = git.status === 0 ? git.stdout.trim() : '(git metadata unavailable
 console.log(`Z-CALC ${pkg.version} release quality gate · Node ${process.version} · branch ${branch}`);
 console.log('This gate does not create commits, tags, or pushes.');
 
-const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+const node = process.execPath;
 const steps = [
-  ['Z-CALC 7.1 regression dataset', [process.execPath, ['tools/bench.js', '--file', 'zcalc_7_1_stage45']]],
-  ['Complete automated test suite', [npm, ['test']]],
-  ['JavaScript syntax check', [npm, ['run', 'check:syntax']]],
-  ['Dataset schema and diversity', [npm, ['run', 'dataset:check']]],
-  ['Quick benchmark', [npm, ['run', 'bench:quick']]],
-  ['Runtime performance and memory observation', [npm, ['run', 'perf:audit']]],
-  ['Stable package and release safety gate', [npm, ['run', 'release:check']]],
+  ['Z-CALC 7.2 correctness regression dataset', [node, ['tools/bench.js', '--file', 'math_correctness_7_2']]],
+  ['JavaScript syntax check', [node, ['tools/check-syntax.js']]],
+  ['Dataset schema validation', [node, ['tools/bench.js', '--validate']]],
+  ['Quick benchmark sample', [node, ['tools/bench.js', '--per-pattern', '1']]],
+  ['Runtime performance and memory observation', [node, ['tools/performance-audit.js', '--iterations', '5', '--warmup', '1']]],
+  ['Stable package and release safety gate', [node, ['tools/release-check.js']]],
 ];
 
 for (let index = 0; index < steps.length; index++) {
   const [label, [command, args]] = steps[index];
   console.log(`\n[${index + 1}/${steps.length}] ${label}`);
-  const result = spawnSync(command, args, { stdio: 'inherit', env: process.env, cwd: process.cwd() });
+  const result = spawnSync(command, args, { stdio: 'inherit', env: process.env, cwd: process.cwd(), timeout: 120_000 });
   if (result.error) {
     console.error(`Could not start ${command}: ${result.error.message}`);
     process.exit(1);

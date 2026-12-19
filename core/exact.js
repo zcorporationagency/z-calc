@@ -48,8 +48,11 @@ function has(ast, test) { let found = false; A.walk(ast, (n) => { if (test(n)) f
 
 /** Pecahan eksak untuk ditampilkan, atau null bila tidak perlu (bilangan bulat / ada desimal / tanpa pembagian). */
 function fractionForDisplay(ast) {
-  if (!has(ast, (n) => n.type === 'BinaryExpression' && n.operator === '/')) return null;
-  if (has(ast, (n) => n.type === 'NumberLiteral' && /\./.test(n.raw))) return null;
+  const rationalOperation = has(ast, (n) => n.type === 'BinaryExpression' && (
+    n.operator === '/' || (n.operator === '^' && exact(n.right) && exact(n.right).isInteger() && exact(n.right).n < 0n)
+  ));
+  if (!rationalOperation) return null;
+  if (has(ast, (n) => n.type === 'NumberLiteral' && /[.eE]/.test(n.raw))) return null;
   const f = exact(ast);
   return f && !f.isInteger() ? f : null;
 }

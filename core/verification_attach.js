@@ -4,12 +4,13 @@
  * Memasang run.final.verification sesuai jenis soal (angka, persamaan, sistem, turunan, integral, matriks).
  * Aritmetika memakai evaluator referensi AST terpisah (cakupannya parsial);
  * turunan/integral memakai pembandingan numerik. Bentuk yang tidak didukung atau
- * tidak aman dikonversi ke Number harus tetap INCOMPLETE, bukan dianggap VERIFIED.
+ * tidak aman dikonversi ke Number harus diberi status konservatif.
  */
 const parser = require('./expr-parser');
 const expr = require('./expression-evaluator');
 const AST = require('./ast');
 const numeric = require('./engines/numeric');
+const exactForm = require('./exact');
 const verifier = require('./engines/independent_verifier');
 const config = require('../config');
 
@@ -29,28 +30,35 @@ function attachVerification(pl, run) {
           const ast = parser.parse(source, { functions: pl.functionNames(), units: true });
           const numericAnswer = value instanceof numeric.Decimal ? value.toNumber() : Number(value);
           if (typeof value === 'bigint' && !Number.isSafeInteger(numericAnswer)) {
-            run.final.verification = { status: verifier.STATUS.INCOMPLETE, method: 'integer-range-check', residual: null, tolerance: null, reason: 'Hasil integer besar tidak aman dikonversi ke Number untuk pemeriksaan AST; nilai eksak tetap dipertahankan.' };
+            run.final.verification = { status: verifier.STATUS.PRECISION_LIMITED, method: 'integer-range-check', residual: null, tolerance: null, reason: 'Hasil integer besar tidak aman dikonversi ke Number untuk pemeriksaan AST; nilai eksak tetap dipertahankan.' };
           } else {
             run.final.verification = verifier.verify({ kind: 'numeric', ast, answer: numericAnswer, context: { variables: pl.variables(), ans: ('_ansBefore' in pl) ? pl._ansBefore : pl.ctx.ans, angle: pl.angleMode, userFunctions: pl.userFunctions() } });
           }
         } catch { /* input aritmatika yang tidak dapat direpresentasikan AST tetap belum terverifikasi */ }
       } else if (run.chain.includes('expression-evaluator') && (typeof value === 'number' || typeof value === 'bigint' || value instanceof numeric.Decimal)) {
         const numericAnswer = value instanceof numeric.Decimal ? value.toNumber() : Number(value);
-        // Reference verifier currently uses IEEE-754 Number. Avoid false VERIFIED
-        // when an exact decimal/integer is silently rounded during conversion.
-        const decimalOutOfRange = value instanceof numeric.Decimal &&
-          (!Number.isFinite(numericAnswer) || (numericAnswer === 0 && value.compare(0) !== 0));
-        const unsafeBigIntResult = typeof value === 'bigint' && !Number.isSafeInteger(numericAnswer);
-        let unsafeIntegerInput = false;
-        if (run.verifyAst) AST.walk(run.verifyAst, node => {
-          if (node.type === 'NumberLiteral' && !node.unit && /^\d+$/.test(node.raw || '') && !Number.isSafeInteger(Number(node.raw))) unsafeIntegerInput = true;
-        });
-        const exactRangeError = decimalOutOfRange
-          ? { status: verifier.STATUS.INCOMPLETE, method: 'decimal-range-check', residual: null, tolerance: null, reason: 'Nilai Decimal berada di luar rentang Number; hasil eksak dipertahankan tetapi pemeriksaan independen belum dapat dilakukan.' }
-          : (unsafeBigIntResult || unsafeIntegerInput)
-            ? { status: verifier.STATUS.INCOMPLETE, method: 'integer-range-check', residual: null, tolerance: null, reason: 'Bilangan bulat melampaui rentang integer aman Number; hasil dihitung dengan BigInt, tetapi pemeriksa independen berbasis Number belum dapat memvalidasinya.' }
-            : null;
-        run.final.verification = exactRangeError || verifier.verify({ kind: 'numeric', ast: run.verifyAst, input: run.symbolic || run.input, answer: numericAnswer, context: { variables: pl.variables(), ans: ('_ansBefore' in pl) ? pl._ansBefore : pl.ctx.ans, angle: pl.angleMode, functions: pl.expressionFunctions(), userFunctions: pl.userFunctions() } });
+        if (typeof value === 'bigint') {
+          const exactInteger = verifier.verify({ kind: 'integer-expression', ast: run.verifyAst, answer: value.toString() });
+          run.final.verification = exactInteger.status === verifier.STATUS.UNVERIFIED
+            ? { status: verifier.STATUS.PRECISION_LIMITED, method: 'integer-range-check', residual: null, tolerance: null, reason: 'Hasil BigInt dipertahankan eksak, tetapi bentuk AST belum didukung evaluator BigInt independen.' }
+            : exactInteger;
+        } else {
+          // Exact rational cross-check runs independently of the decimal evaluator.
+          const fraction = run.verifyAst && exactForm.fractionForDisplay(run.verifyAst);
+          if (fraction) {
+            run.final.exact = { kind: 'rational', numerator: fraction.n.toString(), denominator: fraction.d.toString(), formatted: fraction.toString() };
+            run.final.verification = verifier.verify({
+              kind: 'rational-expression', ast: run.verifyAst,
+              context: { answerNumerator: fraction.n.toString(), answerDenominator: fraction.d.toString() },
+            });
+          } else {
+            const decimalOutOfRange = value instanceof numeric.Decimal &&
+              (!Number.isFinite(numericAnswer) || (numericAnswer === 0 && value.compare(0) !== 0));
+            run.final.verification = decimalOutOfRange
+              ? { status: verifier.STATUS.PRECISION_LIMITED, method: 'decimal-range-check', residual: null, tolerance: null, reason: 'Nilai Decimal berada di luar rentang Number; representasi eksak dipertahankan tetapi pembandingan numerik independen belum dapat dilakukan.' }
+              : verifier.verify({ kind: 'numeric', ast: run.verifyAst, input: run.symbolic || run.input, answer: numericAnswer, context: { variables: pl.variables(), ans: ('_ansBefore' in pl) ? pl._ansBefore : pl.ctx.ans, angle: pl.angleMode, functions: pl.expressionFunctions(), userFunctions: pl.userFunctions() } });
+          }
+        }
       } else if (run.path === 'canonical' && (run.chain || []).includes('functions') && /definisi fungsi/i.test((run.final.formula || []).join(' '))) {
         run.final.verification = { status: verifier.STATUS.NOT_APPLICABLE, method: 'function-definition-command', residual: null, tolerance: null, reason: 'Perintah ini menyimpan definisi fungsi; tidak ada hasil numerik untuk diuji.' };
       } else if (run.path === 'canonical' && Array.isArray(value) && (run.chain || []).includes('expression-evaluator') && /^\s*\[\s*\[/.test(run.input)) {

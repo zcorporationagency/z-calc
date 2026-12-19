@@ -170,7 +170,27 @@ function evaluate(ast, context = {}, depth = 0) {
             if(isDecimal(a)||isDecimal(b))throw new ZError('Modulo tidak mendukung nilai Decimal');
             if(b===0)throw new ZError('Modulo dengan nol');
             v=modulo(a,b);break;
-          case '^':v=isDecimal(a)||isDecimal(b)?decimalPower(a,b):N.pow(a,b);break;
+          case '^': {
+            {
+              let x, y;
+              try { x = N.toBigIntExact(a); y = N.toBigIntExact(b); }
+              catch { x = null; y = null; }
+              if (x !== null && y !== null) {
+                if (y >= 0n) {
+                  const exact = N.bigintPow(x, y);
+                  v = exact <= MAX_SAFE_BIGINT && exact >= -MAX_SAFE_BIGINT ? Number(exact) : exact;
+                } else {
+                  if (x === 0n) throw new ZError('Nol tidak dapat dipangkatkan dengan bilangan negatif');
+                  const reciprocal = N.Decimal.from(1).div(N.Decimal.from(N.bigintPow(x, -y)));
+                  const approximation = reciprocal.toNumber();
+                  v = Number.isFinite(approximation) && (approximation !== 0 || reciprocal.compare(0) === 0) ? approximation : reciprocal;
+                }
+                break;
+              }
+            }
+            v = isDecimal(a) || isDecimal(b) ? decimalPower(a, b) : N.pow(a, b);
+            break;
+          }
           default:throw new ZError(`Operator tidak didukung: ${ast.operator}`);
         }
       }

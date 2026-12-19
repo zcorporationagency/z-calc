@@ -2,7 +2,7 @@
 
 Audit ini memperbarui catatan stabilitas lama untuk rilis 6.2.0. Fokus audit mencakup konsistensi routing bahasa, parser fisika/elektronika, engine kalkulus, database, backup/restore, proteksi input berbahaya, packaging, serta regresi pada modul dan command-line.
 
-## Temuan Phase 1–2 yang ditemukan ulang dan diperbaiki
+## Temuan Stage 1–2 yang ditemukan ulang dan diperbaiki
 
 - Source ZIP awal membawa `storage/data/database.json` dan backup runtime lokal. Proses paket rilis sekarang mengecualikan data perangkat; release check memeriksa isi NPM package dan workflow GitHub memeriksa source archive.
 - Rollback restore sebelumnya memakai jalur backup portable yang menyamarkan key rahasia. Rollback lokal kini membuat snapshot privat terpisah yang mempertahankan database pra-restore secara persis, termasuk nilai yang disamarkan pada backup portable.

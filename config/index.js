@@ -1,4 +1,5 @@
 'use strict';
+const { AsyncLocalStorage } = require('node:async_hooks');
 const defaults = require('./defaults');
 const precision = require('./precision');
 const limits = require('./limits');
@@ -50,4 +51,25 @@ function load(overrides = {}) {
   return { config, errors: [], valid: true };
 }
 let active = load().config;
-module.exports = { defaults, precision, limits, runtime, features, theme, merge, validate, load, get() { return active; }, set(overrides) { const r = load(overrides); if (!r.valid) throw new TypeError(r.errors.join('; ')); active = r.config; return active; }, reset() { active = load().config; return active; } };
+const scoped = new AsyncLocalStorage();
+function resolveScope(value) {
+  // Accept a fully-resolved config from load(), or a normal partial override.
+  const candidate = value && value.config && value.valid === true ? value.config : value;
+  const check = validate(candidate);
+  if (check.valid) return candidate;
+  const loaded = load(candidate || {});
+  if (!loaded.valid) throw new TypeError(loaded.errors.join('; '));
+  return loaded.config;
+}
+function runWith(value, callback) {
+  if (typeof callback !== 'function') throw new TypeError('callback harus berupa function');
+  const resolved = resolveScope(value);
+  return scoped.run(resolved, callback);
+}
+function get() { return scoped.getStore() || active; }
+module.exports = {
+  defaults, precision, limits, runtime, features, theme, merge, validate, load, runWith,
+  get,
+  set(overrides) { const r = load(overrides); if (!r.valid) throw new TypeError(r.errors.join('; ')); active = r.config; return active; },
+  reset() { active = load().config; return active; },
+};

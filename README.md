@@ -5,52 +5,73 @@
 <h1 align="center">Z-CALC</h1>
 
 <p align="center">
-  <strong>Math • Science • Electronics Solver</strong><br>
-  Engine kalkulasi terminal <em>Local-First</em> untuk Bahasa Indonesia & English.<br>
-  <sub>CLI lintas perangkat · 22 modul solver · AI Brain opsional</sub>
+  <strong>Math · Science · Electronics Solver</strong><br>
+  Engine kalkulasi <em>local-first</em> untuk Bahasa Indonesia dan English.<br>
+  <sub>CLI lintas platform · Public API headless · 22 modul solver · Integrasi LLM dan platform pesan</sub>
 </p>
 
 <p align="center">
-  <a href="https://nodejs.org/">
-    <img src="https://img.shields.io/badge/Node.js-22%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js 22+">
-  </a>
-  <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-Apache--2.0-2563EB?style=for-the-badge" alt="Apache License 2.0">
-  </a>
-  <img src="https://img.shields.io/badge/Release-7.1.0-0F766E?style=for-the-badge" alt="Stable release 7.1.0">
-  <img src="https://img.shields.io/badge/Developer%3A-ZEPARDON%20DECODE-111827?style=for-the-badge" alt="Developer: ZEPARDON DECODE">
-  <img src="https://img.shields.io/badge/Math%20Solver%20Engine-CORE-7C3AED?style=for-the-badge" alt="Math Solver Engine">
-  <img src="https://img.shields.io/badge/Multi%20Device-SUPPORTED-0284C7?style=for-the-badge" alt="Multi Device Support">
-  <img src="https://img.shields.io/badge/Mode-LOCAL--FIRST-16A34A?style=for-the-badge" alt="Local First">
+  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-22%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js 22+"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-2563EB?style=flat-square" alt="Apache License 2.0"></a>
+  <img src="https://img.shields.io/badge/Release-7.2.0-0F766E?style=flat-square" alt="Stable release 7.2.0">
+  <img src="https://img.shields.io/badge/Mode-Local--First-16A34A?style=flat-square" alt="Local first">
+  <img src="https://img.shields.io/badge/Developer-ZEPARDON%20DECODE-111827?style=flat-square" alt="Developer: ZEPARDON DECODE">
 </p>
 
 <p align="center">
+  <a href="#mulai-cepat">Mulai Cepat</a> ·
   <a href="#fitur-utama">Fitur</a> ·
-  <a href="#instalasi">Instalasi</a> ·
+  <a href="#memilih-jalur-integrasi">Integrasi</a> ·
   <a href="#contoh-penggunaan">Contoh</a> ·
-  <a href="#struktur-proyek">Struktur Proyek</a> ·
+  <a href="#dokumentasi">Dokumentasi</a> ·
   <a href="#dukungan">Dukungan</a>
 </p>
+
+<p align="center"><sub>░▒▓█ &nbsp;<code>PRESENT DAY, PRESENT TIME</code>&nbsp; █▓▒░</sub></p>
+
+```text
+ ┌────────────────────────────────────────────────────────────────┐
+ │ Z-CALC // WIRED INTERFACE                         LAYER 07     │
+ │ > protocol 7 ........................... connected             │
+ │ > engine ............................... local-first           │
+ │ > "No matter where you are, everyone is always connected"      │
+ └────────────────────────────────────────────────────────────────┘
+```
 
 ---
 
 ## Tentang Z-CALC
 
-**Z-CALC** adalah mesin penyelesai soal matematika, sains, dan elektronika yang dijalankan melalui terminal. Aplikasi ini memproses pola input Bahasa Indonesia dan English yang telah didukung, lalu meneruskannya ke modul solver lokal yang sesuai.
+**Z-CALC** adalah engine penyelesaian soal matematika, sains, dan elektronika yang berjalan secara lokal, baik melalui terminal maupun sebagai pustaka JavaScript. Z-CALC memproses pola input Bahasa Indonesia dan English yang didukung, meneruskannya ke modul solver yang sesuai, lalu menyajikan hasil beserta langkah penyelesaian dan status verifikasi independen.
 
-Di dalamnya terdapat parser ekspresi, router bahasa, 22 modul domain, sistem satuan, penjelasan langkah, penyimpanan lokal, serta pemeriksa hasil independen untuk jenis soal tertentu. **AI Brain bersifat opsional** dan digunakan sebagai lapisan bantuan bahasa serta orkestrasi tool internal—bukan sebagai pengganti mesin kalkulasi.
+Arsitekturnya mencakup parser ekspresi, router bahasa, 22 modul domain, sistem satuan, penjelasan langkah, penyimpanan lokal, dan pemeriksa hasil independen untuk jenis soal tertentu. **AI Brain bersifat opsional**: fungsinya sebatas lapisan bantuan bahasa dan orkestrasi tool internal, bukan pengganti engine kalkulasi.
 
-Repository ini menyediakan **Z-CALC 7.1.0 — Understanding and Experience Update** sebagai rilis stabil. Rilis ini menyertakan Interactive TUI, perluasan Scientific Engine, Natural Language Intelligence 2.0, dan Calculation Experience 2.0. Metadata paket, lockfile, dan banner CLI disinkronkan pada `7.1.0`.
+> **Local first, AI when needed.** Hasil kalkulasi inti berasal dari engine lokal. Input yang belum didukung ditolak atau diberi status yang sesuai, bukan dijawab dengan perkiraan.
 
-> **Local First, AI When Needed.** Hasil kalkulasi inti berasal dari engine lokal. Input yang belum didukung seharusnya ditolak atau diberi status yang sesuai, bukan dijawab dengan tebakan.
+### Ikhtisar Rilis 7.2.0
+
+**Z-CALC 7.2.0 — Headless Embedding & Integration Release** adalah rilis stabil dengan identitas integrasi **layer 07 // connected**. Rilis ini mempertahankan seluruh kemampuan solver dan pengalaman terminal sebelumnya, lalu menambahkan jalur integrasi baru:
+
+| Area | Pembaruan pada 7.2.0 |
+|---|---|
+| **Public API headless** | `createZCalc()` untuk CommonJS dan ESM, TypeScript declarations, serta isolasi sesi tanpa CLI dan tanpa persistence. |
+| **Adapter platform** | Telegram, Discord, WhatsApp Cloud API, dan web, dilengkapi deduplikasi webhook, retry balasan, dan pemrosesan batch. |
+| **LLM Tool Bridge** | Schema function/tool calling native untuk OpenAI, Anthropic, dan Gemini. |
+| **Custom LLM Adapter SDK** | Antarmuka universal untuk model privat, model lokal, atau layanan dengan protokol sendiri melalui REST, JSON-RPC, WebSocket, runtime lokal, atau protokol custom. |
+| **Kualitas rilis** | Metadata paket, lisensi, dan lockfile disinkronkan ke `7.2.0`; gerbang kualitas rilis dan package consumer smoke test tersedia. |
 
 ## Daftar Isi
 
 - [Tentang Z-CALC](#tentang-z-calc)
+- [Mulai Cepat](#mulai-cepat)
 - [Fitur Utama](#fitur-utama)
 - [Cakupan dan Batasan](#cakupan-dan-batasan)
 - [Persyaratan Sistem](#persyaratan-sistem)
 - [Instalasi](#instalasi)
+- [Public API Headless](#public-api-headless)
+- [Memilih Jalur Integrasi](#memilih-jalur-integrasi)
+- [Adapter Platform — Layer 07 // Connected](#layer-07-connected)
+- [LLM Tool Bridge](#llm-tool-bridge)
 - [Menjalankan Z-CALC](#menjalankan-z-calc)
 - [Bahasa dan Format Angka](#bahasa-dan-format-angka)
 - [AI Brain Opsional](#ai-brain-opsional)
@@ -69,26 +90,73 @@ Repository ini menyediakan **Z-CALC 7.1.0 — Understanding and Experience Updat
 - [Easter Egg Terminal](#easter-egg-terminal)
 - [Lisensi](#lisensi)
 
+## Mulai Cepat
+
+**Prasyarat:** Node.js 22 atau lebih baru. Tidak ada dependensi runtime pihak ketiga yang wajib dipasang.
+
+**1. Jalankan dari terminal**
+
+```bash
+git clone https://github.com/zcorporationagency/z-calc.git
+cd z-calc
+node index.js
+```
+
+**2. Gunakan sebagai pustaka JavaScript**
+
+```js
+const { createZCalc } = require('./lib'); // atau require('z-calc') bila dipasang sebagai paket
+
+const calc = createZCalc();
+const run = calc.execute('what is 15% of 80', { sessionId: 'demo' });
+
+console.log(run.result.formatted);      // "12"
+console.log(run.verification.status);   // "CALCULATION_OK"
+calc.close();
+```
+
+**3. Hubungkan ke bot atau model AI**
+
+Lihat [Memilih Jalur Integrasi](#memilih-jalur-integrasi) untuk menentukan antara adapter platform pesan, LLM Tool Bridge, atau Custom LLM Adapter SDK.
+
+> **Catatan distribusi:** rilis 7.2.0 disiapkan sebagai source repository. Pemasangan melalui registry NPM belum tersedia pada saat dokumen ini ditulis.
+
 ## Fitur Utama
+
+### Inti kalkulasi
 
 | Fitur | Keterangan |
 |---|---|
 | **Local-first** | Kalkulasi inti berjalan secara lokal dan tidak membutuhkan API key. |
-| **Bilingual** | Router Bahasa Indonesia dan English untuk pola input yang telah didukung. Natural Language Intelligence deterministik memahami variasi Indonesia dan English untuk empat topik sains/elektronika terpilih. |
-| **22 modul solver** | Mencakup matematika, kalkulus, fisika dasar, elektronika, keuangan, tanggal, dan domain terkait. Jumlah modul tetap 22; peningkatan 7.1 memperluas beberapa modul yang sudah ada. |
-| **Scientific Engine 7.1.0** | Menambahkan model gerak proyektil ideal, pemeriksaan residual KCL/KVL, serta keluaran impedansi kompleks dan sudut fase seri RLC. |
-| **Interactive TUI 7.1.0** | Dashboard terminal dua panel dan sembilan halaman, navigasi berbasis konfirmasi, kontrol keyboard, autentikasi operator, serta toggle tervalidasi untuk AI Brain, AI tools, modul, dan Metrics. |
-| **Calculation Experience 2.0** | Menyediakan `run.experience` dengan delapan tahap penyelesaian tanpa menghapus kontrak hasil 7.0 yang sudah ada. |
-| **Release quality gate** | `npm run quality:check` menjalankan regresi 7.1, seluruh tes, pemeriksaan sintaks, validasi dataset, benchmark, observasi performa, dan pemeriksaan paket patch. |
-| **Hasil eksak** | Mendukung pecahan, integer besar, dan penyederhanaan akar pada operasi tertentu. |
-| **Langkah penyelesaian** | Menampilkan rumus, substitusi, dan uraian sesuai kemampuan modul. |
+| **Bilingual** | Router Bahasa Indonesia dan English untuk pola input yang didukung. Natural Language Intelligence deterministik mengenali variasi kedua bahasa untuk empat topik sains dan elektronika terpilih. |
+| **22 modul solver** | Matematika, kalkulus, fisika dasar, elektronika, keuangan, tanggal, dan domain terkait. |
+| **Scientific Engine** | Model gerak proyektil ideal, pemeriksaan residual KCL/KVL, serta impedansi kompleks dan sudut fase untuk rangkaian seri RLC. |
+| **Calculation Experience 2.0** | Objek `run.experience` dengan delapan tahap penyelesaian, tanpa mengubah kontrak hasil 7.0 yang sudah ada. |
+| **Hasil eksak** | Pecahan, integer besar, dan penyederhanaan akar pada operasi tertentu. |
+| **Langkah penyelesaian** | Rumus, substitusi, dan uraian sesuai kemampuan masing-masing modul. |
 | **Verifikasi independen** | Sebagian hasil numerik diperiksa ulang melalui interpreter referensi terpisah. |
 | **Sistem satuan** | Konversi dan pemeriksaan dimensi untuk besaran yang didukung. |
 | **Fungsi pengguna** | Definisi fungsi, evaluasi, turunan, tabel nilai, dan plot untuk bentuk tertentu. |
-| **CLI fleksibel** | Mendukung prompt interaktif, argumen terminal, file soal, dan stdin. |
-| **Penyimpanan lokal** | Menyimpan riwayat, pengaturan, variabel, fungsi, dan state pengguna. |
-| **Integritas proyek** | Menyediakan hashing, HMAC, Merkle Tree, dan Ed25519 melalui modul terkait. |
+
+### Integrasi (7.2.0)
+
+| Fitur | Keterangan |
+|---|---|
+| **Public API headless** | `createZCalc()` untuk CommonJS dan ESM dengan TypeScript declarations serta isolasi sesi. |
+| **Layer 07 // Connected** | Adapter Telegram, Discord, WhatsApp Cloud API, dan web, dengan tenant/session isolation, deduplikasi terbatas, retry balasan, dan batch webhook. |
+| **LLM Tool Bridge** | Schema function/tool calling native untuk OpenAI, Anthropic, dan Gemini. Kredensial provider tetap dikelola aplikasi host. |
+| **Custom LLM Adapter SDK** | Antarmuka universal untuk LLM buatan sendiri. Normalisasi request/response dan validasi tool ditangani Z-CALC; transport tetap milik aplikasi host. |
+
+### Antarmuka dan operasional
+
+| Fitur | Keterangan |
+|---|---|
+| **CLI fleksibel** | Mode interaktif, argumen terminal, file soal, dan stdin. |
+| **Interactive TUI** | Dashboard terminal dua panel dengan sembilan halaman, navigasi berbasis konfirmasi, autentikasi operator, dan toggle tervalidasi. |
+| **Penyimpanan lokal** | Riwayat, pengaturan, variabel, fungsi, dan state pengguna. |
+| **Integritas proyek** | Hashing, HMAC, Merkle Tree, dan Ed25519 melalui modul terkait. |
 | **AI Brain opsional** | Membantu memahami maksud input dan mengorkestrasi tool internal yang terdaftar. |
+| **Release quality gate** | `npm run quality:check` memvalidasi dataset correctness, regresi lintas versi, sintaks, benchmark, observasi performa, serta metadata dan paket rilis. Full suite dan package consumer smoke test dijalankan sebagai langkah CI terpisah. |
 
 ## Cakupan dan Batasan
 
@@ -96,8 +164,8 @@ Repository ini menyediakan **Z-CALC 7.1.0 — Understanding and Experience Updat
 |---|---|
 | Aritmatika, aljabar, kalkulus terpilih, geometri, statistik, dan matriks | Pemahaman sempurna atas seluruh kalimat bebas |
 | Soal cerita terstruktur dalam Bahasa Indonesia dan English | AI sebagai pengganti mesin hitung lokal |
-| Fisika dasar; termasuk pada rilis 7.1.0 gerak proyektil ideal | Simulasi rangkaian kompleks atau SPICE penuh |
-| Elektronika dasar; termasuk pada rilis 7.1.0 pemeriksaan total KCL/KVL dan fase seri RLC | Solver jaringan multi-cabang/nodal/mesh umum |
+| Fisika dasar, termasuk gerak proyektil ideal | Simulasi rangkaian kompleks atau SPICE penuh |
+| Elektronika dasar, termasuk pemeriksaan total KCL/KVL dan fase seri RLC | Solver jaringan multi-cabang/nodal/mesh umum |
 | Kalkulus numerik untuk ekspresi yang dapat dievaluasi | Integral simbolik universal untuk semua fungsi |
 | ODE linear homogen orde dua dengan koefisien konstan | Solver ODE umum untuk sistem nonlinier atau koefisien berubah |
 | Konversi satuan, fungsi pengguna, tabel, dan plot | Solver kimia khusus atau simulasi multiphysics |
@@ -175,11 +243,267 @@ node index.js
 
 ### Menjalankan dari source ZIP
 
-Ekstrak arsip ke direktori kerja, masuk ke folder hasil ekstraksi, lalu jalankan `node index.js`. Arsip source tidak memuat `node_modules`, database pengguna, backup, atau kredensial. Untuk menerapkan arsip ke clone Git yang sudah ada, ikuti [`docs/push-to-github.md`](docs/push-to-github.md). Panduan tersebut memisahkan tahap pemasangan dan validasi dari proses commit/push.
+Ekstrak arsip ke direktori kerja, masuk ke folder hasil ekstraksi, lalu jalankan `node index.js`. Arsip source tidak memuat `node_modules`, database pengguna, backup, atau kredensial. Untuk menerapkan arsip ke clone Git yang sudah ada, salin isi folder `z-calc/` ke root clone, jalankan `npm test`, lalu commit dan push seperti biasa. Panduan lama [`docs/push-to-github.md`](docs/push-to-github.md) bersifat historis (rilis 7.0.0).
+
+### Memperbarui dari versi lama
+
+Rilis ini berupa **satu folder `z-calc/` utuh**, bukan patch. Untuk memperbarui, ganti seluruh folder lama dengan folder baru:
+
+1. Ekstrak arsip rilis sampai muncul folder `z-calc/`.
+2. Ganti nama folder lama menjadi cadangan, misalnya `z-calc-lama`.
+3. Pindahkan folder `z-calc/` yang baru ke lokasi yang sama dengan folder lama.
+4. Jalankan `node index.js` untuk mencoba, atau `npm test` untuk memeriksa seluruh pengujian.
+
+Data pengguna (database, backup, state sesi) disimpan di luar folder instalasi, yaitu `~/.zcalc/data/` (atau `ZCALC_DATA_DIR`). Karena itu mengganti folder program tidak menghapus data. Lihat [Penyimpanan dan Backup](#penyimpanan-dan-backup).
 
 ### Dependensi
 
 Tidak ada dependensi runtime pihak ketiga yang wajib dipasang untuk menjalankan solver inti. Karena itu, `npm install` tidak diperlukan untuk penggunaan dasar. Perintah `npm` digunakan untuk menjalankan script pengujian dan audit proyek.
+
+## Public API Headless
+
+> **Catatan versi:** Public API headless, adapter, dan LLM bridge termasuk dalam source/package stabil `7.2.0`. Konsumen yang masih menggunakan `7.1.0` belum memiliki subpath integrasi tersebut.
+
+Source pengembangan menyediakan public API CommonJS/ESM melalui root package. API ini berjalan di proses aplikasi host, tidak menyalakan CLI, tidak membuat HTTP server, tidak memuat AI Brain, dan tidak menulis persistence ke disk.
+
+```js
+const { createZCalc } = require('z-calc');
+
+const calc = createZCalc({ language: 'auto', verification: true });
+const result = calc.execute('what is 15% of 80', {
+  sessionId: 'telegram:tenant-1:chat-42',
+});
+
+console.log(result.result.formatted); // "12"
+console.log(result.verification.status);
+```
+
+Setiap `sessionId` memiliki Pipeline sendiri. Nilai `ans`, variabel, fungsi pengguna, bahasa, dan mode sudut tidak dibagi dengan sesi lain. Untuk aplikasi multi-tenant, namespace ID berdasarkan platform, tenant, dan conversation; jangan memakai satu ID global untuk semua pengguna.
+
+```js
+const calc = createZCalc();
+calc.execute('x = 10', { sessionId: 'chat:a' });
+calc.execute('x = 3', { sessionId: 'chat:b' });
+
+console.log(calc.execute('x + 1', { sessionId: 'chat:a' }).result.value); // 11
+console.log(calc.execute('x + 1', { sessionId: 'chat:b' }).result.value); // 4
+```
+
+`execute()` saat ini sinkron karena Pipeline inti juga sinkron. Memanggilnya dengan `await` tetap valid, tetapi tidak membuat kalkulasi berjalan non-blocking. Batas input, BigInt, kedalaman, dan jumlah sesi tetap berlaku. Timeout JavaScript biasa tidak dapat menghentikan operasi sinkron yang sedang memblokir event loop; preemption keras memerlukan worker thread atau child process pada host.
+
+Dokumentasi implementasi dan kontrak tersedia di [`docs/Z-CALC-7.2-HEADLESS-API.md`](docs/Z-CALC-7.2-HEADLESS-API.md).
+
+## Memilih Jalur Integrasi
+
+> `THE WIRED` — dua jalur menuju engine yang sama: manusia dan mesin.
+
+Z-CALC dapat dihubungkan ke lingkungan luar melalui dua jalur yang terpisah. Keduanya memakai engine kalkulasi yang sama, sehingga hasil dan status verifikasinya konsisten.
+
+### Ikhtisar
+
+```text
+Jalur 1 — Platform pesan (pengguna manusia)
+  Pengguna ──> Telegram / Discord / WhatsApp / Web ──> z-calc/adapters ──> Z-CALC ──> balasan ke pengguna
+
+Jalur 2 — Model AI (LLM)
+  Model AI ──> permintaan tool ──> z-calc/integrations/llm ──> Z-CALC ──> hasil + status verifikasi ──> kembali ke model
+```
+
+| | `z-calc/adapters` | `z-calc/integrations/llm` |
+|---|---|---|
+| **Menghubungkan ke** | Platform pesan: Telegram, Discord, WhatsApp Cloud API, web | Model AI (LLM) |
+| **Pihak yang berinteraksi** | Pengguna manusia | Model AI melalui tool/function calling |
+| **Contoh kasus** | Bot Telegram yang dapat menyelesaikan soal | LLM buatan sendiri yang memanggil Z-CALC untuk perhitungan |
+| **API utama** | `createAdapterBridge()`, `createTelegramAdapter()`, dan sejenisnya | `createLlmToolBridge()`, `createCustomLlmAdapter()` |
+
+> **Catatan penamaan:** `createCustomLlmAdapter` memakai kata "adapter", tetapi berada di `integrations/llm`, bukan di folder `adapters`. Folder `adapters` khusus untuk platform pesan.
+
+### Panduan pemilihan
+
+| Kebutuhan | Gunakan |
+|---|---|
+| Menjalankan Z-CALC dari terminal | `node index.js` (tanpa integrasi) |
+| Memakai Z-CALC di dalam kode JavaScript | `createZCalc()` — lihat [Public API Headless](#public-api-headless) |
+| Membuat bot Telegram, Discord, WhatsApp, atau web | `z-calc/adapters` |
+| Memberi LLM OpenAI, Anthropic, atau Gemini kemampuan menghitung | `createLlmToolBridge()` |
+| Memberi LLM buatan sendiri, model privat, atau model lokal kemampuan menghitung | `createCustomLlmAdapter()` |
+
+### Custom LLM Adapter SDK
+
+Model bahasa umumnya kurang andal untuk perhitungan. Dengan adapter ini, model hanya meminta perhitungan melalui tool call; Z-CALC yang menghitung dan memverifikasi hasilnya.
+
+```text
+1. Aplikasi host ──> createRequest()      menyiapkan permintaan dan daftar tool
+2. Aplikasi host ──> send()               mengirim ke model (kode milik host)
+3. Model         ──> balasan berisi tool call, misalnya {"input": "sqrt(144)"}
+4. Adapter       ──> normalizeResponse()  mengekstrak tool call dari balasan
+5. Z-CALC        ──> menghitung dan memverifikasi hasil
+6. Adapter       ──> formatToolResults()  membungkus hasil untuk dikirim kembali
+7. Aplikasi host ──> memasukkan hasil ke giliran model berikutnya
+```
+
+`run()` menjalankan langkah 1 sampai 6. Langkah 7 **tidak otomatis**: aplikasi host menentukan cara mengirim hasil kembali ke model.
+
+Callback yang disediakan oleh developer:
+
+| Callback | Fungsi | Status |
+|---|---|---|
+| `normalizeRequest` | Mengubah permintaan menjadi format yang dikenali model | Wajib |
+| `send` | Mengirim permintaan ke model (HTTP, socket, atau runtime lokal) | Wajib untuk `run()`; opsional pada mode manual |
+| `normalizeResponse` | Mengekstrak daftar tool call dari balasan model dalam bentuk `[{ id, name, args }]` | Wajib |
+| `formatToolResults` | Mengubah hasil perhitungan ke format yang diterima model | Disarankan |
+
+Contoh lengkap (ganti `myModel.generate` dengan client model Anda):
+
+```js
+const { createZCalc } = require('z-calc');
+const { createCustomLlmAdapter } = require('z-calc/integrations/llm');
+
+const calc = createZCalc();
+
+const model = createCustomLlmAdapter({
+  calc,
+  protocol: 'rest', // rest | json-rpc | websocket | local | custom (label kontrak)
+  normalizeRequest: ({ request, tools }) => ({ prompt: request.prompt, functions: tools }),
+  normalizeResponse: (res) => (res.calls || []).map((c) => ({
+    id: c.id,
+    name: c.tool,
+    args: c.parameters, // harus berbentuk { input: "..." }
+  })),
+  send: async (payload) => myModel.generate(payload),
+  formatToolResults: (results) => results.map((r) => ({
+    tool_call_id: r.id,
+    content: r.result.result.formatted,
+  })),
+});
+
+const run = await model.run(
+  { prompt: 'Solve 3x + 4 = 19' },
+  { sessionId: 'user-1:chat-1' }, // ditetapkan oleh aplikasi host, bukan oleh model
+);
+
+console.log(run.toolResults); // kirim kembali ke model
+calc.close();
+```
+
+Untuk mengendalikan transport secara mandiri (misalnya melalui WebSocket), gunakan mode manual tanpa `send`:
+
+```js
+const payload = model.createRequest({ prompt: 'Calculate 21 * 2' });
+const response = await mySocket.send(payload); // transport milik host
+const { results } = model.executeResponse(response, { sessionId: 'user-1:chat-1' });
+```
+
+### Ketentuan dan batasan
+
+- Tool hanya menerima **satu argumen string bernama `input`**. Field lain, termasuk `sessionId`, ditolak.
+- `sessionId` **harus berasal dari kode host**, tidak boleh dari prompt atau output model. Ketentuan ini mencegah satu pengguna mengakses sesi pengguna lain.
+- Jumlah tool call per `run()` dibatasi oleh `maxToolCalls` (default 4, rentang 1 sampai 32).
+- Nilai `protocol` hanya berfungsi sebagai label kontrak. Nilai tersebut tidak membuka koneksi jaringan dan tidak menjalankan model lokal.
+- Koneksi, API key, autentikasi, retry, dan rate limit menjadi tanggung jawab aplikasi host. Jangan menyertakan API key dalam request yang dapat dicatat atau dikirim ke model.
+- Hasil dan status verifikasi berasal dari Z-CALC dan tidak boleh digantikan oleh perkiraan model.
+- Pengujian saat ini memakai mock lokal. Koneksi langsung ke endpoint REST, server WebSocket, atau runtime model tertentu belum diuji.
+
+Kontrak lengkap: [`docs/Z-CALC-7.2-CUSTOM-LLM-ADAPTER.md`](docs/Z-CALC-7.2-CUSTOM-LLM-ADAPTER.md). Detail teknis tiap jalur tersedia di [Adapter Platform](#layer-07-connected) dan [LLM Tool Bridge](#llm-tool-bridge).
+
+<a id="layer-07-connected"></a>
+## Adapter Platform — Layer 07 // Connected
+
+> `LAYER 07` — *no matter where you are, everyone is always connected.*
+
+> **— layer 07 // connected** adalah lapisan konektivitas Z-CALC 7.2.0. Lapisan ini menghubungkan engine kalkulasi yang sama ke beberapa platform tanpa menjadikan setiap platform sebagai solver baru. Jumlah solver domain tetap **22 modul**.
+
+Source `7.2.0` menyediakan bridge tanpa ketergantungan SDK untuk Telegram, Discord, WhatsApp Cloud API, dan web app. Adapter menormalisasi event masuk menjadi pesan standar lalu meneruskannya ke `createZCalc()` melalui `createAdapterBridge()`. Token, webhook HTTP, koneksi jaringan, verifikasi signature, SDK platform, dan kebijakan retry jaringan tetap dikelola aplikasi host.
+
+```js
+const { createZCalc } = require('z-calc');
+const { createAdapterBridge, createTelegramAdapter } = require('z-calc/adapters');
+
+const calc = createZCalc({ maxSessions: 5000, rateLimit: { maxRequests: 30, windowMs: 60000 } });
+const telegram = createTelegramAdapter({
+  tenantId: 'production-bot',
+  sendMessage: (chatId, text, options) => bot.sendMessage(chatId, text, options),
+});
+const bridge = createAdapterBridge({ calc, adapters: [telegram] });
+
+// Panggil dari handler update milik SDK Telegram.
+await bridge.handle('telegram', update);
+```
+
+Setiap sesi di-hash dari platform, tenant, conversation, dan user. Default `sessionScope: 'user-conversation'` mencegah pengguna dalam satu grup berbagi `ans`, variabel, atau fungsi. Perintah `/zcalc help`, `/zcalc clear`, `/zcalc lang id|en`, dan `/zcalc angle deg|rad` disediakan oleh bridge. Gunakan `createDiscordAdapter`, `createWhatsAppAdapter`, atau `createWebAdapter` untuk payload dari platform terkait. Telegram forum topics memakai session scope terpisah; channel posts tanpa field `from` juga didukung.
+
+WhatsApp Cloud API dapat mengirim lebih dari satu pesan dalam satu webhook. Gunakan `handleBatch()` agar seluruh pesan yang didukung diproses (default maksimum 50 pesan per payload); `handle()` tetap mempertahankan kontrak satu hasil dan hanya memproses pesan pertama. Contoh: `await bridge.handleBatch('whatsapp', webhookPayload)`. Atur `maxBatchMessages` sesuai batas aplikasi host.
+
+Bridge juga melakukan deduplikasi event yang memiliki `messageId` (default TTL 5 menit, maksimum 5.000 entri per instance). Jika kalkulasi sudah dijalankan tetapi pengiriman balasan gagal, webhook retry akan mengirim ulang balasan tersimpan tanpa menjalankan kalkulasi stateful sekali lagi. Cache ini hanya di memori proses; deployment multi-instance perlu dedupe bersama di gateway/Redis/database. Signature webhook wajib diverifikasi di host sebelum payload diteruskan, dan delivery callback sebaiknya memakai mekanisme idempotensi provider bila tersedia.
+
+**Fitur adaptor yang tersedia:**
+
+- **Normalisasi event:** payload platform diubah menjadi bentuk pesan internal (`tenantId`, `userId`, `conversationId`, `messageId`, dan `text`).
+- **Isolasi sesi:** identitas sesi di-hash dari platform, tenant, conversation, dan user; Telegram forum topic juga dipisahkan.
+- **Perintah sesi:** `/zcalc help`, `/zcalc clear`, `/zcalc lang id|en`, dan `/zcalc angle deg|rad`.
+- **Batas operasional:** validasi ID/payload, batas ukuran pesan/balasan, batas ukuran batch WhatsApp, TTL cache dedupe, serta batas jumlah entri cache.
+- **Pengiriman opsional:** callback `sendMessage`, `sendText`, atau `sendReply` disediakan oleh host; tanpa callback, bridge tetap dapat mengembalikan hasil terstruktur ke aplikasi.
+- **Retry aman untuk state:** ketika delivery gagal setelah kalkulasi berhasil, bridge menyimpan balasan pada cache lokal agar event yang sama dapat mencoba delivery kembali tanpa mengulang kalkulasi.
+
+Adapter bukan server webhook dan tidak melakukan login ke platform. Aplikasi host tetap harus menerima request, memverifikasi signature/token, melakukan autentikasi/otorisasi, menerapkan rate limit lintas instance, dan memanggil `handle()` atau `handleBatch()` dari handler platform.
+
+## LLM Tool Bridge
+
+Z-CALC menyediakan schema function/tool calling native untuk OpenAI, Anthropic, dan Gemini. LLM tidak menghitung sendiri melalui bridge ini; model meminta tool, lalu engine Z-CALC menghitung dan hasilnya dikembalikan ke host. API key dan request provider tetap milik host.
+
+```js
+const { createZCalc } = require('z-calc');
+const { createLlmToolBridge } = require('z-calc/integrations/llm');
+
+const calc = createZCalc();
+const tools = createLlmToolBridge({ calc });
+const providerTools = tools.tools('openai');
+
+// `modelResponse` adalah jawaban dari SDK/provider yang dipanggil host.
+const toolResults = tools.executeResponse('openai', modelResponse, {
+  sessionId: 'tenant-1:user-42:conversation-7', // ditetapkan host, bukan model
+});
+```
+
+Bridge mendukung format tool calls OpenAI Chat Completions/Responses, Anthropic `tool_use`, dan Gemini `functionCall`. Argumen model hanya boleh berisi `input`; `sessionId` wajib diinjeksi dari konteks tepercaya host untuk mencegah perpindahan sesi. Eksekusi dibatasi melalui `maxToolCalls` (default 4). Host tetap bertanggung jawab mengirim hasil tool kembali ke provider dan melanjutkan giliran model.
+
+### Custom LLM Adapter SDK — provider buatan developer
+
+Developer dapat menghubungkan model privat/buatan sendiri tanpa menambahkan kode provider ke core Z-CALC. Gunakan `createCustomLlmAdapter()` (alias: `createUniversalLlmAdapter()`) dengan protocol `rest`, `json-rpc`, `websocket`, `local`, atau `custom`. Host menyediakan `send`, `normalizeRequest`, dan `normalizeResponse` sesuai API/model miliknya:
+
+```js
+const { createZCalc } = require('z-calc');
+const { createCustomLlmAdapter } = require('z-calc/integrations/llm');
+
+const calc = createZCalc();
+const privateModel = createCustomLlmAdapter({
+  calc,
+  protocol: 'custom', // rest | json-rpc | websocket | local | custom
+  normalizeRequest: ({ request, tools }) => ({
+    prompt: request.prompt,
+    functions: tools,
+  }),
+  normalizeResponse: (response) => response.toolCalls.map((call) => ({
+    id: call.id,
+    name: call.name,
+    args: call.arguments,
+  })),
+  // Callback ini milik host: SDK, HTTP client, socket, atau local runtime.
+  send: async (request) => myPrivateModel.generate(request),
+});
+
+const outcome = await privateModel.run(
+  { prompt: 'Solve 3x + 4 = 19' },
+  { sessionId: 'tenant-a:user-42:conversation-7' }, // ditetapkan host
+);
+// outcome.toolResults dapat dipetakan dan dikirim host kembali ke model.
+```
+
+Envelope request menyediakan schema tool netral dengan satu argumen `input`. `normalizeResponse` wajib mengembalikan array `{ id?, name, args }`; hanya tool Z-CALC yang cocok yang dijalankan. Opsi transport juga dapat dipakai tanpa `send`: host mengirim sendiri request dari `createRequest()` lalu memproses response melalui `executeResponse()`. Detailnya ada di [`docs/Z-CALC-7.2-CUSTOM-LLM-ADAPTER.md`](docs/Z-CALC-7.2-CUSTOM-LLM-ADAPTER.md).
+
+**Batas integrasi:** SDK ini tidak membuka koneksi REST/WebSocket, tidak memanggil runtime lokal secara otomatis, tidak menyimpan API key, dan tidak melakukan siklus percakapan lanjutan secara otomatis. Seluruh transport, autentikasi, kredensial, retry, dan pengiriman hasil tool kembali ke model tetap dikelola host. Argumen kalkulasi dibatasi ke `input`, session ID hanya berasal dari host, dan jumlah eksekusi dibatasi melalui `maxToolCalls` (default 4).
+
+Detail kontrak dan batasan integrasi platform: [`docs/Z-CALC-7.2-PLATFORM-AND-LLM-INTEGRATION.md`](docs/Z-CALC-7.2-PLATFORM-AND-LLM-INTEGRATION.md). Hasil verifikasi integrasi dan catatan QA rilis: [`docs/Z-CALC-7.2-RELEASE-QA.md`](docs/Z-CALC-7.2-RELEASE-QA.md).
 
 ## Menjalankan Z-CALC
 
@@ -397,7 +721,7 @@ Sanitasi dan pemeriksaan input
 Router bahasa (Indonesia / English)
      │
      ▼
-NLI domain terpilih (rilis 7.1.0)
+Natural Language Intelligence (domain terpilih)
      │
      ▼
 Normalisasi simbol, angka, dan satuan
@@ -415,7 +739,7 @@ Engine lokal melakukan kalkulasi
 Verifikasi independen (jika didukung)
      │
      ▼
-Calculation Experience 2.0 (rilis 7.1.0)
+Calculation Experience 2.0
      │
      ▼
 Penjelasan, langkah, dan hasil
@@ -429,8 +753,8 @@ Komponen inti:
 - `language/router.js` — memilih router bahasa.
 - `language/router.id.js` — menormalisasi pola input Bahasa Indonesia.
 - `language/router.en.js` — menormalisasi pola input English.
-- `reasoning/nlp.js` — ekstraksi variabel, deteksi informasi kurang/ambigu, dan pemilihan topik untuk pola bahasa alami yang didukung pada rilis 7.1.0.
-- `reasoning/calculation_experience.js` — menyusun delapan tahap pengalaman kalkulasi pada hasil pipeline 7.1.0.
+- `reasoning/nlp.js` — ekstraksi variabel, deteksi informasi kurang/ambigu, dan pemilihan topik untuk pola bahasa alami yang didukung pada rilis 7.2.0.
+- `reasoning/calculation_experience.js` — menyusun delapan tahap pengalaman kalkulasi pada hasil pipeline.
 - `core/prepare.js` — membersihkan dan menormalkan input.
 - `core/pipeline.js` — mengatur alur pemrosesan.
 - `core/router.js` — memilih modul domain.
@@ -520,9 +844,9 @@ Dashboard menampilkan metrik proses dan AI yang tersedia, termasuk request, late
 
 Dokumentasi: [`docs/calc-dashboard.md`](docs/calc-dashboard.md).
 
-#### Interactive TUI Dashboard (7.1.0)
+#### Interactive TUI Dashboard
 
-Rilis 7.1.0 menyediakan dashboard terminal interaktif berbasis ANSI dan API terminal Node.js tanpa dependensi runtime pihak ketiga. TUI merupakan mode tambahan; CLI dashboard dan prompt kalkulator tetap tersedia.
+Rilis 7.2.0 menyediakan dashboard terminal interaktif berbasis ANSI dan API terminal Node.js tanpa dependensi runtime pihak ketiga. TUI merupakan mode tambahan; CLI dashboard dan prompt kalkulator tetap tersedia.
 
 Akun operator dashboard harus disiapkan melalui `setusn` dan `setpw`. Setelah itu, jalankan perintah dari shell, bukan dari prompt REPL yang sedang aktif:
 
@@ -546,7 +870,7 @@ TUI menyediakan sembilan halaman: Overview, Scientific Engine, Electronics Lab, 
 
 Kontrol yang tersedia menggunakan `CalcDashboard.setSetting()` dan jalur konfigurasi resmi: AI Brain serta AI tools pada halaman AI & Language, modul pada Module Manager, dan Metrics pada Settings. Layanan konfigurasi tetap menerapkan validasi, penyimpanan, serta audit yang berlaku. TUI menolak penonaktifan modul terakhir. Halaman lain bersifat informatif atau dapat digulir; pengaturan yang belum memiliki setter tidak ditampilkan sebagai kontrol palsu. API key tidak pernah ditampilkan sebagai teks. Posisi kontrol dipertahankan per halaman selama sesi TUI berlangsung.
 
-#### Scientific Engine dan Natural Language Intelligence (7.1.0)
+#### Scientific Engine dan Natural Language Intelligence
 
 Peningkatan pada modul yang sudah ada mencakup:
 
@@ -556,7 +880,7 @@ Peningkatan pada modul yang sudah ada mencakup:
 
 Ini bukan solver rangkaian multi-cabang, simulator SPICE, model proyektil dengan hambatan udara, atau pemahaman percakapan bebas. Detail cakupan, contoh, dan batas model: [`docs/Z-CALC-7.1-SCIENCE-NLP.md`](docs/Z-CALC-7.1-SCIENCE-NLP.md).
 
-#### Calculation Experience 2.0 (7.1.0)
+#### Calculation Experience 2.0
 
 Hasil pipeline memperoleh objek tambahan `run.experience` yang memuat delapan tahap: Problem Recognition, Variable Detection, Formula Selection, Unit Normalization, Calculation Process, Result Verification, Final Answer, dan Explanation. Mode batch `--langkah` memakai struktur tahap yang sama. Field lama seperti `run.final` dan `run.reasoning` serta label output 7.0 tetap dipertahankan. Status formula kandidat dan hasil yang belum diverifikasi tidak dinaikkan secara otomatis menjadi selesai/terverifikasi.
 
@@ -570,7 +894,7 @@ Untuk menjalankan seluruh gerbang kualitas rilis, jalankan:
 npm run quality:check
 ```
 
-Gerbang ini menjalankan dataset regresi 7.1, seluruh tes otomatis, pemeriksaan sintaks, validasi dan diversitas dataset, quick benchmark, observasi performa/memori, serta `release:check` untuk metadata paket `7.1.0`. `npm run perf:audit` dapat dijalankan secara terpisah untuk mengamati p50/p95 tanpa ambang waktu lintas perangkat. Perintah ini tidak membuat commit, tag, atau push. Kompatibilitas terminal Android/Termux dan desktop tetap harus diuji langsung pada perangkat target.
+Gerbang ini menjalankan dataset correctness 7.2, pemeriksaan sintaks, validasi dataset, quick benchmark, observasi performa/memori, serta `release:check` untuk metadata paket `7.2.0`. Suite lengkap dan package consumer smoke dijalankan sebagai langkah CI tersendiri. `npm run perf:audit` dapat dijalankan secara terpisah untuk mengamati p50/p95 tanpa ambang waktu lintas perangkat. Perintah ini tidak membuat commit, tag, atau push. Kompatibilitas terminal Android/Termux dan desktop tetap harus diuji langsung pada perangkat target.
 
 ## Penyimpanan dan Backup
 
@@ -616,15 +940,16 @@ npm run test:golden
 npm run audit
 npm run check:syntax
 npm run release:check
+npm run test:package
 ```
 
-Untuk memvalidasi seluruh komponen rilis 7.1.0, gunakan gerbang kumulatif berikut:
+Untuk memvalidasi seluruh komponen rilis 7.2.0, gunakan gerbang kumulatif berikut:
 
 ```bash
 npm run quality:check
 ```
 
-Gerbang kualitas menjalankan regresi `zcalc_7_1_stage45`, seluruh tes, pemeriksaan sintaks, validasi dataset, quick benchmark, observasi performa/memori, dan pemeriksaan paket `7.1.0`. Jalankan `npm run perf:audit` untuk observasi performa terpisah. Angka p50/p95 bergantung pada perangkat dan bukan jaminan performa universal.
+`npm run quality:check` menjalankan regresi release, pemeriksaan sintaks, validasi dataset, quick benchmark, observasi performa/memori, dan pemeriksaan paket `7.2.0`. Jalankan `npm test` untuk seluruh suite otomatis dan `npm run test:package` untuk menginstal tarball NPM lokal lalu menguji CommonJS, ESM, adapter, LLM bridge, serta CLI. CI menjalankan seluruh langkah tersebut secara terpisah. Jalankan `npm run perf:audit` untuk observasi performa terpisah. Angka p50/p95 bergantung pada perangkat dan bukan jaminan performa universal.
 
 Menjalankan evaluasi English atau dataset tertentu:
 
@@ -644,7 +969,7 @@ Jangan memperbarui expected result secara otomatis tanpa memeriksa kebenaran has
 
 ## Struktur Proyek
 
-Pohon berikut menunjukkan struktur repository **Z-CALC 7.1.0**. Direktori aplikasi, konfigurasi, data bahasa, dataset benchmark, dokumentasi, test, dan tools dicantumkan. File `LICENSE` dan `NOTICE` berada di root repository untuk informasi lisensi dan atribusi. Metadata internal `.git/` tidak ditampilkan.
+Pohon berikut menunjukkan struktur repository **Z-CALC 7.2.0**. Direktori aplikasi, konfigurasi, data bahasa, dataset benchmark, dokumentasi, test, dan tools dicantumkan. File `LICENSE` dan `NOTICE` berada di root repository untuk informasi lisensi dan atribusi. Metadata internal `.git/` tidak ditampilkan.
 
 ```text
 z-calc/
@@ -745,10 +1070,10 @@ z-calc/
 │   ├── calc-dashboard.md
 │   ├── database-safety-6.2.0.md
 │   ├── hashing.md
+│   ├── initial-implementation.md
 │   ├── integrity-guardian.md
 │   ├── language-data.md
 │   ├── language-routing.md
-│   ├── phase-1-2-implementation.md
 │   ├── physics-electronics.md
 │   ├── push-to-github.md
 │   ├── release-6.2.0.md
@@ -756,9 +1081,15 @@ z-calc/
 │   ├── stability-audit.md
 │   ├── Z-CALC-7.1-CALCULATION-QUALITY.md
 │   ├── Z-CALC-7.1-IMPLEMENTATION-STATUS.md
-│   ├── Z-CALC-7.1-PHASED-HANDOFF.md
+│   ├── Z-CALC-7.1-PRERELEASE-HANDOFF.md
 │   ├── Z-CALC-7.1-SCIENCE-NLP.md
-│   └── Z-CALC-7.1.0-STABLE-REPORT.md
+│   ├── Z-CALC-7.1.0-STABLE-REPORT.md
+│   ├── Z-CALC-7.2-CUSTOM-LLM-ADAPTER.md
+│   ├── Z-CALC-7.2-HEADLESS-API.md
+│   ├── Z-CALC-7.2-PLATFORM-AND-LLM-INTEGRATION.md
+│   ├── Z-CALC-7.2-RELEASE-QA.md
+│   ├── Z-CALC-7.2-VERIFIER-AND-MATH-ENGINE.md
+│   └── Z-CALC-7.2.0-RELEASE.md
 ├── integrity/
 │   ├── guardian.js
 │   └── merkle.js
@@ -964,54 +1295,66 @@ z-calc/
 
 ## Dokumentasi
 
+### Dokumentasi utama
+
 | Dokumen | Isi |
 |---|---|
-| [`catalog.md`](catalog.md) | Katalog 22 modul solver, contoh input, cakupan, dan batasannya. |
+| [`catalog.md`](catalog.md) | Katalog 22 modul solver, adapter platform Layer 07, contoh integrasi, cakupan, dan batasan. |
+| [`docs/Z-CALC-7.2.0-RELEASE.md`](docs/Z-CALC-7.2.0-RELEASE.md) | Ringkasan rilis 7.2.0, perbaikan bug integrasi, hasil validasi, dan batas operasional. |
+| [`docs/Z-CALC-7.2-HEADLESS-API.md`](docs/Z-CALC-7.2-HEADLESS-API.md) | Kontrak public API headless, packaging, isolasi sesi, dan konfigurasi per instance. |
+| [`docs/Z-CALC-7.2-PLATFORM-AND-LLM-INTEGRATION.md`](docs/Z-CALC-7.2-PLATFORM-AND-LLM-INTEGRATION.md) | Adapter bridge platform dan kontrak tool calling LLM. |
+| [`docs/Z-CALC-7.2-CUSTOM-LLM-ADAPTER.md`](docs/Z-CALC-7.2-CUSTOM-LLM-ADAPTER.md) | Custom LLM Adapter SDK: protokol yang didukung, kontrak callback, contoh, dan batas integrasi. |
+| [`docs/Z-CALC-7.2-RELEASE-QA.md`](docs/Z-CALC-7.2-RELEASE-QA.md) | Hasil QA akhir, deduplikasi webhook, batas keamanan, dan checklist keputusan rilis. |
+| [`docs/Z-CALC-7.1-SCIENCE-NLP.md`](docs/Z-CALC-7.1-SCIENCE-NLP.md) | Cakupan Scientific Engine dan Natural Language Intelligence. |
+| [`docs/Z-CALC-7.1-CALCULATION-QUALITY.md`](docs/Z-CALC-7.1-CALCULATION-QUALITY.md) | Calculation Experience 2.0, batas unit trace, regresi, dan quality gate rilis. |
 | [`docs/ai.md`](docs/ai.md) | Konfigurasi dan penggunaan AI Brain. |
 | [`docs/calc-dashboard.md`](docs/calc-dashboard.md) | Panduan Calc Dashboard. |
 | [`docs/hashing.md`](docs/hashing.md) | Hashing dan HMAC. |
 | [`docs/integrity-guardian.md`](docs/integrity-guardian.md) | Pemeriksaan integritas source dan Merkle Tree. |
 | [`docs/physics-electronics.md`](docs/physics-electronics.md) | Referensi fisika dan elektronika. |
-| [`docs/Z-CALC-7.1-SCIENCE-NLP.md`](docs/Z-CALC-7.1-SCIENCE-NLP.md) | Cakupan Scientific Engine dan NLP pada rilis 7.1.0. |
-| [`docs/language-data.md`](docs/language-data.md) | Schema JSON NLP, normalisasi token, sinonim, intent, slot, validasi, dan panduan contributor. |
-| [`docs/Z-CALC-7.1-IMPLEMENTATION-STATUS.md`](docs/Z-CALC-7.1-IMPLEMENTATION-STATUS.md) | Arsip checkpoint implementasi sebelum promosi 7.1.0 (historis). |
-| [`docs/Z-CALC-7.1-PHASED-HANDOFF.md`](docs/Z-CALC-7.1-PHASED-HANDOFF.md) | Arsip handoff tahapan pra-rilis 7.1.0 (historis). |
-| [`docs/Z-CALC-7.1-CALCULATION-QUALITY.md`](docs/Z-CALC-7.1-CALCULATION-QUALITY.md) | Calculation Experience 2.0, batas unit trace, regresi, dan quality gate rilis. |
-| [`docs/Z-CALC-7.1.0-STABLE-REPORT.md`](docs/Z-CALC-7.1.0-STABLE-REPORT.md) | Ringkasan perubahan, hasil uji, snapshot performa, dan batasan rilis stabil 7.1.0. |
-| [`docs/database-safety-6.2.0.md`](docs/database-safety-6.2.0.md) | Penyimpanan, backup, dan keamanan database. |
-| [`docs/push-to-github.md`](docs/push-to-github.md) | Penerapan source ZIP dan validasi Termux/GitHub. |
+| [`docs/language-data.md`](docs/language-data.md) | Schema JSON NLP, normalisasi token, sinonim, intent, slot, validasi, dan panduan kontributor. |
 | [`docs/language-routing.md`](docs/language-routing.md) | Penjelasan router bahasa. |
+| [`docs/database-safety-6.2.0.md`](docs/database-safety-6.2.0.md) | Penyimpanan, backup, dan keamanan database. |
 | [`docs/stability-audit.md`](docs/stability-audit.md) | Dokumentasi audit stabilitas. |
-| [`docs/phase-1-2-implementation.md`](docs/phase-1-2-implementation.md) | Catatan implementasi tahap sebelumnya. |
-| [`docs/release-6.2.0.md`](docs/release-6.2.0.md) | Catatan rilis 6.2.0 sebagai referensi historis. |
-| [`docs/release-7.0.0.md`](docs/release-7.0.0.md) | Catatan rilis 7.0.0 sebagai baseline sebelum patch 7.0.1. |
+| [`docs/push-to-github.md`](docs/push-to-github.md) | Panduan penerapan source ZIP dan validasi Termux/GitHub (historis, rilis 7.0.0). |
+
+### Arsip riwayat rilis
+
+| Dokumen | Isi |
+|---|---|
+| [`docs/Z-CALC-7.2-VERIFIER-AND-MATH-ENGINE.md`](docs/Z-CALC-7.2-VERIFIER-AND-MATH-ENGINE.md) | Catatan implementasi verifier semantik dan engine matematika (checkpoint historis 7.2). |
+| [`docs/Z-CALC-7.1.0-STABLE-REPORT.md`](docs/Z-CALC-7.1.0-STABLE-REPORT.md) | Ringkasan perubahan, hasil uji, dan batasan rilis stabil 7.1.0. |
+| [`docs/Z-CALC-7.1-IMPLEMENTATION-STATUS.md`](docs/Z-CALC-7.1-IMPLEMENTATION-STATUS.md) | Arsip checkpoint implementasi sebelum rilis 7.1.0. |
+| [`docs/Z-CALC-7.1-PRERELEASE-HANDOFF.md`](docs/Z-CALC-7.1-PRERELEASE-HANDOFF.md) | Arsip handoff pra-rilis 7.1.0. |
+| [`docs/release-7.0.0.md`](docs/release-7.0.0.md) | Catatan rilis 7.0.0. |
+| [`docs/release-6.2.0.md`](docs/release-6.2.0.md) | Catatan rilis 6.2.0. |
+| [`docs/initial-implementation.md`](docs/initial-implementation.md) | Catatan implementasi dan audit awal (6.2.0). |
 
 ## Catatan Perubahan
 
-### Catatan rilis 7.1.0 — Understanding and Experience Update
+### Catatan rilis 7.2.0 — Headless Embedding & Integration Release
 
-**Status:** rilis stabil 7.1.0.
+**Status:** rilis stabil source/package `7.2.0`.
 
-**Tanggal catatan:** 18 Desember 2026
+**Tanggal:** 19 Desember 2026.
 
-**Metadata paket/CLI:** `7.1.0` (rilis stabil).
+**Metadata paket:** `package.json`, `package-lock.json`, dan CLI disinkronkan ke `7.2.0`; lisensi SPDX paket disinkronkan ke `Apache-2.0` sesuai file `LICENSE`.
 
-Ringkasan perubahan yang tersedia pada rilis stabil 7.1.0:
+Ringkasan perubahan:
 
-- **Interactive TUI Dashboard:** menambahkan mode terminal dua panel dengan sembilan halaman, konfirmasi konteks melalui `Enter`, fokus otomatis ke panel kontrol, navigasi keyboard, autentikasi operator, serta toggle tervalidasi untuk AI Brain, AI tools, modul, dan Metrics melalui layanan dashboard resmi. Dashboard CLI lama tetap dipertahankan.
-- **Scientific Engine:** menambahkan model gerak proyektil ideal; pemeriksaan keseimbangan agregat KCL/KVL; serta keluaran impedansi kompleks, magnitudo, dan sudut fase untuk seri RLC.
-- **Natural Language Intelligence 2.0:** menambahkan ekstraksi variabel dan pemilihan formula deterministik bilingual untuk gerak proyektil, energi kinetik, KCL, dan KVL, termasuk penanganan variabel yang kurang, nilai ambigu, serta unit yang tidak didukung pada jalur terkait.
-- **Calculation Experience 2.0:** menambahkan `run.experience` dengan delapan tahap terstruktur dan mode batch `--langkah`, tanpa menghapus kontrak hasil lama.
-- **Quality dan observability:** menambahkan regresi khusus 7.1, pengujian TUI/NLP/Calculation Experience, pemeriksaan kualitas penyimpanan, `npm run quality:check`, dan `npm run perf:audit`.
-- **Perbaikan regresi:** mencakup interpretasi pemisah angka ID/EN, alias satuan naratif yang didukung, input RLC simbolik, kasus sudut proyektil/resonansi, dan pemulihan lifecycle terminal.
+- Public API `createZCalc()` untuk penggunaan headless CommonJS/ESM dengan TypeScript declarations dan isolasi sesi.
+- **Layer 07 // Connected:** adapter bridge Telegram, Discord, WhatsApp Cloud API, dan web, termasuk normalisasi payload, session scoping, batas pesan, deduplikasi webhook, retry delivery, dan batch processing.
+- Perbaikan Telegram channel posts tanpa `from` dan isolasi session per forum topic.
+- `handleBatch()` untuk memproses seluruh pesan yang terdapat dalam satu payload webhook WhatsApp, dengan batas batch yang dapat dikonfigurasi.
+- LLM function/tool bridge untuk OpenAI, Anthropic, dan Gemini; session identity tetap berasal dari host dan kredensial provider tidak disimpan oleh package.
+- Custom LLM Adapter SDK universal untuk model developer/private/local melalui REST, JSON-RPC, WebSocket, atau protokol khusus dengan request/response normalizer dan transport callback milik host.
+- Security/reliability regression tests, NPM consumer smoke test, release metadata/license checks, dan updated release workflow.
 
-**Breaking changes:** tidak ada breaking change CLI yang disengaja; field hasil lama dipertahankan. Perubahan tetap harus melalui pengujian integrasi pada perangkat target sebelum rilis.
+**Batas integrasi:** token, autentikasi webhook/signature verification, request provider, rate limiting lintas instance, serta penyimpanan idempotency bersama tetap menjadi tanggung jawab aplikasi host. Pengujian ini tidak mengklaim telah terhubung ke akun/platform provider sungguhan.
 
-**Migrasi:** tidak ada migrasi database yang diwajibkan untuk perubahan 7.1 yang dijelaskan pada catatan ini. Gunakan Node.js `>=22`. Fitur TUI dan perluasan Natural Language Intelligence termasuk dalam rilis stabil 7.1.0.
+**Breaking changes:** `handle()` mempertahankan kontrak satu pesan; integrasi webhook WhatsApp yang menerima payload multi-message harus menggunakan `handleBatch()`.
 
-**Batas penting:** gerak proyektil memakai model ideal; KCL/KVL hanya membandingkan total besaran yang diberikan; NLP hanya mengenali pola terpilih; TUI masih memerlukan pengujian langsung pada Termux dan terminal desktop. Rincian berada pada dokumen implementasi 7.1 di folder `docs/`.
-
-Untuk metadata rilis 7.1.0 dan riwayat versi sebelumnya, lihat [`CHANGELOG.md`](CHANGELOG.md) serta [`docs/release-7.0.0.md`](docs/release-7.0.0.md) sebagai dokumentasi baseline 7.0.0.
+Riwayat rilis sebelumnya tersedia di [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Dukungan
 
@@ -1046,7 +1389,11 @@ Z-CALC menggunakan **Apache License 2.0 (Apache-2.0)**. Lihat file [`LICENSE`](L
 ---
 
 <p align="center">
-  <strong>Z-CALC · Stable release 7.1.0</strong><br>
-  Understanding and Experience Update<br>
+  <strong>Z-CALC · Stable release 7.2.0</strong><br>
+  Headless Embedding & Integration Release<br>
   Math • Science • Electronics Solver · Local-First · Bahasa Indonesia / English
 </p>
+
+<p align="center"><sub>░▒▓█ &nbsp;<code>LET'S ALL LOVE LAYER 07</code>&nbsp; █▓▒░</sub></p>
+
+<p align="center"><sub>Estetika terinspirasi dari anime <em>Serial Experiments Lain</em>.</sub></p>

@@ -27,5 +27,5 @@ module.exports = () => {
   assert.equal(verifier.verify({ kind: 'numeric', input: '2+2', answer: 5, context: { variables: {}, ans: 0 } }).status, 'FAILED');
   assert.equal(verifier.verify({ kind: 'derivative', input: 'x^3', answer: '2x^2', context: { variable: 'x' } }).status, 'FAILED');
   // galat milik pemeriksa (teks tidak bisa diparse) = tidak dapat diverifikasi, bukan FAILED
-  assert.equal(verifier.verify({ kind: 'numeric', input: 'Hitung ini. Lalu itu', answer: 1, context: { variables: {}, ans: 0 } }).status, 'INCOMPLETE');
+  assert.equal(verifier.verify({ kind: 'numeric', input: 'Hitung ini. Lalu itu', answer: 1, context: { variables: {}, ans: 0 } }).status, 'UNVERIFIED');
 };

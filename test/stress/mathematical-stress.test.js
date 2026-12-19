@@ -43,7 +43,7 @@ module.exports = () => {
   assert.throws(() => Calculus.limit('sin(1/x)^2', 'x', 0), /tidak konvergen|tidak stabil/i);
 
   // Domain sampling must remain conservative around singular expressions.
-  assert.equal(verifier.verify({ kind: 'numeric', input: '1/(x-x)', answer: 0 }).status, 'INCOMPLETE');
+  assert.equal(verifier.verify({ kind: 'numeric', input: '1/(x-x)', answer: 0 }).status, 'UNVERIFIED');
   assert.equal(verifier.verify({ kind: 'domain', input: 'sqrt(-1)' }).status, 'FAILED');
   assert.equal(verifier.verify({ kind: 'numeric', input: 'sin(pi/2)', answer: 1 }).status, 'VERIFIED');
 };

@@ -1,0 +1,116 @@
+{
+  "records": [
+    {
+      "id": "parser-language-en-percent-auto-route",
+      "language": "en",
+      "category": "parser-regression",
+      "topic": "english-percent-routing",
+      "difficulty": "easy",
+      "question": "What is 15% of 80?",
+      "answer": "12",
+      "tags": ["7.2", "language-detection", "percentage"]
+    },
+    {
+      "id": "parser-language-en-average-auto-route",
+      "language": "en",
+      "category": "parser-regression",
+      "topic": "english-average-routing",
+      "difficulty": "easy",
+      "question": "Average of 1, 2, 3, 4",
+      "answer": "2.5",
+      "tags": ["7.2", "language-detection", "statistics"]
+    },
+    {
+      "id": "parser-language-en-sum-of-range",
+      "language": "en",
+      "category": "parser-regression",
+      "topic": "english-range-sum",
+      "difficulty": "easy",
+      "question": "Sum of 1 to 100",
+      "answer": "5050",
+      "tags": ["7.2", "language-routing", "range-sum"]
+    },
+    {
+      "id": "parser-language-en-sum-from-range",
+      "language": "en",
+      "category": "parser-regression",
+      "topic": "english-range-sum",
+      "difficulty": "easy",
+      "question": "Sum from 1 to 100",
+      "answer": "5050",
+      "tags": ["7.2", "language-routing", "range-sum"]
+    },
+    {
+      "id": "parser-language-id-ambiguous-grouped-decimal",
+      "language": "id",
+      "category": "parser-regression",
+      "topic": "ambiguous-number-format",
+      "difficulty": "easy",
+      "question": "1.003 + 1",
+      "expect": "error",
+      "error_match": "Format angka.*ambigu",
+      "tags": ["7.2", "number-format", "clarification"]
+    },
+    {
+      "id": "parser-language-id-ambiguous-algebra-decimal",
+      "language": "id",
+      "category": "parser-regression",
+      "topic": "ambiguous-number-format",
+      "difficulty": "easy",
+      "question": "x - 1.003 = 0",
+      "expect": "error",
+      "error_match": "Format angka.*ambigu",
+      "tags": ["7.2", "number-format", "clarification"]
+    },
+    {
+      "id": "parser-language-id-leading-zero-decimal",
+      "language": "id",
+      "category": "parser-regression",
+      "topic": "decimal-preservation",
+      "difficulty": "easy",
+      "question": "0.001 * 1000",
+      "answer": "1",
+      "tags": ["7.2", "number-format", "decimal"]
+    },
+    {
+      "id": "parser-language-id-comma-decimal",
+      "language": "id",
+      "category": "parser-regression",
+      "topic": "decimal-preservation",
+      "difficulty": "easy",
+      "question": "1,003 + 1",
+      "answer": "2.003",
+      "tags": ["7.2", "number-format", "decimal"]
+    },
+    {
+      "id": "parser-language-id-grouped-decimal",
+      "language": "id",
+      "category": "parser-regression",
+      "topic": "decimal-preservation",
+      "difficulty": "easy",
+      "question": "1.003,5 + 1",
+      "answer": "1004.5",
+      "tags": ["7.2", "number-format", "mixed-separator"]
+    },
+    {
+      "id": "parser-language-en-dot-decimal",
+      "language": "en",
+      "category": "parser-regression",
+      "topic": "decimal-preservation",
+      "difficulty": "easy",
+      "question": "1.003 + 2",
+      "answer": "3.003",
+      "tags": ["7.2", "number-format", "decimal"]
+    },
+    {
+      "id": "parser-language-en-grouped-decimal",
+      "language": "en",
+      "category": "parser-regression",
+      "topic": "decimal-preservation",
+      "difficulty": "easy",
+      "question": "1,003.5 + 1",
+      "answer": "1004.5",
+      "tags": ["7.2", "number-format", "mixed-separator"]
+    }
+  ]
+}

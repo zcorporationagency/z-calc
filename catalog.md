@@ -1,10 +1,11 @@
 # Z-CALC — Math/Science/Electronics Solver Module Catalog
 
-**Stable release:** `7.1.0` · **Track:** Understanding and Experience Update
+**Stable release:** `7.2.0` · **Track:** Headless Embedding & Integration Release  
+**Integration tag:** `— layer 07 // connected`
 
-Katalog ini mencatat 22 modul solver yang tersedia di Z-CALC. Jumlah modul tidak berubah pada rilis 7.1.0; peningkatan Scientific Engine memperluas beberapa kemampuan di modul `fisika` dan `elektronika` yang sudah ada. Nama modul merujuk pada file implementasi di `modules/`. Contoh input menunjukkan pola yang didukung, bukan jaminan bahwa semua variasi kalimat bebas dapat dipahami.
+Katalog ini mencatat 22 modul solver yang tersedia di Z-CALC. Jumlah modul tidak berubah pada rilis 7.2.0; rilis ini menambahkan lapisan API dan integrasi host tanpa mengganti solver domain yang sudah tersedia. Peningkatan Scientific Engine 7.1.0 tetap berlaku pada modul `fisika` dan `elektronika`. Nama modul merujuk pada file implementasi di `modules/`. Contoh input menunjukkan pola yang didukung, bukan jaminan bahwa semua variasi kalimat bebas dapat dipahami.
 
-> **Status versi:** fitur Understanding and Experience Update telah disertakan dalam rilis stabil Z-CALC 7.1.0.
+> **Status versi:** fitur solver dan pengalaman terminal dari baseline 7.1.0 dipertahankan dalam rilis stabil Z-CALC 7.2.0. Public API, adaptor platform, LLM tool bridge, dan webhook reliability merupakan tambahan 7.2.0.
 
 ## Cara membaca katalog
 
@@ -41,6 +42,130 @@ Solver inti berjalan lokal. AI Brain tidak diperlukan untuk perhitungan yang tel
 | 20 | `tabel` | Tabel nilai fungsi |
 | 21 | `tanggal` | Operasi kalender |
 | 22 | `trigonometri` | Trigonometri |
+
+---
+
+## Layer 07 // Connected — Platform & LLM Integration (7.2.0)
+
+**Layer 07 // Connected** adalah lapisan integrasi host pada Z-CALC 7.2.0. Tujuannya menghubungkan satu calculation engine dengan beberapa kanal/platform. Layer ini bukan modul solver ke-23 dan tidak mengubah indeks 22 modul di atas.
+
+### Peta adaptor platform
+
+| Adapter | Payload yang dinormalisasi | Identitas tenant/conversation | Callback balasan |
+|---|---|---|---|
+| `telegram` | `message`, `edited_message`, `channel_post`, dan `edited_channel_post`; teks atau caption. Bot message diabaikan. | Tenant bot, chat, user/channel, dan `message_thread_id` untuk forum topic. | `sendMessage(chatId, text, options)` |
+| `discord` | Message dengan `content`; pesan bot dan webhook diabaikan. | Guild atau tenant default, channel, dan author. | `sendMessage(channelId, text, options)` |
+| `whatsapp` | WhatsApp Cloud API text, button, dan interactive button/list reply. `metadata.phone_number_id` diwajibkan. | Phone number ID, nomor pengirim, dan conversation. | `sendText(userId, text, { phoneNumberId })` |
+| `web` | Object pesan standar dengan `tenantId`, `userId`, `conversationId`, `messageId`, dan `text`. | Tenant, user, dan conversation yang disediakan host. | `sendReply(message)` |
+
+Semua adaptor memakai kontrak pesan internal yang sama. Callback pengiriman opsional; bila tidak diberikan, hasil tetap dikembalikan oleh bridge agar host dapat mengirimnya melalui transport miliknya sendiri.
+
+### Kemampuan bersama
+
+- **Session isolation:** session identifier di-hash dari platform, tenant, conversation, dan user. Default `sessionScope: 'user-conversation'` memisahkan state kalkulasi antarpengguna dalam ruang percakapan yang sama. Telegram forum topics memperoleh konteks terpisah.
+- **Perintah sesi:** `/zcalc help`, `/zcalc clear`, `/zcalc lang id|en`, dan `/zcalc angle deg|rad`.
+- **Input hardening:** validasi identifier, batas ukuran pesan dan balasan, serta pembatasan batch WhatsApp melalui `maxBatchMessages` (default 50).
+- **Webhook deduplication:** event dengan `messageId` dideduplikasi menggunakan cache memori per instance (default TTL 5 menit, maksimum 5.000 entri).
+- **Delivery retry:** jika kalkulasi selesai tetapi callback pengiriman gagal, pemrosesan ulang event yang sama mencoba mengirim balasan tersimpan tanpa menjalankan kalkulasi stateful sekali lagi.
+- **Batch WhatsApp:** `handleBatch('whatsapp', payload)` memproses pesan yang didukung dari satu webhook. `handle()` tetap mempertahankan kontrak hasil tunggal dan menggunakan pesan pertama.
+
+### Contoh pemasangan adaptor
+
+```js
+const { createZCalc } = require('z-calc');
+const {
+  createAdapterBridge,
+  createTelegramAdapter,
+  createDiscordAdapter,
+  createWhatsAppAdapter,
+  createWebAdapter,
+} = require('z-calc/adapters');
+
+const calc = createZCalc({ maxSessions: 5000 });
+
+// Implement callback ini dengan SDK/transport milik aplikasi host.
+const sendMessage = async (destination, text, options) => { /* kirim lewat SDK platform */ };
+const sendText = async (recipient, text, options) => { /* kirim lewat WhatsApp Cloud API */ };
+const sendReply = async (reply) => { /* kirim ke transport web milik host */ };
+
+const adapters = [
+  createTelegramAdapter({ tenantId: 'bot-production', sendMessage }),
+  createDiscordAdapter({ tenantId: 'discord-production', sendMessage }),
+  createWhatsAppAdapter({ sendText }),
+  createWebAdapter({ sendReply }),
+];
+const bridge = createAdapterBridge({ calc, adapters });
+
+// Panggil dari handler event yang telah diverifikasi oleh aplikasi host.
+await bridge.handle('telegram', telegramUpdate);
+await bridge.handle('discord', discordMessage);
+await bridge.handleBatch('whatsapp', whatsappWebhook);
+await bridge.handle('web', webChatMessage);
+```
+
+Fungsi callback `sendMessage`, `sendText`, dan `sendReply` pada contoh adalah fungsi milik aplikasi host. Contoh ini menunjukkan wiring adapter; bukan koneksi langsung ke akun provider.
+
+### LLM Tool Bridge
+
+Subpath `z-calc/integrations/llm` menyediakan tool schema dan response normalizer untuk OpenAI, Anthropic, dan Gemini. Alurnya:
+
+1. Host meminta schema melalui `tools('openai')`, `tools('anthropic')`, atau `tools('gemini')`.
+2. Host mengirim schema tersebut ke provider memakai SDK/API key miliknya.
+3. Ketika provider meminta tool `zcalc`, host memanggil `executeResponse(provider, response, { sessionId })`.
+4. Hasil kalkulasi dikirim kembali ke provider oleh host untuk melanjutkan giliran model.
+
+Argumen tool dari model hanya memuat `input`; identitas sesi berasal dari host. Bridge membatasi jumlah tool call (default empat). Bridge tidak menyimpan API key, tidak membuat request jaringan, dan tidak menjadikan jawaban model sebagai sumber hasil matematika.
+
+#### Custom LLM Adapter SDK — model developer, private, dan lokal
+
+`createCustomLlmAdapter()` (alias `createUniversalLlmAdapter()`) menyediakan interface netral bagi LLM yang API/protokolnya tidak termasuk tiga provider native di atas. Nilai `protocol` yang diterima:
+
+| Protocol | Penggunaan | Penghubung aktual |
+|---|---|---|
+| `rest` | Endpoint model melalui HTTP/REST | Callback `send` milik host dan normalizer request/response |
+| `json-rpc` | Model server dengan JSON-RPC request/response | Callback `send` milik host dan normalizer JSON-RPC |
+| `websocket` | Model streaming/socket gateway | Callback `send`/socket wrapper milik host |
+| `local` | Runtime inference dalam proses/mesin lokal | Callback `send` ke runtime lokal milik host |
+| `custom` | Protokol privat buatan developer | Callback dan normalizer yang ditentukan developer |
+
+Contoh kontrak minimum:
+
+```js
+const { createZCalc } = require('z-calc');
+const { createCustomLlmAdapter } = require('z-calc/integrations/llm');
+
+const calc = createZCalc();
+const adapter = createCustomLlmAdapter({
+  calc,
+  protocol: 'json-rpc',
+  normalizeRequest: ({ request, tools }) => ({
+    jsonrpc: '2.0', method: 'model.generate',
+    params: { ...request, tools },
+  }),
+  normalizeResponse: (response) => response.result.toolCalls.map((call) => ({
+    id: call.id, name: call.functionName, args: call.arguments,
+  })),
+  send: (payload) => hostRpcClient.call(payload),
+});
+
+const result = await adapter.run(
+  { messages: [{ role: 'user', content: 'Calculate 125 * 8' }] },
+  { sessionId: 'tenant-1:user-2:chat-3' },
+);
+// Host mengirim result.toolResults kembali ke percakapan model.
+```
+
+`normalizeRequest` menerima envelope `{ protocol, request, tools, toolChoice }`; `tools` berisi satu schema netral dengan argumen `input`. `normalizeResponse` wajib mengembalikan array panggilan terstruktur `{ id?, name, args }`. `executeResponse()` hanya mengeksekusi nama tool Z-CALC yang dikonfigurasi, membatasi eksekusi dengan `maxToolCalls` (default 4), dan meneruskan `sessionId` tepercaya host ke instance kalkulator. Data request/response JSON diperiksa agar accessor, prototype tak dikenal, circular reference, dan bentuk data tak valid ditolak.
+
+`send` bersifat opsional. Tanpa `send`, host dapat memanggil `createRequest(request)`, melakukan transport dengan SDK/jaringannya sendiri, lalu memberi response ke `executeResponse(response, { sessionId })`. `run()` adalah helper async yang melakukan ketiga tahap request → send → execute dan mengembalikan raw response, hasil eksekusi, serta `toolResults` yang bisa diformat melalui `formatToolResults`.
+
+**Batas integrasi:** protocol labels tidak berarti package memiliki HTTP client, WebSocket client, atau runtime LLM lokal. Developer harus menyediakan transport, kredensial, autentikasi, request/retry, dan normalizer format model. `run()` tidak otomatis mengirim hasil tool kembali ke model untuk melanjutkan turn berikutnya. Model text-only memerlukan parser/normalizer terstruktur yang dikembangkan host; jangan menjalankan kode atau teks bebas dari model. Detail: [`docs/Z-CALC-7.2-CUSTOM-LLM-ADAPTER.md`](docs/Z-CALC-7.2-CUSTOM-LLM-ADAPTER.md).
+
+### Batas dan tanggung jawab host
+
+Layer 07 bukan server webhook atau bot yang berjalan sendiri. Aplikasi host tetap bertanggung jawab atas credential, autentikasi, verifikasi signature webhook, request/retry jaringan, rate limit lintas instance, persistent idempotency bersama, serta pengiriman pesan ke provider. Cache deduplikasi adaptor hanya hidup di memori satu proses; deployment multi-instance memerlukan penyimpanan/koordinasi bersama pada gateway, Redis, atau database. Jalankan `npm run test:package` untuk menguji subpath adapter dan LLM dari tarball lokal.
+
+Dokumentasi implementasi: [`docs/Z-CALC-7.2-PLATFORM-AND-LLM-INTEGRATION.md`](docs/Z-CALC-7.2-PLATFORM-AND-LLM-INTEGRATION.md) dan [`docs/Z-CALC-7.2.0-RELEASE.md`](docs/Z-CALC-7.2.0-RELEASE.md).
 
 ---
 
@@ -464,11 +589,13 @@ npm run quality:check
 npm run perf:audit
 ```
 
-`quality:check` memanggil keseluruhan test, syntax check, validasi dataset, quick benchmark, observasi performa/memori, dan pemeriksaan paket stabil 7.1.0. `perf:audit` hanya mencatat observasi p50/p95 dan penggunaan memori; hasilnya bergantung pada mesin.
+`quality:check` memvalidasi regression/correctness dataset 7.2, syntax check, validasi dataset, quick benchmark, observasi performa/memori, dan metadata paket stabil 7.2.0. Full test suite, golden/cross-check, audit, dan NPM consumer smoke juga dijalankan pada CI. `perf:audit` hanya mencatat observasi p50/p95 dan penggunaan memori; hasilnya bergantung pada mesin.
 
 ## Referensi internal
 
 - `modules/` — source code 22 modul solver.
+- `adapters/` — normalisasi payload dan bridge platform Layer 07 // Connected (Telegram, Discord, WhatsApp Cloud API, dan web).
+- `integrations/llm.js` — native tool/function bridge untuk OpenAI, Anthropic, dan Gemini serta Custom LLM Adapter SDK universal untuk provider REST/JSON-RPC/WebSocket/local/custom.
 - `reasoning/nlp.js` — pola NLI bilingual terpilih pada rilis 7.1.0.
 - `reasoning/calculation_experience.js` — delapan tahap Calculation Experience 2.0.
 - `dashboard/tui/` — dashboard terminal interaktif 7.1.0.

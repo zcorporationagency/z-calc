@@ -21,7 +21,8 @@
       "topic": "subtraction-natural",
       "difficulty": "easy",
       "question": "Berapa selisih 1.250 dengan 875?",
-      "answer": "375",
+      "expect": "error",
+      "error_match": "Format angka.*ambigu",
       "tags": [
         "release-6.2.0",
         "natural-language",

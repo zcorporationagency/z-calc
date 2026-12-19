@@ -1,10 +1,15 @@
 {
   "name": "z-calc",
-  "version": "7.1.0",
-  "description": "Z-CALC 7.1.0 — Math/Science/Electronics Solver Module; bilingual local-first terminal engine (Node.js >= 22, no runtime dependencies)",
-  "main": "index.js",
+  "version": "7.2.0",
+  "description": "Z-CALC 7.2.0 — headless embeddable math/science engine with platform adapters and LLM tool bridge (Node.js >= 22, no runtime dependencies)",
+  "main": "lib/index.js",
   "files": [
     "index.js",
+    "cli.js",
+    "lib/",
+    "index.d.ts",
+    "adapters/",
+    "integrations/",
     "ai/",
     "config/",
     "core/",
@@ -23,7 +28,7 @@
     "LICENSE"
   ],
   "bin": {
-    "z-calc": "index.js"
+    "z-calc": "cli.js"
   },
   "scripts": {
     "start": "node index.js",
@@ -42,7 +47,7 @@
     "bench": "node tools/bench.js",
     "bench:quick": "node tools/bench.js --per-pattern 2",
     "bench:cross": "node tools/bench.js --cross",
-    "bench:release": "node tools/bench.js --file quality_6_2_0",
+    "bench:release": "node tools/bench.js --file math_correctness_7_2",
     "bench:gaps": "node tools/bench.js --show-xfail",
     "dataset:check": "node tools/bench.js --validate && node tools/bench.js --diversity",
     "test:golden": "node tools/golden.js",
@@ -51,11 +56,35 @@
     "check:syntax": "node tools/check-syntax.js",
     "release:check": "node tools/release-check.js",
     "perf:audit": "node tools/performance-audit.js",
-    "quality:check": "node tools/quality-check.js"
+    "quality:check": "node tools/quality-check.js",
+    "test:package": "node tools/package-smoke.js"
   },
   "engines": {
     "node": ">=22"
   },
   "dependencies": {},
-  "license": "MIT"
+  "license": "Apache-2.0",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./lib/index.mjs",
+      "require": "./lib/index.js",
+      "default": "./lib/index.js"
+    },
+    "./cli": "./cli.js",
+    "./package.json": "./package.json",
+    "./adapters": {
+      "types": "./adapters/index.d.ts",
+      "import": "./adapters/index.mjs",
+      "require": "./adapters/index.js",
+      "default": "./adapters/index.js"
+    },
+    "./integrations/llm": {
+      "types": "./integrations/llm.d.ts",
+      "import": "./integrations/index.mjs",
+      "require": "./integrations/llm.js",
+      "default": "./integrations/llm.js"
+    }
+  }
 }

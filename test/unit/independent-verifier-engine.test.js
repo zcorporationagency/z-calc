@@ -11,5 +11,5 @@ module.exports = () => {
   assert.equal(verifier.verify({ kind: 'integral', input: '2*x', answer: 'x^2' }).status, 'VERIFIED');
   assert.equal(verifier.verify({ kind: 'matrix-solve', answer: [2, 3], context: { A: [[1e-14, 0], [0, 1e-14]], b: [2e-14, 3e-14] } }).status, 'VERIFIED');
   assert.equal(verifier.verify({ kind: 'matrix-solve', answer: [2, 4], context: { A: [[1e-14, 0], [0, 1e-14]], b: [2e-14, 3e-14] } }).status, 'FAILED');
-  assert.equal(verifier.verify({ kind: 'numeric', input: 'customf(2)', answer: 4 }).status, 'INCOMPLETE');
+  assert.equal(verifier.verify({ kind: 'numeric', input: 'customf(2)', answer: 4 }).status, 'UNVERIFIED');
 };

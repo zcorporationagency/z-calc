@@ -34,6 +34,7 @@ const RE = {
   diskonHarga: new RegExp(`^harga(?:\\s+[\\p{L}-]+)?\\s+${RP}${NUM}\\s+(?:dengan\\s+)?diskon\\s+${RATE}(?:\\s*,?\\s*(?:berapa(?:kah)?\\s+)?(?:harga\\s+akhir|harga\\s+setelah\\s+diskon))?[?!., ]*$`, 'iu'),
   hargaSetelahDiskon: new RegExp(`^(?:berapa(?:kah)?\\s+)?harga\\s+setelah\\s+diskon\\s+${RATE}\\s+(?:dari|atas)\\s+${RP}${NUM}[?!., ]*$`, 'iu'),
   ppn: new RegExp(`^(?:ppn|pajak)\\s+(?:${RATE}\\s+${RP}${NUM}|${RP}${NUM}\\s+${RATE})$`, 'i'),
+  diskonPpn: new RegExp(`^(?:harga|price)\\s+${RP}${NUM}\\s+(?:diskon|discount)\\s+${RATE}\\s+(?:lalu|kemudian|dan|then|followed by|and)\\s+(?:dikenakan\\s+)?(?:ppn|pajak|vat|tax)\\s+${RATE}$`, 'i'),
 };
 
 module.exports = {
@@ -45,6 +46,24 @@ module.exports = {
   note: 'Keuangan',
   solve(input) {
     const t = input.trim(); let m;
+    if ((m = RE.diskonPpn.exec(t))) {
+      const price = nonNegative(num(m[1]), 'Harga');
+      const discountRate = nonNegative(num(m[2]), 'Diskon');
+      const taxRate = nonNegative(num(m[3]), 'Tarif pajak');
+      if (discountRate > 100) throw new ZError('Diskon harus berada antara 0% dan 100%');
+      const discount = money(price * discountRate / 100, 'Potongan diskon');
+      const discountedPrice = money(price - discount, 'Harga setelah diskon');
+      const tax = money(discountedPrice * taxRate / 100, 'Pajak setelah diskon');
+      const total = money(discountedPrice + tax, 'Total setelah diskon dan pajak');
+      return {
+        formula: ['Harga setelah diskon = harga × (1 − diskon/100)', 'Pajak = harga setelah diskon × tarif pajak/100', 'Total = harga setelah diskon + pajak'],
+        subst: `${show(price)} × (1 − ${discountRate}/100) × (1 + ${taxRate}/100)`,
+        steps: [`Potongan diskon = ${rp(discount)}`, `Dasar pajak setelah diskon = ${rp(discountedPrice)}`, `Pajak ${taxRate}% = ${rp(tax)}`, `Total = ${rp(total)}`],
+        result: total, unit: 'rupiah',
+        notes: ['Urutan yang digunakan: diskon lebih dahulu, lalu pajak atas harga setelah diskon. Tarif dan asumsi berasal dari input; ini bukan penentuan tarif pajak yang berlaku.'],
+        verificationSpec: { kind: 'finance-discount-tax', context: { price, discountRate, taxRate, order: 'discount-then-tax' } },
+      };
+    }
     if ((m = RE.cicilan.exec(t))) {
       const P = finite(num(m[1]), 'Pokok pinjaman');
       const annualRate = nonNegative(num(m[2]), 'Bunga tahunan');

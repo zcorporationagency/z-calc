@@ -356,6 +356,10 @@ function normalize(input, options = {}) {
   const raw = String(input ?? '').trim();
   if (!raw) return raw;
   const numbered = lexicon.prepare(numberWords(raw));
+  // Inclusive arithmetic-series intent must be resolved before the generic
+  // `sum of` phrase mapping; otherwise the two endpoints are misread as data.
+  const rangeSum = numbered.match(/^\s*(?:(?:what\s+is|calculate|compute|find|evaluate|determine)\s+)?(?:the\s+)?sum\s+(?:of|from)\s+(-?\d+)\s+(?:to|through|thru)\s+(-?\d+)\s*[?.!]*$/i);
+  if (rangeSum) return idRouter.normalize(`jumlah ${rangeSum[1]} sampai ${rangeSum[2]}`, options);
   const systemPrefix = numbered.match(/^\s*(?:solve\s+)?system\s+(?=[\s\S]*=)([\s\S]+)$/i);
   if (systemPrefix) return idRouter.normalize(`sistem persamaan ${systemPrefix[1]}`, options);
   const voltageDivider = /\bvin\s*=/i.test(numbered) && /\br1\s*=/i.test(numbered) && /\br2\s*=/i.test(numbered);
@@ -379,10 +383,18 @@ function normalize(input, options = {}) {
     const sign = /^(?:minus|subtract)$/i.test(operation) ? '-' : '+';
     return idRouter.normalize(`${dateText} ${sign} ${amount} ${unit}`, options);
   }
-  const naturalLimit = numbered.match(/^\s*(?:(?:find|calculate|compute|what\s+is)\s+)?(?:the\s+)?limit\s+(?:of\s+)?(.+?)\s+as\s+x\s+(?:approaches|tends\s+to)\s+(?:(positive|negative)\s+)?(-\s*)?(?:infinity|infinite|∞)\s*[?.!]*$/i);
+  const naturalLimit = numbered.match(/^\s*(?:(?:find|calculate|compute|what\s+is)\s+)?(?:the\s+)?limit\s+(?:of\s+)?(.+?)\s+as\s+([a-z_]\w*)\s+(?:approaches|tends\s+to)\s+(?:(positive|negative)\s+)?([+-]\s*)?(?:infinity|infinite|∞)\s*[?.!]*$/i);
   if (naturalLimit) {
-    const direction = /^negative$/i.test(naturalLimit[2] || '') || Boolean(naturalLimit[3]) ? '-inf' : 'inf';
-    return idRouter.normalize(`lim x->${direction} ${naturalLimit[1]}`, options);
+    const expression = naturalLimit[1], variable = naturalLimit[2];
+    const direction = /^negative$/i.test(naturalLimit[3] || '') || /^-/.test(naturalLimit[4] || '') ? '-inf' : 'inf';
+    return idRouter.normalize(`lim ${variable}->${direction} ${expression}`, options);
+  }
+  // Keep discount and tax as one transaction intent; the single-discount
+  // normalizer below must not discard the second percentage.
+  const discountTax = numbered.match(/^\s*(?:(?:what\s+is|calculate|compute|find|determine)\s+)?(?:the\s+)?(?:price|cost)\s+[$€£]?((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s+(?:discount|discounted|off)\s+(\d+(?:\.\d+)?)\s*(?:%|percent|per\s+cent)\s+(?:then|followed\s+by|and)\s+(?:vat|tax)\s+(\d+(?:\.\d+)?)\s*(?:%|percent|per\s+cent)\s*[?.!]*$/i);
+  if (discountTax) {
+    const price = discountTax[1].replace(/,/g, '');
+    return idRouter.normalize(`harga ${price} diskon ${discountTax[2]}% lalu PPN ${discountTax[3]}%`, options);
   }
   const discountRate = numbered.match(/(\d+(?:[.,]\d+)?)\s*(?:%|percent(?:age)?|per\s+cent)/i);
   if (discountRate && /\b(?:off|discount|discounted|final\s+price|price|costs?)\b/i.test(numbered)) {

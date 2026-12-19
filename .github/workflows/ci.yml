@@ -13,6 +13,8 @@ jobs:
         node: [22.x, 24.x, 26.x]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
@@ -29,3 +31,4 @@ jobs:
       - run: npm run test:golden
       - run: npm run audit
       - run: npm run release:check
+      - run: npm run test:package

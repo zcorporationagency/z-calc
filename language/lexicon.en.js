@@ -47,6 +47,7 @@ const RULES = [
   row(`(?:lcm|least common multiple|lowest common multiple) (?:of )?${N} ${AND} ${N}`, (m) => `kpk ${m[1]} ${m[2]}`),
   row(`(?:is )?${N} (?:is )?(?:a )?prime(?: number)?`, (m) => `${m[1]} prima`),
   row(`prime (?:factors|factorization) (?:of )?${N}`, (m) => `faktor prima ${m[1]}`),
+  row(`(?:factorize|factorise|prime factorize) (?:the )?(?:number )?${N}`, (m) => `faktor prima ${m[1]}`),
   row(`(binary|octal|hex|hexadecimal) (?:of|for) ${N}`, (m) => `${m[2]} ke ${BASE[m[1].toLowerCase()]}`),
   row(`(?:convert )?${N} (?:to|into|in) (binary|octal|hex|hexadecimal)`, (m) => `${m[1]} ke ${BASE[m[2].toLowerCase()]}`),
   // Combinatorics & probability

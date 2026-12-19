@@ -47,6 +47,8 @@ const isScalar = (v) => typeof v === 'number' || typeof v === 'bigint' || v inst
 // Short ambiguous expressions remain governed by the user's explicit language setting.
 function isClearlyEnglishRequest(input) {
   return /\b(?:find|calculate|compute|convert|differentiate|integrate|solve|what\s+is)\b[\s\S]{0,48}\b(?:distance|speed|force|probability|discount|voltage|derivative|integral|limit|system|permutation|combination|mean|median|area|volume)\b/i.test(input)
+    || /\bwhat\s+is\s+\d+(?:[.,]\d+)?\s*(?:%|percent(?:age)?)\s+of\b/i.test(input)
+    || /\b(?:average|mean|median|sum)\s+(?:of|from)\b/i.test(input)
     || /\b(?:a\s+)?(?:car|vehicle|train|bus|truck|motorcycle|bike)\s+(?:travels?|drives?|moves?|rides?)\b/i.test(input)
     || /\b(?:voltage\s+divider|implicit\s+derivative|system\s+of\s+equations|simultaneous\s+equations|probability|dice|die|permutation|combination|rlc\s+impedance|inductive\s+reactance|capacitive\s+reactance|resonant\s+frequency)\b/i.test(input)
     || /\b(?:kinetic\s+energy|projectile\s+motion|check\s+kcl|check\s+kvl|kirchhoff(?:'s)?\s+(?:current|voltage)\s+law)\b/i.test(input)
@@ -62,6 +64,53 @@ function isClearlyEnglishRequest(input) {
     || /\b(?:area|perimeter|circumference|volume)\s+of\b/i.test(input)
     || /\b(?:add|plus|subtract|minus)\s+\d+\s+(?:days?|weeks?|months?|years?)\s+to\s+\d{4}-\d{1,2}-\d{1,2}/i.test(input)
     || /\b(?:what\s+is|how\s+much)\s+\d+(?:[.,]\d+)?\s*%\s+off\b/i.test(input);
+}
+
+/**
+ * Indonesian dot-grouping is ambiguous in an otherwise numeric expression:
+ * `1.003` may mean 1003 or 1.003. Do not silently choose either meaning.
+ * Currency and explicit unit contexts are handled by their domain parsers.
+ */
+function findAmbiguousIndonesianNumber(input) {
+  const source = prep.clean(String(input ?? ''));
+  const identifiers = source.match(/[A-Za-z_]\w*/g) || [];
+  const knownFunctions = new Set([
+    'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh',
+    'sqrt', 'cbrt', 'root', 'log', 'logb', 'ln', 'exp', 'abs', 'round',
+    'floor', 'ceil', 'min', 'max', 'sum', 'mean', 'avg', 'gcd', 'lcm',
+    'pi', 'e', 'tau', 'ans',
+  ]);
+  const naturalMathIntent = /\b(?:selisih|jumlah|jumlahkan|rata-rata|mean|average|sum|tambah(?:kan)?|ditambah|kurang|dikurangi|kali|dikali|bagi|dibagi|pangkat|akar|persen|persentase|faktorkan|faktorisasi|sederhanakan)\b/i.test(source);
+  // Natural-language questions such as "selisih 1.250 dengan 875" carry
+  // mathematical intent, but not a number-format guarantee. Treat those like
+  // bare expressions unless money or a physical unit makes grouping explicit.
+  if (!naturalMathIntent && !identifiers.every((word) => word.length === 1 || knownFunctions.has(word.toLowerCase()))) return null;
+  // A multi-group token (e.g. 1.500.000) unambiguously establishes the
+  // Indonesian thousands convention for the other grouped operands too.
+  if (/(?<![\p{L}\p{N}.,])[1-9]\d{0,2}(?:\.\d{3}){2,}(?![\d.,])/u.test(source)) return null;
+  const grouped = /(?<![\p{L}\p{N}.,])([1-9]\d{0,2}\.\d{3})(?![\d.,])/gu;
+  const isInsideFunction = (index) => {
+    let depth = 0;
+    for (let i = index - 1; i >= 0; i--) {
+      if (source[i] === ')') depth++;
+      else if (source[i] === '(') {
+        if (depth === 0) return /[A-Za-z_]\w*\s*$/.test(source.slice(0, i));
+        depth--;
+      }
+    }
+    return false;
+  };
+  const currencyPrefix = /(?:\bRp\.?|\bIDR|[$€£])\s*$/i;
+  const currencySuffix = /^\s*(?:rupiah|IDR)\b/i;
+  const unitSuffix = /^\s*(?:kg|g|mg|ug|µg|ton|km|cm|mm|m|mi|ft|in|s|sec|min|h|hr|jam|menit|detik|l|ml|N|kN|V|mV|A|mA|ohm|Ω|Ω|F|uF|µF|nF|W|J|Hz|Pa|kPa)\b/i;
+  for (const match of source.matchAll(grouped)) {
+    const index = match.index;
+    const before = source.slice(0, index);
+    const after = source.slice(index + match[1].length);
+    if (currencyPrefix.test(before) || currencySuffix.test(after) || unitSuffix.test(after) || isInsideFunction(index)) continue;
+    return match[1];
+  }
+  return null;
 }
 
 class Pipeline {
@@ -146,28 +195,44 @@ class Pipeline {
   }
 
   execute(raw) {
-    const internalToolExecution = Boolean(this._forceSolve);
-    try {
-      const run = this._execute(raw);
-      if (!internalToolExecution && this.metrics) { try { this.metrics.recordLanguageEvent({ outcome: 'local_resolved' }); } catch { /* Telemetry must never break a calculation. */ } }
-      return run;
-    } catch (error) {
-      if (!internalToolExecution && this.metrics) {
-        const reason = classifyLanguageReason(error, raw);
-        const clarification = ['ambiguous_input', 'missing_data', 'unit_mismatch', 'conflicting_values'].includes(reason);
-        try { this.metrics.recordLanguageEvent({ outcome: clarification ? 'local_clarification' : 'local_unresolved', reason }); }
-        catch { /* Telemetry must never hide the original calculation error. */ }
+    // Locale is an execution-scoped setting: embedded clients must not inherit
+    // another host/session's display preference through the process singleton.
+    const source = String(raw ?? '');
+    const activeLanguage = this.language === 'id' && isClearlyEnglishRequest(source) ? 'en' : this.language;
+    return locale.runWith(activeLanguage, () => {
+      const internalToolExecution = Boolean(this._forceSolve);
+      try {
+        const run = this._execute(raw);
+        if (!internalToolExecution && this.metrics) { try { this.metrics.recordLanguageEvent({ outcome: 'local_resolved' }); } catch { /* Telemetry must never break a calculation. */ } }
+        return run;
+      } catch (error) {
+        if (!internalToolExecution && this.metrics) {
+          const reason = classifyLanguageReason(error, raw);
+          const clarification = ['ambiguous_input', 'missing_data', 'unit_mismatch', 'conflicting_values'].includes(reason);
+          try { this.metrics.recordLanguageEvent({ outcome: clarification ? 'local_clarification' : 'local_unresolved', reason }); }
+          catch { /* Telemetry must never hide the original calculation error. */ }
+        }
+        throw error;
       }
-      throw error;
-    }
+    });
   }
 
   _execute(raw) {
     const original = sanitize(String(raw ?? ''), Number.MAX_SAFE_INTEGER).trim();
     if (!original) throw new ZError('Input kosong');
     if (original.length > config.get().limits.inputLength) throw new ZError('Input terlalu panjang');
-    const opts = { thousands: locale.get() !== 'en' };
     const activeRouter = this.language === 'id' && isClearlyEnglishRequest(original) ? languageRouters.get('en') : this.languageRouter;
+    if (activeRouter.id === 'id') {
+      const ambiguousNumber = findAmbiguousIndonesianNumber(original);
+      if (ambiguousNumber) {
+        throw new ZError(
+          `Format angka "${ambiguousNumber}" ambigu: titik dapat berarti desimal atau pemisah ribuan.`,
+          `Untuk desimal gunakan koma (mis. 1,003); untuk ribuan gunakan konteks mata uang/satuan yang jelas (mis. Rp ${ambiguousNumber}) atau tulis pecahan eksplisit (1003/1000).`,
+        );
+      }
+    }
+    // Parsing follows the input language. `utils/locale` is only a display preference.
+    const opts = { thousands: activeRouter.id === 'id' };
     const nlpAnalysis = naturalLanguage.analyze(original, { language: activeRouter.id });
     if (nlpAnalysis && nlpAnalysis.status === 'needs_clarification') {
       const message = naturalLanguage.clarificationMessage(nlpAnalysis);
@@ -212,14 +277,21 @@ class Pipeline {
             status: 'UNCHECKED',
             reason: 'Jalur solver berhasil menghitung, tetapi kecocokan makna input belum diperiksa secara independen.',
           };
+      const naturalLanguageMath = /\b(?:what\s+is|sum\s+of|sum\s+from|average\s+of|mean\s+of|rata-rata)\b/i.test(original)
+        || /\bjumlah\s+-?\d+(?:[.,]\d+)?\s+(?:sampai|hingga|ke)\s+-?\d/i.test(original)
+        || /\b\d+(?:[.,]\d+)?\s*%\s*(?:of|dari)\b/i.test(original);
+      if (run.path === 'canonical' && naturalLanguageMath && run.interpretation.status !== 'CONFIRMED' && run.final.verification?.status === 'VERIFIED') {
+        run.final.verification.status = 'CALCULATION_OK';
+        run.final.verification.reason = `${run.final.verification.reason}; aritmetika cocok, tetapi interpretasi natural-language belum dikonfirmasi secara independen`;
+      }
       run.experience = calculationExperience.build(run);
     }
     return run;
   }
   /** Satu soal: router bahasa menormalkan input; solver bersama memecah langkah dan menghitung. */
   _executeOne(original, preNormalized = null) {
-    const opts = { thousands: locale.get() !== 'en' };
     const activeRouter = this.language === 'id' && isClearlyEnglishRequest(original) ? languageRouters.get('en') : this.languageRouter;
+    const opts = { thousands: activeRouter.id === 'id' };
     const normalized = preNormalized == null ? activeRouter.normalize(original, opts) : String(preNormalized);
     const follow = activeRouter.followUp(normalized);
     if (follow && this.ctx.ans === undefined) throw new ZError(this.language === 'en' ? 'There is no previous result to continue from' : 'Belum ada hasil sebelumnya untuk dilanjutkan', this.language === 'en' ? 'Calculate something first, e.g. "6 times 7", then type "divided by 2"' : 'Hitung sesuatu dulu, mis. "6 kali 7", lalu ketik "dikali 2"');

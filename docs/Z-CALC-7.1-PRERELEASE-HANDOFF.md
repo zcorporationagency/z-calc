@@ -1,6 +1,6 @@
 > **Arsip historis:** handoff ini mencatat tahapan sebelum rilis source package 7.1.0. Instruksi lama mengenai `v7.1-dev`, metadata `7.0.1`, dan larangan promosi versi telah superseded; jangan gunakan sebagai status aktif.
 
-# Z-CALC 7.1 — Phased Continuation Handoff
+# Z-CALC 7.1 — Staged Continuation Handoff
 
 **Project:** Z-CALC 7.1 Full — Understanding and Experience Update  
 **Snapshot:** 18 December 2026  
@@ -22,9 +22,9 @@ This is the continuation handoff after completing the staged work described belo
 - Do not change package metadata to `7.1.0` before all release criteria and owner approval are satisfied.
 - `7.1 Full` means completion of the 7.1 update, not the end of Z-CALC's long-term vision or equivalence to a general LLM.
 
-## 2. Phase status
+## 2. Stage status
 
-| Phase | Scope | Status |
+| Stage | Scope | Status |
 |---|---|---|
 | 0 | Git/repo audit and baseline | Complete |
 | 1 | Reproduce wrong-routing cases and add negative tests | Complete |
@@ -35,22 +35,22 @@ This is the continuation handoff after completing the staged work described belo
 | 6 | Language outcome/fallback observability | Complete; automatic gates green |
 | 7 | Release-readiness audit and handoff | Automated audit complete; manual device checks remain |
 
-### Phase 0 — Audit and baseline
+### Stage 0 — Audit and baseline
 
 - Preserved the archived local changes and kept work on `v7.1-dev`.
 - Verified package metadata and lockfile stay synchronized at `7.0.1`.
 - Original baseline before the continuation: `npm test` 83/83, dataset 16,101 questions / 1,490 patterns, quick benchmark 2,334/2,334, syntax 209/209.
 - No reset, destructive checkout, or global replacement was performed.
 
-### Phase 1 — Negative regression tests
+### Stage 1 — Negative regression tests
 
 Added:
 - `test/integration/anti-misrouting.test.js`
 - `bench/dataset/anti_misrouting_7_1.json`
 
-The initial five-case set contains the three reported failures and two existing controls. The benchmark/audit judges were extended to accept a specific safe clarification in addition to a correct answer. The benchmark dataset was extended later in Phase 5 to eight cases.
+The initial five-case set contains the three reported failures and two existing controls. The benchmark/audit judges were extended to accept a specific safe clarification in addition to a correct answer. The benchmark dataset was extended later in Stage 5 to eight cases.
 
-### Phase 2 — Anti-wrong-routing (F1–F7)
+### Stage 2 — Anti-wrong-routing (F1–F7)
 
 - Added unit-aware quantity scanning and dimensions checks for geometry/statistics paths.
 - Added bounded Indonesian natural-language physics/projectile cues and single-word `proyektil` recognition.
@@ -60,14 +60,14 @@ The initial five-case set contains the three reported failures and two existing 
 - Calculation verification and interpretation match are separate statuses. Pure arithmetic can correctly remain `Interpretation Match [UNCHECKED]`.
 - The original projectile narrative cases now return `35.3240058036 m` with the solver's ideal projectile assumptions; the sphere/statistics controls still pass.
 
-### Phase 3 — Version and identity audit
+### Stage 3 — Version and identity audit
 
 - Active documentation uses **Understanding and Experience Update**.
 - Active stable package references use `7.0.1`.
 - Historical release notes, baseline tag, old dataset names, and actual historical checkpoints mentioning `7.0.0` were retained intentionally. There was no global replace.
 - Package metadata was not bumped to `7.1.0`.
 
-### Phase 4 — NLP JSON data layer
+### Stage 4 — NLP JSON data layer
 
 Added:
 - `language/data.js`
@@ -79,7 +79,7 @@ Added:
 
 The loader validates the JSON shape, allowed fields, aliases/references, and immutability. Token-aware normalizations such as `brp` → `berapa` do not use substring-wide replacement. The first data-backed topic families are projectile motion, kinetic energy, KCL, and KVL. The broader language system is not claimed to be fully JSON-driven; JavaScript remains the execution layer.
 
-### Phase 5 — Local clarification and semantic routing
+### Stage 5 — Local clarification and semantic routing
 
 Added `reasoning/semantic_tool_registry.js` and its unit tests. Four canonical routes are registered to JavaScript handlers:
 - `physics.projectileMotion`
@@ -91,7 +91,7 @@ The registry rejects duplicate/incomplete handlers and only executes a uniquely 
 
 **Boundary:** the new semantic registry currently covers these four declared NLP topic families. General ambiguity handling across all 22 legacy modules is not claimed.
 
-### Phase 6 — Observability
+### Stage 6 — Observability
 
 - `dashboard/metrics.js` now adds a `language` section to schema-1 metrics: inputs, local resolutions, local clarifications, local unresolved inputs, AI fallback attempts, provider failures, reason counts, and fallback reason counts.
 - Existing schema-1 metric files without this section are migrated additively in memory; existing AI token and traffic counts are preserved.
@@ -101,7 +101,7 @@ The registry rejects duplicate/incomplete handlers and only executes a uniquely 
 - Metrics do not store user input, question text, prompt, provider response, API key, or raw error text. Telemetry errors cannot interrupt calculation/provider behavior.
 - Isolated-HOME CLI smoke test: one local resolved input and one `ambiguous_input` clarification were recorded; persisted metrics contained no input text.
 
-### Phase 7 — Release-readiness audit
+### Stage 7 — Release-readiness audit
 
 - Active branch: `v7.1-dev`; baseline tag: `baseline-v7.0.0-2026-12-18`.
 - `package.json`, `package-lock.json`, and root lock metadata all report `7.0.1`.
@@ -149,7 +149,7 @@ npm run dev:check
 - Branch: `v7.1-dev`
 - HEAD at the handoff snapshot: `ac84b82`
 - Baseline tag: `baseline-v7.0.0-2026-12-18`
-- Changes remain uncommitted. There are modifications to the archived worktree plus new Phase 1–6 files.
+- Changes remain uncommitted. There are modifications to the archived worktree plus new Stage 1–6 files.
 - The original archive is not overwritten. The continuation archive is a separate file.
 - Preserve these changes; do not reset/rebase/checkout in a way that discards the worktree.
 
