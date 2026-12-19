@@ -1,0 +1,49 @@
+{
+  "version": "1.2.0",
+  "language": "en",
+  "groups": {
+    "projectileMotion": [
+      "projectile trajectory",
+      "projectile range",
+      "range of a projectile",
+      "motion of a projectile",
+      "trajectory of a launched object",
+      "motion of a thrown object",
+      "ballistic trajectory",
+      "trajectory of a projectile",
+      "parabolic motion of a launched object",
+      "horizontal range of a projectile",
+      "range of a launched object"
+    ],
+    "kineticEnergy": [
+      "energy of motion",
+      "motion energy",
+      "energy an object has while moving",
+      "moving object's energy",
+      "kinetic energy of an object",
+      "amount of kinetic energy",
+      "calculate kinetic energy",
+      "energy an object possesses due to motion"
+    ],
+    "kcl": [
+      "kirchhoff current rule",
+      "current law at a node",
+      "current balance at a junction",
+      "sum of currents at a node",
+      "Kirchhoff's current law",
+      "current conservation at a junction",
+      "sum of currents entering and leaving a node",
+      "current balance at a circuit node"
+    ],
+    "kvl": [
+      "kirchhoff loop law",
+      "voltage law around a loop",
+      "voltage balance in a loop",
+      "sum of voltages around a loop",
+      "Kirchhoff's voltage law",
+      "algebraic sum of voltages around a closed loop",
+      "voltage sum in a closed circuit loop",
+      "loop voltage law"
+    ]
+  }
+}

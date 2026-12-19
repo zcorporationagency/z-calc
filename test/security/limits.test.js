@@ -1,0 +1,27 @@
+'use strict';
+const { assert } = require('../util');
+const Tokenizer = require('../../core/tokenizer');
+const Evaluator = require('../../core/expression-evaluator');
+const Parser = require('../../core/expr-parser');
+const Numeric = require('../../core/engines/numeric');
+const Matrix = require('../../core/engines/matrix');
+module.exports = () => {
+  assert.throws(() => Tokenizer.tokenize('1'.repeat(5000)));
+  assert.throws(() => Parser.parse('('.repeat(150) + '1' + ')'.repeat(150)));
+  assert.throws(() => Evaluator.evaluate(Parser.parse('1/0')));
+  assert.throws(() => Numeric.pow(Number.MAX_VALUE, 2));
+  assert.throws(() => Numeric.pow(1e-300, 2), /underflow/i);
+  const tinyDecimal = Evaluator.evaluate(Parser.parse('1e-300*1e-300'));
+  assert.ok(tinyDecimal instanceof Numeric.Decimal);
+  assert.equal(tinyDecimal.toString(), '0.' + '0'.repeat(599) + '1');
+  assert.throws(() => Numeric.Decimal.from('9'.repeat(5001)).mul('9'.repeat(5001)));
+  assert.throws(() => Matrix.mul([[1e308]], [[1e308]]));
+  assert.throws(() => Numeric.Decimal.from('1e10001'));
+  assert.throws(() => Numeric.factorial(10001));
+  assert.throws(() => Matrix.validate([[1], [2, 3]]));
+  assert.throws(() => Matrix.inverse([[1, 2, 3]]));
+  const Config = require('../../config');
+  const malformed = Config.load({ precision: null });
+  assert.equal(malformed.valid, false);
+  assert.equal(malformed.config.runtime.dataDir, Config.runtime.dataDir);
+};

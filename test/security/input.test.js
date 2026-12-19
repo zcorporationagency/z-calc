@@ -1,0 +1,1 @@
+'use strict';const {assert}=require('../util');const T=require('../../core/tokenizer'),P=require('../../core/expr-parser');module.exports=()=>{assert.throws(()=>T.tokenize('process.exit()'));assert.throws(()=>P.parse('require("fs")'));assert.throws(()=>P.parse('1;process.exit()'));};

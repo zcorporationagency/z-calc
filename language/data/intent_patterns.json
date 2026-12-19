@@ -1,0 +1,89 @@
+{
+  "version": "1.1.0",
+  "intents": {
+    "projectileMotion": {
+      "domain": "physics",
+      "topic": "projectileMotion",
+      "intent": "physics",
+      "tool": "physics.projectileMotion",
+      "label": "Gerak proyektil",
+      "description": "Calculate ideal projectile motion from explicit launch speed and angle.",
+      "phrases": {
+        "id": [
+          "gerak proyektil",
+          "gerak peluru",
+          "lintasan proyektil",
+          "lintasan parabola"
+        ],
+        "en": [
+          "projectile motion",
+          "projectile",
+          "projectile trajectory",
+          "projectile range",
+          "motion of a projectile"
+        ]
+      }
+    },
+    "kineticEnergy": {
+      "domain": "physics",
+      "topic": "kineticEnergy",
+      "intent": "physics",
+      "tool": "physics.kineticEnergy",
+      "label": "Energi kinetik",
+      "description": "Calculate kinetic energy from explicit mass and speed.",
+      "phrases": {
+        "id": [
+          "energi kinetik",
+          "energi gerak"
+        ],
+        "en": [
+          "kinetic energy",
+          "energy of motion",
+          "motion energy"
+        ]
+      }
+    },
+    "kcl": {
+      "domain": "electronics",
+      "topic": "kcl",
+      "intent": "electronics",
+      "tool": "electronics.kcl",
+      "label": "Hukum Kirchhoff arus (KCL)",
+      "description": "Compare aggregate incoming and outgoing current at a node.",
+      "phrases": {
+        "id": [
+          "kcl",
+          "hukum kirchhoff arus",
+          "aturan arus kirchhoff"
+        ],
+        "en": [
+          "kirchhoff current law",
+          "kirchhoff's current law",
+          "kirchhoff current rule",
+          "current balance at a junction"
+        ]
+      }
+    },
+    "kvl": {
+      "domain": "electronics",
+      "topic": "kvl",
+      "intent": "electronics",
+      "tool": "electronics.kvl",
+      "label": "Hukum Kirchhoff tegangan (KVL)",
+      "description": "Compare source voltage with aggregate voltage drops in one loop.",
+      "phrases": {
+        "id": [
+          "kvl",
+          "hukum kirchhoff tegangan",
+          "aturan tegangan kirchhoff"
+        ],
+        "en": [
+          "kirchhoff voltage law",
+          "kirchhoff's voltage law",
+          "kirchhoff loop law",
+          "voltage balance in a loop"
+        ]
+      }
+    }
+  }
+}

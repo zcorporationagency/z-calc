@@ -1,0 +1,123 @@
+{
+  "name": "zcalc-math-correctness-7.2",
+  "description": "Regression cases for exact arithmetic, verifier completeness, electronics, calculus, and finance in Z-CALC 7.2.",
+  "records": [
+    {
+      "id": "math-exact-bigint-power-1000",
+      "language": "en",
+      "category": "number-theory",
+      "topic": "exact-bigint-power",
+      "difficulty": "hard",
+      "question": "2^1000",
+      "answer": "10715086071862673209484250490600018105614048117055336074437503883703510511249361224931983788156958581275946729175531468251871452856923140435984577574698574803934567774824230985421074605062371141877954182153046474983581941267398767559165543946077062914571196477686542167660429831652624386837205668069376",
+      "tags": [
+        "7.2",
+        "bigint",
+        "exact-arithmetic"
+      ]
+    },
+    {
+      "id": "math-exact-unsafe-integer-sum",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "safe-integer-boundary",
+      "difficulty": "medium",
+      "question": "2^53+1",
+      "answer": "9007199254740993",
+      "tags": [
+        "7.2",
+        "bigint",
+        "precision"
+      ]
+    },
+    {
+      "id": "math-rational-sum-exact",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "rational-arithmetic",
+      "difficulty": "medium",
+      "question": "1/3 + 1/6",
+      "answer": "1/2",
+      "tags": [
+        "7.2",
+        "rational",
+        "exact-arithmetic"
+      ]
+    },
+    {
+      "id": "math-factorize-alias-360",
+      "language": "en",
+      "category": "number-theory",
+      "topic": "prime-factorization",
+      "difficulty": "easy",
+      "question": "factorize 360",
+      "answer": "2³ × 3² × 5",
+      "tags": [
+        "7.2",
+        "factorization",
+        "english-alias"
+      ]
+    },
+    {
+      "id": "math-resistors-parallel-english-count",
+      "language": "en",
+      "category": "electronics",
+      "topic": "parallel-resistors",
+      "difficulty": "medium",
+      "question": "two resistors 100 ohm and 220 ohm in parallel",
+      "answer": "68.75",
+      "tags": [
+        "7.2",
+        "resistor",
+        "english-routing"
+      ]
+    },
+    {
+      "id": "math-limit-variable-n-infinity",
+      "language": "en",
+      "category": "calculus",
+      "topic": "limit-free-variable",
+      "difficulty": "hard",
+      "question": "limit (1+1/n)^n as n approaches infinity",
+      "answer": "2.7182818284",
+      "tags": [
+        "7.2",
+        "calculus",
+        "variable-routing"
+      ]
+    },
+    {
+      "id": "math-discount-tax-english-order",
+      "language": "en",
+      "category": "finance",
+      "topic": "discount-then-tax",
+      "difficulty": "medium",
+      "question": "price 200000 discount 15% then VAT 11%",
+      "answer": "188700",
+      "tags": [
+        "7.2",
+        "finance",
+        "discount-tax-order"
+      ]
+    },
+    {
+      "id": "math-even-multiplicity-root-candidates",
+      "language": "en",
+      "category": "algebra",
+      "topic": "even-multiplicity-root",
+      "difficulty": "hard",
+      "question": "(x-1.003)^2*(x+2)*(x-3)=0",
+      "answer": [
+        "-2",
+        "1.003",
+        "3"
+      ],
+      "tags": [
+        "7.2",
+        "root-finding",
+        "multiplicity",
+        "partial-completeness"
+      ]
+    }
+  ]
+}

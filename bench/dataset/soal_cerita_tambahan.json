@@ -1,0 +1,129 @@
+{
+ "records": [
+  {
+   "question": "Budi punya uang 50000 rupiah. Ia membeli 3 buku seharga 8000 rupiah per buku. Berapa sisa uangnya?",
+   "answer": "26000",
+   "category": "word-problem"
+  },
+  {
+   "question": "Siti membawa uang 100.000 rupiah. Ia membeli 4 pensil seharga 2.500 rupiah per pensil. Berapa kembaliannya?",
+   "answer": "90000",
+   "category": "word-problem"
+  },
+  {
+   "question": "Rina punya uang 20000 rupiah. Ia membeli 2 roti seharga 6000 rupiah semuanya. Berapa sisa uangnya?",
+   "answer": "14000",
+   "category": "word-problem"
+  },
+  {
+   "question": "Ibu membeli 3 kg apel seharga 25000 rupiah per kg dan 2 kg jeruk seharga 18000 rupiah per kg. Berapa total yang harus dibayar?",
+   "answer": "111000",
+   "category": "word-problem"
+  },
+  {
+   "question": "Perbandingan uang Ani dan Budi adalah 3:5. Jika jumlah uang mereka 80000 rupiah, berapa uang Ani?",
+   "answer": "30000",
+   "category": "word-problem"
+  },
+  {
+   "question": "Perbandingan uang Ani dan Budi adalah 3:5. Jika jumlah uang mereka 80000 rupiah, berapa uang Budi?",
+   "answer": "50000",
+   "category": "word-problem"
+  },
+  {
+   "question": "Perbandingan kelereng Dito dan Eka adalah 2:7. Jika jumlah kelereng mereka 54, berapa kelereng Eka?",
+   "answer": "42",
+   "category": "word-problem"
+  },
+  {
+   "question": "Skala peta 1:2000000. Jarak dua kota pada peta 5 cm. Berapa jarak sebenarnya dalam km?",
+   "answer": "100",
+   "category": "word-problem"
+  },
+  {
+   "question": "Skala 1:500000. Jarak di peta 8 cm. Berapa jarak sebenarnya dalam km?",
+   "answer": "40",
+   "category": "word-problem"
+  },
+  {
+   "question": "Skala peta 1:1000000. Jarak sebenarnya dua kota 150 km. Berapa jarak pada peta dalam cm?",
+   "answer": "15",
+   "category": "word-problem"
+  },
+  {
+   "question": "Harga beras naik dari 12000 menjadi 15000. Berapa persen kenaikannya?",
+   "answer": "25",
+   "category": "word-problem"
+  },
+  {
+   "question": "Harga sepatu turun dari 200000 menjadi 150000. Berapa persen penurunannya?",
+   "answer": "25",
+   "category": "word-problem"
+  },
+  {
+   "question": "Andi dapat menyelesaikan pekerjaan dalam 6 jam dan Budi dalam 3 jam. Jika dikerjakan bersama, berapa jam selesai?",
+   "answer": "2",
+   "category": "word-problem"
+  },
+  {
+   "question": "Pipa A mengisi kolam dalam 3 hari dan pipa B dalam 6 hari. Jika bekerja bersama, berapa hari kolam penuh?",
+   "answer": "2",
+   "category": "word-problem"
+  },
+  {
+   "question": "Ani menyelesaikan tugas dalam 5 jam dan Beni dalam 4 jam. Jika dikerjakan bersama, berapa jam selesai?",
+   "answer": "20/9",
+   "category": "word-problem"
+  },
+  {
+   "question": "Dua kota berjarak 300 km. Mobil A dari kota pertama dengan 60 km/jam dan mobil B dari kota kedua dengan 40 km/jam, berangkat bersamaan saling mendekat. Berapa jam sampai bertemu?",
+   "answer": "3",
+   "category": "word-problem"
+  },
+  {
+   "question": "Dua kota berjarak 450 km. Dua bus berangkat bersamaan saling mendekat dengan 50 km/jam dan 70 km/jam. Berapa jam sampai bertemu?",
+   "answer": "3.75",
+   "category": "word-problem"
+  },
+  {
+   "question": "Lampu merah menyala setiap 6 detik dan lampu biru setiap 8 detik. Kapan keduanya menyala bersamaan lagi?",
+   "answer": "24",
+   "category": "word-problem"
+  },
+  {
+   "question": "Alarm berbunyi tiap 12 menit dan bel berbunyi tiap 18 menit. Kapan keduanya berbunyi bersamaan lagi?",
+   "answer": "36",
+   "category": "word-problem"
+  },
+  {
+   "question": "Ani punya 24 permen dan 36 cokelat. Semuanya dibagi sama banyak ke beberapa kantong. Paling banyak berapa kantong?",
+   "answer": "12",
+   "category": "word-problem"
+  },
+  {
+   "question": "Dari 40 siswa, 12 siswa menyukai matematika. Berapa persen yang menyukai matematika?",
+   "answer": "30",
+   "category": "word-problem"
+  },
+  {
+   "question": "Dari 250 buah, 20 busuk. Berapa persen buah yang busuk?",
+   "answer": "8",
+   "category": "word-problem"
+  },
+  {
+   "question": "Kran mengisi bak dengan debit 5 liter/menit. Bak berkapasitas 200 liter. Berapa menit sampai bak penuh?",
+   "answer": "40",
+   "category": "word-problem"
+  },
+  {
+   "question": "Debit air 12 liter/menit mengisi bak kosong berkapasitas 300 liter sampai penuh. Berapa menit?",
+   "answer": "25",
+   "category": "word-problem"
+  },
+  {
+   "question": "Harga 4 buku adalah 34.000 rupiah. Berapa harga 8 buku yang sama?",
+   "answer": "68000",
+   "category": "word-problem"
+  }
+ ]
+}

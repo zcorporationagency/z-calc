@@ -1,0 +1,1 @@
+'use strict';const {assert}=require('../util');const G=require('../../core/engines/graphing');module.exports=()=>{const r=G.plot('x^2',{width:31,height:11});assert.ok(r.ascii.includes('*'));assert.equal(r.samples[0].length,31);};

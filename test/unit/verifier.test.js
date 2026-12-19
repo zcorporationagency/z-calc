@@ -1,0 +1,21 @@
+'use strict';
+const { assert, near } = require('../util');
+const verifier = require('../../core/answer_verifier');
+module.exports = () => {
+  assert.equal(verifier.verify({ kind: 'numeric', input: '2+2', answer: 4 }).status, 'VERIFIED');
+  assert.equal(verifier.verify({ kind: 'numeric', input: '2+2', answer: 5 }).status, 'FAILED');
+  assert.equal(verifier.verify({ kind: 'domain', input: 'sqrt(-4)' }).status, 'FAILED');
+  assert.equal(verifier.verify({ kind: 'domain', input: 'log(0)' }).status, 'FAILED');
+  assert.equal(verifier.verify({ kind: 'domain', input: '1/(2+1)' }).status, 'VERIFIED');
+  assert.equal(verifier.verify({ kind: 'domain', input: 'sqrt(x)' }).status, 'UNVERIFIED');
+  const nearBoundary = verifier.verify({ kind: 'numeric', input: '0.1+0.2', answer: 0.3000000001 });
+  assert.ok(['VERIFIED', 'APPROXIMATE'].includes(nearBoundary.status));
+  const roots = verifier.verify({ kind: 'equation', input: 'x^2-5x+6=0', answer: [2, 3] });
+  assert.equal(roots.status, 'VERIFIED');
+  assert.equal(verifier.verify({ kind: 'equation', input: 'x^2-5x+6=0', answer: [2, 4] }).status, 'FAILED');
+  assert.equal(verifier.verify({ kind: 'derivative', input: 'x^2', answer: '2*x' }).status, 'VERIFIED');
+  assert.equal(verifier.verify({ kind: 'integral', input: '2*x', answer: 'x^2' }).status, 'VERIFIED');
+  assert.equal(verifier.verify({ kind: 'matrix-solve', input: '', answer: [2, 1], context: { A: [[2, 1], [1, -1]], b: [5, 1] } }).status, 'VERIFIED');
+  near(nearBoundary.residual, 1e-10, 1e-3);
+  assert.equal(verifier.verify({ kind: 'not-supported' }).status, 'UNVERIFIED');
+};

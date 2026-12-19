@@ -1,0 +1,1370 @@
+{
+ "name": "zcalc-keuangan_persen",
+ "description": "persen, diskon, PPN, bunga, cicilan, untung/rugi",
+ "records": [
+  {
+   "id": "keuangan_persen-0001",
+   "category": "finance",
+   "topic": "diskon",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "diskon 20% 250000",
+   "answer": "200000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0002",
+   "category": "finance",
+   "topic": "diskon",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "diskon 5 persen 200000",
+   "answer": "190000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0003",
+   "category": "finance",
+   "topic": "diskon",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "diskon 10% 2500000",
+   "answer": "2250000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0004",
+   "category": "finance",
+   "topic": "diskon",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "diskon 200000 50%",
+   "answer": "100000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0005",
+   "category": "finance",
+   "topic": "diskon",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "diskon 50 persen 250000",
+   "answer": "125000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0006",
+   "category": "finance",
+   "topic": "diskon",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "diskon 20 persen 75000",
+   "answer": "60000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0007",
+   "category": "finance",
+   "topic": "diskon",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "diskon 75000 25%",
+   "answer": "56250",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0008",
+   "category": "finance",
+   "topic": "diskon",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "diskon 200000 5%",
+   "answer": "190000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0009",
+   "category": "finance",
+   "topic": "diskon",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "diskon 10% 150000",
+   "answer": "135000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0010",
+   "category": "finance",
+   "topic": "diskon",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "diskon 20 persen 1000000",
+   "answer": "800000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0011",
+   "category": "finance",
+   "topic": "diskon",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "diskon 50000 50%",
+   "answer": "25000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0012",
+   "category": "finance",
+   "topic": "diskon",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "diskon 1000000 20%",
+   "answer": "800000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0013",
+   "category": "finance",
+   "topic": "diskon",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "diskon 5 persen 75000",
+   "answer": "71250",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0014",
+   "category": "finance",
+   "topic": "diskon",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "diskon 20 persen 480000",
+   "answer": "384000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0015",
+   "category": "finance",
+   "topic": "ppn",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "ppn 12% 150000",
+   "answer": "168000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0016",
+   "category": "finance",
+   "topic": "ppn",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "pajak 150000 10%",
+   "answer": "165000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0017",
+   "category": "finance",
+   "topic": "ppn",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "ppn 11% 350000",
+   "answer": "388500",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0018",
+   "category": "finance",
+   "topic": "ppn",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "pajak 350000 10%",
+   "answer": "385000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0019",
+   "category": "finance",
+   "topic": "ppn",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "ppn 12% 1000000",
+   "answer": "1120000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0020",
+   "category": "finance",
+   "topic": "ppn",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "ppn 12 persen 150000",
+   "answer": "168000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0021",
+   "category": "finance",
+   "topic": "ppn",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "ppn 11 persen 75000",
+   "answer": "83250",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0022",
+   "category": "finance",
+   "topic": "ppn",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "ppn 12 persen 250000",
+   "answer": "280000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0023",
+   "category": "finance",
+   "topic": "ppn",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "ppn 10 persen 200000",
+   "answer": "220000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0024",
+   "category": "finance",
+   "topic": "ppn",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "ppn 10 persen 2500000",
+   "answer": "2750000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0025",
+   "category": "finance",
+   "topic": "bunga majemuk",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "bunga majemuk 500000 dengan 5% selama 5 tahun",
+   "answer": "638140.78125",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0026",
+   "category": "finance",
+   "topic": "bunga tunggal",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "bunga tunggal 1000000 8% 6 tahun",
+   "answer": "1480000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0027",
+   "category": "finance",
+   "topic": "bunga tunggal",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "bunga tunggal 1000000 dengan 3% selama 2 tahun",
+   "answer": "1060000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0028",
+   "category": "finance",
+   "topic": "bunga majemuk",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "bunga majemuk 10000000 dengan 10% selama 2 tahun",
+   "answer": "12100000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0029",
+   "category": "finance",
+   "topic": "bunga tunggal",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "bunga tunggal 2000000 dengan 5% selama 5 tahun",
+   "answer": "2500000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0030",
+   "category": "finance",
+   "topic": "bunga tunggal",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "bunga tunggal 2000000 6% 5 tahun",
+   "answer": "2600000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0031",
+   "category": "finance",
+   "topic": "bunga majemuk",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "bunga majemuk 1000000 10% 5 tahun",
+   "answer": "1610510",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0032",
+   "category": "finance",
+   "topic": "bunga majemuk",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "bunga majemuk 500000 dengan 3% selama 7 tahun",
+   "answer": "614936.932712435",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0033",
+   "category": "finance",
+   "topic": "bunga tunggal",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "bunga tunggal 1000000 8% 5 tahun",
+   "answer": "1400000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0034",
+   "category": "finance",
+   "topic": "bunga tunggal",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "bunga tunggal 1000000 dengan 3% selama 5 tahun",
+   "answer": "1150000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0035",
+   "category": "finance",
+   "topic": "bunga majemuk",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "bunga majemuk 1000000 dengan 5% selama 7 tahun",
+   "answer": "1407100.42265625",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0036",
+   "category": "finance",
+   "topic": "bunga tunggal",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "bunga tunggal 500000 dengan 4% selama 3 tahun",
+   "answer": "560000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0037",
+   "category": "finance",
+   "topic": "bunga majemuk",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "bunga majemuk 2000000 12% 1 tahun",
+   "answer": "2240000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0038",
+   "category": "finance",
+   "topic": "bunga tunggal",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "bunga tunggal 500000 dengan 12% selama 6 tahun",
+   "answer": "860000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0039",
+   "category": "finance",
+   "topic": "bunga tunggal",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "bunga tunggal 5000000 3% 2 tahun",
+   "answer": "5300000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0040",
+   "category": "finance",
+   "topic": "bunga majemuk",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "bunga majemuk 500000 8% 1 tahun",
+   "answer": "540000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0041",
+   "category": "finance",
+   "topic": "bunga tunggal",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "bunga tunggal 5000000 dengan 6% selama 5 tahun",
+   "answer": "6500000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0042",
+   "category": "finance",
+   "topic": "bunga tunggal",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "bunga tunggal 500000 dengan 6% selama 8 tahun",
+   "answer": "740000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0043",
+   "category": "finance",
+   "topic": "bunga tunggal",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "bunga tunggal 5000000 dengan 8% selama 7 tahun",
+   "answer": "7800000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0044",
+   "category": "finance",
+   "topic": "bunga tunggal",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "bunga tunggal 500000 dengan 8% selama 3 tahun",
+   "answer": "620000",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0045",
+   "category": "finance",
+   "topic": "cicilan anuitas",
+   "language": "id",
+   "difficulty": "hard",
+   "question": "cicilan 100.000.000 bunga 12% 5 tahun",
+   "answer": "2224444.77",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0046",
+   "category": "finance",
+   "topic": "cicilan anuitas",
+   "language": "id",
+   "difficulty": "hard",
+   "question": "cicilan 300.000.000 bunga 6% 3 tahun",
+   "answer": "9126581.24",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0047",
+   "category": "finance",
+   "topic": "cicilan anuitas",
+   "language": "id",
+   "difficulty": "hard",
+   "question": "cicilan 50.000.000 bunga 9% 1 tahun",
+   "answer": "4372573.84",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0048",
+   "category": "finance",
+   "topic": "cicilan anuitas",
+   "language": "id",
+   "difficulty": "hard",
+   "question": "cicilan 500.000.000 bunga 12% 5 tahun",
+   "answer": "11122223.84",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0049",
+   "category": "finance",
+   "topic": "cicilan anuitas",
+   "language": "id",
+   "difficulty": "hard",
+   "question": "cicilan kpr 100.000.000 bunga 6% selama 5 tahun",
+   "answer": "1933280.15",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0050",
+   "category": "finance",
+   "topic": "cicilan anuitas",
+   "language": "id",
+   "difficulty": "hard",
+   "question": "cicilan kpr 500.000.000 bunga 6% selama 1 tahun",
+   "answer": "43033214.850000001",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0051",
+   "category": "finance",
+   "topic": "cicilan anuitas",
+   "language": "id",
+   "difficulty": "hard",
+   "question": "cicilan 200.000.000 bunga 9% 1 tahun",
+   "answer": "17490295.350000001",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0052",
+   "category": "finance",
+   "topic": "cicilan anuitas",
+   "language": "id",
+   "difficulty": "hard",
+   "question": "cicilan 500.000.000 bunga 6% 10 tahun",
+   "answer": "5551025.1",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0053",
+   "category": "finance",
+   "topic": "cicilan anuitas",
+   "language": "id",
+   "difficulty": "hard",
+   "question": "cicilan 50.000.000 bunga 9% 10 tahun",
+   "answer": "633378.87",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0054",
+   "category": "finance",
+   "topic": "cicilan anuitas",
+   "language": "id",
+   "difficulty": "hard",
+   "question": "cicilan 200.000.000 bunga 6% 3 tahun",
+   "answer": "6084387.49",
+   "tags": [
+    "keuangan"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0055",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "40% dari 1200",
+   "answer": "480",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0056",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "60% dari 300",
+   "answer": "180",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0057",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "30% dari 2550",
+   "answer": "765",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0058",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "20% dari 150",
+   "answer": "30",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0059",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "25% dari 150",
+   "answer": "37.5",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0060",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "75 persen dari 1400",
+   "answer": "1050",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0061",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "5 persen dari 2950",
+   "answer": "147.5",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0062",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "30 persen dari 2250",
+   "answer": "675",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0063",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "10 persen dari 600",
+   "answer": "60",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0064",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "5 persen dari 2050",
+   "answer": "102.5",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0065",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "3000 + 5%",
+   "answer": "3150",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0066",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2300 + 10%",
+   "answer": "2530",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0067",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2550 + 5%",
+   "answer": "2677.5",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0068",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2650 + 60%",
+   "answer": "4240",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0069",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "350 + 60%",
+   "answer": "560",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0070",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "250 - 30%",
+   "answer": "175",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0071",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2550 - 50%",
+   "answer": "1275",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0072",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "850 - 15%",
+   "answer": "722.5",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0073",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "1200 - 30%",
+   "answer": "840",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0074",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "650 - 30%",
+   "answer": "455",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0075",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "1700 ditambah 25 persen",
+   "answer": "2125",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0076",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2050 ditambah 50 persen",
+   "answer": "3075",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0077",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "950 ditambah 20 persen",
+   "answer": "1140",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0078",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "1550 ditambah 12 persen",
+   "answer": "1736",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0079",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2150 ditambah 20 persen",
+   "answer": "2580",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0080",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2800 dikurangi 30%",
+   "answer": "1960",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0081",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2800 dikurangi 15%",
+   "answer": "2380",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0082",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "1000 dikurangi 50%",
+   "answer": "500",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0083",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "700 dikurangi 30%",
+   "answer": "490",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0084",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2550 dikurangi 75%",
+   "answer": "637.5",
+   "tags": [
+    "persen"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0085",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "100 dikurangi 5 persen",
+   "answer": "95",
+   "tags": [
+    "persen",
+    "bahasa"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0086",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "100 dikurangi 10 persen",
+   "answer": "90",
+   "tags": [
+    "persen",
+    "bahasa"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0087",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "100 dikurangi 20 persen",
+   "answer": "80",
+   "tags": [
+    "persen",
+    "bahasa"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0088",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "100 dikurangi 25 persen",
+   "answer": "75",
+   "tags": [
+    "persen",
+    "bahasa"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0089",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "100 dikurangi 30 persen",
+   "answer": "70",
+   "tags": [
+    "persen",
+    "bahasa"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0090",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "100 dikurangi 40 persen",
+   "answer": "60",
+   "tags": [
+    "persen",
+    "bahasa"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0091",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "100 dikurangi 50 persen",
+   "answer": "50",
+   "tags": [
+    "persen",
+    "bahasa"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0092",
+   "category": "finance",
+   "topic": "persen dasar",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "100 dikurangi 75 persen",
+   "answer": "25",
+   "tags": [
+    "persen",
+    "bahasa"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0093",
+   "category": "finance",
+   "topic": "untung/rugi",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Sebuah tas dibeli seharga 145000 rupiah lalu dijual 188500 rupiah. Berapa persen keuntungannya?",
+   "answer": "30",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0094",
+   "category": "finance",
+   "topic": "untung/rugi",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Barang dibeli 75000 dan dijual 90000. Berapa persentase untungnya?",
+   "answer": "20",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0095",
+   "category": "finance",
+   "topic": "untung/rugi",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Sebuah tas dibeli seharga 75000 rupiah lalu dijual 97500 rupiah. Berapa persen keuntungannya?",
+   "answer": "30",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0096",
+   "category": "finance",
+   "topic": "untung/rugi",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Sebuah tas dibeli seharga 40000 rupiah lalu dijual 48000 rupiah. Berapa persen keuntungannya?",
+   "answer": "20",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0097",
+   "category": "finance",
+   "topic": "untung/rugi",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Barang dibeli 185000 dan dijual 231250. Berapa persentase untungnya?",
+   "answer": "25",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0098",
+   "category": "finance",
+   "topic": "untung/rugi",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Barang dibeli 90000 dan dijual 112500. Berapa persentase untungnya?",
+   "answer": "25",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0099",
+   "category": "finance",
+   "topic": "untung/rugi",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Barang dibeli 85000 dan dijual 119000. Berapa persentase untungnya?",
+   "answer": "40",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0100",
+   "category": "finance",
+   "topic": "untung/rugi",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Sebuah tas dibeli seharga 40000 rupiah lalu dijual 44000 rupiah. Berapa persen keuntungannya?",
+   "answer": "10",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0101",
+   "category": "finance",
+   "topic": "untung/rugi",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Sebuah sepatu dibeli seharga 140000 rupiah lalu dijual 84000 rupiah. Berapa persen kerugiannya?",
+   "answer": "40",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0102",
+   "category": "finance",
+   "topic": "untung/rugi",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Sebuah sepatu dibeli seharga 180000 rupiah lalu dijual 144000 rupiah. Berapa persen kerugiannya?",
+   "answer": "20",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0103",
+   "category": "finance",
+   "topic": "untung/rugi",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Sebuah sepatu dibeli seharga 170000 rupiah lalu dijual 136000 rupiah. Berapa persen kerugiannya?",
+   "answer": "20",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0104",
+   "category": "finance",
+   "topic": "untung/rugi",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Sebuah sepatu dibeli seharga 175000 rupiah lalu dijual 157500 rupiah. Berapa persen kerugiannya?",
+   "answer": "10",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0105",
+   "category": "finance",
+   "topic": "persen perubahan",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Harga naik dari 100000 menjadi 110000. Berapa persen kenaikannya?",
+   "answer": "10",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0106",
+   "category": "finance",
+   "topic": "persen perubahan",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Harga naik dari 80000 menjadi 96000. Berapa persen kenaikannya?",
+   "answer": "20",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0107",
+   "category": "finance",
+   "topic": "persen perubahan",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Harga naik dari 130000 menjadi 143000. Berapa persen kenaikannya?",
+   "answer": "10",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0108",
+   "category": "finance",
+   "topic": "persen perubahan",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Harga naik dari 65000 menjadi 81250. Berapa persen kenaikannya?",
+   "answer": "25",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0109",
+   "category": "finance",
+   "topic": "diskon (cerita)",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Harga sebuah jaket 1000000 rupiah. Diskon 20%. Berapa harga yang harus dibayar?",
+   "answer": "800000",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0110",
+   "category": "finance",
+   "topic": "diskon (cerita)",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Harga sebuah jaket 2500000 rupiah. Diskon 20%. Berapa harga yang harus dibayar?",
+   "answer": "2000000",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0111",
+   "category": "finance",
+   "topic": "diskon (cerita)",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Harga sebuah jaket 2500000 rupiah. Diskon 15%. Berapa harga yang harus dibayar?",
+   "answer": "2125000",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0112",
+   "category": "finance",
+   "topic": "diskon (cerita)",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Harga sebuah jaket 120000 rupiah. Diskon 15%. Berapa harga yang harus dibayar?",
+   "answer": "102000",
+   "tags": [
+    "soal-cerita"
+   ]
+  },
+  {
+   "id": "keuangan_persen-0113",
+   "category": "finance",
+   "topic": "diskon (cerita)",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Harga sebuah jaket 480000 rupiah. Diskon 20%. Berapa harga yang harus dibayar?",
+   "answer": "384000",
+   "tags": [
+    "soal-cerita"
+   ]
+  }
+ ]
+}

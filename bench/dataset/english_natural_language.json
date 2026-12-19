@@ -1,0 +1,2240 @@
+{
+  "records": [
+    {
+      "id": "en-001",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "addition",
+      "difficulty": "easy",
+      "question": "What is 2 plus 3?",
+      "answer": "5",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "addition"
+      ]
+    },
+    {
+      "id": "en-002",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "subtraction",
+      "difficulty": "easy",
+      "question": "What is 10 minus 4?",
+      "answer": "6",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "subtraction"
+      ]
+    },
+    {
+      "id": "en-003",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "multiplication",
+      "difficulty": "easy",
+      "question": "Multiply 4 by 5",
+      "answer": "20",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "multiplication"
+      ]
+    },
+    {
+      "id": "en-004",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "division",
+      "difficulty": "easy",
+      "question": "Divide 10 by 2",
+      "answer": "5",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "division"
+      ]
+    },
+    {
+      "id": "en-005",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "subtraction",
+      "difficulty": "easy",
+      "question": "Subtract 3 from 10",
+      "answer": "7",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "subtraction"
+      ]
+    },
+    {
+      "id": "en-006",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "addition",
+      "difficulty": "easy",
+      "question": "Add 12 and 8",
+      "answer": "20",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "addition"
+      ]
+    },
+    {
+      "id": "en-007",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "percentage",
+      "difficulty": "easy",
+      "question": "Calculate 15 percent of 200",
+      "answer": "30",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "percentage"
+      ]
+    },
+    {
+      "id": "en-008",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "percentage",
+      "difficulty": "easy",
+      "question": "What is 20% of 150?",
+      "answer": "30",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "percentage"
+      ]
+    },
+    {
+      "id": "en-009",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "square-root",
+      "difficulty": "easy",
+      "question": "Calculate the square root of 81",
+      "answer": "9",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "square-root"
+      ]
+    },
+    {
+      "id": "en-010",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "cube-root",
+      "difficulty": "easy",
+      "question": "Calculate the cube root of 27",
+      "answer": "3",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "cube-root"
+      ]
+    },
+    {
+      "id": "en-011",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "square",
+      "difficulty": "easy",
+      "question": "Calculate 7 squared",
+      "answer": "49",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "square"
+      ]
+    },
+    {
+      "id": "en-012",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "mean-expression",
+      "difficulty": "easy",
+      "question": "What is 1/2 plus 1/3?",
+      "answer": "0.8333333333333334",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "mean-expression"
+      ]
+    },
+    {
+      "id": "en-013",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "decimal-multiplication",
+      "difficulty": "easy",
+      "question": "Calculate 1.5 times 4",
+      "answer": "6",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "decimal-multiplication"
+      ]
+    },
+    {
+      "id": "en-014",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "division",
+      "difficulty": "easy",
+      "question": "What is 144 divided by 12?",
+      "answer": "12",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "division"
+      ]
+    },
+    {
+      "id": "en-015",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "addition",
+      "difficulty": "easy",
+      "question": "What is twelve plus eight?",
+      "answer": "20",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "addition"
+      ]
+    },
+    {
+      "id": "en-016",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "subtraction",
+      "difficulty": "easy",
+      "question": "What is twenty minus seven?",
+      "answer": "13",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "subtraction"
+      ]
+    },
+    {
+      "id": "en-017",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "multiplication",
+      "difficulty": "easy",
+      "question": "What is six times seven?",
+      "answer": "42",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "multiplication"
+      ]
+    },
+    {
+      "id": "en-018",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "division",
+      "difficulty": "easy",
+      "question": "Divide eighty four by seven",
+      "answer": "12",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "division"
+      ]
+    },
+    {
+      "id": "en-019",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "percentage",
+      "difficulty": "easy",
+      "question": "Calculate 25 percent of 80",
+      "answer": "20",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "percentage"
+      ]
+    },
+    {
+      "id": "en-020",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "percentage",
+      "difficulty": "easy",
+      "question": "Calculate 10 percent of 450",
+      "answer": "45",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "percentage"
+      ]
+    },
+    {
+      "id": "en-021",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "square-root",
+      "difficulty": "easy",
+      "question": "What is the square root of 144?",
+      "answer": "12",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "square-root"
+      ]
+    },
+    {
+      "id": "en-022",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "cube-root",
+      "difficulty": "easy",
+      "question": "What is the cube root of 125?",
+      "answer": "5",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "cube-root"
+      ]
+    },
+    {
+      "id": "en-023",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "addition",
+      "difficulty": "easy",
+      "question": "Add one hundred and twenty and thirty",
+      "answer": "150",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "addition"
+      ]
+    },
+    {
+      "id": "en-024",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "decimal",
+      "difficulty": "easy",
+      "question": "What is two point five plus one point five?",
+      "answer": "4",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "decimal"
+      ]
+    },
+    {
+      "id": "en-025",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "expression",
+      "difficulty": "easy",
+      "question": "Calculate 3 * (4 + 2)",
+      "answer": "18",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "expression"
+      ]
+    },
+    {
+      "id": "en-026",
+      "language": "en",
+      "category": "statistics",
+      "topic": "mean",
+      "difficulty": "easy",
+      "question": "Find the mean of 1, 2, 3, 4",
+      "answer": "2.5",
+      "tags": [
+        "english",
+        "natural-language",
+        "statistics",
+        "mean"
+      ]
+    },
+    {
+      "id": "en-027",
+      "language": "en",
+      "category": "statistics",
+      "topic": "mean",
+      "difficulty": "easy",
+      "question": "Calculate the average of 10, 20, 30",
+      "answer": "20",
+      "tags": [
+        "english",
+        "natural-language",
+        "statistics",
+        "mean"
+      ]
+    },
+    {
+      "id": "en-028",
+      "language": "en",
+      "category": "statistics",
+      "topic": "median",
+      "difficulty": "easy",
+      "question": "Find the median of 1, 3, 5",
+      "answer": "3",
+      "tags": [
+        "english",
+        "natural-language",
+        "statistics",
+        "median"
+      ]
+    },
+    {
+      "id": "en-029",
+      "language": "en",
+      "category": "statistics",
+      "topic": "median",
+      "difficulty": "easy",
+      "question": "What is the median of 2, 4, 6, 8, 10?",
+      "answer": "6",
+      "tags": [
+        "english",
+        "natural-language",
+        "statistics",
+        "median"
+      ]
+    },
+    {
+      "id": "en-030",
+      "language": "en",
+      "category": "statistics",
+      "topic": "mode",
+      "difficulty": "easy",
+      "question": "Find the mode of 2, 2, 3, 4",
+      "answer": "2",
+      "tags": [
+        "english",
+        "natural-language",
+        "statistics",
+        "mode"
+      ]
+    },
+    {
+      "id": "en-031",
+      "language": "en",
+      "category": "statistics",
+      "topic": "mode",
+      "difficulty": "easy",
+      "question": "Calculate the mode of 5, 5, 5, 7, 8",
+      "answer": "5",
+      "tags": [
+        "english",
+        "natural-language",
+        "statistics",
+        "mode"
+      ]
+    },
+    {
+      "id": "en-032",
+      "language": "en",
+      "category": "statistics",
+      "topic": "variance",
+      "difficulty": "medium",
+      "question": "Find the variance of 1, 2, 3",
+      "answer": "0.6666666666666666",
+      "tags": [
+        "english",
+        "natural-language",
+        "statistics",
+        "variance"
+      ]
+    },
+    {
+      "id": "en-033",
+      "language": "en",
+      "category": "statistics",
+      "topic": "variance",
+      "difficulty": "medium",
+      "question": "Calculate the population variance of 2, 4, 6, 8",
+      "answer": "5",
+      "tags": [
+        "english",
+        "natural-language",
+        "statistics",
+        "variance"
+      ]
+    },
+    {
+      "id": "en-034",
+      "language": "en",
+      "category": "statistics",
+      "topic": "standard-deviation",
+      "difficulty": "medium",
+      "question": "Find the standard deviation of 2, 4, 6, 8",
+      "answer": "2.23606797749979",
+      "tags": [
+        "english",
+        "natural-language",
+        "statistics",
+        "standard-deviation"
+      ]
+    },
+    {
+      "id": "en-035",
+      "language": "en",
+      "category": "statistics",
+      "topic": "minimum",
+      "difficulty": "easy",
+      "question": "Find the minimum of 8, 3, 9, 1",
+      "answer": "1",
+      "tags": [
+        "english",
+        "natural-language",
+        "statistics",
+        "minimum"
+      ]
+    },
+    {
+      "id": "en-036",
+      "language": "en",
+      "category": "statistics",
+      "topic": "maximum",
+      "difficulty": "easy",
+      "question": "Find the maximum of 8, 3, 9, 1",
+      "answer": "9",
+      "tags": [
+        "english",
+        "natural-language",
+        "statistics",
+        "maximum"
+      ]
+    },
+    {
+      "id": "en-037",
+      "language": "en",
+      "category": "statistics",
+      "topic": "sum",
+      "difficulty": "easy",
+      "question": "Calculate the sum of 2, 4, 6, 8",
+      "answer": "20",
+      "tags": [
+        "english",
+        "natural-language",
+        "statistics",
+        "sum"
+      ]
+    },
+    {
+      "id": "en-038",
+      "language": "en",
+      "category": "geometry",
+      "topic": "circle-area",
+      "difficulty": "easy",
+      "question": "What is the area of a circle with radius=7?",
+      "answer": "153.938040026",
+      "tags": [
+        "english",
+        "natural-language",
+        "geometry",
+        "circle-area"
+      ]
+    },
+    {
+      "id": "en-039",
+      "language": "en",
+      "category": "geometry",
+      "topic": "square-perimeter",
+      "difficulty": "easy",
+      "question": "Find the perimeter of a square with side=5",
+      "answer": "20",
+      "tags": [
+        "english",
+        "natural-language",
+        "geometry",
+        "square-perimeter"
+      ]
+    },
+    {
+      "id": "en-040",
+      "language": "en",
+      "category": "geometry",
+      "topic": "rectangle-area",
+      "difficulty": "easy",
+      "question": "Calculate the area of a rectangle with length=8 and width=5",
+      "answer": "40",
+      "tags": [
+        "english",
+        "natural-language",
+        "geometry",
+        "rectangle-area"
+      ]
+    },
+    {
+      "id": "en-041",
+      "language": "en",
+      "category": "geometry",
+      "topic": "square-area",
+      "difficulty": "easy",
+      "question": "Find the area of a square with side=6",
+      "answer": "36",
+      "tags": [
+        "english",
+        "natural-language",
+        "geometry",
+        "square-area"
+      ]
+    },
+    {
+      "id": "en-042",
+      "language": "en",
+      "category": "geometry",
+      "topic": "circle-circumference",
+      "difficulty": "medium",
+      "question": "Find the circumference of a circle with radius=7",
+      "answer": "43.9822971503",
+      "tags": [
+        "english",
+        "natural-language",
+        "geometry",
+        "circle-circumference"
+      ]
+    },
+    {
+      "id": "en-043",
+      "language": "en",
+      "category": "geometry",
+      "topic": "cube-volume",
+      "difficulty": "easy",
+      "question": "Calculate the volume of a cube with side=3",
+      "answer": "27",
+      "tags": [
+        "english",
+        "natural-language",
+        "geometry",
+        "cube-volume"
+      ]
+    },
+    {
+      "id": "en-044",
+      "language": "en",
+      "category": "geometry",
+      "topic": "rectangle-perimeter",
+      "difficulty": "easy",
+      "question": "Find the perimeter of a rectangle with length=8 and width=5",
+      "answer": "26",
+      "tags": [
+        "english",
+        "natural-language",
+        "geometry",
+        "rectangle-perimeter"
+      ]
+    },
+    {
+      "id": "en-045",
+      "language": "en",
+      "category": "geometry",
+      "topic": "cylinder-volume",
+      "difficulty": "medium",
+      "question": "Calculate the volume of a cylinder with radius=2 and height=5",
+      "answer": "62.8318530718",
+      "tags": [
+        "english",
+        "natural-language",
+        "geometry",
+        "cylinder-volume"
+      ]
+    },
+    {
+      "id": "en-046",
+      "language": "en",
+      "category": "geometry",
+      "topic": "triangle-area",
+      "difficulty": "easy",
+      "question": "Calculate the area of a triangle with base=10 and height=4",
+      "answer": "20",
+      "tags": [
+        "english",
+        "natural-language",
+        "geometry",
+        "triangle-area"
+      ]
+    },
+    {
+      "id": "en-047",
+      "language": "en",
+      "category": "geometry",
+      "topic": "sphere-volume",
+      "difficulty": "medium",
+      "question": "Find the volume of a sphere with radius=3",
+      "answer": "113.097335529",
+      "tags": [
+        "english",
+        "natural-language",
+        "geometry",
+        "sphere-volume"
+      ]
+    },
+    {
+      "id": "en-048",
+      "language": "en",
+      "category": "mathematics",
+      "topic": "quadratic",
+      "difficulty": "easy",
+      "question": "Solve x^2 - 5x + 6 = 0",
+      "answer": "[2, 3]",
+      "tags": [
+        "english",
+        "natural-language",
+        "mathematics",
+        "quadratic"
+      ]
+    },
+    {
+      "id": "en-049",
+      "language": "en",
+      "category": "mathematics",
+      "topic": "linear",
+      "difficulty": "easy",
+      "question": "Solve 2x + 3 = 11",
+      "answer": "4",
+      "tags": [
+        "english",
+        "natural-language",
+        "mathematics",
+        "linear"
+      ]
+    },
+    {
+      "id": "en-050",
+      "language": "en",
+      "category": "mathematics",
+      "topic": "linear",
+      "difficulty": "easy",
+      "question": "Solve 3x - 6 = 12",
+      "answer": "6",
+      "tags": [
+        "english",
+        "natural-language",
+        "mathematics",
+        "linear"
+      ]
+    },
+    {
+      "id": "en-051",
+      "language": "en",
+      "category": "mathematics",
+      "topic": "derivative",
+      "difficulty": "medium",
+      "question": "Find the derivative of x^3",
+      "answer": "f′(x) = 3x²",
+      "tags": [
+        "english",
+        "natural-language",
+        "mathematics",
+        "derivative"
+      ]
+    },
+    {
+      "id": "en-052",
+      "language": "en",
+      "category": "mathematics",
+      "topic": "derivative",
+      "difficulty": "medium",
+      "question": "Differentiate x^2",
+      "answer": "f′(x) = 2x",
+      "tags": [
+        "english",
+        "natural-language",
+        "mathematics",
+        "derivative"
+      ]
+    },
+    {
+      "id": "en-053",
+      "language": "en",
+      "category": "mathematics",
+      "topic": "integral",
+      "difficulty": "medium",
+      "question": "Find the integral of x^2",
+      "answer": "∫ x² dx = x³/3 + C",
+      "tags": [
+        "english",
+        "natural-language",
+        "mathematics",
+        "integral"
+      ]
+    },
+    {
+      "id": "en-054",
+      "language": "en",
+      "category": "mathematics",
+      "topic": "exponentiation",
+      "difficulty": "easy",
+      "question": "What is 12 squared?",
+      "answer": "144",
+      "tags": [
+        "english",
+        "natural-language",
+        "mathematics",
+        "exponent"
+      ]
+    },
+    {
+      "id": "en-055",
+      "language": "en",
+      "category": "mathematics",
+      "topic": "factorial",
+      "difficulty": "easy",
+      "question": "Calculate 5!",
+      "answer": "120",
+      "tags": [
+        "english",
+        "natural-language",
+        "mathematics",
+        "factorial"
+      ]
+    },
+    {
+      "id": "en-056",
+      "language": "en",
+      "category": "mathematics",
+      "topic": "gcd",
+      "difficulty": "easy",
+      "question": "Find the greatest common divisor of 12 and 18",
+      "answer": "6",
+      "tags": [
+        "english",
+        "natural-language",
+        "mathematics",
+        "gcd"
+      ]
+    },
+    {
+      "id": "en-057",
+      "language": "en",
+      "category": "mathematics",
+      "topic": "lcm",
+      "difficulty": "easy",
+      "question": "Find the least common multiple of 4 and 6",
+      "answer": "12",
+      "tags": [
+        "english",
+        "natural-language",
+        "mathematics",
+        "lcm"
+      ]
+    },
+    {
+      "id": "en-058",
+      "language": "en",
+      "category": "physics",
+      "topic": "force",
+      "difficulty": "easy",
+      "question": "Calculate force mass=10 kg acceleration=2 m/s2",
+      "answer": "20",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "force"
+      ]
+    },
+    {
+      "id": "en-059",
+      "language": "en",
+      "category": "physics",
+      "topic": "force",
+      "difficulty": "easy",
+      "question": "An object has a mass of 10 kg and accelerates at 2 m/s2. Calculate the force.",
+      "answer": "20",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "force"
+      ]
+    },
+    {
+      "id": "en-060",
+      "language": "en",
+      "category": "physics",
+      "topic": "force",
+      "difficulty": "easy",
+      "question": "Find the force if mass=5 kg and acceleration=3 m/s2",
+      "answer": "15",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "force"
+      ]
+    },
+    {
+      "id": "en-061",
+      "language": "en",
+      "category": "physics",
+      "topic": "kinetic-energy",
+      "difficulty": "easy",
+      "question": "Calculate kinetic energy mass=2 kg speed=3 m/s",
+      "answer": "9",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "kinetic-energy"
+      ]
+    },
+    {
+      "id": "en-062",
+      "language": "en",
+      "category": "physics",
+      "topic": "kinetic-energy",
+      "difficulty": "easy",
+      "question": "Find the kinetic energy of mass=4 kg moving at speed=5 m/s",
+      "answer": "50",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "kinetic-energy"
+      ]
+    },
+    {
+      "id": "en-063",
+      "language": "en",
+      "category": "physics",
+      "topic": "potential-energy",
+      "difficulty": "medium",
+      "question": "Calculate potential energy mass=2 kg height=5 m gravity=10 m/s2",
+      "answer": "100",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "potential-energy"
+      ]
+    },
+    {
+      "id": "en-064",
+      "language": "en",
+      "category": "physics",
+      "topic": "weight",
+      "difficulty": "easy",
+      "question": "Calculate the weight of mass=5 kg",
+      "answer": "49.03325",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "weight"
+      ]
+    },
+    {
+      "id": "en-065",
+      "language": "en",
+      "category": "physics",
+      "topic": "weight",
+      "difficulty": "easy",
+      "question": "Find weight for mass=10 kg with gravity=10 m/s2",
+      "answer": "100",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "weight"
+      ]
+    },
+    {
+      "id": "en-066",
+      "language": "en",
+      "category": "physics",
+      "topic": "distance",
+      "difficulty": "easy",
+      "question": "Find the distance if speed=10 m/s and time=5 s",
+      "answer": "50",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "distance"
+      ]
+    },
+    {
+      "id": "en-067",
+      "language": "en",
+      "category": "physics",
+      "topic": "distance",
+      "difficulty": "easy",
+      "question": "Calculate distance speed=20 m/s time=4 s",
+      "answer": "80",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "distance"
+      ]
+    },
+    {
+      "id": "en-068",
+      "language": "en",
+      "category": "physics",
+      "topic": "speed",
+      "difficulty": "easy",
+      "question": "Calculate speed distance=100 m time=5 s",
+      "answer": "20",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "speed"
+      ]
+    },
+    {
+      "id": "en-069",
+      "language": "en",
+      "category": "physics",
+      "topic": "speed",
+      "difficulty": "easy",
+      "question": "Find velocity if distance=60 m and time=3 s",
+      "answer": "20",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "speed"
+      ]
+    },
+    {
+      "id": "en-070",
+      "language": "en",
+      "category": "physics",
+      "topic": "time",
+      "difficulty": "easy",
+      "question": "Calculate time distance=100 m speed=20 m/s",
+      "answer": "5",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "time"
+      ]
+    },
+    {
+      "id": "en-071",
+      "language": "en",
+      "category": "physics",
+      "topic": "momentum",
+      "difficulty": "easy",
+      "question": "Calculate momentum mass=2 kg velocity=5 m/s",
+      "answer": "10",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "momentum"
+      ]
+    },
+    {
+      "id": "en-072",
+      "language": "en",
+      "category": "physics",
+      "topic": "momentum",
+      "difficulty": "easy",
+      "question": "Find momentum for mass=3 kg and speed=4 m/s",
+      "answer": "12",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "momentum"
+      ]
+    },
+    {
+      "id": "en-073",
+      "language": "en",
+      "category": "physics",
+      "topic": "work",
+      "difficulty": "easy",
+      "question": "Calculate work force=10 N distance=5 m",
+      "answer": "50",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "work"
+      ]
+    },
+    {
+      "id": "en-074",
+      "language": "en",
+      "category": "physics",
+      "topic": "work",
+      "difficulty": "easy",
+      "question": "Find work if force=20 N and distance=3 m",
+      "answer": "60",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "work"
+      ]
+    },
+    {
+      "id": "en-075",
+      "language": "en",
+      "category": "physics",
+      "topic": "mechanical-power",
+      "difficulty": "easy",
+      "question": "Calculate mechanical power work=100 J time=5 s",
+      "answer": "20",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "mechanical-power"
+      ]
+    },
+    {
+      "id": "en-076",
+      "language": "en",
+      "category": "physics",
+      "topic": "pressure",
+      "difficulty": "easy",
+      "question": "Calculate pressure force=100 N area=2 m2",
+      "answer": "50",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "pressure"
+      ]
+    },
+    {
+      "id": "en-077",
+      "language": "en",
+      "category": "physics",
+      "topic": "pressure",
+      "difficulty": "easy",
+      "question": "Find pressure if force=60 N and area=3 m2",
+      "answer": "20",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "pressure"
+      ]
+    },
+    {
+      "id": "en-078",
+      "language": "en",
+      "category": "physics",
+      "topic": "density",
+      "difficulty": "easy",
+      "question": "Calculate density mass=10 kg volume=2 m3",
+      "answer": "5",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "density"
+      ]
+    },
+    {
+      "id": "en-079",
+      "language": "en",
+      "category": "physics",
+      "topic": "density",
+      "difficulty": "easy",
+      "question": "Find density for mass=20 kg and volume=4 m3",
+      "answer": "5",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "density"
+      ]
+    },
+    {
+      "id": "en-080",
+      "language": "en",
+      "category": "physics",
+      "topic": "frequency",
+      "difficulty": "easy",
+      "question": "Calculate frequency period=0.5 s",
+      "answer": "2",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "frequency"
+      ]
+    },
+    {
+      "id": "en-081",
+      "language": "en",
+      "category": "physics",
+      "topic": "frequency",
+      "difficulty": "easy",
+      "question": "Find frequency if period=2 s",
+      "answer": "0.5",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "frequency"
+      ]
+    },
+    {
+      "id": "en-082",
+      "language": "en",
+      "category": "physics",
+      "topic": "centripetal-force",
+      "difficulty": "medium",
+      "question": "Calculate centripetal force mass=2 kg speed=4 m/s radius=2 m",
+      "answer": "16",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "centripetal-force"
+      ]
+    },
+    {
+      "id": "en-083",
+      "language": "en",
+      "category": "physics",
+      "topic": "hookes-law",
+      "difficulty": "medium",
+      "question": "Calculate spring force spring constant=100 N/m extension=0.05 m",
+      "answer": "5",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "hookes-law"
+      ]
+    },
+    {
+      "id": "en-084",
+      "language": "en",
+      "category": "physics",
+      "topic": "acceleration",
+      "difficulty": "easy",
+      "question": "Calculate acceleration change in velocity=20 m/s time=4 s",
+      "answer": "5",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "acceleration"
+      ]
+    },
+    {
+      "id": "en-085",
+      "language": "en",
+      "category": "physics",
+      "topic": "heat",
+      "difficulty": "medium",
+      "question": "Calculate heat mass=2 kg specific heat=1000 J/kgK temperature change=5 K",
+      "answer": "10000",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "heat"
+      ]
+    },
+    {
+      "id": "en-086",
+      "language": "en",
+      "category": "electronics",
+      "topic": "ohms-law",
+      "difficulty": "easy",
+      "question": "Calculate Ohm's law voltage=12 V resistance=4 ohms",
+      "answer": "3",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "ohms-law"
+      ]
+    },
+    {
+      "id": "en-087",
+      "language": "en",
+      "category": "electronics",
+      "topic": "ohms-law",
+      "difficulty": "easy",
+      "question": "Find current using voltage=9 V resistance=3 ohms",
+      "answer": "3",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "ohms-law"
+      ]
+    },
+    {
+      "id": "en-088",
+      "language": "en",
+      "category": "electronics",
+      "topic": "ohms-law",
+      "difficulty": "easy",
+      "question": "Calculate resistance if voltage=12 V current=2 A",
+      "answer": "6",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "ohms-law"
+      ]
+    },
+    {
+      "id": "en-089",
+      "language": "en",
+      "category": "electronics",
+      "topic": "ohms-law",
+      "difficulty": "easy",
+      "question": "Find voltage with current=2 A resistance=5 ohms",
+      "answer": "10",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "ohms-law"
+      ]
+    },
+    {
+      "id": "en-090",
+      "language": "en",
+      "category": "electronics",
+      "topic": "electrical-power",
+      "difficulty": "easy",
+      "question": "Calculate electrical power voltage=12 V current=2 A",
+      "answer": "24",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "electrical-power"
+      ]
+    },
+    {
+      "id": "en-091",
+      "language": "en",
+      "category": "electronics",
+      "topic": "electrical-power",
+      "difficulty": "easy",
+      "question": "Find power using voltage=10 V current=3 A",
+      "answer": "30",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "electrical-power"
+      ]
+    },
+    {
+      "id": "en-092",
+      "language": "en",
+      "category": "electronics",
+      "topic": "electrical-power",
+      "difficulty": "easy",
+      "question": "Calculate power current=2 A resistance=5 ohms",
+      "answer": "20",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "electrical-power"
+      ]
+    },
+    {
+      "id": "en-093",
+      "language": "en",
+      "category": "electronics",
+      "topic": "resistors-series",
+      "difficulty": "easy",
+      "question": "Calculate resistor series 100 ohms and 220 ohms",
+      "answer": "320",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "resistors-series"
+      ]
+    },
+    {
+      "id": "en-094",
+      "language": "en",
+      "category": "electronics",
+      "topic": "resistors-series",
+      "difficulty": "easy",
+      "question": "Find total resistance of resistors in series 10 ohms and 20 ohms",
+      "answer": "30",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "resistors-series"
+      ]
+    },
+    {
+      "id": "en-095",
+      "language": "en",
+      "category": "electronics",
+      "topic": "resistors-parallel",
+      "difficulty": "easy",
+      "question": "Calculate resistor parallel 100 ohms and 100 ohms",
+      "answer": "50",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "resistors-parallel"
+      ]
+    },
+    {
+      "id": "en-096",
+      "language": "en",
+      "category": "electronics",
+      "topic": "resistors-parallel",
+      "difficulty": "easy",
+      "question": "Find equivalent resistance of parallel resistors 60 ohms and 60 ohms",
+      "answer": "30",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "resistors-parallel"
+      ]
+    },
+    {
+      "id": "en-097",
+      "language": "en",
+      "category": "electronics",
+      "topic": "rc-time-constant",
+      "difficulty": "medium",
+      "question": "Calculate RC time constant resistance=1000 ohms capacitance=100 uF",
+      "answer": "0.1",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "rc-time-constant"
+      ]
+    },
+    {
+      "id": "en-098",
+      "language": "en",
+      "category": "electronics",
+      "topic": "rc-time-constant",
+      "difficulty": "medium",
+      "question": "Find the RC time constant resistance=2000 ohms capacitance=50 uF",
+      "answer": "0.1",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "rc-time-constant"
+      ]
+    },
+    {
+      "id": "en-099",
+      "language": "en",
+      "category": "electronics",
+      "topic": "capacitor-energy",
+      "difficulty": "medium",
+      "question": "Calculate capacitor energy capacitance=100 uF voltage=12 V",
+      "answer": "0.0072",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "capacitor-energy"
+      ]
+    },
+    {
+      "id": "en-100",
+      "language": "en",
+      "category": "electronics",
+      "topic": "capacitor-energy",
+      "difficulty": "medium",
+      "question": "Find energy stored in a capacitor capacitance=10 uF voltage=5 V",
+      "answer": "0.000125",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "capacitor-energy"
+      ]
+    },
+    {
+      "id": "en-101",
+      "language": "en",
+      "category": "electronics",
+      "topic": "charge",
+      "difficulty": "medium",
+      "question": "Calculate electric charge current=2 A time=5 s",
+      "answer": "10",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "charge"
+      ]
+    },
+    {
+      "id": "en-102",
+      "language": "en",
+      "category": "electronics",
+      "topic": "voltage-divider",
+      "difficulty": "medium",
+      "question": "Calculate voltage divider input voltage=12 V r1=1000 ohms r2=1000 ohms",
+      "answer": "6",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "voltage-divider"
+      ]
+    },
+    {
+      "id": "en-103",
+      "language": "en",
+      "category": "electronics",
+      "topic": "led-resistor",
+      "difficulty": "medium",
+      "question": "Calculate LED resistor voltage=12 V forward voltage=2 V current=20 mA",
+      "answer": "500",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "led-resistor"
+      ]
+    },
+    {
+      "id": "en-104",
+      "language": "en",
+      "category": "electronics",
+      "topic": "frequency",
+      "difficulty": "easy",
+      "question": "Calculate frequency period=0.02 s",
+      "answer": "50",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "frequency"
+      ]
+    },
+    {
+      "id": "en-105",
+      "language": "en",
+      "category": "conversion",
+      "topic": "length-conversion",
+      "difficulty": "easy",
+      "question": "Convert 5 km to m",
+      "answer": "5000",
+      "tags": [
+        "english",
+        "natural-language",
+        "conversion",
+        "length-conversion"
+      ]
+    },
+    {
+      "id": "en-106",
+      "language": "en",
+      "category": "conversion",
+      "topic": "length-conversion",
+      "difficulty": "easy",
+      "question": "Convert 250 cm to m",
+      "answer": "2.5",
+      "tags": [
+        "english",
+        "natural-language",
+        "conversion",
+        "length-conversion"
+      ]
+    },
+    {
+      "id": "en-107",
+      "language": "en",
+      "category": "conversion",
+      "topic": "length-conversion",
+      "difficulty": "easy",
+      "question": "Convert 3 m to cm",
+      "answer": "300",
+      "tags": [
+        "english",
+        "natural-language",
+        "conversion",
+        "length-conversion"
+      ]
+    },
+    {
+      "id": "en-108",
+      "language": "en",
+      "category": "conversion",
+      "topic": "mass-conversion",
+      "difficulty": "easy",
+      "question": "Convert 2 kg to g",
+      "answer": "2000",
+      "tags": [
+        "english",
+        "natural-language",
+        "conversion",
+        "mass-conversion"
+      ]
+    },
+    {
+      "id": "en-109",
+      "language": "en",
+      "category": "conversion",
+      "topic": "time-conversion",
+      "difficulty": "easy",
+      "question": "Convert 2 hours to minutes",
+      "answer": "120",
+      "tags": [
+        "english",
+        "natural-language",
+        "conversion",
+        "time-conversion"
+      ]
+    },
+    {
+      "id": "en-110",
+      "language": "en",
+      "category": "conversion",
+      "topic": "time-conversion",
+      "difficulty": "easy",
+      "question": "Convert 180 seconds to minutes",
+      "answer": "3",
+      "tags": [
+        "english",
+        "natural-language",
+        "conversion",
+        "time-conversion"
+      ]
+    },
+    {
+      "id": "en-111",
+      "language": "en",
+      "category": "conversion",
+      "topic": "speed-conversion",
+      "difficulty": "easy",
+      "question": "Convert 36 km/h to m/s",
+      "answer": "10",
+      "tags": [
+        "english",
+        "natural-language",
+        "conversion",
+        "speed-conversion"
+      ]
+    },
+    {
+      "id": "en-112",
+      "language": "en",
+      "category": "conversion",
+      "topic": "volume-conversion",
+      "difficulty": "easy",
+      "question": "Convert 2 liters to mL",
+      "answer": "2000",
+      "tags": [
+        "english",
+        "natural-language",
+        "conversion",
+        "volume-conversion"
+      ]
+    },
+    {
+      "id": "en-113",
+      "language": "en",
+      "category": "english_wording",
+      "topic": "number-words",
+      "difficulty": "easy",
+      "question": "What is twenty five plus fifteen?",
+      "answer": "40",
+      "tags": [
+        "english",
+        "natural-language",
+        "english_wording",
+        "number-words"
+      ]
+    },
+    {
+      "id": "en-114",
+      "language": "en",
+      "category": "english_wording",
+      "topic": "number-words",
+      "difficulty": "easy",
+      "question": "Multiply twelve by twelve",
+      "answer": "144",
+      "tags": [
+        "english",
+        "natural-language",
+        "english_wording",
+        "number-words"
+      ]
+    },
+    {
+      "id": "en-115",
+      "language": "en",
+      "category": "english_wording",
+      "topic": "number-words",
+      "difficulty": "easy",
+      "question": "Divide one hundred by four",
+      "answer": "25",
+      "tags": [
+        "english",
+        "natural-language",
+        "english_wording",
+        "number-words"
+      ]
+    },
+    {
+      "id": "en-116",
+      "language": "en",
+      "category": "english_wording",
+      "topic": "number-words",
+      "difficulty": "easy",
+      "question": "Calculate ten percent of two hundred",
+      "answer": "20",
+      "tags": [
+        "english",
+        "natural-language",
+        "english_wording",
+        "number-words"
+      ]
+    },
+    {
+      "id": "en-117",
+      "language": "en",
+      "category": "english_wording",
+      "topic": "number-words",
+      "difficulty": "easy",
+      "question": "What is three point five times two?",
+      "answer": "7",
+      "tags": [
+        "english",
+        "natural-language",
+        "english_wording",
+        "number-words"
+      ]
+    },
+    {
+      "id": "en-118",
+      "language": "en",
+      "category": "english_wording",
+      "topic": "word-problem",
+      "difficulty": "easy",
+      "question": "An object moves at 5 m/s for 8 seconds. Find the distance.",
+      "answer": "40",
+      "tags": [
+        "english",
+        "natural-language",
+        "english_wording",
+        "word-problem"
+      ]
+    },
+    {
+      "id": "en-119",
+      "language": "en",
+      "category": "english_wording",
+      "topic": "word-problem",
+      "difficulty": "easy",
+      "question": "A 2 kg object moves at 3 m/s. Find its momentum.",
+      "answer": "6",
+      "tags": [
+        "english",
+        "natural-language",
+        "english_wording",
+        "word-problem"
+      ]
+    },
+    {
+      "id": "en-120",
+      "language": "en",
+      "category": "english_wording",
+      "topic": "word-problem",
+      "difficulty": "easy",
+      "question": "A 10 kg mass accelerates at 4 m/s2. Determine the force.",
+      "answer": "40",
+      "tags": [
+        "english",
+        "natural-language",
+        "english_wording",
+        "word-problem"
+      ]
+    },
+    {
+      "id": "en-121",
+      "language": "en",
+      "category": "electronics",
+      "topic": "series-resistance",
+      "difficulty": "medium",
+      "question": "Find the equivalent resistance of 1Ω and 1Ω connected in series",
+      "answer": "2",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "series-resistance"
+      ]
+    },
+    {
+      "id": "en-122",
+      "language": "en",
+      "category": "electronics",
+      "topic": "parallel-resistance",
+      "difficulty": "medium",
+      "question": "Find the equivalent resistance of 10 ohms and 20 ohms in parallel",
+      "answer": "6.66666666667",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "parallel-resistance"
+      ]
+    },
+    {
+      "id": "en-123",
+      "language": "en",
+      "category": "physics",
+      "topic": "acceleration",
+      "difficulty": "medium",
+      "question": "Calculate acceleration from a velocity change of 20 m/s over 4 seconds",
+      "answer": "5",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "acceleration"
+      ]
+    },
+    {
+      "id": "en-124",
+      "language": "en",
+      "category": "physics",
+      "topic": "work",
+      "difficulty": "medium",
+      "question": "Find the work done by a 10 N force over 5 m at an angle of 60 degrees",
+      "answer": "25",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "work"
+      ]
+    },
+    {
+      "id": "en-125",
+      "language": "en",
+      "category": "physics",
+      "topic": "heat",
+      "difficulty": "medium",
+      "question": "Find the heat needed to raise 2 kg of material by 10 K with specific heat capacity 4200 J/kgK",
+      "answer": "84000",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "heat"
+      ]
+    },
+    {
+      "id": "en-126",
+      "language": "en",
+      "category": "physics",
+      "topic": "unit-conversion",
+      "difficulty": "medium",
+      "question": "Calculate kinetic energy mass=2 lb speed=10 mph",
+      "answer": "9.06480590462",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "unit-conversion"
+      ]
+    },
+    {
+      "id": "en-127",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "percentage-increase",
+      "difficulty": "medium",
+      "question": "Find the percent increase from 80 to 100",
+      "answer": "25",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "percentage-increase"
+      ]
+    },
+    {
+      "id": "en-128",
+      "language": "en",
+      "category": "arithmetic",
+      "topic": "percentage-decrease",
+      "difficulty": "medium",
+      "question": "Find the percentage decrease from 100 to 80",
+      "answer": "20",
+      "tags": [
+        "english",
+        "natural-language",
+        "arithmetic",
+        "percentage-decrease"
+      ]
+    },
+    {
+      "id": "en-129",
+      "language": "en",
+      "category": "physics",
+      "topic": "frequency",
+      "difficulty": "medium",
+      "question": "Calculate frequency period=2 milliseconds",
+      "answer": "500",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "frequency"
+      ]
+    },
+    {
+      "id": "en-130",
+      "language": "en",
+      "category": "physics",
+      "topic": "speed",
+      "difficulty": "medium",
+      "question": "Calculate speed distance=100 meters time=4 seconds",
+      "answer": "25",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "speed"
+      ]
+    },
+    {
+      "id": "en-131",
+      "language": "en",
+      "category": "physics",
+      "topic": "invalid-unit",
+      "difficulty": "medium",
+      "question": "Calculate kinetic energy mass=2 parsecs speed=10 mph",
+      "expect": "error",
+      "error_match": "parsecs",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "error-handling"
+      ]
+    },
+    {
+      "id": "en-132",
+      "language": "en",
+      "category": "physics",
+      "topic": "acceleration",
+      "difficulty": "medium",
+      "question": "Find force for a 2 kg object accelerating at 3 meters per second squared",
+      "answer": "6",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "acceleration"
+      ]
+    },
+    {
+      "id": "en-133",
+      "language": "en",
+      "category": "physics",
+      "topic": "kinetic-energy",
+      "difficulty": "medium",
+      "question": "Calculate kinetic energy mass=2 micrograms speed=1 m/s",
+      "answer": "1e-9",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "kinetic-energy"
+      ]
+    },
+    {
+      "id": "en-134",
+      "language": "en",
+      "category": "physics",
+      "topic": "specific-heat",
+      "difficulty": "medium",
+      "question": "Calculate heat mass=2 kg specific heat=4.2 kJ/(kg*K) temperature change=10 K",
+      "answer": "84000",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "specific-heat"
+      ]
+    },
+    {
+      "id": "en-135",
+      "language": "en",
+      "category": "physics",
+      "topic": "weight",
+      "difficulty": "medium",
+      "question": "Find the weight of a 10 pound object",
+      "answer": "44.482216152605",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "weight"
+      ]
+    },
+    {
+      "id": "en-136",
+      "language": "en",
+      "category": "physics",
+      "topic": "hydrostatic-pressure",
+      "difficulty": "medium",
+      "question": "Calculate hydrostatic pressure density=1.2 g/cm3 depth=3 m",
+      "answer": "35303.94",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "hydrostatic-pressure"
+      ]
+    },
+    {
+      "id": "en-137",
+      "language": "en",
+      "category": "physics",
+      "topic": "buoyant-force",
+      "difficulty": "medium",
+      "question": "Calculate buoyant force fluid density=1000 kg/m3 volume=0.01 m3",
+      "answer": "98.0665",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "buoyant-force"
+      ]
+    },
+    {
+      "id": "en-138",
+      "language": "en",
+      "category": "physics",
+      "topic": "wave-speed",
+      "difficulty": "medium",
+      "question": "Calculate wave speed frequency=120 Hz wavelength=0.5 m",
+      "answer": "60",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "wave-speed"
+      ]
+    },
+    {
+      "id": "en-139",
+      "language": "en",
+      "category": "physics",
+      "topic": "final-velocity",
+      "difficulty": "medium",
+      "question": "Calculate final velocity initial velocity=3 m/s acceleration=4 m/s2 time=2 s",
+      "answer": "11",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "final-velocity"
+      ]
+    },
+    {
+      "id": "en-140",
+      "language": "en",
+      "category": "physics",
+      "topic": "displacement-acceleration",
+      "difficulty": "medium",
+      "question": "Calculate displacement initial velocity=3 m/s acceleration=2 m/s2 time=5 s",
+      "answer": "40",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "displacement-acceleration"
+      ]
+    },
+    {
+      "id": "en-141",
+      "language": "en",
+      "category": "physics",
+      "topic": "impulse",
+      "difficulty": "medium",
+      "question": "Calculate impulse force=15 N time interval=0.2 s",
+      "answer": "3",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "impulse"
+      ]
+    },
+    {
+      "id": "en-142",
+      "language": "en",
+      "category": "physics",
+      "topic": "wavelength",
+      "difficulty": "medium",
+      "question": "Calculate wavelength speed=340 m/s frequency=170 Hz",
+      "answer": "2",
+      "tags": [
+        "english",
+        "natural-language",
+        "physics",
+        "wavelength"
+      ]
+    },
+    {
+      "id": "en-143",
+      "language": "en",
+      "category": "electronics",
+      "topic": "inductive-reactance",
+      "difficulty": "medium",
+      "question": "Calculate inductive reactance inductance=5 mH frequency=1 kHz",
+      "answer": "31.4159265359",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "inductive-reactance"
+      ]
+    },
+    {
+      "id": "en-144",
+      "language": "en",
+      "category": "electronics",
+      "topic": "capacitive-reactance",
+      "difficulty": "medium",
+      "question": "Calculate capacitive reactance capacitance=100 uF frequency=50 Hz",
+      "answer": "31.8309886184",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "capacitive-reactance"
+      ]
+    },
+    {
+      "id": "en-145",
+      "language": "en",
+      "category": "electronics",
+      "topic": "resonant-frequency",
+      "difficulty": "medium",
+      "question": "Calculate resonant frequency inductance=10 mH capacitance=100 uF",
+      "answer": "159.154943092",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "resonant-frequency"
+      ]
+    },
+    {
+      "id": "en-146",
+      "language": "en",
+      "category": "electronics",
+      "topic": "rlc-impedance",
+      "difficulty": "medium",
+      "question": "Calculate RLC impedance resistance=10 ohms inductance=10 mH capacitance=100 uF frequency=50 Hz",
+      "answer": "30.3822553611",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "rlc-impedance"
+      ]
+    },
+    {
+      "id": "en-147",
+      "language": "en",
+      "category": "electronics",
+      "topic": "capacitors-series",
+      "difficulty": "medium",
+      "question": "Calculate capacitors in series C1=10 uF C2=10 uF",
+      "answer": "0.000005",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "capacitors-series"
+      ]
+    },
+    {
+      "id": "en-148",
+      "language": "en",
+      "category": "electronics",
+      "topic": "capacitors-parallel",
+      "difficulty": "medium",
+      "question": "Calculate capacitors in parallel C1=10 uF C2=22 uF",
+      "answer": "0.000032",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "capacitors-parallel"
+      ]
+    },
+    {
+      "id": "en-149",
+      "language": "en",
+      "category": "electronics",
+      "topic": "frequency-from-period",
+      "difficulty": "medium",
+      "question": "Calculate frequency from period=0.25 s",
+      "answer": "4",
+      "tags": [
+        "english",
+        "natural-language",
+        "electronics",
+        "frequency-from-period"
+      ]
+    }
+  ]
+}

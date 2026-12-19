@@ -1,0 +1,630 @@
+{
+ "name": "zcalc-tanggal",
+ "description": "tanggal: hari apa, selisih, tambah/kurang",
+ "records": [
+  {
+   "id": "tanggal-0001",
+   "category": "date",
+   "topic": "hari dalam seminggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hari 2018-04-15",
+   "answer": "Minggu",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0002",
+   "category": "date",
+   "topic": "hari dalam seminggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hari apa 1/8/1981",
+   "answer": "Sabtu",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0003",
+   "category": "date",
+   "topic": "hari dalam seminggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hari apa 5 oktober 1985",
+   "answer": "Sabtu",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0004",
+   "category": "date",
+   "topic": "hari dalam seminggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hari apa 8 oktober 1991",
+   "answer": "Selasa",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0005",
+   "category": "date",
+   "topic": "hari dalam seminggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hari 6/9/2029",
+   "answer": "Kamis",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0006",
+   "category": "date",
+   "topic": "hari dalam seminggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hari 2026-11-26",
+   "answer": "Kamis",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0007",
+   "category": "date",
+   "topic": "hari dalam seminggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hari 15/5/2032",
+   "answer": "Sabtu",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0008",
+   "category": "date",
+   "topic": "hari dalam seminggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hari 1968-11-13",
+   "answer": "Rabu",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0009",
+   "category": "date",
+   "topic": "hari dalam seminggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hari 5 april 1946",
+   "answer": "Jumat",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0010",
+   "category": "date",
+   "topic": "hari dalam seminggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hari 4 april 2022",
+   "answer": "Senin",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0011",
+   "category": "date",
+   "topic": "hari dalam seminggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hari apa 1966-12-26",
+   "answer": "Senin",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0012",
+   "category": "date",
+   "topic": "hari dalam seminggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hari apa 3 november 2006",
+   "answer": "Jumat",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0013",
+   "category": "date",
+   "topic": "hari dalam seminggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hari 2020-11-06",
+   "answer": "Jumat",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0014",
+   "category": "date",
+   "topic": "hari dalam seminggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hari apa 28/3/1954",
+   "answer": "Minggu",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0015",
+   "category": "date",
+   "topic": "hari dalam seminggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hari apa 17 agustus 1945",
+   "answer": "Jumat",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0016",
+   "category": "date",
+   "topic": "hari dalam seminggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hari apa 1 januari 2000",
+   "answer": "Sabtu",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0017",
+   "category": "date",
+   "topic": "hari dalam seminggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hari apa 29 februari 2024",
+   "answer": "Kamis",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0018",
+   "category": "date",
+   "topic": "hari dalam seminggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hari apa 1 januari 1970",
+   "answer": "Kamis",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0019",
+   "category": "date",
+   "topic": "selisih hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "selisih 2006-05-06 sampai 2006-09-29",
+   "answer": "146",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0020",
+   "category": "date",
+   "topic": "selisih hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "selisih 7/6/2016 sampai 2 juni 2017",
+   "answer": "360",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0021",
+   "category": "date",
+   "topic": "selisih hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "selisih 2005-03-29 dan 30 juli 2007",
+   "answer": "853",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0022",
+   "category": "date",
+   "topic": "selisih hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "selisih 2 mei 2027 2027-10-25",
+   "answer": "176",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0023",
+   "category": "date",
+   "topic": "selisih hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "selisih 25 november 2012 2013-05-18",
+   "answer": "174",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0024",
+   "category": "date",
+   "topic": "selisih hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "selisih 7 oktober 2018 dan 12 agustus 2019",
+   "answer": "309",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0025",
+   "category": "date",
+   "topic": "selisih hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "selisih 14 januari 2015 21/3/2016",
+   "answer": "432",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0026",
+   "category": "date",
+   "topic": "selisih hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "selisih 1 juli 2020 3 oktober 2021",
+   "answer": "459",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0027",
+   "category": "date",
+   "topic": "selisih hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "selisih 2008-08-11 2009-12-21",
+   "answer": "497",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0028",
+   "category": "date",
+   "topic": "selisih hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "selisih 11 februari 2019 sampai 2020-07-22",
+   "answer": "527",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0029",
+   "category": "date",
+   "topic": "selisih hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "jarak 30 oktober 2005 sampai 10 mei 2007",
+   "answer": "557",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0030",
+   "category": "date",
+   "topic": "selisih hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "jarak 2 april 2014 sampai 18 juli 2016",
+   "answer": "838",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0031",
+   "category": "date",
+   "topic": "selisih hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "selisih 1 april 2004 8 juni 2006",
+   "answer": "798",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0032",
+   "category": "date",
+   "topic": "selisih hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "selisih 24/6/2007 dan 16/1/2009",
+   "answer": "572",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0033",
+   "category": "date",
+   "topic": "tambah/kurang hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2019-10-01 + 230 hari",
+   "answer": "Senin, 18 Mei 2020",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0034",
+   "category": "date",
+   "topic": "tambah/kurang hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2013-07-14 - 226 hari",
+   "answer": "Jumat, 30 November 2012",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0035",
+   "category": "date",
+   "topic": "tambah/kurang hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2020-07-09 - 22 hari",
+   "answer": "Rabu, 17 Juni 2020",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0036",
+   "category": "date",
+   "topic": "tambah/kurang hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2018-08-17 + 230 hari",
+   "answer": "Kamis, 4 April 2019",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0037",
+   "category": "date",
+   "topic": "tambah/kurang hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2010-01-23 - 377 hari",
+   "answer": "Minggu, 11 Januari 2009",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0038",
+   "category": "date",
+   "topic": "tambah/kurang hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2012-03-25 + 246 hari",
+   "answer": "Senin, 26 November 2012",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0039",
+   "category": "date",
+   "topic": "tambah/kurang hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2002-12-01 - 242 hari",
+   "answer": "Rabu, 3 April 2002",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0040",
+   "category": "date",
+   "topic": "tambah/kurang hari",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2016-05-15 + 127 hari",
+   "answer": "Senin, 19 September 2016",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0041",
+   "category": "date",
+   "topic": "tambah/kurang hari (kalimat)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "125 hari setelah 3 april 2001",
+   "answer": "Senin, 6 Agustus 2001",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0042",
+   "category": "date",
+   "topic": "tambah/kurang hari (kalimat)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "63 hari sebelum 14 februari 2005",
+   "answer": "Senin, 13 Desember 2004",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0043",
+   "category": "date",
+   "topic": "tambah/kurang hari (kalimat)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "61 hari sebelum 7 juni 2012",
+   "answer": "Sabtu, 7 April 2012",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0044",
+   "category": "date",
+   "topic": "tambah/kurang hari (kalimat)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "194 hari sebelum 25 mei 2002",
+   "answer": "Senin, 12 November 2001",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0045",
+   "category": "date",
+   "topic": "tambah/kurang hari (kalimat)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "7 hari sebelum 30 maret 2018",
+   "answer": "Jumat, 23 Maret 2018",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0046",
+   "category": "date",
+   "topic": "tambah/kurang hari (kalimat)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "164 hari setelah 25 januari 2021",
+   "answer": "Kamis, 8 Juli 2021",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0047",
+   "category": "date",
+   "topic": "tambah/kurang hari (kalimat)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "33 hari setelah 22 desember 2009",
+   "answer": "Minggu, 24 Januari 2010",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0048",
+   "category": "date",
+   "topic": "tambah/kurang hari (kalimat)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "11 hari setelah 29 maret 2015",
+   "answer": "Kamis, 9 April 2015",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0049",
+   "category": "date",
+   "topic": "tambah minggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2021-01-04 + 22 minggu",
+   "answer": "Senin, 7 Juni 2021",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0050",
+   "category": "date",
+   "topic": "tambah minggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2025-01-12 + 27 minggu",
+   "answer": "Minggu, 20 Juli 2025",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0051",
+   "category": "date",
+   "topic": "tambah minggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2017-04-24 + 8 minggu",
+   "answer": "Senin, 19 Juni 2017",
+   "tags": [
+    "tanggal"
+   ]
+  },
+  {
+   "id": "tanggal-0052",
+   "category": "date",
+   "topic": "tambah minggu",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2025-09-10 + 4 minggu",
+   "answer": "Rabu, 8 Oktober 2025",
+   "tags": [
+    "tanggal"
+   ]
+  }
+ ]
+}

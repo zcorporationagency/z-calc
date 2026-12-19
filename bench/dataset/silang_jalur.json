@@ -1,0 +1,942 @@
+{
+ "name": "zcalc-silang_jalur",
+ "description": "ekspresi yang dihitung dua jalur (kanonis vs modul) — hasil harus sama",
+ "records": [
+  {
+   "id": "silang_jalur-0001",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "40+8*6",
+   "answer": "88",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0002",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "79+10*3",
+   "answer": "109",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0003",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "30+12*9",
+   "answer": "138",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0004",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "46+8*5",
+   "answer": "86",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0005",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "82+12*5",
+   "answer": "142",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0006",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "57+10*3",
+   "answer": "87",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0007",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "(66+8)*3",
+   "answer": "222",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0008",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "(83+15)*5",
+   "answer": "490",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0009",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "(57+8)*5",
+   "answer": "325",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0010",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "(47+14)*5",
+   "answer": "305",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0011",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "(75+4)*8",
+   "answer": "632",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0012",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "(69+8)*5",
+   "answer": "385",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0013",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "20-11-5",
+   "answer": "4",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0014",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "61-14-7",
+   "answer": "40",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0015",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "38-13-8",
+   "answer": "17",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0016",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "37-11-4",
+   "answer": "22",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0017",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "18-14-3",
+   "answer": "1",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0018",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "79-9-4",
+   "answer": "66",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0019",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "33^2",
+   "answer": "1089",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0020",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "39^2",
+   "answer": "1521",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0021",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "32^2",
+   "answer": "1024",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0022",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "68^2",
+   "answer": "4624",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0023",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "71^2",
+   "answer": "5041",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0024",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "48^2",
+   "answer": "2304",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0025",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sqrt(196)",
+   "answer": "14",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0026",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sqrt(49)",
+   "answer": "7",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0027",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sqrt(121)",
+   "answer": "11",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0028",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sqrt(81)",
+   "answer": "9",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0029",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sqrt(4)",
+   "answer": "2",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0030",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sqrt(16)",
+   "answer": "4",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0031",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "32*8",
+   "answer": "256",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0032",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "98*11",
+   "answer": "1078",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0033",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "96*3",
+   "answer": "288",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0034",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "12*9",
+   "answer": "108",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0035",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "96*15",
+   "answer": "1440",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0036",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "75*2",
+   "answer": "150",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0037",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "8!",
+   "answer": "40320",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0038",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "6!",
+   "answer": "720",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0039",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "9!",
+   "answer": "362880",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0040",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "3!",
+   "answer": "6",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0041",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "5!",
+   "answer": "120",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0042",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "4!",
+   "answer": "24",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0043",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "44 mod 12",
+   "answer": "8",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0044",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "76 mod 9",
+   "answer": "4",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0045",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "59 mod 15",
+   "answer": "14",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0046",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "13 mod 5",
+   "answer": "3",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0047",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "90 mod 4",
+   "answer": "2",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0048",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "25 mod 4",
+   "answer": "1",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0049",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2^14",
+   "answer": "16384",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0050",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2^4",
+   "answer": "16",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0051",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2^9",
+   "answer": "512",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0052",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2^6",
+   "answer": "64",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0053",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2^13",
+   "answer": "8192",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0054",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2^10",
+   "answer": "1024",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0055",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "5% dari 240",
+   "answer": "12",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0056",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "60% dari 340",
+   "answer": "204",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0057",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "60% dari 620",
+   "answer": "372",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0058",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "25% dari 520",
+   "answer": "130",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0059",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "20% dari 340",
+   "answer": "68",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0060",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "5% dari 420",
+   "answer": "21",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0061",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "20/2",
+   "answer": "10",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0062",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "21/3",
+   "answer": "7",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0063",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "30/5",
+   "answer": "6",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0064",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "336/12",
+   "answer": "28",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0065",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "147/7",
+   "answer": "21",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0066",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "64/4",
+   "answer": "16",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0067",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "28+15",
+   "answer": "43",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0068",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "68+7",
+   "answer": "75",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0069",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "95+2",
+   "answer": "97",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0070",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "76+7",
+   "answer": "83",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0071",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "90+4",
+   "answer": "94",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  },
+  {
+   "id": "silang_jalur-0072",
+   "category": "cross-check",
+   "topic": "dua jalur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "91+8",
+   "answer": "99",
+   "tags": [
+    "silang"
+   ],
+   "cross": true
+  }
+ ]
+}

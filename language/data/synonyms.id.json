@@ -1,0 +1,52 @@
+{
+  "version": "1.2.0",
+  "language": "id",
+  "groups": {
+    "projectileMotion": [
+      "gerak parabola",
+      "parabola",
+      "proyektil",
+      "gerak peluru",
+      "lintasan proyektil",
+      "lintasan parabola",
+      "gerak benda yang dilempar",
+      "jangkauan peluru",
+      "jangkauan proyektil",
+      "lintasan bola yang ditendang",
+      "lintasan benda yang dilempar",
+      "gerak parabola suatu benda",
+      "jarak mendatar proyektil",
+      "jangkauan horizontal benda yang diluncurkan"
+    ],
+    "kineticEnergy": [
+      "energi kinetiknya",
+      "energi gerak",
+      "energi benda bergerak",
+      "energi karena gerakan",
+      "energi kinetik suatu benda",
+      "besar energi kinetik benda",
+      "perhitungan energi kinetik",
+      "energi yang dimiliki benda karena bergerak"
+    ],
+    "kcl": [
+      "hukum kirchhoff tentang arus",
+      "aturan arus kirchhoff",
+      "keseimbangan arus pada simpul",
+      "jumlah arus di simpul",
+      "kaidah arus kirchhoff",
+      "konservasi arus pada simpul",
+      "jumlah arus di percabangan",
+      "aturan jumlah arus masuk dan keluar"
+    ],
+    "kvl": [
+      "hukum kirchhoff tentang tegangan",
+      "aturan tegangan kirchhoff",
+      "keseimbangan tegangan dalam loop",
+      "jumlah tegangan satu loop",
+      "kaidah tegangan kirchhoff",
+      "hukum jumlah tegangan dalam loop tertutup",
+      "jumlah tegangan pada rangkaian tertutup",
+      "aturan jumlah tegangan dalam loop"
+    ]
+  }
+}

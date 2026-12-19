@@ -1,0 +1,930 @@
+{
+ "name": "zcalc-soal_cerita_variasi",
+ "description": "soal cerita dengan kalimat bervariasi",
+ "records": [
+  {
+   "id": "soal_cerita_variasi-0001",
+   "category": "word-problem",
+   "topic": "jarak",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Sepeda motor Rudi berjalan dengan kecepatan 80 km/jam selama 1,5 jam. Berapa jaraknya?",
+   "answer": "120",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0002",
+   "category": "word-problem",
+   "topic": "jarak",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Sepeda motor Hadi berjalan dengan kecepatan 40 km/jam selama 4 jam. Berapa jaraknya?",
+   "answer": "160",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0003",
+   "category": "word-problem",
+   "topic": "jarak",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Mobil melaju 90 km/jam selama 2,5 jam. Berapa jarak yang ditempuh?",
+   "answer": "225",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0004",
+   "category": "word-problem",
+   "topic": "jarak",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Sepeda motor Nanda berjalan dengan kecepatan 40 km/jam selama 2,5 jam. Berapa jaraknya?",
+   "answer": "100",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0005",
+   "category": "word-problem",
+   "topic": "jarak",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Sepeda motor Maya berjalan dengan kecepatan 60 km/jam selama 2 jam. Berapa jaraknya?",
+   "answer": "120",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0006",
+   "category": "word-problem",
+   "topic": "waktu",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Kereta menempuh jarak 400 km dengan kecepatan 80 km/jam. Berapa jam waktu yang dibutuhkan?",
+   "answer": "5",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0007",
+   "category": "word-problem",
+   "topic": "waktu",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Jarak kota A ke kota B 200 km. Bus berjalan 40 km/jam. Berapa lama perjalanannya?",
+   "answer": "5",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0008",
+   "category": "word-problem",
+   "topic": "waktu",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Jarak kota A ke kota B 150 km. Bus berjalan 50 km/jam. Berapa lama perjalanannya?",
+   "answer": "3",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0009",
+   "category": "word-problem",
+   "topic": "waktu",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Kereta menempuh jarak 120 km dengan kecepatan 60 km/jam. Berapa jam waktu yang dibutuhkan?",
+   "answer": "2",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0010",
+   "category": "word-problem",
+   "topic": "waktu",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Jarak kota A ke kota B 240 km. Bus berjalan 40 km/jam. Berapa lama perjalanannya?",
+   "answer": "6",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0011",
+   "category": "word-problem",
+   "topic": "luas persegi panjang",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Sebuah kebun berbentuk persegi panjang dengan panjang 15 m dan lebar 5 m. Berapa luas kebun tersebut?",
+   "answer": "75",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0012",
+   "category": "word-problem",
+   "topic": "luas persegi panjang",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Sebuah kebun berbentuk persegi panjang dengan panjang 9 m dan lebar 19 m. Berapa luas kebun tersebut?",
+   "answer": "171",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0013",
+   "category": "word-problem",
+   "topic": "luas persegi panjang",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Lapangan berbentuk persegi panjang panjangnya 22 m lebarnya 14 m. Hitung luasnya.",
+   "answer": "308",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0014",
+   "category": "word-problem",
+   "topic": "luas persegi panjang",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Sebuah kebun berbentuk persegi panjang dengan panjang 21 m dan lebar 11 m. Berapa luas kebun tersebut?",
+   "answer": "231",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0015",
+   "category": "word-problem",
+   "topic": "luas persegi panjang",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Lapangan berbentuk persegi panjang panjangnya 14 m lebarnya 4 m. Hitung luasnya.",
+   "answer": "56",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0016",
+   "category": "word-problem",
+   "topic": "keliling persegi panjang",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Sebuah kolam berbentuk persegi panjang dengan panjang 13 m dan lebar 7 m. Berapa keliling kolam tersebut?",
+   "answer": "40",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0017",
+   "category": "word-problem",
+   "topic": "keliling persegi panjang",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Sebuah kolam berbentuk persegi panjang dengan panjang 13 m dan lebar 20 m. Berapa keliling kolam tersebut?",
+   "answer": "66",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0018",
+   "category": "word-problem",
+   "topic": "keliling persegi panjang",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Sebuah kolam berbentuk persegi panjang dengan panjang 17 m dan lebar 19 m. Berapa keliling kolam tersebut?",
+   "answer": "72",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0019",
+   "category": "word-problem",
+   "topic": "keliling persegi panjang",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Sebuah kolam berbentuk persegi panjang dengan panjang 18 m dan lebar 8 m. Berapa keliling kolam tersebut?",
+   "answer": "52",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0020",
+   "category": "word-problem",
+   "topic": "bagi rata",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Wawan memiliki 90 permen. Permen itu dibagi rata kepada 6 temannya. Berapa permen yang diterima tiap teman?",
+   "answer": "15",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0021",
+   "category": "word-problem",
+   "topic": "bagi rata",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Gita punya 36 kelereng dan membagikannya sama banyak kepada 6 anak. Berapa kelereng tiap anak?",
+   "answer": "6",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0022",
+   "category": "word-problem",
+   "topic": "bagi rata",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Wawan memiliki 24 permen. Permen itu dibagi rata kepada 3 temannya. Berapa permen yang diterima tiap teman?",
+   "answer": "8",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0023",
+   "category": "word-problem",
+   "topic": "bagi rata",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Hadi punya 50 kelereng dan membagikannya sama banyak kepada 5 anak. Berapa kelereng tiap anak?",
+   "answer": "10",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0024",
+   "category": "word-problem",
+   "topic": "bagi rata",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Gita memiliki 78 permen. Permen itu dibagi rata kepada 6 temannya. Berapa permen yang diterima tiap teman?",
+   "answer": "13",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0025",
+   "category": "word-problem",
+   "topic": "rata-rata nilai",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Nilai ulangan Lina adalah 82, 90, 73. Berapa nilai rata-ratanya?",
+   "answer": "81.666666667",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0026",
+   "category": "word-problem",
+   "topic": "rata-rata nilai",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Nilai ulangan Gita adalah 68, 84, 74, 82, 74. Berapa nilai rata-ratanya?",
+   "answer": "76.4",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0027",
+   "category": "word-problem",
+   "topic": "rata-rata nilai",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Nilai ulangan Dewi adalah 77, 69, 100, 79, 63. Berapa nilai rata-ratanya?",
+   "answer": "77.6",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0028",
+   "category": "word-problem",
+   "topic": "rata-rata nilai",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Nilai ulangan Putri adalah 94, 92, 96. Berapa nilai rata-ratanya?",
+   "answer": "94",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0029",
+   "category": "word-problem",
+   "topic": "rata-rata nilai",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Nilai ulangan Oki adalah 100, 83, 84. Berapa nilai rata-ratanya?",
+   "answer": "89",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0030",
+   "category": "word-problem",
+   "topic": "umur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Umur Eko 16 tahun. Umur Ani 5 tahun lebih tua dari Eko. Berapa umur Ani?",
+   "answer": "21",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0031",
+   "category": "word-problem",
+   "topic": "umur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Umur Rudi 11 tahun. Umur Ani 3 tahun lebih tua dari Rudi. Berapa umur Ani?",
+   "answer": "14",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0032",
+   "category": "word-problem",
+   "topic": "umur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Umur Oki 10 tahun. Umur Lina 4 tahun lebih tua dari Oki. Berapa umur Lina?",
+   "answer": "14",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0033",
+   "category": "word-problem",
+   "topic": "umur",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Umur Joko 18 tahun. Umur Gita 5 tahun lebih tua dari Joko. Berapa umur Gita?",
+   "answer": "23",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0034",
+   "category": "word-problem",
+   "topic": "kerja bersama",
+   "language": "id",
+   "difficulty": "hard",
+   "question": "Nanda dapat menyelesaikan suatu pekerjaan dalam 5 hari, sedangkan Maya dalam 4 hari. Jika dikerjakan bersama, berapa hari pekerjaan selesai?",
+   "answer": "2.222222222",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0035",
+   "category": "word-problem",
+   "topic": "kerja bersama",
+   "language": "id",
+   "difficulty": "hard",
+   "question": "Maya dapat menyelesaikan suatu pekerjaan dalam 4 hari, sedangkan Ani dalam 6 hari. Jika dikerjakan bersama, berapa hari pekerjaan selesai?",
+   "answer": "2.4",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0036",
+   "category": "word-problem",
+   "topic": "kerja bersama",
+   "language": "id",
+   "difficulty": "hard",
+   "question": "Kiki dapat menyelesaikan suatu pekerjaan dalam 10 hari, sedangkan Lina dalam 4 hari. Jika dikerjakan bersama, berapa hari pekerjaan selesai?",
+   "answer": "2.857142857",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0037",
+   "category": "word-problem",
+   "topic": "kerja bersama",
+   "language": "id",
+   "difficulty": "hard",
+   "question": "Sari dapat menyelesaikan suatu pekerjaan dalam 12 hari, sedangkan Joko dalam 3 hari. Jika dikerjakan bersama, berapa hari pekerjaan selesai?",
+   "answer": "2.4",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0038",
+   "category": "word-problem",
+   "topic": "kerja bersama",
+   "language": "id",
+   "difficulty": "hard",
+   "question": "Gita dapat menyelesaikan suatu pekerjaan dalam 5 hari, sedangkan Indra dalam 8 hari. Jika dikerjakan bersama, berapa hari pekerjaan selesai?",
+   "answer": "3.076923077",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0039",
+   "category": "word-problem",
+   "topic": "persen jumlah",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Dari 330 siswa, 40% memakai kacamata. Berapa siswa yang memakai kacamata?",
+   "answer": "132",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0040",
+   "category": "word-problem",
+   "topic": "persen jumlah",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Dari 290 siswa, 20% memakai kacamata. Berapa siswa yang memakai kacamata?",
+   "answer": "58",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0041",
+   "category": "word-problem",
+   "topic": "persen jumlah",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Dari 305 siswa, 10% memakai kacamata. Berapa siswa yang memakai kacamata?",
+   "answer": "30.5",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0042",
+   "category": "word-problem",
+   "topic": "persen jumlah",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Dari 240 siswa, 25% memakai kacamata. Berapa siswa yang memakai kacamata?",
+   "answer": "60",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0043",
+   "category": "word-problem",
+   "topic": "persen jumlah",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Dari 230 siswa, 25% memakai kacamata. Berapa siswa yang memakai kacamata?",
+   "answer": "57.5",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0044",
+   "category": "word-problem",
+   "topic": "barisan aritmetika",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Barisan aritmetika dengan suku pertama 5 dan beda 7. Tentukan suku ke-8.",
+   "answer": "54",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0045",
+   "category": "word-problem",
+   "topic": "barisan aritmetika",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Barisan aritmetika dengan suku pertama 6 dan beda 2. Tentukan suku ke-13.",
+   "answer": "30",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0046",
+   "category": "word-problem",
+   "topic": "barisan aritmetika",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Suku pertama suatu barisan aritmetika adalah 1 dan bedanya 3. Berapa suku ke-10?",
+   "answer": "28",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0047",
+   "category": "word-problem",
+   "topic": "barisan aritmetika",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Suku pertama suatu barisan aritmetika adalah 8 dan bedanya 2. Berapa suku ke-15?",
+   "answer": "36",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0048",
+   "category": "word-problem",
+   "topic": "deret aritmetika",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Deret aritmetika dengan suku pertama 1 dan beda 7. Berapa jumlah 8 suku pertama?",
+   "answer": "204",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0049",
+   "category": "word-problem",
+   "topic": "deret aritmetika",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Deret aritmetika dengan suku pertama 8 dan beda 4. Berapa jumlah 7 suku pertama?",
+   "answer": "140",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0050",
+   "category": "word-problem",
+   "topic": "deret aritmetika",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Deret aritmetika dengan suku pertama 4 dan beda 5. Berapa jumlah 10 suku pertama?",
+   "answer": "265",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0051",
+   "category": "word-problem",
+   "topic": "deret aritmetika",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Deret aritmetika dengan suku pertama 9 dan beda 7. Berapa jumlah 8 suku pertama?",
+   "answer": "268",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0052",
+   "category": "word-problem",
+   "topic": "peluang",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Sebuah kotak berisi 5 bola merah dan 5 bola biru. Jika diambil satu bola secara acak, berapa peluang terambil bola merah?",
+   "answer": "0.5",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0053",
+   "category": "word-problem",
+   "topic": "peluang",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Sebuah kotak berisi 7 bola merah dan 5 bola biru. Jika diambil satu bola secara acak, berapa peluang terambil bola merah?",
+   "answer": "0.583333333",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0054",
+   "category": "word-problem",
+   "topic": "peluang",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Sebuah kotak berisi 8 bola merah dan 5 bola biru. Jika diambil satu bola secara acak, berapa peluang terambil bola merah?",
+   "answer": "0.615384615",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0055",
+   "category": "word-problem",
+   "topic": "peluang",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Sebuah kotak berisi 2 bola merah dan 5 bola biru. Jika diambil satu bola secara acak, berapa peluang terambil bola merah?",
+   "answer": "0.285714286",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0056",
+   "category": "word-problem",
+   "topic": "kpk cerita",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Lampu A menyala setiap 5 detik dan lampu B setiap 12 detik. Setelah berapa detik keduanya menyala bersamaan lagi?",
+   "answer": "60",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0057",
+   "category": "word-problem",
+   "topic": "kpk cerita",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Lampu A menyala setiap 4 detik dan lampu B setiap 12 detik. Setelah berapa detik keduanya menyala bersamaan lagi?",
+   "answer": "12",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0058",
+   "category": "word-problem",
+   "topic": "kpk cerita",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Lampu A menyala setiap 4 detik dan lampu B setiap 9 detik. Setelah berapa detik keduanya menyala bersamaan lagi?",
+   "answer": "36",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0059",
+   "category": "word-problem",
+   "topic": "kpk cerita",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Lampu A menyala setiap 5 detik dan lampu B setiap 10 detik. Setelah berapa detik keduanya menyala bersamaan lagi?",
+   "answer": "10",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0060",
+   "category": "word-problem",
+   "topic": "sisa uang",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Dewi punya uang 68000 rupiah. Ia membeli 3 pensil seharga 18000 rupiah per buah. Berapa sisa uangnya?",
+   "answer": "14000",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0061",
+   "category": "word-problem",
+   "topic": "sisa uang",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Ani punya uang 44000 rupiah. Ia membeli 2 jeruk seharga 14000 rupiah per buah. Berapa sisa uangnya?",
+   "answer": "16000",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0062",
+   "category": "word-problem",
+   "topic": "sisa uang",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Uang Maya 155000 rupiah. Dipakai membeli 8 telur, harga satuan 19000 rupiah. Sisa uang Maya?",
+   "answer": "3000",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0063",
+   "category": "word-problem",
+   "topic": "sisa uang",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Eko punya uang 122000 rupiah. Ia membeli 8 mangga seharga 13000 rupiah per buah. Berapa sisa uangnya?",
+   "answer": "18000",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0064",
+   "category": "word-problem",
+   "topic": "sisa uang",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Uang Eko 73000 rupiah. Dipakai membeli 6 buku, harga satuan 11000 rupiah. Sisa uang Eko?",
+   "answer": "7000",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0065",
+   "category": "word-problem",
+   "topic": "sisa uang",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Tono punya uang 108000 rupiah. Ia membeli 6 roti seharga 15000 rupiah per buah. Berapa sisa uangnya?",
+   "answer": "18000",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0066",
+   "category": "word-problem",
+   "topic": "total belanja",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Ibu membeli 4 kg beras seharga 7000 rupiah per kg dan 4 kg gula seharga 2000 rupiah per kg. Berapa total yang harus dibayar?",
+   "answer": "36000",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0067",
+   "category": "word-problem",
+   "topic": "total belanja",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Ibu membeli 3 kg beras seharga 8000 rupiah per kg dan 6 kg gula seharga 5000 rupiah per kg. Berapa total yang harus dibayar?",
+   "answer": "54000",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0068",
+   "category": "word-problem",
+   "topic": "total belanja",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Ibu membeli 8 kg beras seharga 4000 rupiah per kg dan 3 kg gula seharga 3000 rupiah per kg. Berapa total yang harus dibayar?",
+   "answer": "41000",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0069",
+   "category": "word-problem",
+   "topic": "total belanja",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "Ibu membeli 3 kg beras seharga 9000 rupiah per kg dan 3 kg gula seharga 4000 rupiah per kg. Berapa total yang harus dibayar?",
+   "answer": "39000",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0070",
+   "category": "word-problem",
+   "topic": "perkalian cerita",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Satu kotak berisi 4 pensil. Ada 8 kotak. Berapa jumlah seluruh pensil?",
+   "answer": "32",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0071",
+   "category": "word-problem",
+   "topic": "perkalian cerita",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Satu kotak berisi 4 pensil. Ada 9 kotak. Berapa jumlah seluruh pensil?",
+   "answer": "36",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0072",
+   "category": "word-problem",
+   "topic": "perkalian cerita",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Satu kotak berisi 5 pensil. Ada 7 kotak. Berapa jumlah seluruh pensil?",
+   "answer": "35",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0073",
+   "category": "word-problem",
+   "topic": "perkalian cerita",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Satu kotak berisi 6 pensil. Ada 9 kotak. Berapa jumlah seluruh pensil?",
+   "answer": "54",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0074",
+   "category": "word-problem",
+   "topic": "tambah-kurang",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Fajar punya 33 kelereng. Ia diberi Nanda 12 kelereng lagi, lalu kehilangan 1. Berapa kelereng Fajar sekarang?",
+   "answer": "44",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0075",
+   "category": "word-problem",
+   "topic": "tambah-kurang",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Fajar punya 51 kelereng. Ia diberi Putri 17 kelereng lagi, lalu kehilangan 1. Berapa kelereng Fajar sekarang?",
+   "answer": "67",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0076",
+   "category": "word-problem",
+   "topic": "tambah-kurang",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Eko punya 36 kelereng. Ia diberi Rudi 24 kelereng lagi, lalu kehilangan 5. Berapa kelereng Eko sekarang?",
+   "answer": "55",
+   "tags": [
+    "cerita"
+   ]
+  },
+  {
+   "id": "soal_cerita_variasi-0077",
+   "category": "word-problem",
+   "topic": "tambah-kurang",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Hadi punya 32 kelereng. Ia diberi Joko 18 kelereng lagi, lalu kehilangan 5. Berapa kelereng Hadi sekarang?",
+   "answer": "45",
+   "tags": [
+    "cerita"
+   ]
+  }
+ ]
+}

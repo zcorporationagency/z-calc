@@ -1,0 +1,19 @@
+{
+  "version": "1.2.0",
+  "language": "en",
+  "variants": {
+    "plz": "please",
+    "pls": "please",
+    "calcluate": "calculate",
+    "calculte": "calculate",
+    "calcualte": "calculate",
+    "caluclate": "calculate",
+    "caluculate": "calculate",
+    "equasion": "equation",
+    "formulla": "formula",
+    "velocitty": "velocity",
+    "accelleration": "acceleration",
+    "gravitiy": "gravity",
+    "projectle": "projectile"
+  }
+}

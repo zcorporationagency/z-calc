@@ -1,0 +1,512 @@
+{
+ "name": "zcalc-regresi",
+ "description": "bug yang pernah ditemukan + kasus tepi (format angka, presedensi)",
+ "records": [
+  {
+   "id": "regresi-0001",
+   "category": "regression",
+   "topic": "daftar angka tanpa kurung",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "mean 2 4 6 8",
+   "answer": "5",
+   "tags": [
+    "mean-bug"
+   ]
+  },
+  {
+   "id": "regresi-0002",
+   "category": "regression",
+   "topic": "daftar angka tanpa kurung",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "avg 2 4",
+   "answer": "3",
+   "tags": [
+    "mean-bug"
+   ]
+  },
+  {
+   "id": "regresi-0003",
+   "category": "regression",
+   "topic": "daftar angka tanpa kurung",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "average 1 2 3",
+   "answer": "2",
+   "tags": [
+    "mean-bug"
+   ]
+  },
+  {
+   "id": "regresi-0004",
+   "category": "regression",
+   "topic": "daftar angka tanpa kurung",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "mean 10 20 30",
+   "answer": "20",
+   "tags": [
+    "mean-bug"
+   ]
+  },
+  {
+   "id": "regresi-0005",
+   "category": "regression",
+   "topic": "daftar angka tanpa kurung",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "avg 5 5 5 5",
+   "answer": "5",
+   "tags": [
+    "mean-bug"
+   ]
+  },
+  {
+   "id": "regresi-0006",
+   "category": "regression",
+   "topic": "daftar angka tanpa kurung",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "mean 1 2 3 4 5 6",
+   "answer": "3.5",
+   "tags": [
+    "mean-bug"
+   ]
+  },
+  {
+   "id": "regresi-0007",
+   "category": "regression",
+   "topic": "daftar angka tanpa kurung",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "mean(2,4,6,8)",
+   "answer": "5",
+   "tags": [
+    "mean-bug"
+   ]
+  },
+  {
+   "id": "regresi-0008",
+   "category": "regression",
+   "topic": "daftar angka tanpa kurung",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "mean 1,2,3,4",
+   "answer": "2.5",
+   "tags": [
+    "mean-bug"
+   ]
+  },
+  {
+   "id": "regresi-0009",
+   "category": "regression",
+   "topic": "daftar angka tanpa kurung",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "rata-rata 2 4 6 8",
+   "answer": "5",
+   "tags": [
+    "mean-bug"
+   ]
+  },
+  {
+   "id": "regresi-0010",
+   "category": "regression",
+   "topic": "daftar angka tanpa kurung",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "median 3 1 2",
+   "answer": "2",
+   "tags": [
+    "mean-bug"
+   ]
+  },
+  {
+   "id": "regresi-0011",
+   "category": "regression",
+   "topic": "daftar angka tanpa kurung",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "min 3 5 2",
+   "answer": "2",
+   "tags": [
+    "mean-bug"
+   ]
+  },
+  {
+   "id": "regresi-0012",
+   "category": "regression",
+   "topic": "daftar angka tanpa kurung",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "max 3 9 4",
+   "answer": "9",
+   "tags": [
+    "mean-bug"
+   ]
+  },
+  {
+   "id": "regresi-0013",
+   "category": "regression",
+   "topic": "daftar angka tanpa kurung",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sum 1 2 3",
+   "answer": "6",
+   "tags": [
+    "mean-bug"
+   ]
+  },
+  {
+   "id": "regresi-0014",
+   "category": "regression",
+   "topic": "faktor",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "faktor dari 360",
+   "answer": "1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36, 40, 45, 60, 72, 90, 120, 180, 360",
+   "tags": [
+    "faktor"
+   ]
+  },
+  {
+   "id": "regresi-0015",
+   "category": "regression",
+   "topic": "faktor",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "faktorisasi prima 360",
+   "answer": "2^3 × 3^2 × 5",
+   "tags": [
+    "faktor"
+   ]
+  },
+  {
+   "id": "regresi-0016",
+   "category": "regression",
+   "topic": "faktor",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "faktor prima 60",
+   "answer": "2^2 × 3 × 5",
+   "tags": [
+    "faktor"
+   ]
+  },
+  {
+   "id": "regresi-0017",
+   "category": "regression",
+   "topic": "faktor",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "faktor dari 36",
+   "answer": "1, 2, 3, 4, 6, 9, 12, 18, 36",
+   "tags": [
+    "faktor"
+   ]
+  },
+  {
+   "id": "regresi-0018",
+   "category": "regression",
+   "topic": "format angka Indonesia",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2,5 + 1,5",
+   "answer": "4",
+   "tags": [
+    "locale"
+   ]
+  },
+  {
+   "id": "regresi-0019",
+   "category": "regression",
+   "topic": "format angka Indonesia",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "1.000 + 2.000",
+   "expect": "error",
+   "error_match": "Format angka.*ambigu",
+   "tags": [
+    "locale"
+   ]
+  },
+  {
+   "id": "regresi-0020",
+   "category": "regression",
+   "topic": "format angka Indonesia",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Rp150.000 dikali 3",
+   "answer": "450000",
+   "tags": [
+    "locale"
+   ]
+  },
+  {
+   "id": "regresi-0021",
+   "category": "regression",
+   "topic": "format angka Indonesia",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "3,14 * 2",
+   "answer": "6.28",
+   "tags": [
+    "locale"
+   ]
+  },
+  {
+   "id": "regresi-0022",
+   "category": "regression",
+   "topic": "format angka Indonesia",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "24.000 : 6",
+   "expect": "error",
+   "error_match": "Format angka.*ambigu",
+   "tags": [
+    "locale"
+   ]
+  },
+  {
+   "id": "regresi-0023",
+   "category": "regression",
+   "topic": "format angka Indonesia",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "Rp 25.000 + Rp 15.500",
+   "answer": "40500",
+   "tags": [
+    "locale"
+   ]
+  },
+  {
+   "id": "regresi-0024",
+   "category": "regression",
+   "topic": "format angka Indonesia",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "1.500.000 - 250.000",
+   "answer": "1250000",
+   "tags": [
+    "locale"
+   ]
+  },
+  {
+   "id": "regresi-0025",
+   "category": "regression",
+   "topic": "presedensi & tanda",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "-2^2",
+   "answer": "-4",
+   "tags": [
+    "presedensi"
+   ]
+  },
+  {
+   "id": "regresi-0026",
+   "category": "regression",
+   "topic": "presedensi & tanda",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "(-2)^2",
+   "answer": "4",
+   "tags": [
+    "presedensi"
+   ]
+  },
+  {
+   "id": "regresi-0027",
+   "category": "regression",
+   "topic": "presedensi & tanda",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2^3^2",
+   "answer": "512",
+   "tags": [
+    "presedensi"
+   ]
+  },
+  {
+   "id": "regresi-0028",
+   "category": "regression",
+   "topic": "presedensi & tanda",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2(3+4)",
+   "answer": "14",
+   "tags": [
+    "presedensi"
+   ]
+  },
+  {
+   "id": "regresi-0029",
+   "category": "regression",
+   "topic": "presedensi & tanda",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2 + 3 * 4 ^ 2",
+   "answer": "50",
+   "tags": [
+    "presedensi"
+   ]
+  },
+  {
+   "id": "regresi-0030",
+   "category": "regression",
+   "topic": "presedensi & tanda",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "10 - 2 - 3",
+   "answer": "5",
+   "tags": [
+    "presedensi"
+   ]
+  },
+  {
+   "id": "regresi-0031",
+   "category": "regression",
+   "topic": "presedensi & tanda",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "100 / 10 / 2",
+   "answer": "5",
+   "tags": [
+    "presedensi"
+   ]
+  },
+  {
+   "id": "regresi-0032",
+   "category": "regression",
+   "topic": "presedensi & tanda",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2^-2",
+   "answer": "0.25",
+   "tags": [
+    "presedensi"
+   ]
+  },
+  {
+   "id": "regresi-0033",
+   "category": "regression",
+   "topic": "presedensi & tanda",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "5 + 7 mod 4",
+   "answer": "8",
+   "tags": [
+    "presedensi"
+   ]
+  },
+  {
+   "id": "regresi-0034",
+   "category": "regression",
+   "topic": "presedensi & tanda",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "0.1 + 0.2",
+   "answer": "0.3",
+   "tags": [
+    "presedensi"
+   ]
+  },
+  {
+   "id": "regresi-0035",
+   "category": "regression",
+   "topic": "presedensi & tanda",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "5!/3!",
+   "answer": "20",
+   "tags": [
+    "presedensi"
+   ]
+  },
+  {
+   "id": "regresi-0036",
+   "category": "regression",
+   "topic": "presedensi & tanda",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "√16 + ∛27",
+   "answer": "7",
+   "tags": [
+    "presedensi"
+   ]
+  },
+  {
+   "id": "regresi-0037",
+   "category": "regression",
+   "topic": "presedensi & tanda",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "2*3^2",
+   "answer": "18",
+   "tags": [
+    "presedensi"
+   ]
+  },
+  {
+   "id": "regresi-0038",
+   "category": "regression",
+   "topic": "presedensi & tanda",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "(2+3)*(4-1)",
+   "answer": "15",
+   "tags": [
+    "presedensi"
+   ]
+  },
+  {
+   "id": "regresi-0039",
+   "category": "regression",
+   "topic": "presedensi & tanda",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "8/2*(2+2)",
+   "answer": "16",
+   "tags": [
+    "presedensi"
+   ]
+  },
+  {
+   "id": "regresi-0040",
+   "category": "regression",
+   "topic": "presedensi & tanda",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "-3^2 + 10",
+   "answer": "1",
+   "tags": [
+    "presedensi"
+   ]
+  },
+  {
+   "id": "regresi-0041",
+   "category": "regression",
+   "topic": "presedensi & tanda",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "3 + -2",
+   "answer": "1",
+   "tags": [
+    "presedensi"
+   ]
+  },
+  {
+   "id": "regresi-0042",
+   "category": "regression",
+   "topic": "presedensi & tanda",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "--5",
+   "answer": "5",
+   "tags": [
+    "presedensi"
+   ]
+  }
+ ]
+}

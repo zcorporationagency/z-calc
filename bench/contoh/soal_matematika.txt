@@ -1,0 +1,58 @@
+
+1.  Hitung hasil dari 248 + 375.
+2.  Hitung hasil dari 936 - 458.
+3.  Tentukan hasil dari 27 × 16.
+4.  Hitung hasil dari 864 ÷ 12.
+5.  Berapakah hasil dari 15 + 6 × 4?
+6.  Hitung nilai dari (48 - 18) ÷ 5.
+7.  Sederhanakan pecahan 24/36.
+8.  Hitung hasil dari 3/4 + 2/5.
+9.  Hitung hasil dari 7/8 - 1/4.
+10. Tentukan hasil dari 2/3 × 9/10.
+11. Hitung hasil dari 5/6 ÷ 2/3.
+12. Ubahlah 0,625 menjadi pecahan paling sederhana.
+13. Ubahlah 3/8 menjadi bentuk desimal.
+14. Berapa 25% dari 360?
+15. Sebuah tas berharga Rp160.000 mendapat diskon 15%. Berapa besar
+    potongannya?
+16. Tentukan nilai x jika x + 17 = 42.
+17. Tentukan nilai x jika 5x = 65.
+18. Selesaikan persamaan 3x - 7 = 20.
+19. Jika 2x + 5 = 19, berapakah nilai x?
+20. Tentukan nilai dari 4² + 3³.
+21. Hitung akar kuadrat dari 225.
+22. Tentukan KPK dari 12 dan 18.
+23. Tentukan FPB dari 48 dan 60.
+24. Sebuah persegi memiliki panjang sisi 9 cm. Berapa kelilingnya?
+25. Sebuah persegi panjang memiliki panjang 14 cm dan lebar 6 cm. Berapa
+    luasnya?
+26. Sebuah segitiga memiliki alas 12 cm dan tinggi 8 cm. Berapa luasnya?
+27. Segitiga siku-siku memiliki sisi tegak 6 cm dan 8 cm. Berapa panjang
+    sisi miringnya?
+28. Sebuah lingkaran memiliki jari-jari 7 cm. Hitung kelilingnya dengan
+    π = 22/7.
+29. Sebuah kubus memiliki panjang rusuk 5 cm. Berapa volumenya?
+30. Sebuah balok memiliki panjang 10 cm, lebar 4 cm, dan tinggi 3 cm.
+    Berapa volumenya?
+31. Rina membeli 3 buku dengan harga Rp8.000 per buku dan 2 pensil
+    dengan harga Rp3.000 per pensil. Berapa total uang yang harus
+    dibayar Rina?
+32. Sebuah kendaraan menempuh jarak 180 km dalam waktu 3 jam. Berapa
+    kecepatan rata-ratanya?
+33. Andi memiliki 48 buah mangga. Ia membagikannya sama rata kepada 6
+    tetangga. Berapa mangga yang diterima setiap tetangga?
+34. Dalam sebuah kelas terdapat 40 siswa. Sebanyak 60% adalah perempuan.
+    Berapa jumlah siswa perempuan?
+35. Sebuah bak berisi 120 liter air. Sebanyak 35 liter digunakan. Berapa
+    liter air yang tersisa?
+36. Umur Budi 4 tahun lebih tua daripada umur Dika. Jika umur Dika 11
+    tahun, berapa umur Budi?
+37. Sebuah toko menjual 5 kg beras seharga Rp75.000. Jika harga setiap
+    kilogram sama, berapa harga 8 kg beras?
+38. Jarak rumah Sari ke sekolah adalah 2,5 km. Jika Sari pergi dan
+    pulang sekolah setiap hari, berapa kilometer jarak yang ditempuh
+    dalam 5 hari?
+39. Sebuah taman berbentuk persegi panjang memiliki panjang 20 m dan
+    lebar 12 m. Berapa luas taman tersebut?
+40. Sebuah tangki terisi 3/5 bagian dari kapasitas 200 liter. Berapa
+    liter air yang ada di dalam tangki?

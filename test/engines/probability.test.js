@@ -1,0 +1,22 @@
+'use strict';
+const { assert, near } = require('../util');
+const P = require('../../core/engines/probability');
+module.exports = () => {
+  assert.equal(P.combinations(5, 2), 10n);
+  assert.equal(P.permutations(5, 2), 20n);
+  near(P.binomialPmf(2, 1, 0.5), 0.5);
+  near(P.binomialCdf(2, 1, 0.5), 0.75);
+  near(P.normalCdf(0), 0.5);
+  near(P.normalPdf(0), 1 / Math.sqrt(2 * Math.PI));
+  near(P.expected([0, 1], [0.5, 0.5]), 0.5);
+  near(P.variance([0, 1], [0.5, 0.5]), 0.25);
+  near(P.conditional(0.2, 0.4), 0.5);
+  near(P.independent(0.2, 0.5), 0.1);
+  near(P.studentTCdf(0, 10), 0.5);
+  assert.throws(() => P.combinations(3, 5));
+  assert.throws(() => P.probability(NaN, 10));
+  assert.throws(() => P.conditional(0.2, NaN));
+  assert.throws(() => P.expected([1, NaN], [0.5, 0.5]));
+  assert.throws(() => P.normalPdf(0, 0, NaN));
+  assert.throws(() => P.binomialCdf(20000, 15000, 0.5));
+};

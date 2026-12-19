@@ -1,0 +1,62 @@
+{
+  "records": [
+    {
+      "id": "z71-projectile-id-narrative",
+      "question": "Sebuah benda diluncurkan dengan kecepatan awal 20 m/s pada sudut 30 derajat. Hitung jangkauan, waktu terbang, dan tinggi maksimum.",
+      "category": "physics",
+      "group": "zcalc_7_1_stage45",
+      "language": "id",
+      "answer": 35.3240058036
+    },
+    {
+      "id": "z71-projectile-en-narrative",
+      "question": "A ball is launched with initial speed 20 m/s at an angle of 30 degrees. Find range, flight time, and maximum height.",
+      "category": "physics",
+      "group": "zcalc_7_1_stage45",
+      "language": "en",
+      "answer": 35.3240058036
+    },
+    {
+      "id": "z71-kinetic-energy-si-conversion",
+      "question": "Hitung energi kinetik benda bermassa 500 g yang bergerak dengan kecepatan 72 km/h.",
+      "category": "physics",
+      "group": "zcalc_7_1_stage45",
+      "language": "id",
+      "answer": 100
+    },
+    {
+      "id": "z71-kcl-balanced",
+      "question": "Pada simpul, arus masuk total=3 A dan arus keluar total=3 A. Cek KCL.",
+      "category": "electronics",
+      "group": "zcalc_7_1_stage45",
+      "language": "id",
+      "answer": "BALANCED"
+    },
+    {
+      "id": "z71-kvl-balanced",
+      "question": "For one loop, source voltage is 12 V and total voltage drops is 12 V. Check KVL.",
+      "category": "electronics",
+      "group": "zcalc_7_1_stage45",
+      "language": "en",
+      "answer": "BALANCED"
+    },
+    {
+      "id": "z71-projectile-missing-angle",
+      "question": "Gerak proyektil dengan kecepatan awal 20 m/s.",
+      "category": "validation",
+      "group": "zcalc_7_1_stage45",
+      "language": "id",
+      "expect": "error",
+      "error_match": "Informasi yang belum diberikan: angle"
+    },
+    {
+      "id": "z71-projectile-ambiguous-speed",
+      "question": "Projectile motion initial speed=20 m/s speed=30 m/s angle=30 degrees",
+      "category": "validation",
+      "group": "zcalc_7_1_stage45",
+      "language": "en",
+      "expect": "error",
+      "error_match": "beberapa nilai yang berbeda"
+    }
+  ]
+}

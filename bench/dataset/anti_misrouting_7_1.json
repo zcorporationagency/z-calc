@@ -1,0 +1,85 @@
+{
+  "records": [
+    {
+      "id": "anti-route-projectile-narrative-kicked-ball",
+      "question": "bola ditendang 20 m/s sudut 30 derajat berapa jangkauannya",
+      "category": "physics",
+      "group": "anti_misrouting_7_1",
+      "language": "id",
+      "answer": 35.3240058036,
+      "accept_error": [
+        "gerak\\s+proyektil.*(mohon\\s+lengkapi|tegaskan|belum\\s+diberikan|klarifikasi)",
+        "projectile.*(please\\s+provide|clarif)"
+      ]
+    },
+    {
+      "id": "anti-route-projectile-quantities",
+      "question": "kecepatan 20 m/s sudut 30 derajat proyektil jangkauan",
+      "category": "physics",
+      "group": "anti_misrouting_7_1",
+      "language": "id",
+      "answer": 35.3240058036,
+      "accept_error": [
+        "gerak\\s+proyektil.*(mohon\\s+lengkapi|tegaskan|belum\\s+diberikan|klarifikasi)",
+        "projectile.*(please\\s+provide|clarif)"
+      ]
+    },
+    {
+      "id": "anti-route-linear-motion-car-story",
+      "question": "mobil 60 km/jam selama 2.5 jam jaraknya brp",
+      "category": "word-problem",
+      "group": "anti_misrouting_7_1",
+      "language": "id",
+      "answer": 150,
+      "accept_error": [
+        "belum\\s+paham",
+        "belum\\s+dipahami",
+        "kalimat.*(?:paham|dipahami)",
+        "mohon.*(?:jelaskan|lengkapi)"
+      ]
+    },
+    {
+      "id": "anti-route-control-sphere-volume",
+      "question": "bola jari-jari 7 volume",
+      "category": "geometry",
+      "group": "anti_misrouting_7_1",
+      "language": "id",
+      "answer": 1436.75504025
+    },
+    {
+      "id": "anti-route-control-statistics-range",
+      "question": "jangkauan data 3 7 9 15",
+      "category": "statistics",
+      "group": "anti_misrouting_7_1",
+      "language": "id",
+      "answer": 12
+    },
+    {
+      "id": "anti-route-competing-projectile-and-kinetic-intent",
+      "question": "gerak proyektil dan energi kinetik",
+      "category": "validation",
+      "group": "anti_misrouting_7_1",
+      "language": "id",
+      "expect": "error",
+      "error_match": "lebih dari satu maksud"
+    },
+    {
+      "id": "anti-route-kinetic-energy-speed-wrong-dimension",
+      "question": "Energi kinetik massa=5 kg kecepatan=20 derajat",
+      "category": "validation",
+      "group": "anti_misrouting_7_1",
+      "language": "id",
+      "expect": "error",
+      "error_match": "dimensi angle.*membutuhkan speed"
+    },
+    {
+      "id": "anti-route-projectile-speed-wrong-dimension",
+      "question": "Gerak proyektil kecepatan awal=20 kg sudut=30 derajat",
+      "category": "validation",
+      "group": "anti_misrouting_7_1",
+      "language": "id",
+      "expect": "error",
+      "error_match": "dimensi mass.*membutuhkan speed"
+    }
+  ]
+}

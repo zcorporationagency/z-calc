@@ -1,0 +1,2786 @@
+{
+ "name": "zcalc-variasi_kalimat",
+ "description": "variasi gaya bahasa: singkatan, santai, urutan terbalik, tanpa kata kerja",
+ "records": [
+  {
+   "id": "variasi_kalimat-0001",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "avg 20 19 7 58 57",
+   "answer": "32.2",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0002",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "avg 45 42 32 41",
+   "answer": "40",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0003",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "avg 6 9 24",
+   "answer": "13",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0004",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "avg 15 48 55 32 59 53",
+   "answer": "43.666666667",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0005",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "mean 19 38 7 33 28 36",
+   "answer": "26.833333333",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0006",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "mean 28 43 18 55 22 20",
+   "answer": "31",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0007",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "mean 6 51 60",
+   "answer": "39",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0008",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "mean 5 22 25 41",
+   "answer": "23.25",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0009",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "mean 59,10,53,40",
+   "answer": "40.5",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0010",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "mean 1,7,59,1",
+   "answer": "17",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0011",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "mean 17,8,11",
+   "answer": "12",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0012",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "mean 28,40,50,50,17,45",
+   "answer": "38.333333333",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0013",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "rata-rata 23 9 23",
+   "answer": "18.333333333",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0014",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "rata-rata 18 45 27 26",
+   "answer": "29",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0015",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "rata-rata 43 51 13 14 23 54",
+   "answer": "33",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0016",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "rata-rata 6 24 17",
+   "answer": "15.666666667",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0017",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "rata2 18 32 54 18 53",
+   "answer": "35",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0018",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "rata2 24 15 29 45 12 55",
+   "answer": "30",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0019",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "rata2 36 21 6 33",
+   "answer": "24",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0020",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "rata2 54 14 21 32 43",
+   "answer": "32.8",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0021",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "rerata dari 25 25 52 16 40",
+   "answer": "31.6",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0022",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "rerata dari 33 20 14",
+   "answer": "22.333333333",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0023",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "rerata dari 48 47 47 45",
+   "answer": "46.75",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0024",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "rerata dari 44 15 39 32",
+   "answer": "32.5",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0025",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "rata-rata dari 38,16,18,20,47",
+   "answer": "27.8",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0026",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "rata-rata dari 2,19,47,27,23",
+   "answer": "23.6",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0027",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "rata-rata dari 43,24,52,54",
+   "answer": "43.25",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0028",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "rata-rata dari 17,1,60,19,53,55",
+   "answer": "34.166666667",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0029",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "average 38 16 39 3",
+   "answer": "24",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0030",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "average 12 2 39 54",
+   "answer": "26.75",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0031",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "average 20 34 36 14 21",
+   "answer": "25",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0032",
+   "category": "statistics",
+   "topic": "rata-rata (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "average 28 6 35 17",
+   "answer": "21.5",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0033",
+   "category": "statistics",
+   "topic": "median (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "median 25 24 59 11 14 21 17",
+   "answer": "21",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0034",
+   "category": "statistics",
+   "topic": "median (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "median 35 19 14 59",
+   "answer": "27",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0035",
+   "category": "statistics",
+   "topic": "median (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "median 56 26 33 13 60 30",
+   "answer": "31.5",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0036",
+   "category": "statistics",
+   "topic": "median (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "median 31,39,21,54,32",
+   "answer": "32",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0037",
+   "category": "statistics",
+   "topic": "median (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "median 56,25,52,3,28,50,43",
+   "answer": "43",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0038",
+   "category": "statistics",
+   "topic": "median (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "median 10,56,50,40,53,53",
+   "answer": "51.5",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0039",
+   "category": "statistics",
+   "topic": "median (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "median dari 42 16 56 26",
+   "answer": "34",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0040",
+   "category": "statistics",
+   "topic": "median (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "median dari 55 43 54 15 8 6 49",
+   "answer": "43",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0041",
+   "category": "statistics",
+   "topic": "median (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "median dari 21 7 22 24 49 58",
+   "answer": "23",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0042",
+   "category": "statistics",
+   "topic": "median (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "nilai tengah 11 4 42 54 51 36",
+   "answer": "39",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0043",
+   "category": "statistics",
+   "topic": "median (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "nilai tengah 41 49 5 7 30 55",
+   "answer": "35.5",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0044",
+   "category": "statistics",
+   "topic": "median (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "nilai tengah 20 24 55 4 2 38 41",
+   "answer": "24",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0045",
+   "category": "statistics",
+   "topic": "modus (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "modus 40 32 42 22 54 22 22",
+   "answer": "22",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0046",
+   "category": "statistics",
+   "topic": "modus (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "modus 17 54 46 17 17 49",
+   "answer": "17",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0047",
+   "category": "statistics",
+   "topic": "modus (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "modus 32 8 43 8 8 55 31",
+   "answer": "8",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0048",
+   "category": "statistics",
+   "topic": "modus (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "modus dari 23,36,23,23,54",
+   "answer": "23",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0049",
+   "category": "statistics",
+   "topic": "modus (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "modus dari 8,8,35,31,8,37",
+   "answer": "8",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0050",
+   "category": "statistics",
+   "topic": "modus (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "modus dari 43,7,54,7,7",
+   "answer": "7",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0051",
+   "category": "statistics",
+   "topic": "modus (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "mode 9 57 9 9 31 47 34",
+   "answer": "9",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0052",
+   "category": "statistics",
+   "topic": "modus (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "mode 43 33 45 13 13 13",
+   "answer": "13",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0053",
+   "category": "statistics",
+   "topic": "modus (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "mode 56 45 26 26 58 34 26",
+   "answer": "26",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0054",
+   "category": "statistics",
+   "topic": "jumlah (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sum 49 76 35",
+   "answer": "160",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0055",
+   "category": "statistics",
+   "topic": "jumlah (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sum 35 64 16 1 4 36",
+   "answer": "156",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0056",
+   "category": "statistics",
+   "topic": "jumlah (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sum 36 89 77 83 83",
+   "answer": "368",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0057",
+   "category": "statistics",
+   "topic": "jumlah (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "jumlah 57 69 70 72 25 74",
+   "answer": "367",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0058",
+   "category": "statistics",
+   "topic": "jumlah (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "jumlah 85 35 1 14 29 72",
+   "answer": "236",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0059",
+   "category": "statistics",
+   "topic": "jumlah (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "jumlah 5 79 29 25 57",
+   "answer": "195",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0060",
+   "category": "statistics",
+   "topic": "jumlah (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "total 74 29 4 49 59 14",
+   "answer": "229",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0061",
+   "category": "statistics",
+   "topic": "jumlah (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "total 75 66 48 70 75",
+   "answer": "334",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0062",
+   "category": "statistics",
+   "topic": "jumlah (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "total 37 23 8 49 69 10",
+   "answer": "196",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0063",
+   "category": "statistics",
+   "topic": "jumlah (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "jumlahkan 81 49 75",
+   "answer": "205",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0064",
+   "category": "statistics",
+   "topic": "jumlah (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "jumlahkan 45 20 56 79 35 78",
+   "answer": "313",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0065",
+   "category": "statistics",
+   "topic": "jumlah (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "jumlahkan 64 37 18 87",
+   "answer": "206",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0066",
+   "category": "statistics",
+   "topic": "maks/min (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "max 17 43 1",
+   "answer": "43",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0067",
+   "category": "statistics",
+   "topic": "maks/min (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "max 3 75 23",
+   "answer": "75",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0068",
+   "category": "statistics",
+   "topic": "maks/min (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "max 75 22 36",
+   "answer": "75",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0069",
+   "category": "statistics",
+   "topic": "maks/min (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "min 55 35 67",
+   "answer": "35",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0070",
+   "category": "statistics",
+   "topic": "maks/min (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "min 82 77 96 93",
+   "answer": "77",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0071",
+   "category": "statistics",
+   "topic": "maks/min (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "min 24 69 6",
+   "answer": "6",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0072",
+   "category": "statistics",
+   "topic": "maks/min (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "terbesar dari 80 13 41 23 25",
+   "answer": "80",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0073",
+   "category": "statistics",
+   "topic": "maks/min (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "terbesar dari 81 84 58",
+   "answer": "84",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0074",
+   "category": "statistics",
+   "topic": "maks/min (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "terbesar dari 30 96 84",
+   "answer": "96",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0075",
+   "category": "statistics",
+   "topic": "maks/min (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "nilai terkecil 62 18 4 82",
+   "answer": "4",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0076",
+   "category": "statistics",
+   "topic": "maks/min (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "nilai terkecil 3 53 52 96 6",
+   "answer": "3",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0077",
+   "category": "statistics",
+   "topic": "maks/min (gaya bahasa)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "nilai terkecil 67 33 89",
+   "answer": "33",
+   "tags": [
+    "singkatan",
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0078",
+   "category": "statistics",
+   "topic": "simpangan baku (gaya bahasa)",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "simpangan baku 10 18 13 13 13 6",
+   "answer": "3.624760528",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0079",
+   "category": "statistics",
+   "topic": "simpangan baku (gaya bahasa)",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "simpangan baku 5 6 9 1 16",
+   "answer": "5.003998401",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0080",
+   "category": "statistics",
+   "topic": "simpangan baku (gaya bahasa)",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "simpangan baku 20 5 4 2 5",
+   "answer": "6.493073232",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0081",
+   "category": "statistics",
+   "topic": "simpangan baku (gaya bahasa)",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "simpangan baku 8 9 3 4 1 18 2",
+   "answer": "5.473498303",
+   "tags": [
+    "statistik"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0082",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "berapa sih 25% dari 440",
+   "answer": "110",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0083",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "berapa sih 25% dari 400",
+   "answer": "100",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0084",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "berapa sih 75% dari 100",
+   "answer": "75",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0085",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "berapa sih 5% dari 100",
+   "answer": "5",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0086",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "berapa sih 40% dari 460",
+   "answer": "184",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0087",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "berapa sih 25% dari 140",
+   "answer": "35",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0088",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "5 persen dari 260 itu berapa",
+   "answer": "13",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0089",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "40 persen dari 260 itu berapa",
+   "answer": "104",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0090",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "15 persen dari 440 itu berapa",
+   "answer": "66",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0091",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "75 persen dari 540 itu berapa",
+   "answer": "405",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0092",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "75 persen dari 260 itu berapa",
+   "answer": "195",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0093",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "20 persen dari 340 itu berapa",
+   "answer": "68",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0094",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tolong dong hitung 15% dari 340",
+   "answer": "51",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0095",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tolong dong hitung 30% dari 20",
+   "answer": "6",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0096",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tolong dong hitung 5% dari 580",
+   "answer": "29",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0097",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tolong dong hitung 50% dari 260",
+   "answer": "130",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0098",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tolong dong hitung 50% dari 140",
+   "answer": "70",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0099",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tolong dong hitung 60% dari 520",
+   "answer": "312",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0100",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "kira-kira 30 persen dari 460 berapa ya",
+   "answer": "138",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0101",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "kira-kira 25 persen dari 80 berapa ya",
+   "answer": "20",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0102",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "kira-kira 30 persen dari 240 berapa ya",
+   "answer": "72",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0103",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "kira-kira 40 persen dari 220 berapa ya",
+   "answer": "88",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0104",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "kira-kira 5 persen dari 540 berapa ya",
+   "answer": "27",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0105",
+   "category": "arithmetic",
+   "topic": "persen (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "kira-kira 60 persen dari 240 berapa ya",
+   "answer": "144",
+   "tags": [
+    "santai",
+    "persen"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0106",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tolong dong hitung 35 x 5",
+   "answer": "175",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0107",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tolong dong hitung 25 x 9",
+   "answer": "225",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0108",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tolong dong hitung 24 x 12",
+   "answer": "288",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0109",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tolong dong hitung 31 x 4",
+   "answer": "124",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0110",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tolong dong hitung 48 x 10",
+   "answer": "480",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0111",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tolong dong hitung 64 x 19",
+   "answer": "1216",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0112",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "coba hitung 53 kali 17",
+   "answer": "901",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0113",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "coba hitung 82 kali 17",
+   "answer": "1394",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0114",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "coba hitung 37 kali 3",
+   "answer": "111",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0115",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "coba hitung 96 kali 18",
+   "answer": "1728",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0116",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "coba hitung 14 kali 14",
+   "answer": "196",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0117",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "coba hitung 67 kali 15",
+   "answer": "1005",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0118",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "30 ditambah 19 jadi berapa",
+   "answer": "49",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0119",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "74 ditambah 12 jadi berapa",
+   "answer": "86",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0120",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "26 ditambah 7 jadi berapa",
+   "answer": "33",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0121",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "48 ditambah 18 jadi berapa",
+   "answer": "66",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0122",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "71 ditambah 17 jadi berapa",
+   "answer": "88",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0123",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "38 ditambah 6 jadi berapa",
+   "answer": "44",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0124",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hasil 93 dikurangi 4 apa ya",
+   "answer": "89",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0125",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hasil 77 dikurangi 11 apa ya",
+   "answer": "66",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0126",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hasil 57 dikurangi 18 apa ya",
+   "answer": "39",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0127",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hasil 21 dikurangi 14 apa ya",
+   "answer": "7",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0128",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hasil 18 dikurangi 4 apa ya",
+   "answer": "14",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0129",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "hasil 29 dikurangi 3 apa ya",
+   "answer": "26",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0130",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "kira-kira berapa 36 dibagi 12",
+   "answer": "3",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0131",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "kira-kira berapa 280 dibagi 14",
+   "answer": "20",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0132",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "kira-kira berapa 120 dibagi 5",
+   "answer": "24",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0133",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "kira-kira berapa 342 dibagi 18",
+   "answer": "19",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0134",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "kira-kira berapa 60 dibagi 10",
+   "answer": "6",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0135",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "kira-kira berapa 396 dibagi 18",
+   "answer": "22",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0136",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "44 dikali 4 berapa sih",
+   "answer": "176",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0137",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "31 dikali 16 berapa sih",
+   "answer": "496",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0138",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "56 dikali 8 berapa sih",
+   "answer": "448",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0139",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "41 dikali 11 berapa sih",
+   "answer": "451",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0140",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "42 dikali 15 berapa sih",
+   "answer": "630",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0141",
+   "category": "arithmetic",
+   "topic": "operasi dasar (santai)",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "85 dikali 3 berapa sih",
+   "answer": "255",
+   "tags": [
+    "santai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0142",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "akar dari 196",
+   "answer": "14",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0143",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "akar dari 400",
+   "answer": "20",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0144",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "akar dari 225",
+   "answer": "15",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0145",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "akar dari 4",
+   "answer": "2",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0146",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "akar kuadrat 100",
+   "answer": "10",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0147",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "akar kuadrat 49",
+   "answer": "7",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0148",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "akar kuadrat 64",
+   "answer": "8",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0149",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "akar kuadrat 25",
+   "answer": "5",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0150",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "kuadrat dari 36",
+   "answer": "1296",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0151",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "kuadrat dari 13",
+   "answer": "169",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0152",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "kuadrat dari 10",
+   "answer": "100",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0153",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "kuadrat dari 40",
+   "answer": "1600",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0154",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "pangkat tiga dari 9",
+   "answer": "729",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0155",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "pangkat tiga dari 7",
+   "answer": "343",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0156",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "pangkat tiga dari 5",
+   "answer": "125",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0157",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "pangkat tiga dari 6",
+   "answer": "216",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0158",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "5 pangkat 5",
+   "answer": "3125",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0159",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "9 pangkat 4",
+   "answer": "6561",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0160",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "7 pangkat 2",
+   "answer": "49",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0161",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "8 pangkat 3",
+   "answer": "512",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0162",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "faktorial 5",
+   "answer": "120",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0163",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "faktorial 6",
+   "answer": "720",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0164",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "faktorial 9",
+   "answer": "362880",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0165",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "faktorial 8",
+   "answer": "40320",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0166",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "4 faktorial",
+   "answer": "24",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0167",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "8 faktorial",
+   "answer": "40320",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0168",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "6 faktorial",
+   "answer": "720",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0169",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "7 faktorial",
+   "answer": "5040",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0170",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "60 x 9",
+   "answer": "540",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0171",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "74 x 5",
+   "answer": "370",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0172",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "13 x 9",
+   "answer": "117",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0173",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "32 x 5",
+   "answer": "160",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0174",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "84 : 6",
+   "answer": "14",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0175",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "72 : 4",
+   "answer": "18",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0176",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "33 : 3",
+   "answer": "11",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0177",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "121 : 11",
+   "answer": "11",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0178",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "88 mod 10",
+   "answer": "8",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0179",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "80 mod 11",
+   "answer": "3",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0180",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "79 mod 11",
+   "answer": "2",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0181",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "84 mod 12",
+   "answer": "0",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0182",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sisa 35 dibagi 10",
+   "answer": "5",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0183",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sisa 64 dibagi 6",
+   "answer": "4",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0184",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sisa 66 dibagi 5",
+   "answer": "1",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0185",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "sisa 25 dibagi 7",
+   "answer": "4",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0186",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "setengah dari 16",
+   "answer": "8",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0187",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "setengah dari 8",
+   "answer": "4",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0188",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "setengah dari 44",
+   "answer": "22",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0189",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "setengah dari 56",
+   "answer": "28",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0190",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "dua kali 7",
+   "answer": "14",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0191",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "dua kali 4",
+   "answer": "8",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0192",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "dua kali 29",
+   "answer": "58",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0193",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "dua kali 24",
+   "answer": "48",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0194",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tiga kali 6",
+   "answer": "18",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0195",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tiga kali 22",
+   "answer": "66",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0196",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tiga kali 26",
+   "answer": "78",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0197",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "tiga kali 39",
+   "answer": "117",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0198",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "74 kali 9",
+   "answer": "666",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0199",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "32 kali 6",
+   "answer": "192",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0200",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "20 kali 11",
+   "answer": "220",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0201",
+   "category": "arithmetic",
+   "topic": "tanpa kata kerja / urutan terbalik",
+   "language": "id",
+   "difficulty": "easy",
+   "question": "72 kali 12",
+   "answer": "864",
+   "tags": [
+    "tanpa-kata-kerja"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0202",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "43 ditambah 8 dikali 6",
+   "answer": "91",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0203",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "77 ditambah 9 dikali 7",
+   "answer": "140",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0204",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "42 ditambah 2 dikali 5",
+   "answer": "52",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0205",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "73 ditambah 6 dikali 9",
+   "answer": "127",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0206",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "85 ditambah 8 dikali 3",
+   "answer": "109",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0207",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "85 ditambah 14 dikali 9",
+   "answer": "211",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0208",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "48 dikurangi 11 dikali 3",
+   "answer": "15",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0209",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "42 dikurangi 13 dikali 3",
+   "answer": "3",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0210",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "45 dikurangi 11 dikali 3",
+   "answer": "12",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0211",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "56 dikurangi 14 dikali 2",
+   "answer": "28",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0212",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "69 dikurangi 13 dikali 8",
+   "answer": "-35",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0213",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "90 dikurangi 3 dikali 6",
+   "answer": "72",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0214",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "30 ditambah 5 lalu dikali 2",
+   "answer": "70",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0215",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "76 ditambah 15 lalu dikali 3",
+   "answer": "273",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0216",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "57 ditambah 4 lalu dikali 5",
+   "answer": "305",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0217",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "52 ditambah 8 lalu dikali 7",
+   "answer": "420",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0218",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "66 ditambah 8 lalu dikali 7",
+   "answer": "518",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0219",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "79 ditambah 8 lalu dikali 7",
+   "answer": "609",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0220",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "87 dikurangi 10 lalu dibagi 7",
+   "answer": "11",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0221",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "10 dikurangi 4 lalu dibagi 3",
+   "answer": "2",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0222",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "15 dikurangi 3 lalu dibagi 3",
+   "answer": "4",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0223",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "14 dikurangi 2 lalu dibagi 2",
+   "answer": "6",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0224",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "43 dikurangi 3 lalu dibagi 4",
+   "answer": "10",
+   "tags": [
+    "berantai"
+   ]
+  },
+  {
+   "id": "variasi_kalimat-0225",
+   "category": "arithmetic",
+   "topic": "operasi bertingkat",
+   "language": "id",
+   "difficulty": "medium",
+   "question": "105 dikurangi 6 lalu dibagi 9",
+   "answer": "11",
+   "tags": [
+    "berantai"
+   ]
+  }
+ ]
+}
