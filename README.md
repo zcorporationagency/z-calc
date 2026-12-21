@@ -15,7 +15,7 @@
   &nbsp;
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-26352E?style=flat-square&labelColor=101813&color=26352E" alt="Apache License 2.0"></a>
   &nbsp;
-  <img src="https://img.shields.io/badge/Release-7.4.0-174C3A?style=flat-square&labelColor=101813" alt="Z-CALC 7.4.0 release">
+  <img src="https://img.shields.io/badge/Candidate-7.4.0-174C3A?style=flat-square&labelColor=101813" alt="Z-CALC 7.4.0 release candidate">
   <br>
   <img src="https://img.shields.io/badge/22-SOLVER%20MODULES-315B3D?style=flat-square&labelColor=101813" alt="22 solver modules">
   &nbsp;
@@ -125,7 +125,7 @@ Adapter dan integrasi menyediakan jalur masuk ke engine yang sama; keduanya buka
   </tr>
 </table>
 
-### Z-CALC 7.4.0 — RELEASE
+### Z-CALC 7.4.0 — RELEASE CANDIDATE
 
 Z-CALC 7.4.0 menyatukan 22 modul solver, engine matematika lanjut dan terapan, language intelligence bilingual, public API embedded, integrasi Layer 07, serta batch CLI dengan batas input yang eksplisit. Semua jalur menggunakan calculation core lokal yang sama.
 
@@ -143,7 +143,7 @@ Z-CALC 7.4.0 menyatukan 22 modul solver, engine matematika lanjut dan terapan, l
 
 **Batas kemampuan:** dukungan bahasa bukan pemahaman kalimat bebas tanpa batas. Integral simbolik, pembuktian identitas trig, analisis fungsi nonpolinomial, eigen-decomposition umum, ODE, dan model fisika/elektronika tetap memiliki domain serta asumsi yang dijelaskan di [`catalog.md`](catalog.md). Hasil numerik aproksimatif tidak dipromosikan menjadi eksak.
 
-**Status distribusi:** source/package rilis ini memakai metadata `7.4.0`. Source ZIP dan tarball dapat diuji secara lokal; publikasi npm, tag Git, GitHub Release, serta CI Node.js 24/26 pada repository rilis tetap merupakan langkah terpisah. Verifikasi runtime lokal yang tercatat dilakukan pada Node.js 22.16.0.
+**Status distribusi:** source/package candidate ini memakai metadata `7.4.0`. Source ZIP dan tarball dapat diuji secara lokal; publikasi npm, tag Git, GitHub Release, serta CI Node.js 24/26 pada repository rilis tetap merupakan langkah terpisah. Verifikasi runtime lokal yang tercatat dilakukan pada Node.js 22.16.0.
 
 ## Daftar Isi
 
@@ -339,7 +339,7 @@ node index.js
 
 ### Menjalankan dari source ZIP
 
-Ekstrak arsip ke direktori kerja, masuk ke folder hasil ekstraksi, lalu jalankan `node index.js`. Arsip source tidak memuat `node_modules`, database pengguna, backup, atau kredensial. Untuk menerapkan arsip ke clone Git yang sudah ada, salin isi folder `z-calc/` ke root clone, jalankan `npm test`, lalu commit dan push seperti biasa. Lihat [`docs/Z-CALC-7.4.0-PHASE-7-RELEASE.md`](docs/Z-CALC-7.4.0-PHASE-7-RELEASE.md) untuk batas dan checklist rilis.
+Ekstrak arsip ke direktori kerja, masuk ke folder hasil ekstraksi, lalu jalankan `node index.js`. Arsip source tidak memuat `node_modules`, database pengguna, backup, atau kredensial. Untuk menerapkan arsip ke clone Git yang sudah ada, salin isi folder `z-calc/` ke root clone, jalankan `npm test`, lalu commit dan push seperti biasa. Lihat [`docs/Z-CALC-7.4.0-PHASE-7-RELEASE.md`](docs/Z-CALC-7.4.0-PHASE-7-RELEASE.md) untuk batas dan checklist kandidat rilis.
 
 ### Memperbarui dari versi lama
 
@@ -1394,7 +1394,7 @@ Untuk menjalankan seluruh gerbang kualitas rilis, jalankan:
 npm run quality:check
 ```
 
-Gerbang ini menjalankan regression corpus baseline, pemeriksaan sintaks, validasi dataset, quick benchmark, observasi performa/memori, serta `release:check` untuk metadata paket versi yang tercantum pada manifest (`7.4.0`). Suite lengkap dan package consumer smoke dijalankan sebagai langkah CI tersendiri. `npm run perf:audit` dapat dijalankan secara terpisah untuk mengamati p50/p95 tanpa ambang waktu lintas perangkat. Perintah ini tidak membuat commit, tag, atau push. Kompatibilitas terminal Android/Termux dan desktop tetap harus diuji langsung pada perangkat target.
+Gerbang ini menjalankan regression corpus baseline, pemeriksaan sintaks, validasi dataset, quick benchmark, observasi performa/memori, serta `release:check` untuk metadata paket kandidat versi yang tercantum pada manifest (`7.4.0`). Suite lengkap dan package consumer smoke dijalankan sebagai langkah CI tersendiri. `npm run perf:audit` dapat dijalankan secara terpisah untuk mengamati p50/p95 tanpa ambang waktu lintas perangkat. Perintah ini tidak membuat commit, tag, atau push. Kompatibilitas terminal Android/Termux dan desktop tetap harus diuji langsung pada perangkat target.
 
 ## Penyimpanan dan Backup
 
@@ -1443,13 +1443,13 @@ npm run release:check
 npm run test:package
 ```
 
-Untuk memvalidasi seluruh komponen rilis 7.4.0, gunakan gerbang kumulatif berikut:
+Untuk memvalidasi seluruh komponen kandidat rilis 7.4.0, gunakan gerbang kumulatif berikut:
 
 ```bash
 npm run quality:check
 ```
 
-`npm run quality:check` menjalankan regression corpus baseline, pemeriksaan sintaks, validasi dataset, quick benchmark, observasi performa/memori, dan pemeriksaan paket versi yang tercantum di `package.json` (7.4.0). Jalankan `npm test` untuk seluruh suite otomatis dan `npm run test:package` untuk menginstal tarball NPM lokal lalu menguji CommonJS, ESM, adapter, LLM bridge, serta CLI. CI menjalankan seluruh langkah tersebut secara terpisah. Jalankan `npm run perf:audit` untuk observasi performa terpisah. Angka p50/p95 bergantung pada perangkat dan bukan jaminan performa universal.
+`npm run quality:check` menjalankan regression corpus baseline, pemeriksaan sintaks, validasi dataset, quick benchmark, observasi performa/memori, dan pemeriksaan paket kandidat versi yang tercantum di `package.json` (7.4.0). Jalankan `npm test` untuk seluruh suite otomatis dan `npm run test:package` untuk menginstal tarball NPM lokal lalu menguji CommonJS, ESM, adapter, LLM bridge, serta CLI. CI menjalankan seluruh langkah tersebut secara terpisah. Jalankan `npm run perf:audit` untuk observasi performa terpisah. Angka p50/p95 bergantung pada perangkat dan bukan jaminan performa universal.
 
 Menjalankan evaluasi English atau dataset tertentu:
 
@@ -1505,469 +1505,47 @@ Jangan memperbarui expected result secara otomatis tanpa memeriksa kebenaran has
 
 ## Struktur Proyek
 
-Pohon berikut menunjukkan seluruh file pada source Z-CALC 7.4.0 (tanpa `.git` dan `node_modules`). Folder `storage/data` dan data pengguna tidak ikut diarsipkan. Dokumen laporan fase di `docs/` dan di root adalah arsip rilis; referensi aktif ada pada bagian Dokumentasi di bawah.
+Pohon ringkas berikut menunjukkan komponen aktif pada source Z-CALC 7.4.0. Direktori arsip dokumentasi lama tidak dicantumkan pada README; katalog dan laporan yang relevan untuk kandidat ini ditunjukkan secara eksplisit.
 
 ```text
 z-calc/
-├── .github/                                  # CI dan release workflow
-│   └── workflows/                            # CI Node.js 22/24/26 dan release workflow
-│       ├── ci.yml
-│       └── release.yml
-├── ai/                                       # AI Brain opsional dan tool registry
-│   ├── brain.js
-│   ├── config.js
-│   ├── doctor.js
-│   ├── logger.js
-│   ├── provider.js
-│   └── tool-registry.js
-├── bench/                                    # corpus dan benchmark
-│   ├── contoh/                               # contoh soal untuk batch
-│   │   └── soal_matematika.txt
-│   ├── dataset/                              # corpus kalkulasi, regression, dan NLP
-│   │   ├── anti_misrouting_7_1.json
-│   │   ├── bug_slasher_7_0.json
-│   │   ├── english_natural_language.json
-│   │   ├── kasus_error.json
-│   │   ├── keuangan_persen.json
-│   │   ├── math_correctness_7_2.json
-│   │   ├── natural_language_regression_2026.json
-│   │   ├── parser_language_7_2.json
-│   │   ├── quality_6_2_0.json
-│   │   ├── regresi.json
-│   │   ├── silang_jalur.json
-│   │   ├── soal_cerita_tambahan.json
-│   │   ├── soal_cerita_variasi.json
-│   │   ├── soal_sekolah_40.json
-│   │   ├── tanggal.json
-│   │   ├── trigonometri.json
-│   │   ├── variasi_kalimat.json
-│   │   ├── zcalc_7_1_stage45.json
-│   │   ├── zcalc_math_dataset.json
-│   │   ├── zcalc_math_dataset_2.json
-│   │   ├── zcalc_math_dataset_3.json
-│   │   ├── zcalc_math_dataset_4.json
-│   │   └── zcalc_math_dataset_5.json
-│   └── nlp/                                  # benchmark intent bilingual
-│       └── nlp_intent_phase4.json
-├── config/                                   # defaults, precision, limits, themes
-│   ├── defaults.js
-│   ├── features.js
-│   ├── index.js
-│   ├── limits.js
-│   ├── precision.js
-│   ├── runtime.js
-│   ├── terminal-theme.js
-│   └── theme.js
-├── core/                                     # pipeline, router, parser, evaluator, batch
-│   ├── engines/                              # numeric, polynomial, matrix, graphing, calculus, symbolic, probability, statistics, verifier
-│   │   ├── advanced_numerics.js
-│   │   ├── calculus.js
-│   │   ├── fraction.js
-│   │   ├── graphing.js
-│   │   ├── independent_verifier.js
-│   │   ├── matrix.js
-│   │   ├── numeric.js
-│   │   ├── polynomial.js
-│   │   ├── polynomial_completeness.js
-│   │   ├── probability.js
-│   │   ├── reference_constants.js
-│   │   ├── statistics.js
-│   │   ├── symbolic.js
-│   │   └── trigonometric_identity.js
-│   ├── animator.js                           # tampilan hasil/animasi terminal
-│   ├── answer_verifier.js
-│   ├── ast.js
-│   ├── bahasa.js
-│   ├── batch.js                              # batch runner dan output TXT/JSON/CSV
-│   ├── evaluator.js
-│   ├── exact.js
-│   ├── examples.js
-│   ├── explainer.js
-│   ├── expr-parser.js
-│   ├── expression-evaluator.js
-│   ├── functions.js
-│   ├── intent.js
-│   ├── legacy_adapter.js
-│   ├── parser.js
-│   ├── pipeline.js                           # orkestrasi pipeline kalkulasi
-│   ├── prepare.js
-│   ├── problem_solver.js
-│   ├── router.js                             # auto-discovery dan skor routing modul
-│   ├── tokenizer.js
-│   ├── units.js
-│   └── verification_attach.js
-├── dashboard/                                # Calc Dashboard (auth, audit, metrik, backup)
-│   ├── tui/                                  # dashboard terminal interaktif
-│   │   ├── index.js
-│   │   ├── pages.js
-│   │   ├── renderer.js
-│   │   └── terminal.js
-│   ├── audit.js
-│   ├── auth.js
-│   ├── backup.js
-│   ├── index.js
-│   ├── metrics.js
-│   └── user-data-backup.js
-├── docs/                                     # arsitektur, panduan, dan laporan 7.4.0
-│   ├── ai.md
-│   ├── ARCHITECTURE.md
-│   ├── BATCH-CLI.md
-│   ├── calc-dashboard.md
-│   ├── database-safety-6.2.0.md
-│   ├── EXPRESSION-ANALYZER.md
-│   ├── hashing.md
-│   ├── initial-implementation.md
-│   ├── integrity-guardian.md
-│   ├── language-data.md
-│   ├── LANGUAGE-INTELLIGENCE.md
-│   ├── language-routing.md
-│   ├── physics-electronics.md
-│   ├── PLATFORM-INTEGRATION.md
-│   ├── push-to-github.md
-│   ├── release-6.2.0.md
-│   ├── release-7.0.0.md
-│   ├── RELEASE-CHECKLIST.md
-│   ├── RELEASE-STATUS.md                     # status rilis dan pemeriksaan yang tersisa
-│   ├── stability-audit.md
-│   ├── Z-CALC-7.1-CALCULATION-QUALITY.md
-│   ├── Z-CALC-7.1-IMPLEMENTATION-STATUS.md
-│   ├── Z-CALC-7.1-PRERELEASE-HANDOFF.md
-│   ├── Z-CALC-7.1-SCIENCE-NLP.md
-│   ├── Z-CALC-7.1.0-STABLE-REPORT.md
-│   ├── Z-CALC-7.2-CUSTOM-LLM-ADAPTER.md
-│   ├── Z-CALC-7.2-HEADLESS-API.md
-│   ├── Z-CALC-7.2-PLATFORM-AND-LLM-INTEGRATION.md
-│   ├── Z-CALC-7.2-RELEASE-QA.md
-│   ├── Z-CALC-7.2-VERIFIER-AND-MATH-ENGINE.md
-│   ├── Z-CALC-7.2.0-BASELINE.md
-│   ├── Z-CALC-7.2.0-RELEASE.md
-│   ├── Z-CALC-7.3-HEADLESS-API.md
-│   ├── Z-CALC-7.3-LAYER-07-GUIDE.md
-│   ├── Z-CALC-7.3-LAYER-07-MIGRATION.md
-│   ├── Z-CALC-7.3-PHASE-1-2-REPORT.md
-│   ├── Z-CALC-7.3-PHASE-3-4-REPORT.md
-│   ├── Z-CALC-7.3-PHASE-5-6-REPORT.md
-│   ├── Z-CALC-7.3-SOLVER-EVOLUTION.md
-│   ├── Z-CALC-7.3.0-BUG-AUDIT.md
-│   ├── Z-CALC-7.3.0-RELEASE.md
-│   ├── Z-CALC-7.3.1-PHASE-1-2-REPORT.md
-│   ├── Z-CALC-7.3.1-PHASE-3-REPORT.md
-│   ├── Z-CALC-7.3.1-PHASE-4-REPORT.md
-│   ├── Z-CALC-7.3.1-PHASE-5-REPORT.md
-│   ├── Z-CALC-7.3.1-RELEASE-REPORT.md
-│   ├── Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md
-│   ├── Z-CALC-7.4.0-PHASE-0-1-REPORT.md
-│   ├── Z-CALC-7.4.0-PHASE-2-REPORT.md
-│   ├── Z-CALC-7.4.0-PHASE-3B-REPORT.md
-│   ├── Z-CALC-7.4.0-PHASE-4-NLP-REPORT.md
-│   ├── Z-CALC-7.4.0-PHASE-5-INTEGRATION.md
-│   ├── Z-CALC-7.4.0-PHASE-6-BATCH-CLI.md
-│   └── Z-CALC-7.4.0-PHASE-7-RELEASE.md
-├── img/                                      # screenshot dan indeks capture
-│   ├── screenshots/                          # contoh terminal dan solver
-│   │   ├── 01_startup_neon.png
-│   │   ├── 02_startup_mono.png
-│   │   ├── 03_startup_matrix.png
-│   │   ├── 04_startup_sunset.png
-│   │   ├── 05_startup_halloween.png
-│   │   ├── 06_startup_ascii_fallback.png
-│   │   ├── 07_cli_node_version_check.png
-│   │   ├── 08_aritmatika_pangkat_akar.png
-│   │   ├── 09_aljabar_sistem_persamaan.png
-│   │   ├── 10_trigonometri_logaritma.png
-│   │   ├── 11_bilangan_diskrit.png
-│   │   ├── 12_geometri_2d_3d.png
-│   │   ├── 13_matriks_statistik.png
-│   │   ├── 14_probabilitas_symbolic.png
-│   │   ├── 15_fungsi_dan_tabel.png
-│   │   ├── 16_kalkulus_lengkap.png
-│   │   ├── 17_graphing_ascii_plot.png
-│   │   ├── 18_fisika.png
-│   │   ├── 19_elektronika.png
-│   │   ├── 20_keuangan_konversi_tanggal.png
-│   │   ├── 21_soal_cerita_en_id.png
-│   │   ├── 22_bahasa_dan_isolasi_sesi.png
-│   │   ├── 23_calculation_experience_2.png
-│   │   ├── 24_hash_dan_hmac.png
-│   │   ├── 25_integrity_guardian.png
-│   │   ├── 26_calc_dashboard_status.png
-│   │   ├── 27_batch_file_soal_part1.png
-│   │   ├── 28_batch_file_soal_part2.png
-│   │   ├── 29_check_syntax.png
-│   │   ├── 30_test_smoke.png
-│   │   ├── 31_bench_english_nl.png
-│   │   ├── 32_test_golden.png
-│   │   ├── 33_guardian_init.png
-│   │   ├── 34_guardian_status.png
-│   │   ├── 35_guardian_verify_ok.png
-│   │   ├── 36_guardian_verify_json.png
-│   │   ├── 37_guardian_tamper_detected.png
-│   │   ├── 38_tui_overview.png
-│   │   ├── 39_tui_science.png
-│   │   ├── 40_tui_electronics.png
-│   │   ├── 41_tui_ai_language.png
-│   │   ├── 42_tui_database.png
-│   │   ├── 43_tui_modules.png
-│   │   ├── 44_tui_monitoring.png
-│   │   ├── 45_tui_security.png
-│   │   ├── 46_tui_settings.png
-│   │   ├── 47_tui_overview_valid.png
-│   │   └── 48_tui_security_valid.png
-│   └── README.md
-├── integrity/                                # Integrity Guardian
-│   ├── guardian.js
-│   └── merkle.js
-├── language/                                 # router, lexicon, schema bahasa
-│   ├── data/                                 # dataset bahasa (synonym, typo, intent)
-│   │   ├── domain_schemas.json
-│   │   ├── intent_patterns.json
-│   │   ├── module_intents.json
-│   │   ├── synonyms.en.json
-│   │   ├── synonyms.id.json
-│   │   ├── typing_variants.en.json
-│   │   └── typing_variants.id.json
-│   ├── data.js
-│   ├── lexicon.en.js
-│   ├── output.en.js
-│   ├── router.en.js
-│   ├── router.id.js
-│   └── router.js
-├── layer7/                                   # Layer 07 integrasi embedded
-│   ├── adapters/                             # Telegram, Discord, WhatsApp, web
-│   │   ├── bridge.js
-│   │   ├── common.js
-│   │   ├── discord.js
-│   │   ├── idempotency-store.js
-│   │   ├── index.d.ts
-│   │   ├── index.js
-│   │   ├── index.mjs
-│   │   ├── telegram.js
-│   │   ├── web.js
-│   │   └── whatsapp.js
-│   └── integrations/                         # LLM tool bridge dan custom adapter
-│       ├── index.d.ts
-│       ├── index.js
-│       ├── index.mjs
-│       ├── llm.d.ts
-│       └── llm.js
-├── lib/                                      # Headless Public API CJS/ESM
-│   ├── index.js                              # createZCalc (CJS)
-│   ├── index.mjs                             # wrapper ESM
-│   ├── result.js                             # format hasil JSON-safe
-│   └── session-manager.js                    # manajemen sesi
-├── modules/                                  # 22 domain solver
-│   ├── lib/                                  # helper solver (bukan solver)
-│   │   ├── bigint-combinatorics.js
-│   │   ├── quantities.js
-│   │   └── resistor-input.js
-│   ├── aljabar.js
-│   ├── aritmatika.js
-│   ├── bilangan.js
-│   ├── elektronika.js
-│   ├── fisika.js
-│   ├── geometri_2d.js
-│   ├── geometri_3d.js
-│   ├── graphing.js
-│   ├── kalkulus.js
-│   ├── keuangan.js
-│   ├── konversi.js
-│   ├── logaritma.js
-│   ├── matematika_diskrit.js
-│   ├── matriks.js
-│   ├── pangkat_akar.js
-│   ├── probabilitas.js
-│   ├── soal.js
-│   ├── statistik.js
-│   ├── symbolic.js
-│   ├── tabel.js
-│   ├── tanggal.js
-│   └── trigonometri.js
-├── reasoning/                                # intent, NLP, problem solving, explanation
-│   ├── calculation_experience.js
-│   ├── explainer.js
-│   ├── formula_selector.js
-│   ├── intent.js
-│   ├── nlp.js
-│   ├── problem_solver.js
-│   └── semantic_tool_registry.js
-├── storage/                                  # state, session, history, backup primitives
-│   ├── atomic_writer.js
-│   ├── database.js
-│   ├── history.js
-│   ├── index.js
-│   ├── serializer.js
-│   ├── session.js
-│   ├── settings.js
-│   ├── validator.js
-│   └── variables.js
-├── terminal/                                 # perintah terminal (guardian, hash), bantuan, easter egg
-│   ├── easter-egg.js
-│   ├── guardian-command.js
-│   ├── hash-command.js
-│   ├── help-content.js
-│   └── help-screen.js
-├── test/                                     # suite unit, module, engine, integration, QA
-│   ├── engines/                              # test engine matematika
-│   │   ├── advanced-numerics.test.js
-│   │   ├── calculus.test.js
-│   │   ├── graphing.test.js
-│   │   ├── matrix.test.js
-│   │   ├── numeric.test.js
-│   │   ├── probability.test.js
-│   │   ├── statistics.test.js
-│   │   └── symbolic.test.js
-│   ├── fixtures/                             # fixture test
-│   │   ├── calculus.json
-│   │   ├── expressions.json
-│   │   ├── matrices.json
-│   │   └── statistics.json
-│   ├── golden/                               # kasus golden regression
-│   │   └── cases.txt
-│   ├── integration/                          # test CLI, batch, guardian, dashboard, storage
-│   │   ├── anti-misrouting.test.js
-│   │   ├── batch-cli.test.js
-│   │   ├── cli-options-regression.test.js
-│   │   ├── compatibility.test.js
-│   │   ├── dashboard.test.js
-│   │   ├── guardian.test.js
-│   │   ├── help.test.js
-│   │   ├── npm-data-migration.test.js
-│   │   ├── phase5-idempotency-store.test.js
-│   │   ├── phase8-final-qa.test.js
-│   │   ├── storage.test.js
-│   │   └── terminal.test.js
-│   ├── modules/                              # test per modul solver
-│   │   ├── aljabar.test.js
-│   │   ├── aritmatika.test.js
-│   │   ├── bilangan.test.js
-│   │   ├── bug-slasher.test.js
-│   │   ├── elektronika.test.js
-│   │   ├── fisika.test.js
-│   │   ├── geometri_2d.test.js
-│   │   ├── geometri_3d.test.js
-│   │   ├── graphing.test.js
-│   │   ├── kalkulus.test.js
-│   │   ├── keuangan.test.js
-│   │   ├── konversi.test.js
-│   │   ├── logaritma.test.js
-│   │   ├── matematika_diskrit.test.js
-│   │   ├── matriks.test.js
-│   │   ├── pangkat_akar.test.js
-│   │   ├── phase3c-applied.test.js
-│   │   ├── probabilitas.test.js
-│   │   ├── quantities.test.js
-│   │   ├── soal.test.js
-│   │   ├── statistik.test.js
-│   │   ├── symbolic.test.js
-│   │   ├── tabel.test.js
-│   │   ├── tanggal.test.js
-│   │   └── trigonometri.test.js
-│   ├── quality/                              # property-based test
-│   │   └── property-based.test.js
-│   ├── security/                             # test input dan limit
-│   │   ├── input.test.js
-│   │   └── limits.test.js
-│   ├── stress/                               # stress dan boundary
-│   │   ├── adversarial-boundaries.test.js
-│   │   ├── bigint-discrete.test.js
-│   │   └── mathematical-stress.test.js
-│   ├── types/                                # test deklarasi TypeScript
-│   │   └── public-api.test.ts
-│   ├── unit/                                 # test unit dan regression
-│   │   ├── ai-tools.test.js
-│   │   ├── ai.test.js
-│   │   ├── ast.test.js
-│   │   ├── atomic-writer.test.js
-│   │   ├── audit-exit-code.test.js
-│   │   ├── bahasa.test.js
-│   │   ├── batch-file-io.test.js
-│   │   ├── batch-parser.test.js
-│   │   ├── bench-judge.test.js
-│   │   ├── calculation-experience.test.js
-│   │   ├── dashboard-metrics.test.js
-│   │   ├── dashboard-tui.test.js
-│   │   ├── dataset-sample.test.js
-│   │   ├── dataset-schema.test.js
-│   │   ├── easter-egg.test.js
-│   │   ├── english-lexicon.test.js
-│   │   ├── evaluator.test.js
-│   │   ├── exact-arithmetic-regressions.test.js
-│   │   ├── expression-analyzer-integration.test.js
-│   │   ├── expression-analyzer.test.js
-│   │   ├── features.test.js
-│   │   ├── format.test.js
-│   │   ├── golden.test.js
-│   │   ├── hash.test.js
-│   │   ├── help-screen.test.js
-│   │   ├── independent-verifier-engine.test.js
-│   │   ├── language-data.test.js
-│   │   ├── language-routing.test.js
-│   │   ├── layer7-migration.test.js
-│   │   ├── layer7-stabilization.test.js
-│   │   ├── legacy-adapter.test.js
-│   │   ├── module-discovery.test.js
-│   │   ├── natural-language-intelligence.test.js
-│   │   ├── nlp-phase4.test.js
-│   │   ├── parser.test.js
-│   │   ├── performance-audit.test.js
-│   │   ├── phase1-parser-regression.test.js
-│   │   ├── phase2-3-upgrade.test.js
-│   │   ├── phase6-7-integration.test.js
-│   │   ├── phase72-regressions.test.js
-│   │   ├── pipeline-regression.test.js
-│   │   ├── pipeline.test.js
-│   │   ├── polynomial-completeness.test.js
-│   │   ├── post-release-bugfix-regressions.test.js
-│   │   ├── prepare.test.js
-│   │   ├── public-api-phase4-5.test.js
-│   │   ├── router.test.js
-│   │   ├── runtime.test.js
-│   │   ├── semantic-tool-registry.test.js
-│   │   ├── storage-quality.test.js
-│   │   ├── theme.test.js
-│   │   ├── tokenizer.test.js
-│   │   ├── unit-dimensions.test.js
-│   │   ├── verification-audit.test.js
-│   │   └── verifier.test.js
-│   ├── verification/                         # test verifier independen
-│   │   ├── domain-verification.test.js
-│   │   └── independent-engine.test.js
-│   ├── run.js
-│   ├── smoke.js
-│   └── util.js
-├── tools/                                    # benchmark, audit, syntax, quality, release
-│   ├── audit.js
-│   ├── bench.js
-│   ├── check-syntax.js
-│   ├── golden.js
-│   ├── nlp-benchmark.js
-│   ├── package-smoke.js
-│   ├── performance-audit.js
-│   ├── quality-check.js
-│   └── release-check.js
-├── utils/                                    # helper, validasi, Expression Analyzer
-│   ├── expression_analyzer.js
-│   ├── format.js
-│   ├── guard.js
-│   ├── hash.js
-│   ├── locale.js
-│   ├── modulo.js
-│   └── shape.js
-├── .gitattributes
-├── .gitignore
-├── .npmignore                                # pengecualian paket npm
-├── .nvmrc
-├── catalog.md                                # katalog fitur lengkap 7.4.0
-├── CHANGELOG.md                              # catatan perubahan
-├── cli.js                                    # CLI/TUI dan npm binary
-├── index.d.ts                                # deklarasi TypeScript public API
-├── index.js                                  # source entry wrapper
-├── LICENSE                                   # Apache-2.0
-├── NOTICE                                    # notice lisensi
-├── package-lock.json                         # lockfile
-├── package.json                              # versi dan package exports 7.4.0
-├── README.md                                 # dokumentasi utama
-└── Z-CALC-7.4.0-PHASE-3C-REPORT.md           # laporan Phase 3C
+├── .github/workflows/          # CI Node.js 22/24/26 dan release workflow
+├── ai/                         # AI Brain opsional dan tool registry
+├── bench/
+│   ├── dataset/                 # corpus kalkulasi dan regression
+│   └── nlp/                     # benchmark intent bilingual
+├── config/                      # defaults, precision, limits, themes
+├── core/
+│   └── engines/                 # numeric, polynomial, matrix, graphing,
+│                                # calculus, symbolic, probability, statistics
+├── dashboard/
+│   └── tui/                     # dashboard terminal interaktif
+├── docs/                        # arsitektur dan dokumentasi 7.4.0
+├── img/
+│   └── screenshots/             # contoh terminal dan solver
+├── integrity/                   # Integrity Guardian
+├── language/                    # router, lexicon, schema bahasa
+├── layer7/
+│   ├── adapters/                # Telegram, Discord, WhatsApp, web
+│   └── integrations/            # LLM tool bridge dan custom adapter
+├── lib/                         # Headless Public API CJS/ESM
+├── modules/                     # 22 domain solvers
+├── reasoning/                   # intent, NLP, problem solving, explanation
+├── storage/                     # state, session, history, backup primitives
+├── terminal/                    # prompt, renderer, terminal utilities
+├── test/                        # unit, module, engine, integration, QA suites
+├── tools/                       # benchmark, audit, syntax, quality, release
+├── utils/                       # helpers, validation, Expression Analyzer
+├── catalog.md                   # katalog fitur lengkap 7.4.0
+├── cli.js                       # CLI/TUI dan npm binary
+├── index.js                     # source entry wrapper
+├── index.d.ts                   # TypeScript public API declarations
+├── package.json                 # versi dan package exports 7.4.0
+├── package-lock.json
+├── README.md
+├── CHANGELOG.md
+├── LICENSE
+└── NOTICE
 ```
 
 ## Dokumentasi
@@ -1998,7 +1576,7 @@ z-calc/
 
 ### Catatan distribusi
 
-README dan katalog menjelaskan perilaku rilis 7.4.0. Dokumen arsip internal yang mungkin masih tersimpan dalam `docs/` bukan panduan perilaku aktif. Untuk penggunaan, integrasi, dan batas sistem, gunakan referensi 7.4.0 pada tabel di atas.
+README dan katalog menjelaskan perilaku kandidat 7.4.0. Dokumen arsip internal yang mungkin masih tersimpan dalam `docs/` bukan panduan perilaku aktif. Untuk penggunaan, integrasi, dan batas sistem, gunakan referensi 7.4.0 pada tabel di atas.
 
 ## Catatan Perubahan
 
@@ -2035,16 +1613,16 @@ README dan katalog menjelaskan perilaku rilis 7.4.0. Dokumen arsip internal yang
 - Memvalidasi opsi `session.execute()` sebelum object spread dan menolak accessor/Symbol keys berbahaya.
 - Menambahkan regression coverage untuk seluruh temuan audit tersebut.
 
-### Status validasi rilis
+### Status validasi kandidat
 
-- Full test suite: 109/109.
+- Full test suite: 108/108.
 - Golden regression: 141/141.
-- Syntax checks: 256/256.
+- Syntax checks: 255/255.
 - Full math corpus: 16.128/16.128.
 - Full verifier corpus: 16.269 record diproses tanpa PARTIAL/FAILED/UNEXPECTED-ERROR/fatal.
 - Runtime dependency audit: 0 vulnerability pada pemeriksaan yang dijalankan.
 - Validasi runtime langsung dilakukan pada Node.js 22.16.0; Node.js 24/26 tetap memerlukan hasil CI pada repository rilis.
-- Validasi lokal belum otomatis berarti tag Git, GitHub Release, atau publikasi npm sudah dilakukan.
+- Kandidat lokal belum otomatis berarti tag Git, GitHub Release, atau publikasi npm sudah dilakukan.
 
 ## Dukungan
 
@@ -2079,7 +1657,7 @@ Z-CALC menggunakan **Apache License 2.0 (Apache-2.0)**. Lihat file [`LICENSE`](L
 ---
 
 <p align="center">
-  <strong>Z-CALC · 7.4.0 Release</strong><br>
+  <strong>Z-CALC · 7.4.0 Release Candidate</strong><br>
   ADVANCED & APPLIED MATHEMATICS · LANGUAGE INTELLIGENCE · LAYER 07<br>
   Math • Science • Electronics Solver · Local-First · Bahasa Indonesia / English
 </p>

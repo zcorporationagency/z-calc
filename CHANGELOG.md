@@ -2,7 +2,7 @@
 
 ## 7.4.0 — Stable
 
-> Status: rilis 7.4.0 siap dipublikasikan. Git tag dan GitHub Release dibuat saat publikasi.
+> Status: kandidat rilis 7.4.0 yang siap dipublikasikan. Belum ada Git tag, GitHub Release, atau npm publication; ubah badge/label "Candidate" di `README.md` saat tag dibuat.
 
 ### Full-system audit fixes
 
@@ -23,7 +23,7 @@
 - Pin GitHub Actions to verified Node 24-compatible commits: `actions/checkout` v7.0.1, `actions/setup-node` v7.2.0, and `softprops/action-gh-release` v3.1.0.
 - Add release-guardian checks preventing regressions to Node 20-based action majors.
 
-**Release prepared:** 21 December 2026. **Publication status:** not yet published; no Git tag, GitHub Release, or npm publication has been created.
+**Release candidate prepared:** 21 December 2026. **Publication status:** local candidate only; no Git tag, GitHub Release, or npm publication has been created.
 
 Z-CALC 7.4.0 consolidates the Phase 3A–6 implementation checkpoints while preserving the 22-module core, embedded/local-first runtime, CommonJS/ESM public API, and zero runtime dependencies.
 
@@ -37,16 +37,16 @@ Z-CALC 7.4.0 consolidates the Phase 3A–6 implementation checkpoints while pres
 - Preserves embedded/local-first Layer 07 integration. Adds an optional adopter-owned atomic idempotency store for event deduplication/delivery replay; calculator session state remains instance-owned.
 - Expands batch CLI with bounded file/stdin reads, item/question limits, per-item error recovery, TXT/JSON/CSV output, atomic writes, and stable exit codes `0`, `1`, and `2`.
 
-### Validation recorded for this release
+### Validation recorded for this candidate
 - Node.js 22.16.0: `npm ci --ignore-scripts`, `npm test` 108/108, and syntax 255/255.
 - Prior phase regression evidence: golden 141/141, quick benchmark 2,357/2,357, cross-route 72/72, performance audit 16/16 VERIFIED, package consumer 252 files; these are re-run as part of Phase 7 final checks below.
 - Node.js 24.x and 26.x are configured in CI matrices but are not locally executed in this environment. GitHub CI must pass on the synchronized release commit before publication.
 
-This section prepares stable release notes and metadata only. It does not assert that a public registry/GitHub release exists. Repository source must be synchronized with this release before an official Git tag is created.
+This section prepares stable release notes and metadata only. It does not assert that a public registry/GitHub release exists. Repository source must be synchronized with the candidate before an official Git tag is created.
 
 ### Development checkpoint — Phase 6 batch CLI expansion
 
-Pada checkpoint Phase 6 sebelum sinkronisasi versi, metadata paket masih `7.3.1`. Perubahan ini kini termasuk dalam rilis lokal `7.4.0`; belum ada publikasi, Git commit, atau release tag.
+Pada checkpoint Phase 6 sebelum sinkronisasi versi, metadata paket masih `7.3.1`. Perubahan ini kini termasuk dalam kandidat rilis lokal `7.4.0`; belum ada publikasi, Git commit, atau release tag.
 
 - Adds bounded asynchronous batch input reading for regular files and stdin. The configured `limits.maxFileBytes` (default 2 MiB) is checked from file metadata and enforced again while streaming to close file-growth races.
 - Applies `limits.maxBatchQuestions` (default 10,000) while parsing, before the first solver call. Applies `limits.inputLength` (default 4,096 characters) per item; oversized questions produce an item-level error and do not stop later questions.
@@ -61,7 +61,7 @@ Pada checkpoint Phase 6 sebelum sinkronisasi versi, metadata paket masih `7.3.1`
 
 ### Development checkpoint — Phase 5 integration architecture
 
-Pada checkpoint Phase 5 sebelum sinkronisasi versi, metadata paket masih `7.3.1`. Perubahan ini kini termasuk dalam rilis lokal `7.4.0`; belum ada publikasi, Git commit, atau release tag.
+Pada checkpoint Phase 5 sebelum sinkronisasi versi, metadata paket masih `7.3.1`. Perubahan ini kini termasuk dalam kandidat rilis lokal `7.4.0`; belum ada publikasi, Git commit, atau release tag.
 
 - Preserves embedded/local-first execution: the adopter loads one `createZCalc({ config })` instance in its own Node.js process and passes that exact instance to platform adapters and LLM integrations. No REST server, hosting, Redis, remote database, Docker, cloud function, domain, or dedicated port is installed or required.
 - Adds an optional adopter-owned `idempotencyStore` contract to `createAdapterBridge()` with atomic `claim`, `get`, `set`, and `claimPending` operations for cross-process event deduplication and failed-delivery replay. Store outages fail closed before calculation execution.
@@ -72,7 +72,7 @@ Pada checkpoint Phase 5 sebelum sinkronisasi versi, metadata paket masih `7.3.1`
 
 ### Development checkpoint — Phase 4 NLP & language intelligence
 
-Pada checkpoint Phase 4 sebelum sinkronisasi versi, metadata paket masih `7.3.1`. Implementasi ini kini termasuk dalam rilis lokal `7.4.0`; tidak ada publikasi atau release tag yang dibuat.
+Pada checkpoint Phase 4 sebelum sinkronisasi versi, metadata paket masih `7.3.1`. Implementasi ini kini termasuk dalam kandidat lokal `7.4.0`; tidak ada publikasi atau release tag yang dibuat.
 
 - Adds `language/data/module_intents.json`, a strictly validated bilingual catalogue of 21 reviewed solver-module intent categories. Each entry references an existing local module; the catalogue is classification metadata and does not falsely claim 21 new semantic slot handlers.
 - Extends Indonesian and English reviewed typing variants to data version `1.3.0`, with correction metadata exposed by the detection API. Normalization operates on a separate detection copy and never silently rewrites the original solver input.
@@ -84,7 +84,7 @@ Pada checkpoint Phase 4 sebelum sinkronisasi versi, metadata paket masih `7.3.1`
 
 ### Development checkpoint — Phase 3C applied mathematics hardening
 
-Pada checkpoint Phase 3C sebelum sinkronisasi versi, metadata paket masih `7.3.1`. Perubahan ini kini termasuk dalam rilis lokal `7.4.0`; belum ada publikasi atau release tag.
+Pada checkpoint Phase 3C sebelum sinkronisasi versi, metadata paket masih `7.3.1`. Perubahan ini kini termasuk dalam kandidat rilis lokal `7.4.0`; belum ada publikasi atau release tag.
 
 - **Geometry:** validates triangle inequality and rejects mixed explicit length units for a single 2D shape; expands triangular-prism volume, total surface area, and lateral area formulas, with altitude/side consistency validation and an independent reference formula using the three supplied base sides.
 - **Unit conversion:** adds energy, power, pressure, force, frequency, and IEC binary data prefixes; validates absolute-zero bounds for temperature conversion and adds explicit aliases for watt-hour/kilowatt-hour and electronvolt.
@@ -98,7 +98,7 @@ Pada checkpoint Phase 3C sebelum sinkronisasi versi, metadata paket masih `7.3.1
 
 ### Development checkpoint — Phase 3B mathematical engine deepening
 
-Pada checkpoint Phase 3B sebelum sinkronisasi versi, metadata paket masih `7.3.1`. Perubahan ini kini termasuk dalam rilis lokal `7.4.0`; belum ada publikasi atau release tag.
+Pada checkpoint Phase 3B sebelum sinkronisasi versi, metadata paket masih `7.3.1`. Perubahan ini kini termasuk dalam kandidat rilis lokal `7.4.0`; belum ada publikasi atau release tag.
 
 - **Graphing:** adds exact rational Sturm root counting/isolation and polynomial function analysis for degrees 0–8, domain-filtered roots/critical points/inflections, monotonicity and concavity intervals, and polynomial global-range classification. General functions use available symbolic derivatives plus numerical root searches and remain explicitly approximate.
 - **Trigonometry:** adds a symbolic rational-function normalizer/prover for supported Pythagorean, quotient, sum/difference-angle, double-angle, and parity transformations. Unsupported identities return a non-proof result rather than being treated as proven. This is not a universal theorem prover.
@@ -106,7 +106,7 @@ Pada checkpoint Phase 3B sebelum sinkronisasi versi, metadata paket masih `7.3.1
 - **General matrix eigen-decomposition:** adds numerical eigenvalues/eigenvectors for real square matrices up to 12×12, including complex eigenpairs and residual reporting. Non-diagonalizable matrices are rejected; non-structured cases are approximate.
 - **Calculus:** extends selected symbolic antiderivative patterns through integration by parts/substitution and inverse-trigonometric forms; adds first-/second-order explicit IVP solvers with RK4 and finite/step-count safeguards. IVP results are numerical approximations.
 - Adds/extends regression coverage for domain-restricted polynomial roots, graph weights (including negative-weight rejection), supported identity proofs and false-proof rejection, general/complex eigenpairs and defective matrices, symbolic integration patterns, and RK4 initial-value problems.
-- At the Phase 3B checkpoint, `package.json`/lock remained at `7.3.1`; Phase 7 later synchronizes the local release to `7.4.0`.
+- At the Phase 3B checkpoint, `package.json`/lock remained at `7.3.1`; Phase 7 later synchronizes the local release candidate to `7.4.0`.
 
 ### Post-7.3.1 accuracy fixes
 

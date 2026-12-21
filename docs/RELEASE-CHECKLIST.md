@@ -1,8 +1,8 @@
 # Z-CALC 7.4.0 — Release Engineering Record
 
-**Status:** release ready; not yet published or tagged.  
+**Status:** local release candidate; not published or tagged.  
 **Prepared:** 21 December 2026.  
-**Source basis:** the current Z-CALC 7.4.0 release source archive.
+**Source basis:** the current Z-CALC 7.4.0 release-candidate source archive.
 
 ## Version synchronization
 
@@ -12,8 +12,8 @@ The following release metadata is synchronized to `7.4.0`:
 - `package-lock.json.version` and `packages[""].version`.
 - `tools/release-check.js` target version.
 - Package-version regression assertion in the package-version regression suite under `test/unit/`.
-- README current-release badge and release summary.
-- `catalog.md` release status and QA version.
+- README current-candidate badge and release summary.
+- `catalog.md` release-candidate status and QA version.
 - `CHANGELOG.md` stable release-notes section.
 
 The CLI obtains the application version from package metadata and should report `Z-CALC V.7.4.0`.
@@ -33,18 +33,18 @@ The 24.x and 26.x matrix jobs must pass on the synchronized repository commit be
 
 The repository's release guardian validates Git cleanliness, HEAD/package metadata consistency, lockfile synchronization, package exports, package allowlist, absence of runtime user data/secrets, CI matrices, release workflow, archive-safety attributes, and regression corpora. The cumulative quality gate also runs a carried-forward correctness corpus, syntax validation, dataset validation, quick benchmark, performance observation, and release guardian.
 
-This source arrived as a ZIP archive without `.git`. For local release-gate execution only, a separate disposable Git validation repository is created from the release contents. That synthetic Git history validates the gate's mechanics; it does **not** establish upstream repository ancestry, a real project branch, or a legitimate upstream commit.
+This source arrived as a ZIP archive without `.git`. For local release-gate execution only, a separate disposable Git validation repository is created from the candidate contents. That synthetic Git history validates the gate's mechanics; it does **not** establish upstream repository ancestry, a real project branch, or a legitimate upstream commit.
 
 ## Upstream synchronization blocker
 
-The supplied repository URL is `https://github.com/zcorporationagency/z-calc`. At the time of this preparation, the connected repository reports default branch `main` at package version `7.3.0`, whereas the current local release is version `7.4.0`. The repository branch listing did not contain a matching local release branch. The connected GitHub permission is read-only (`push: false`).
+The supplied repository URL is `https://github.com/zcorporationagency/z-calc`. At the time of this preparation, the connected repository reports default branch `main` at package version `7.3.0`, whereas the current local candidate is version `7.4.0`. The repository branch listing did not contain a matching local-candidate branch. The connected GitHub permission is read-only (`push: false`).
 
 Therefore:
 
 - No remote branch is changed.
 - No commit or tag is created in the upstream repository.
 - No npm publication or GitHub Release is created.
-- The local release must be reviewed and reconciled with the actual repository before official release.
+- The local candidate must be reviewed and reconciled with the actual repository before official release.
 
 ## Final QA results recorded on Node.js 22.16.0
 
@@ -67,7 +67,7 @@ Therefore:
 | `release:check` | Passed in disposable synthetic Git preflight repository |
 | `quality:check` | 6/6 gates passed in disposable synthetic Git preflight repository |
 
-The synthetic Git preflight was made from this release solely to validate Git-dependent guard scripts. Its commit and branch are not upstream project history and must not be represented as the project's real commit or release tag.
+The synthetic Git preflight was made from this candidate solely to validate Git-dependent guard scripts. Its commit and branch are not upstream project history and must not be represented as the project's real commit or release tag.
 
 ## Final artifact requirements
 

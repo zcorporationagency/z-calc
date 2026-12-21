@@ -1,6 +1,6 @@
 # Z-CALC 7.4.0 — Phase 6 Batch CLI Contract
 
-**Status:** Phase 6 implementation documentation for the `7.4.0` release. Official publication and Git tagging are separate repository operations.
+**Status:** Phase 6 implementation documentation for the local `7.4.0` release candidate. Official publication and Git tagging are separate repository operations.
 
 ## 1. Scope
 

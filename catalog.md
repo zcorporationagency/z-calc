@@ -5,7 +5,7 @@
 
 Katalog ini adalah referensi fitur lengkap Z-CALC 7.4.0. Isinya mencakup 22 modul solver, core engines, Expression Analyzer, language intelligence bilingual, Layer 07 adapters dan LLM integrations, batch CLI, penyimpanan/integritas, serta batas dan asumsi setiap domain. Nama modul merujuk pada file implementasi di `modules/`. Contoh input menunjukkan pola yang didukung, bukan jaminan bahwa semua variasi kalimat bebas dapat dipahami.
 
-> **Status versi:** `7.4.0` adalah rilis yang siap dipublikasikan. Package belum dipublikasikan dan belum diberi Git tag. Node.js 22.16.0 diuji langsung; Node.js 24.x/26.x menunggu CI pada repository source yang sinkron.
+> **Status versi:** `7.4.0` adalah kandidat rilis lokal. Package belum dipublikasikan dan belum diberi Git tag. Node.js 22.16.0 diuji langsung; Node.js 24.x/26.x menunggu CI pada repository source yang sinkron.
 
 Dokumentasi struktur: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Referensi internal Expression Analyzer: [`docs/EXPRESSION-ANALYZER.md`](docs/EXPRESSION-ANALYZER.md).
 
@@ -222,7 +222,7 @@ const result = await adapter.run(
 
 Layer 07 bukan server webhook atau bot yang berjalan sendiri. Aplikasi host tetap bertanggung jawab atas credential, autentikasi, verifikasi signature webhook, request/retry jaringan, rate limit lintas instance, dan pengiriman pesan ke provider. Default deduplikasi tetap process-local. Untuk idempotency lintas proses, bridge menerima `idempotencyStore` milik adopter dengan operasi atomik `claim`, `get`, `set`, dan `claimPending`; tidak ada Redis/database yang diwajibkan atau dipasang oleh Z-CALC. State kalkulator sendiri (variabel, `ans`, fungsi, dan preferensi sesi) tetap hidup pada instance engine sehingga host perlu session affinity/state strategy saat menjalankan beberapa proses. Jalankan `npm run test:package` untuk menguji subpath adapter dan LLM dari tarball lokal.
 
-Dokumentasi implementasi: [`docs/PLATFORM-INTEGRATION.md`](docs/PLATFORM-INTEGRATION.md), arsitektur: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), dan release checklist: [`docs/RELEASE-STATUS.md`](docs/RELEASE-STATUS.md).
+Dokumentasi implementasi: [`docs/PLATFORM-INTEGRATION.md`](docs/PLATFORM-INTEGRATION.md), arsitektur: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), dan release checklist: [`docs/RELEASE-CANDIDATE-STATUS.md`](docs/RELEASE-CANDIDATE-STATUS.md).
 
 ---
 
@@ -299,9 +299,9 @@ Dokumentasi: [`docs/BATCH-CLI.md`](docs/BATCH-CLI.md).
 
 Referensi: [`docs/calc-dashboard.md`](docs/calc-dashboard.md), [`docs/hashing.md`](docs/hashing.md), dan [`docs/integrity-guardian.md`](docs/integrity-guardian.md).
 
-### Profil Validasi Rilis
+### Profil Validasi Kandidat Rilis
 
-Rilis lokal 7.4.0 telah diuji pada Node.js 22.16.0. Hasil yang tercatat pada source audit mencakup full test 109/109, syntax 256/256, golden 141/141, corpus kalkulasi 16.128/16.128, full verifier 16.269 input tanpa PARTIAL/FAILED/UNEXPECTED-ERROR/fatal, serta runtime dependency audit 0 vulnerability. Node.js 24/26 dan status repository/tag resmi tetap memerlukan CI dan sinkronisasi repository rilis.
+Kandidat lokal 7.4.0 telah diuji pada Node.js 22.16.0. Hasil yang tercatat pada source audit mencakup full test 108/108, syntax 255/255, golden 141/141, corpus kalkulasi 16.128/16.128, full verifier 16.269 input tanpa PARTIAL/FAILED/UNEXPECTED-ERROR/fatal, serta runtime dependency audit 0 vulnerability. Node.js 24/26 dan status repository/tag resmi tetap memerlukan CI dan sinkronisasi repository rilis.
 
 ## 1. `aritmatika` — Operasi hitung
 
@@ -737,7 +737,7 @@ npm run quality:check
 npm run perf:audit
 ```
 
-`quality:check` memvalidasi corpus correctness regresi bawaan yang dipertahankan lintas rilis, syntax check, validasi dataset, quick benchmark, observasi performa/memori, dan metadata paket versi 7.4.0. Full test suite, golden/cross-check, audit, dan NPM consumer smoke juga dijalankan pada CI. `perf:audit` hanya mencatat observasi p50/p95 dan penggunaan memori; hasilnya bergantung pada mesin.
+`quality:check` memvalidasi corpus correctness regresi bawaan yang dipertahankan lintas rilis, syntax check, validasi dataset, quick benchmark, observasi performa/memori, dan metadata kandidat paket versi 7.4.0. Full test suite, golden/cross-check, audit, dan NPM consumer smoke juga dijalankan pada CI. `perf:audit` hanya mencatat observasi p50/p95 dan penggunaan memori; hasilnya bergantung pada mesin.
 
 ## Audit Keamanan dan Perbaikan 7.4.0
 

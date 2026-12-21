@@ -1,6 +1,6 @@
 # Z-CALC 7.4.0 — Phase 7 Release Engineering Record
 
-**Status:** release ready; not yet published or tagged.  
+**Status:** local release candidate; not published or tagged.  
 **Prepared:** 21 December 2026.  
 **Source basis:** supplied Phase 6 working archive `Z-CALC-7.4.0-PHASE-6-WORKING.zip`.
 
@@ -12,8 +12,8 @@ The following release metadata is synchronized to `7.4.0`:
 - `package-lock.json.version` and `packages[""].version`.
 - `tools/release-check.js` target version.
 - Package-version regression assertion in `test/unit/phase72-regressions.test.js`.
-- README current-release badge and release summary.
-- `catalog.md` release status and QA version.
+- README current-candidate badge and release summary.
+- `catalog.md` release-candidate status and QA version.
 - `CHANGELOG.md` stable release-notes section.
 
 The CLI obtains the application version from package metadata and should report `Z-CALC V.7.4.0`.
@@ -33,7 +33,7 @@ The 24.x and 26.x matrix jobs must pass on the synchronized repository commit be
 
 The repository's release guardian validates Git cleanliness, HEAD/package metadata consistency, lockfile synchronization, package exports, package allowlist, absence of runtime user data/secrets, CI matrices, release workflow, archive-safety attributes, and regression corpora. The cumulative quality gate also runs a carried-forward correctness corpus, syntax validation, dataset validation, quick benchmark, performance observation, and release guardian.
 
-This source arrived as a ZIP archive without `.git`. For local release-gate execution only, a separate disposable Git validation repository is created from the release contents. That synthetic Git history validates the gate's mechanics; it does **not** establish upstream repository ancestry, a real project branch, or a legitimate upstream commit.
+This source arrived as a ZIP archive without `.git`. For local release-gate execution only, a separate disposable Git validation repository is created from the candidate contents. That synthetic Git history validates the gate's mechanics; it does **not** establish upstream repository ancestry, a real project branch, or a legitimate upstream commit.
 
 ## Upstream synchronization blocker
 
@@ -44,7 +44,7 @@ Therefore:
 - No remote branch is changed.
 - No commit or tag is created in the upstream repository.
 - No npm publication or GitHub Release is created.
-- The local release must be reviewed and reconciled with the actual repository before official release.
+- The local candidate must be reviewed and reconciled with the actual repository before official release.
 
 ## Final QA results recorded on Node.js 22.16.0
 
@@ -67,7 +67,7 @@ Therefore:
 | `release:check` | Passed in disposable synthetic Git preflight repository |
 | `quality:check` | 6/6 gates passed in disposable synthetic Git preflight repository |
 
-The synthetic Git preflight was made from this release solely to validate Git-dependent guard scripts. Its commit and branch are not upstream project history and must not be represented as the project's real commit or release tag.
+The synthetic Git preflight was made from this candidate solely to validate Git-dependent guard scripts. Its commit and branch are not upstream project history and must not be represented as the project's real commit or release tag.
 
 ## Final artifact requirements
 

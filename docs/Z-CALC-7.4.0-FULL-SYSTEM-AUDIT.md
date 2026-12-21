@@ -1,12 +1,12 @@
 # Z-CALC 7.4.0 — Full System Audit & Bugfix Report
 
 **Audit date:** 21 December 2026  
-**Release:** 7.4.0  
+**Candidate:** 7.4.0  
 **Runtime exercised locally:** Node.js 22.16.0 / npm 10.9.2
 
 ## Scope
 
-The audit reviewed the release across numerical/unit conversion, SI unit symbols, quantity parsing, geometric parsing, calendar verification, public API safety, package exports, CLI/batch regressions, NLP, Layer 07 integration, benchmark datasets, independent verification, package contents, and release workflows.
+The audit reviewed the release candidate across numerical/unit conversion, SI unit symbols, quantity parsing, geometric parsing, calendar verification, public API safety, package exports, CLI/batch regressions, NLP, Layer 07 integration, benchmark datasets, independent verification, package contents, and release workflows.
 
 This is a broad regression and adversarial audit, not a mathematical proof that no undiscovered defects exist.
 
@@ -43,7 +43,7 @@ Every confirmed defect above has regression coverage in the existing module, uni
 
 ## Release and environment boundaries
 
-- Locally executable runtime validation was performed on Node.js 22.16.0 only. Node.js 24.x and 26.x are configured in the repository CI/release matrix, but a remote workflow run on the final release was not performed in this audit.
+- Locally executable runtime validation was performed on Node.js 22.16.0 only. Node.js 24.x and 26.x are configured in the repository CI/release matrix, but a remote workflow run on the final candidate was not performed in this audit.
 - The source input is a ZIP without its original `.git` metadata. Release and quality guardians were exercised in a separate synthetic Git preflight with a clean committed snapshot. This does **not** assert that the upstream GitHub repository is synchronized, clean, or tagged.
 - No GitHub push, official commit, Git tag, GitHub Release, or npm publication was made.
 - The benchmark scores describe the included corpus, not every possible mathematical expression or workload.
