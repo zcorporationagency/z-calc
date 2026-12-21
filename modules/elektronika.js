@@ -24,6 +24,7 @@ function get(input, kind, required = true) {
     charge: [['muatan', 'charge'], ['q'], { C: 1, c: 1, mC: 1e-3, uC: 1e-6, 'µC': 1e-6 }],
     c1: [['kapasitansi 1', 'kapasitor 1', 'capacitance 1', 'capacitor 1'], ['c1'], CU],
     c2: [['kapasitansi 2', 'kapasitor 2', 'capacitance 2', 'capacitor 2'], ['c2'], CU],
+    ...Object.fromEntries(Array.from({ length: 8 }, (_, i) => { const n = i + 3; return [`c${n}`, [[`kapasitansi ${n}`, `kapasitor ${n}`, `capacitance ${n}`, `capacitor ${n}`], [`c${n}`], CU]]; })),
     incomingCurrent: [['arus masuk total', 'total arus masuk', 'arus masuk', 'arus yang masuk', 'incoming current', 'total incoming current', 'current entering', 'current entering node'], ['iin'], IU],
     outgoingCurrent: [['arus keluar total', 'total arus keluar', 'arus keluar', 'arus yang keluar', 'outgoing current', 'total outgoing current', 'current leaving', 'current leaving node'], ['iout'], IU],
     sourceVoltage: [['tegangan sumber', 'sumber tegangan', 'source voltage', 'supply voltage'], ['vs', 'vsource'], VU],
@@ -85,16 +86,21 @@ function solve(input) {
     else if (!r) { if (i.value === 0) throw new ZError('Arus tidak boleh nol untuk menghitung hambatan'); value = v.value / i.value; formula = 'R = V / I'; subst = `${fmt(v.value)} / ${fmt(i.value)}`; unit = 'Ω'; verification = `${fmt(v.value)}/${fmt(i.value)}`; steps = [`Hambatan = tegangan ÷ arus`, `R = ${fmt(value)} Ω`]; }
     else { if (r.value < 0) throw new ZError('Hambatan tidak boleh negatif'); const calculatedVoltage = i.value * r.value; if (!Number.isFinite(calculatedVoltage)) throw new ZError('Hasil I×R berada di luar rentang numerik yang didukung'); const rawResidual = Math.abs(v.value - calculatedVoltage); if (!Number.isFinite(rawResidual)) throw new ZError('Residual hukum Ohm berada di luar rentang numerik yang didukung'); const scale = Math.max(Number.MIN_VALUE, Math.abs(v.value), Math.abs(calculatedVoltage)); const residual = rawResidual <= 1e-12 * scale ? 0 : rawResidual; ohmInconsistent = residual > 0; value = residual; formula = 'V = I × R'; subst = `${fmt(v.value)} dibandingkan dengan ${fmt(i.value)} × ${fmt(r.value)}`; unit = 'V residual'; verification = residual === 0 ? '0' : `abs(${fmt(v.value)}-(${fmt(i.value)}*${fmt(r.value)}))`; steps = [`Residual hukum Ohm = |V − I×R|`, `Residual = ${fmt(value)} V`]; }
   } else if (/\b(?:kapasitor|kapasitansi|capacitor|capacitance)\s+(?:seri|series)\b|\b(?:capacitors?\s+in\s+series)\b/.test(s)) {
-    const caps = [get(input, 'c1', false), get(input, 'c2', false)].filter(Boolean).map(item => item.value);
-    if (caps.length !== 2 || caps.some(c => c <= 0)) throw new ZError('Kombinasi seri membutuhkan C1 dan C2 positif, mis. C1=100 uF C2=220 uF');
-    value = 1 / (1 / caps[0] + 1 / caps[1]); formula = '1/Cₜ = 1/C₁ + 1/C₂';
-    subst = `1 / (1/${fmt(caps[0])} + 1/${fmt(caps[1])})`; unit = 'F'; verification = `1/(1/${fmt(caps[0])}+1/${fmt(caps[1])})`;
-    steps = [`Kapasitansi total seri = kebalikan jumlah kebalikan tiap kapasitor`, `Cₜ = ${fmt(value)} F`];
+    const caps = [];
+    let missing = false;
+    for (let n = 1; n <= 10; n++) { const item = get(input, `c${n}`, false); if (!item) { missing = true; continue; } if (missing) throw new ZError('Nomor kapasitor harus berurutan mulai dari C1'); caps.push(item.value); }
+    if (caps.length < 2 || caps.some(c => !(c > 0))) throw new ZError('Kombinasi seri membutuhkan 2–10 kapasitor positif berurutan: C1=100 uF C2=220 uF');
+    const minC = Math.min(...caps); value = minC / caps.reduce((sum, c) => sum + minC / c, 0); formula = '1/Cₜ = Σ(1/Cᵢ)';
+    subst = `1 / (${caps.map(c => `1/${fmt(c)}`).join(' + ')})`; unit = 'F'; verification = `1/(${caps.map(c => `1/${fmt(c)}`).join('+')})`;
+    steps = [`Kapasitansi total seri = kebalikan jumlah kebalikan tiap kapasitor`, `Jumlah kapasitor = ${caps.length}`, `Cₜ = ${fmt(value)} F`];
   } else if (/\b(?:kapasitor|kapasitansi|capacitor|capacitance)\s+(?:paralel|parallel)\b|\b(?:capacitors?\s+in\s+parallel)\b/.test(s)) {
-    const caps = [get(input, 'c1', false), get(input, 'c2', false)].filter(Boolean).map(item => item.value);
-    if (caps.length !== 2 || caps.some(c => c <= 0)) throw new ZError('Kombinasi paralel membutuhkan C1 dan C2 positif, mis. C1=100 uF C2=220 uF');
-    value = caps[0] + caps[1]; formula = 'Cₜ = C₁ + C₂'; subst = `${fmt(caps[0])} + ${fmt(caps[1])}`; unit = 'F'; verification = `${fmt(caps[0])}+${fmt(caps[1])}`;
-    steps = [`Kapasitansi total paralel = jumlah seluruh kapasitansi`, `Cₜ = ${fmt(value)} F`];
+    const caps = [];
+    let missing = false;
+    for (let n = 1; n <= 10; n++) { const item = get(input, `c${n}`, false); if (!item) { missing = true; continue; } if (missing) throw new ZError('Nomor kapasitor harus berurutan mulai dari C1'); caps.push(item.value); }
+    if (caps.length < 2 || caps.some(c => !(c > 0))) throw new ZError('Kombinasi paralel membutuhkan 2–10 kapasitor positif berurutan: C1=100 uF C2=220 uF');
+    value = caps.reduce((sum, c) => sum + c, 0); formula = 'Cₜ = ΣCᵢ'; subst = caps.map(fmt).join(' + '); unit = 'F'; verification = caps.map(fmt).join('+');
+    if (!Number.isFinite(value)) throw new ZError('Kapasitansi total berada di luar rentang numerik yang didukung');
+    steps = [`Kapasitansi total paralel = jumlah seluruh kapasitansi`, `Jumlah kapasitor = ${caps.length}`, `Cₜ = ${fmt(value)} F`];
   } else if (/\b(?:reaktansi induktif|inductive reactance)\b/.test(s)) {
     const l = get(input, 'inductance').value, f = get(input, 'frequency').value;
     if (l <= 0 || f <= 0) throw new ZError('Induktansi dan frekuensi harus lebih besar dari nol');
@@ -171,7 +177,7 @@ function solve(input) {
 
 module.exports = {
   name: 'elektronika', priority: 11,
-  description: 'Elektronika: hukum Ohm, KCL/KVL, daya, resistor/kondensator seri-paralel, pembagi tegangan, RC, reaktansi, dan analisis impedansi RLC',
+  description: 'Elektronika ideal: hukum Ohm, KCL/KVL, daya, resistor dan 2–10 kapasitor seri/paralel, pembagi tegangan, RC, reaktansi, dan impedansi RLC',
   keywords: ['elektronika', 'kcl', 'kvl', 'hukum kirchhoff arus', 'hukum kirchhoff tegangan', 'hukum ohm', 'resistor seri', 'resistor paralel', 'kapasitor seri', 'kapasitor paralel', 'pembagi tegangan', 'daya listrik', 'energi kapasitor', 'konstanta waktu rc', 'resistor led', 'reaktansi induktif', 'reaktansi kapasitif', 'impedansi rlc'],
   patterns: [{ re: /^\s*elektronika\b/i, w: 50 }, { re: /^\s*(?:hitung|cari)\s+(?:arus|tegangan|hambatan|daya listrik|muatan|energi kapasitor|konstanta waktu rc)\b(?=.*\w+\s*=)/i, w: 38 }, { re: /^(?=.*\b(?:tegangan|vin)\b)(?=.*\b(?:pembagi|divider)\b)(?=.*\br1\s*=)(?=.*\br2\s*=)/i, w: 42 }, { re: /^(?=.*\bvin\s*=)(?=.*\br1\s*=)(?=.*\br2\s*=)/i, w: 38 }],
   formulas: { kcl: 'ΣI_masuk = ΣI_keluar', kvl: 'ΣV_loop = 0', ohm: 'V = I·R', daya: 'P = V·I = I²R = V²/R', seri: 'Rₜ = R₁ + R₂ + …', paralel: '1/Rₜ = 1/R₁ + 1/R₂ + …', kapasitor_seri: '1/Cₜ = 1/C₁ + 1/C₂', kapasitor_paralel: 'Cₜ = C₁ + C₂', pembagi_tegangan: 'Vout = Vin·R₂/(R₁+R₂)', muatan: 'Q = I·t', energi_kapasitor: 'E = ½CV²', konstanta_rc: 'τ = R·C', reaktansi_induktif: 'Xₗ = 2πfL', reaktansi_kapasitif: 'X꜀ = 1/(2πfC)', impedansi_rlc: 'Z = √(R² + (Xₗ − X꜀)²)' },

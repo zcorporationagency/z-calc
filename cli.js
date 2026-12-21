@@ -2,8 +2,8 @@
 'use strict';
 /**
  * Z-CALC — AI Math Engine (CommonJS, Node.js >= 22, tanpa dependensi).
- * index.js = SATU-SATUNYA kontrol utama: banner, prompt π>, loop readline, perintah meta,
- * lalu menyerahkan input ke parser → router → evaluator → animator.
+ * cli.js = kontrol utama CLI interaktif: banner, prompt π>, loop readline, dan perintah meta,
+ * lalu menyerahkan input ke pipeline kalkulasi. Root index.js meneruskan eksekusi langsung ke file ini.
  */
 const readline = require('readline');
 const fs = require('fs');
@@ -43,6 +43,10 @@ const fileIdx = argv.indexOf('-f');
 const batchFile = fileIdx >= 0 ? argv[fileIdx + 1] : null;
 const outIdx = argv.indexOf('-o');
 const outFile = outIdx >= 0 ? argv[outIdx + 1] : null;
+const formatIdx = argv.indexOf('--format');
+const formatInline = argv.find((arg) => arg.startsWith('--format='));
+const formatProvided = formatIdx >= 0 || Boolean(formatInline);
+const batchFormat = formatInline ? formatInline.slice('--format='.length).toLowerCase() : (formatIdx >= 0 ? String(argv[formatIdx + 1] || '').toLowerCase() : 'txt');
 const wantSteps = argv.includes('-langkah') || argv.includes('--langkah');
 const VERSION = `V.${config.get().app.version}`;
 const runtimeMajor = Number(process.versions.node.split('.')[0]);
@@ -60,7 +64,7 @@ if (flag('--help') || flag('-h')) {
   calc-dashboard login          masuk ke dashboard sistem
   node index.js calc-dashboard tui  buka Interactive TUI Dashboard (TTY)
   setusn:"nama" / setpw         atur akun dashboard lokal
-  echo "2+3" | node index.js       batch dari stdin\n\nBahasa:\n  lang:id | lang:en | lang:info | lang:reset\n  --lang=id | --lang=en (hanya sesi ini)\n\nOpsi:\n  --fast  --no-anim  --debug  --no-blink  --ascii  --no-color  --theme=<nama>  -v  -h\n\nKetik "help" di dalam program untuk membuka pusat bantuan lengkap.\nDi pusat bantuan, gunakan panah/Page Up/Page Down untuk navigasi dan Ctrl+C untuk kembali ke prompt.\nEaster egg: ketik "gua - dia" pada mode interaktif; Ctrl+C untuk kembali.`);
+  echo "2+3" | node index.js       batch dari stdin\n  node index.js -f soal.txt --format json -o hasil.json\n\nOpsi batch: --format txt|json|csv (default: txt), -langkah, -o hasil\n\nBahasa:\n  lang:id | lang:en | lang:info | lang:reset\n  --lang=id | --lang=en (hanya sesi ini)\n\nOpsi:\n  --fast  --no-anim  --debug  --no-blink  --ascii  --no-color  --theme=<nama>  -v  -h\n\nKetik "help" di dalam program untuk membuka pusat bantuan lengkap.\nDi pusat bantuan, gunakan panah/Page Up/Page Down untuk navigasi dan Ctrl+C untuk kembali ke prompt.\nEaster egg: ketik "gua - dia" pada mode interaktif; Ctrl+C untuk kembali.`);
   process.exit(0);
 }
 
@@ -70,6 +74,10 @@ if (fileIdx >= 0 && (!batchFile || batchFile.startsWith('-'))) {
 }
 if (outIdx >= 0 && (!outFile || outFile.startsWith('-'))) {
   process.stderr.write('Opsi -o memerlukan path output setelahnya. Contoh: node index.js -f soal.txt -o hasil.txt\n');
+  process.exit(2);
+}
+if (formatProvided && (formatIdx >= 0 && (!argv[formatIdx + 1] || argv[formatIdx + 1].startsWith('-')) || !['txt', 'json', 'csv'].includes(batchFormat))) {
+  process.stderr.write('Format batch tidak valid. Pilih: txt, json, atau csv. Contoh: --format json\n');
   process.exit(2);
 }
 
@@ -922,14 +930,28 @@ async function handle(raw, argvTokens) {
   if (solveFile) {
     const steps = /\s+--?langkah\s*$/i.test(solveFile[1]);
     const file = solveFile[1].replace(/\s+--?langkah\s*$/i, '').trim().replace(/^["']|["']$/g, '');
-    let text;
-    try { text = batch.readFile(file); } catch (e) { await anim.error({ title: `File tidak bisa dibuka: ${file}`, hint: 'Cek jalur file; di Termux jalankan "termux-setup-storage" dulu agar /sdcard terbaca' }); return false; }
-    const r = batch.runBatch(text, pipeline, { steps, localize: true });
+    let text, r;
+    try {
+      text = await batch.readBatchInput(file, { maxBytes: config.get().limits.maxFileBytes });
+      r = batch.runBatch(text, pipeline, {
+        steps, localize: true,
+        maxQuestions: config.get().limits.maxBatchQuestions,
+        maxQuestionLength: config.get().limits.inputLength,
+      });
+    } catch (error) {
+      await anim.error({ title: `Batch file ditolak: ${error.message}`, hint: 'Periksa file, batas ukuran input, dan jumlah soal sebelum mencoba kembali.' });
+      return 2;
+    }
     r.lines.forEach((l) => out(l));
     out(ui.dim(`\n${r.total - r.failed}/${r.total} soal terjawab${r.failed ? `, ${r.failed} gagal` : ''}.`));
     const reportPath = file.replace(/\.[^./\\]*$/, '') + '.hasil.txt';
-    try { fs.writeFileSync(reportPath, batch.formatReport(r.entries, { source: path.basename(file) })); out(ui.dim(`Hasil lengkap disimpan: ${reportPath}`)); }
-    catch (e) { out(ui.dim(`(Hasil tidak disimpan ke file: ${e.code || e.message})`)); }
+    try {
+      batch.writeReportAtomic(reportPath, batch.formatReport(r.entries, { source: path.basename(file) }));
+      out(ui.dim(`Hasil lengkap disimpan: ${reportPath}`));
+    } catch (e) {
+      out(ui.dim(`(Hasil tidak disimpan ke file: ${e.code || e.message})`));
+      return 2;
+    }
     return r.failed === 0;
   }
   const solveAlias = line.match(/^solve\s+(.+)$/i);
@@ -1032,15 +1054,24 @@ async function runDashboardTuiCommand() {
 }
 
 async function main() {
-  const oneShotArgs = argv.filter((a, i) => !OPTION_FLAGS.has(a) && !a.startsWith('--theme=') && !a.startsWith('--lang=') && a !== '-f' && a !== '-o' && !/^--?langkah$/.test(a) && !(fileIdx >= 0 && i === fileIdx + 1) && !(outIdx >= 0 && i === outIdx + 1));
+  const oneShotArgs = argv.filter((a, i) => !OPTION_FLAGS.has(a) && !a.startsWith('--theme=') && !a.startsWith('--lang=') && !a.startsWith('--format=') && a !== '-f' && a !== '-o' && a !== '--format' && !/^--?langkah$/.test(a) && !(fileIdx >= 0 && i === fileIdx + 1) && !(outIdx >= 0 && i === outIdx + 1) && !(formatIdx >= 0 && i === formatIdx + 1));
+  const unknownOption = oneShotArgs.find((a) => /^--[A-Za-z][\w-]*(?:=.*)?$/.test(a));
+  if (unknownOption && !/^(?:solve|doctor|dokter|ai|aisetting|lang|hash|guardian|calc-dashboard|setusn|setpw|setup|first-run)(?::|$)/i.test(oneShotArgs[0] || '') && !oneShotArgs.some((a) => /^(?:guardian|calc-dashboard|hash|ai|solve)$/i.test(a))) {
+    process.stderr.write(`Opsi tidak dikenal: ${unknownOption}. Jalankan dengan -h untuk daftar opsi.\n`);
+    process.exit(2);
+  }
   const oneShot = oneShotArgs.join(' ').trim();
   if (oneShot) {
+    if (formatProvided || outIdx >= 0 || fileIdx >= 0) {
+      process.stderr.write('Opsi -f, -o, dan --format hanya berlaku untuk mode batch; jangan gabungkan dengan input sekali jalan.\n');
+      process.exit(2);
+    }
     if (/^calc-dashboard\s+tui$/i.test(oneShot)) {
       const ok = await runDashboardTuiCommand();
       process.exit(ok ? 0 : 1);
     }
     if (easterEgg.isTrigger(oneShot)) { await runEasterEgg(); process.exit(0); }
-    if (/^solve\s+/i.test(oneShot) || /^(?:doctor|dokter|ai|aisetting|lang|hash|guardian|calc-dashboard|setusn|setpw|setup|first-run)(?::|\s|$)/i.test(oneShot)) { const ok = await handle(oneShot, oneShotArgs); process.exit(ok === false ? 1 : 0); }
+    if (/^solve\s+/i.test(oneShot) || /^(?:doctor|dokter|ai|aisetting|lang|hash|guardian|calc-dashboard|setusn|setpw|setup|first-run)(?::|\s|$)/i.test(oneShot)) { const ok = await handle(oneShot, oneShotArgs); process.exit(ok === 2 ? 2 : ok === false ? 1 : 0); }
     const input = guard.sanitize(oneShot, config.get().limits.inputLength + 1);
     if (input.length > config.get().limits.inputLength) {
       process.stderr.write(`Input melebihi batas ${config.get().limits.inputLength} karakter.\n`);
@@ -1049,13 +1080,58 @@ async function main() {
     const ok = await calculate(input); process.exit(ok ? 0 : 1);
   }
 
+  if (!oneShot && !batchFile && process.stdin.isTTY && (formatProvided || outIdx >= 0)) {
+    process.stderr.write('Opsi -o dan --format hanya berlaku untuk batch file atau stdin.\n');
+    process.exit(2);
+  }
+
   if (batchFile || (!process.stdin.isTTY && !oneShot)) {
-    const text = batchFile ? batch.readFile(batchFile) : fs.readFileSync(0, 'utf8');
+    if (batchFile && outFile) {
+      try {
+        batch.assertDistinctPaths(batchFile, outFile);
+      } catch (error) {
+        process.stderr.write(`[Z-CALC] File input dan output tidak aman: ${error.message}\n`);
+        process.exit(2);
+      }
+    }
+    let text;
+    const source = batchFile ? path.basename(batchFile) : 'stdin';
+    try {
+      text = await batch.readBatchInput(batchFile, {
+        maxBytes: config.get().limits.maxFileBytes,
+        stdin: process.stdin,
+      });
+    } catch (error) {
+      process.stderr.write(`[Z-CALC] Gagal membaca ${batchFile ? `file input "${batchFile}"` : 'stdin'}: ${error.message}\n`);
+      process.exit(error.exitCode || 2);
+    }
     if (easterEgg.isTrigger(text.trim())) { await runEasterEgg(); process.exit(0); }
-    const r = batch.runBatch(text, pipeline, { steps: wantSteps, localize: true });
-    r.lines.forEach((l) => out(l));
-    if (outFile) fs.writeFileSync(outFile, batch.formatReport(r.entries, { source: batchFile || 'stdin' }));
-    process.exit(r.failed ? 1 : 0);
+    let r;
+    try {
+      r = batch.runBatch(text, pipeline, {
+        steps: wantSteps, localize: batchFormat === 'txt',
+        maxQuestions: config.get().limits.maxBatchQuestions,
+        maxQuestionLength: config.get().limits.inputLength,
+      });
+    } catch (error) {
+      process.stderr.write(`[Z-CALC] Batch ditolak: ${error.message}\n`);
+      process.exit(error.exitCode || 2);
+    }
+    let stdout;
+    try {
+      stdout = batch.formatBatchOutput(r, batchFormat, { source });
+      if (outFile) {
+        const fileContent = batch.formatBatchOutput(r, batchFormat, { source, report: batchFormat === 'txt' });
+        batch.writeReportAtomic(outFile, fileContent);
+      }
+    } catch (error) {
+      const action = outFile ? `Gagal menyimpan laporan ke "${outFile}"` : 'Gagal menyiapkan output batch';
+      process.stderr.write(`[Z-CALC] ${action}: ${error.message}\n`);
+      process.exit(2);
+    }
+    if (stdout) process.stdout.write(stdout);
+    process.exitCode = r.failed ? 1 : 0;
+    return;
   }
 
   await banner();

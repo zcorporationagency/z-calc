@@ -70,6 +70,72 @@ function integrate(expr, v = 'x', a, b, options = {}) {
   return simpson(f, a, b, options.intervals === undefined ? 1000 : options.intervals);
 }
 
+
+function integrateSystem(derivativeFunction, initialState, options = {}) {
+  if (typeof derivativeFunction !== 'function') throw new TypeError('ODE derivative harus berupa function');
+  const x0 = options.x0, x1 = options.x1;
+  const stepSize = options.stepSize ?? options.h ?? 0.1;
+  const method = options.method ?? 'rk4';
+  const maxSteps = options.maxSteps ?? 10000;
+  if (![x0, x1, stepSize].every(Number.isFinite) || stepSize <= 0 || x0 === x1) {
+    throw new ZError('ODE memerlukan x0, x1 finite yang berbeda dan stepSize positif');
+  }
+  if (!['rk4', 'euler'].includes(method)) throw new ZError('Metode ODE yang didukung: rk4 atau euler');
+  if (!Number.isInteger(maxSteps) || maxSteps < 1 || maxSteps > 100000) throw new ZError('Batas langkah ODE harus integer 1..100000');
+  if (!Array.isArray(initialState) || !initialState.length || initialState.some(value => !Number.isFinite(value))) {
+    throw new ZError('State awal ODE harus berupa array bilangan finite tidak kosong');
+  }
+  const direction = Math.sign(x1 - x0);
+  const totalSteps = Math.ceil(Math.abs(x1 - x0) / stepSize);
+  if (totalSteps > maxSteps) throw new ZError(`ODE membutuhkan ${totalSteps} langkah, melebihi batas ${maxSteps}`);
+  const evaluateDerivative = (x, state) => {
+    const result = derivativeFunction(x, ...state);
+    if (!Array.isArray(result) || result.length !== state.length || result.some(value => !Number.isFinite(value))) {
+      throw new ZError('Sisi kanan ODE menghasilkan turunan non-finite atau dimensi state tidak sesuai');
+    }
+    return result;
+  };
+  const addScaled = (state, slope, scale) => state.map((value, index) => value + slope[index] * scale);
+  let x = x0, state = initialState.slice();
+  const points = [{ x, state: state.slice() }];
+  for (let step = 0; step < totalSteps; step++) {
+    const h = direction * Math.min(stepSize, Math.abs(x1 - x));
+    if (method === 'euler') {
+      state = addScaled(state, evaluateDerivative(x, state), h);
+    } else {
+      const k1 = evaluateDerivative(x, state);
+      const k2 = evaluateDerivative(x + h / 2, addScaled(state, k1, h / 2));
+      const k3 = evaluateDerivative(x + h / 2, addScaled(state, k2, h / 2));
+      const k4 = evaluateDerivative(x + h, addScaled(state, k3, h));
+      state = state.map((value, index) => value + h * (k1[index] + 2 * k2[index] + 2 * k3[index] + k4[index]) / 6);
+    }
+    if (state.some(value => !Number.isFinite(value))) throw new ZError('Solusi ODE mengalami overflow numerik');
+    x = step === totalSteps - 1 ? x1 : x + h;
+    points.push({ x, state: state.slice() });
+  }
+  return { points, final: { x, state }, method, exactness: 'numerical-approximation', steps: totalSteps };
+}
+
+function solveIVP(rhs, options = {}) {
+  if (typeof rhs !== 'function') throw new TypeError('solveIVP membutuhkan function rhs(x,y)');
+  const result = integrateSystem((x, y) => [rhs(x, y)], [options.y0], options);
+  return {
+    ...result,
+    points: result.points.map(point => ({ x: point.x, y: point.state[0] })),
+    final: { x: result.final.x, y: result.final.state[0] },
+  };
+}
+
+function solveSecondOrderIVP(rhs, options = {}) {
+  if (typeof rhs !== 'function') throw new TypeError('solveSecondOrderIVP membutuhkan function rhs(x,y,dy)');
+  const result = integrateSystem((x, y, dy) => [dy, rhs(x, y, dy)], [options.y0, options.dy0], options);
+  return {
+    ...result,
+    points: result.points.map(point => ({ x: point.x, y: point.state[0], dy: point.state[1] })),
+    final: { x: result.final.x, y: result.final.state[0], dy: result.final.state[1] },
+  };
+}
+
 function stabilizeLimitAst(ast) {
   // Stable identity: (1 - cos(u)) / u^2 = 1/2 * (sin(u/2)/(u/2))^2.
   // It avoids catastrophic cancellation in 1-cos(u) near u=0 without
@@ -187,4 +253,4 @@ function limit(expr, v, point, options = {}) {
   return value;
 }
 
-module.exports = { derivative, higherDerivative, partialDerivative, numericalDerivative, integrate, simpson, limit };
+module.exports = { derivative, higherDerivative, partialDerivative, numericalDerivative, integrate, simpson, limit, solveIVP, solveSecondOrderIVP };

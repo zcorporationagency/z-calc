@@ -36,11 +36,11 @@ function register(topic, handler) {
 }
 
 function resolve(input) {
-  const matches = intent.matchTopics(input);
+  const matches = intent.matchTopics(input, { fuzzy: true });
   const candidates = matches
-    .map((match) => ({ tool: handlers.get(match.topic), phrase: match.phrase }))
+    .map((match) => ({ tool: handlers.get(match.topic), phrase: match.phrase, matchType: match.matchType, corrections: match.corrections }))
     .filter((match) => match.tool)
-    .map(({ tool, phrase }) => Object.freeze({
+    .map(({ tool, phrase, matchType, corrections }) => Object.freeze({
       topic: tool.topic,
       domain: tool.domain,
       intent: tool.intent,
@@ -48,6 +48,8 @@ function resolve(input) {
       label: tool.label,
       description: tool.description,
       matchedPhrase: phrase,
+      matchType: matchType || 'exact',
+      corrections: Object.freeze(corrections || []),
     }));
   if (candidates.length === 0) return Object.freeze({ status: 'unresolved', candidates: Object.freeze([]) });
   return Object.freeze({
@@ -65,7 +67,16 @@ function execute(resolution, input, options = {}) {
   if (!registered || registered.tool !== resolution.tool) {
     throw new TypeError('Resolusi tool tidak cocok dengan registry aktif.');
   }
-  return registered.handler(String(input ?? ''), options.language === 'en' ? 'en' : 'id');
+  const result = registered.handler(String(input ?? ''), options.language === 'en' ? 'en' : 'id');
+  const candidate = resolution.candidates?.[0];
+  if (!candidate) return result;
+  const matchType = candidate.matchType || 'exact';
+  return {
+    ...result,
+    matchType,
+    corrections: candidate.corrections || [],
+    confidence: matchType === 'fuzzy' ? Math.min(result.confidence || 0.98, 0.84) : result.confidence,
+  };
 }
 
 function assertComplete() {

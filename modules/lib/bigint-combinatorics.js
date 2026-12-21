@@ -21,6 +21,8 @@ function parseIntegers(text) {
   const group = mode === 'id' ? '.' : ',';
   // Koma yang diikuti spasi diperlakukan sebagai pemisah argumen (mis. 12, 18).
   source = source.replace(/,\s+(?=[+-]?\d)/g, ' ');
+  // Sintaks pemanggilan fungsi, mis. fpb(48,36): koma di dalam kurung pemanggilan selalu pemisah argumen (konsisten dengan gcd(48,36)).
+  source = source.replace(/([A-Za-z_]\w*)\s*\(([^()]*)\)/g, (whole, name, inner) => (/^[\s\d+,;-]+$/.test(inner) ? `${name}(${inner.replace(/[,;]/g, ' ')})` : whole));
 
   // Lindungi pemisah ribuan yang valid sebelum memeriksa desimal.
   const escaped = group === '.' ? /(?<![\w.])([+-]?\d{1,3}(?:\.\d{3})+)(?![\w.])/g

@@ -1,0 +1,194 @@
+{
+  "version": "1.0.0",
+  "intents": {
+    "arithmetic": {
+      "domain": "mathematics",
+      "module": "aritmatika",
+      "label": "Aritmatika",
+      "phrases": {
+        "id": ["operasi aritmetika", "hitung hasil operasi angka", "jumlahkan beberapa bilangan"],
+        "en": ["arithmetic operation", "evaluate arithmetic expression", "add several numbers"]
+      }
+    },
+    "numberTheory": {
+      "domain": "mathematics",
+      "module": "bilangan",
+      "label": "Teori bilangan",
+      "phrases": {
+        "id": ["faktor persekutuan terbesar", "kelipatan persekutuan terkecil", "faktorisasi prima", "bilangan prima"],
+        "en": ["greatest common divisor", "least common multiple", "prime factorization", "prime number test"]
+      }
+    },
+    "powersRoots": {
+      "domain": "mathematics",
+      "module": "pangkat_akar",
+      "label": "Pangkat dan akar",
+      "phrases": {
+        "id": ["akar kuadrat", "akar pangkat tiga", "pangkat pecahan", "operasi perpangkatan"],
+        "en": ["square root", "cube root", "fractional exponent", "exponentiation operation"]
+      }
+    },
+    "algebra": {
+      "domain": "mathematics",
+      "module": "aljabar",
+      "label": "Aljabar",
+      "phrases": {
+        "id": ["persamaan linear", "persamaan kuadrat", "sistem persamaan linear", "selesaikan untuk variabel"],
+        "en": ["linear equation", "quadratic equation", "system of linear equations", "solve for the variable"]
+      }
+    },
+    "symbolic": {
+      "domain": "mathematics",
+      "module": "symbolic",
+      "label": "Matematika simbolik",
+      "phrases": {
+        "id": ["sederhanakan ekspresi aljabar", "faktorkan polinomial", "ekspansi bentuk aljabar", "substitusi ekspresi simbolik"],
+        "en": ["simplify algebraic expression", "factor polynomial", "expand algebraic expression", "symbolic substitution"]
+      }
+    },
+    "logarithm": {
+      "domain": "mathematics",
+      "module": "logaritma",
+      "label": "Logaritma",
+      "phrases": {
+        "id": ["operasi logaritma", "logaritma basis", "logaritma natural", "persamaan logaritma"],
+        "en": ["logarithm operation", "logarithm base", "natural logarithm", "logarithmic equation"]
+      }
+    },
+    "matrix": {
+      "domain": "mathematics",
+      "module": "matriks",
+      "label": "Matriks",
+      "phrases": {
+        "id": ["operasi matriks", "determinan matriks", "invers matriks", "nilai eigen matriks", "perkalian matriks"],
+        "en": ["matrix operation", "matrix determinant", "matrix inverse", "matrix eigenvalue", "matrix multiplication"]
+      }
+    },
+    "calculus": {
+      "domain": "mathematics",
+      "module": "kalkulus",
+      "label": "Kalkulus",
+      "phrases": {
+        "id": ["turunan fungsi", "integral tentu", "integral tak tentu", "hitung integral", "operasi integral", "hitung limit fungsi", "persamaan diferensial biasa"],
+        "en": ["differentiate the function", "definite integral", "indefinite integral", "calculate integral", "integrate this function", "evaluate function limit", "ordinary differential equation"]
+      }
+    },
+    "trigonometry": {
+      "domain": "mathematics",
+      "module": "trigonometri",
+      "label": "Trigonometri",
+      "phrases": {
+        "id": ["identitas trigonometri", "fungsi sinus", "fungsi kosinus", "fungsi tangen", "sudut istimewa trigonometri"],
+        "en": ["trigonometric identity", "sine function", "cosine function", "tangent function", "trigonometric special angles"]
+      }
+    },
+    "graphing": {
+      "domain": "mathematics",
+      "module": "graphing",
+      "label": "Grafik fungsi",
+      "phrases": {
+        "id": ["gambar grafik fungsi", "plot fungsi matematika", "titik potong dua grafik", "analisis grafik fungsi"],
+        "en": ["graph a mathematical function", "plot the function", "intersection of two graphs", "analyze function graph"]
+      }
+    },
+    "discreteMath": {
+      "domain": "mathematics",
+      "module": "matematika_diskrit",
+      "label": "Matematika diskrit",
+      "phrases": {
+        "id": ["teori himpunan", "tabel kebenaran logika", "graf berarah", "permutasi dan kombinasi", "barisan rekursif"],
+        "en": ["set theory", "logical truth table", "directed graph", "permutations and combinations", "recursive sequence"]
+      }
+    },
+    "geometry": {
+      "domain": "mathematics",
+      "module": "geometri_2d",
+      "label": "Geometri",
+      "phrases": {
+        "id": ["luas lingkaran", "keliling persegi", "luas segitiga", "volume kubus", "luas permukaan bola"],
+        "en": ["area of a circle", "perimeter of a square", "area of a triangle", "volume of a cube", "surface area of a sphere"]
+      }
+    },
+    "conversion": {
+      "domain": "general",
+      "module": "konversi",
+      "label": "Konversi satuan",
+      "phrases": {
+        "id": ["konversi satuan", "ubah kilometer ke meter", "konversi suhu", "ubah satuan panjang"],
+        "en": ["unit conversion", "convert kilometers to meters", "temperature conversion", "convert length units"]
+      }
+    },
+    "dateTime": {
+      "domain": "general",
+      "module": "tanggal",
+      "label": "Tanggal dan waktu",
+      "phrases": {
+        "id": ["selisih antara dua tanggal", "berapa hari antara tanggal", "tambahkan hari ke tanggal", "hitung umur dari tanggal lahir"],
+        "en": ["difference between two dates", "how many days between dates", "add days to a date", "calculate age from birth date"]
+      }
+    },
+    "tables": {
+      "domain": "general",
+      "module": "tabel",
+      "label": "Tabel nilai",
+      "phrases": {
+        "id": ["buat tabel nilai fungsi", "tabel substitusi variabel", "hasilkan tabel perhitungan"],
+        "en": ["make a function value table", "variable substitution table", "generate calculation table"]
+      }
+    },
+    "statistics": {
+      "domain": "mathematics",
+      "module": "statistik",
+      "label": "Statistika",
+      "phrases": {
+        "id": ["rata-rata data", "median dari data", "simpangan baku", "kuartil data", "analisis regresi linear"],
+        "en": ["average of the data", "median of the data", "standard deviation", "data quartiles", "linear regression analysis"]
+      }
+    },
+    "probability": {
+      "domain": "mathematics",
+      "module": "probabilitas",
+      "label": "Probabilitas",
+      "phrases": {
+        "id": ["peluang suatu kejadian", "distribusi binomial", "distribusi normal", "nilai harapan probabilitas"],
+        "en": ["probability of an event", "binomial distribution", "normal distribution", "probability expected value"]
+      }
+    },
+    "physics": {
+      "domain": "science",
+      "module": "fisika",
+      "label": "Fisika",
+      "phrases": {
+        "id": ["hukum kedua newton", "gaya resultan benda", "energi potensial gravitasi", "gerak lurus berubah beraturan", "momentum linear"],
+        "en": ["newton second law", "net force on an object", "gravitational potential energy", "uniformly accelerated motion", "linear momentum"]
+      }
+    },
+    "electronics": {
+      "domain": "engineering",
+      "module": "elektronika",
+      "label": "Elektronika",
+      "phrases": {
+        "id": ["hukum ohm", "rangkaian resistor seri", "pembagi tegangan", "reaktansi induktif", "impedansi rangkaian"],
+        "en": ["ohms law", "series resistor circuit", "voltage divider", "inductive reactance", "circuit impedance"]
+      }
+    },
+    "finance": {
+      "domain": "applied",
+      "module": "keuangan",
+      "label": "Matematika keuangan",
+      "phrases": {
+        "id": ["bunga majemuk", "bunga efektif tahunan", "hitung cicilan pinjaman", "harga setelah diskon", "nilai sekarang anuitas"],
+        "en": ["compound interest", "effective annual rate", "loan installment calculation", "price after discount", "present value of annuity"]
+      }
+    },
+    "wordProblem": {
+      "domain": "general",
+      "module": "soal",
+      "label": "Soal cerita",
+      "phrases": {
+        "id": ["selesaikan soal cerita", "bantu pecahkan soal matematika", "diketahui dan ditanyakan"],
+        "en": ["solve this word problem", "help solve a math story problem", "given and find"]
+      }
+    }
+  }
+}

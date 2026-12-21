@@ -7,6 +7,7 @@ module.exports = () => {
   near(mod.functions.cbrt([-8]), -2);
   near(mod.functions.root([3, -8]), -2);
   near(mod.functions.root([-3, -8]), -0.5);
+  assert.throws(() => mod.functions.root([9007199254740993, 2]), /integer aman/i);
   near(mod.functions.pow([2, 10]), 1024);
   assert.throws(() => mod.functions.sqrt([-1]), /tidak real/i);
   assert.throws(() => mod.functions.root([0, 4]), /bukan nol/i);

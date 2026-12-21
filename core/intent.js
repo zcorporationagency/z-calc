@@ -1,2 +1,4 @@
 'use strict';
-module.exports=require('../reasoning/intent');
+
+// Compatibility shim: the canonical intent implementation lives in ../reasoning/intent.
+module.exports = require('../reasoning/intent');

@@ -1,6 +1,7 @@
 'use strict';
 const { assert, near } = require('../util');
 const C = require('../../core/engines/calculus');
+const E = require('../../core/expression-evaluator');
 module.exports = () => {
   near(C.derivative('x^3', 'x', 2), 12);
   near(C.integrate('x^2', 'x', 0, 2), 8 / 3, 1e-5);
@@ -16,4 +17,22 @@ module.exports = () => {
   near(C.numericalDerivative(x => x * x, 3), 6, 1e-6);
   assert.throws(() => C.simpson(x => x * x, 0, 1, 20000));
   assert.throws(() => C.numericalDerivative(x => x, 1, 0));
+
+  const third = C.higherDerivative('x^4', 3);
+  near(E.evaluate(third.ast, { variables: { x: 2 } }), 48);
+  const partial = C.partialDerivative('x^2*y + y^3', 'x');
+  near(E.evaluate(partial.ast, { variables: { x: 2, y: 3 } }), 12);
+  near(C.integrate('x^2', 'x', 2, 0), -8 / 3, 1e-5);
+  near(C.simpson(x => Math.sin(x), 0, Math.PI, 1000), 2, 1e-10);
+  assert.throws(() => C.higherDerivative('x^2', 21), /0\.\.20/);
+  assert.throws(() => C.integrate('x', 'x', 0, 1, { intervals: 1000000 }), /Jumlah interval/);
+
+  const ivp = C.solveIVP((x, y) => x + y, { x0: 0, y0: 1, x1: 1, stepSize: 0.05 });
+  near(ivp.final.y, 2 * Math.E - 2, 1e-7);
+  assert.equal(ivp.method, 'rk4');
+  const secondOrder = C.solveSecondOrderIVP((x, y) => -y, { x0: 0, y0: 0, dy0: 1, x1: Math.PI / 2, stepSize: 0.02 });
+  near(secondOrder.final.y, 1, 1e-7);
+  near(secondOrder.final.dy, 0, 1e-7);
+  assert.throws(() => C.solveIVP(() => Infinity, { x0: 0, y0: 1, x1: 1 }), /non-finite|finite/i);
+  assert.throws(() => C.solveIVP((x, y) => y, { x0: 0, y0: 1, x1: 100, stepSize: 0.001 }), /melebihi batas/i);
 };

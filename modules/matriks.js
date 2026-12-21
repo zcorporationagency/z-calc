@@ -123,21 +123,33 @@ function evalTokens(toks, st) {
 
 module.exports = {
   name: 'matriks',
-  description: 'Matriks: +, −, ×, skalar, determinan (det), transpose, invers',
+  description: 'Matriks: operasi aljabar, determinan, invers, rank, RREF, Gauss, LU, eigenvalue/eigenvector simetris dan eigen decomposition umum kompleks',
   keywords: ['matriks', 'determinan', 'det', 'transpose', 'invers', 'inverse', 'matrix', 'rank', 'eigenvalue', 'eigenvector', 'gauss', 'gauss-jordan', 'lu decomposition'],
-  patterns: [{ re: /\[\s*\[/, w: 8 }, { re: /\b(?:rank|eigenvalues?|eigenvectors?|rref|gaussian elimination|lu decomposition)\b/i, w: 7 }],
+  patterns: [{ re: /\[\s*\[/, w: 8 }, { re: /\b(?:rank|eigenvalues?|eigenvectors?|eigendecomposition|rref|gaussian elimination|lu decomposition)\b/i, w: 12 }],
   formulas: { det2: 'det = ad − bc', invers2: 'A⁻¹ = (1/det) [[d, −b], [−c, a]]', kali: 'cᵢⱼ = Σ aᵢₖ·bₖⱼ', transpose: '(Aᵀ)ᵢⱼ = Aⱼᵢ' },
   note: 'Aljabar matriks',
   solve(input, ctx) {
-    const advanced = input.match(/\b(rank|eigenvalues?|eigenvectors?|rref|gauss(?:ian)?(?:\s+elimination)?|lu(?:\s+decomposition)?|solve)\b/i);
+    const advanced = input.match(/\b(rank|eigenvalues?|eigenvectors?|eigendecomposition|rref|gauss(?:ian)?(?:\s+elimination)?|lu(?:\s+decomposition)?|solve)\b/i);
     const matrixLiteral = input.match(/\[\s*\[[\s\S]*?\]\s*\]/);
     if (advanced && matrixLiteral) {
       let A; try { A = JSON.parse(matrixLiteral[0]); } catch { throw new ZError('Format matriks salah'); }
       validateMatrix(A);
       const op = advanced[1].toLowerCase().replace(/\s+.*/, ''); let value, steps = [];
+      const generalEigen = /\b(?:general|umum|complex|kompleks)\b/i.test(input);
+      const complexText = item => { const re = Number(item.real.toPrecision(10)), im = Number(item.imaginary.toPrecision(10)); return im === 0 ? String(re) : `${re}${im < 0 ? ' − ' : ' + '}${Math.abs(im)}i`; };
       if (op === 'rank') { value = MatrixEngine.rank(A); steps.push(`Rank(A) = ${value}`); }
-      else if (op.startsWith('eigenvalue')) { value = MatrixEngine.eigenvalues(A).sort((a,b)=>b-a); steps.push('Metode Jacobi untuk matriks simetris real'); }
-      else if (op.startsWith('eigenvector')) { value = MatrixEngine.eigenvectors(A); steps.push('Kolom matriks berisi eigenvector ortonormal'); }
+      else if (op === 'eigendecomposition') {
+        if (!generalEigen) throw new ZError('Gunakan kata general untuk eigen decomposition umum; tanpa itu dipakai jalur simetris real');
+        value = MatrixEngine.eigendecompositionGeneral(A); steps.push(`Metode: ${value.method}`);
+      }
+      else if (op.startsWith('eigenvalue')) {
+        if (generalEigen) { const decomposition = MatrixEngine.eigendecompositionGeneral(A); value = decomposition.values; steps.push(`Eigenvalue umum dihitung dengan ${decomposition.method}`); }
+        else { value = MatrixEngine.eigenvalues(A).sort((a,b)=>b-a); steps.push('Metode Jacobi untuk matriks simetris real'); }
+      }
+      else if (op.startsWith('eigenvector')) {
+        if (generalEigen) { const decomposition = MatrixEngine.eigendecompositionGeneral(A); value = decomposition.vectors; steps.push(`Eigenvector kompleks/numerik; residual maksimum ${Math.max(...decomposition.residuals)}`); }
+        else { value = MatrixEngine.eigenvectors(A); steps.push('Kolom matriks berisi eigenvector ortonormal'); }
+      }
       else if (op === 'rref') { value = MatrixEngine.rref(A).matrix; steps.push('Eliminasi Gauss-Jordan hingga bentuk eselon baris tereduksi'); }
       else if (op.startsWith('gauss')) { value = MatrixEngine.gaussianElimination(A).matrix; steps.push('Eliminasi Gauss menghasilkan bentuk eselon baris'); }
       else if (op === 'lu') { const d=MatrixEngine.lu(A); value=d; steps.push('Dekomposisi pivot: P·A = L·U'); }
@@ -153,7 +165,13 @@ module.exports = {
         value = MatrixEngine.solve(A, b);
         steps.push('Sistem diselesaikan dengan eliminasi Gauss-Jordan');
       }
-      const lines = Array.isArray(value) ? (value.every(Array.isArray) ? value.map(r=>`[ ${r.join(', ')} ]`) : value.map((v,i)=>`λ${i+1} = ${v}`)) : value && value.L ? [`P = ${JSON.stringify(value.P)}`,`L = ${JSON.stringify(value.L)}`,`U = ${JSON.stringify(value.U)}`] : [String(value)];
+      const lines = Array.isArray(value)
+        ? (value.every(Array.isArray) ? value.map(r=>`[ ${r.map(item=>item && typeof item==='object' && 'real' in item ? complexText(item) : item).join(', ')} ]`) : value.map((v,i)=>`λ${i+1} = ${v && typeof v==='object' && 'real' in v ? complexText(v) : v}`))
+        : value && value.L ? [`P = ${JSON.stringify(value.P)}`,`L = ${JSON.stringify(value.L)}`,`U = ${JSON.stringify(value.U)}`]
+          : value && value.values && value.vectors ? [
+            `Eigenvalues: ${value.values.map(complexText).join(', ')}`,
+            ...value.residuals.map((residual,index)=>`Residual eigenpair ${index+1}: ${Number(residual.toPrecision(6))}`),
+          ] : [String(value)];
       return {formula:['Operasi aljabar matriks'],subst:`A = ${matrixLiteral[0]}`,steps,result:Array.isArray(value)?'matriks':value,resultLines:lines};
     }
     const mats = [];

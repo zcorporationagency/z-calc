@@ -16,6 +16,7 @@ const FILES = Object.freeze({
   synonymsEn: 'synonyms.en.json',
   intentPatterns: 'intent_patterns.json',
   domainSchemas: 'domain_schemas.json',
+  moduleIntents: 'module_intents.json',
 });
 const ALLOWED_DOMAINS = new Set(['physics', 'electronics']);
 const ALLOWED_DIMENSIONS = new Set([
@@ -23,6 +24,7 @@ const ALLOWED_DIMENSIONS = new Set([
   'power', 'resistance', 'speed', 'time', 'voltage',
 ]);
 const LANGUAGE_CODES = new Set(['id', 'en']);
+const MODULE_INTENT_DOMAINS = new Set(['mathematics', 'science', 'engineering', 'general', 'applied']);
 const FORBIDDEN_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 
 function fail(file, message) {
@@ -128,6 +130,39 @@ function validateIntentPatterns(doc) {
   for (const language of LANGUAGE_CODES) assertUnique(phrasesByLanguage[language], file, `frasa ${language}`);
   return doc;
 }
+
+function validateModuleIntents(doc) {
+  const file = FILES.moduleIntents;
+  assertRecord(file, doc, 'root');
+  assertKeys(file, doc, ['version', 'intents']);
+  assertVersion(file, doc.version);
+  assertRecord(file, doc.intents, 'intents');
+  const entries = Object.entries(doc.intents);
+  if (entries.length < 10 || entries.length > 100) fail(file, 'intents harus berisi 10–100 kategori.');
+  const phrasesByLanguage = { id: [], en: [] };
+  for (const [key, item] of entries) {
+    if (!/^[A-Za-z][A-Za-z0-9]*$/.test(key)) fail(file, `nama intent tidak valid: ${key}.`);
+    assertRecord(file, item, `intents.${key}`);
+    assertKeys(file, item, ['domain', 'module', 'label', 'phrases']);
+    if (!MODULE_INTENT_DOMAINS.has(item.domain)) fail(file, `domain intent ${key} tidak didukung.`);
+    if (typeof item.module !== 'string' || !/^[a-z][a-z0-9_]{1,40}$/.test(item.module)) fail(file, `module ${key} tidak valid.`);
+    if (!fs.existsSync(path.join(__dirname, '..', 'modules', `${item.module}.js`))) fail(file, `modul target ${item.module}.js tidak tersedia.`);
+    if (typeof item.label !== 'string' || !item.label.trim() || item.label.length > 80) fail(file, `label ${key} harus berupa teks 1–80 karakter.`);
+    assertRecord(file, item.phrases, `phrases ${key}`);
+    assertKeys(file, item.phrases, ['id', 'en']);
+    for (const language of LANGUAGE_CODES) {
+      const phrases = item.phrases[language];
+      if (!Array.isArray(phrases) || phrases.length < 2 || phrases.length > 30) fail(file, `${key}.phrases.${language} harus memiliki 2–30 frasa.`);
+      for (const phrase of phrases) {
+        assertPhrase(file, phrase, `frasa ${key}/${language}`);
+        phrasesByLanguage[language].push(phrase);
+      }
+    }
+  }
+  for (const language of LANGUAGE_CODES) assertUnique(phrasesByLanguage[language], file, `frasa ${language}`);
+  return doc;
+}
+
 function validateDomainSchemas(doc) {
   const file = FILES.domainSchemas;
   assertRecord(file, doc, 'root');
@@ -175,6 +210,7 @@ const VALIDATORS = Object.freeze({
   [FILES.synonymsEn]: (doc) => validateSynonyms(doc, FILES.synonymsEn, 'en'),
   [FILES.intentPatterns]: validateIntentPatterns,
   [FILES.domainSchemas]: validateDomainSchemas,
+  [FILES.moduleIntents]: validateModuleIntents,
 });
 function deepFreeze(value) {
   if (value && typeof value === 'object' && !Object.isFrozen(value)) {
@@ -261,6 +297,7 @@ function getSynonyms(language = 'id') {
   return Object.freeze({});
 }
 function getIntentPatterns() { return DATA.intentPatterns.intents; }
+function getModuleIntents() { return DATA.moduleIntents.intents; }
 function getDomainSchemas() { return DATA.domainSchemas.domains; }
 function getDomainSchema(domain, topic) { return DATA.domainSchemas.domains[domain]?.[topic] || null; }
 function versions() {
@@ -271,6 +308,7 @@ function versions() {
     synonymsEn: DATA.synonymsEn.version,
     intentPatterns: DATA.intentPatterns.version,
     domainSchemas: DATA.domainSchemas.version,
+    moduleIntents: DATA.moduleIntents.version,
   });
 }
 
@@ -279,6 +317,7 @@ module.exports = Object.freeze({
   getTypingVariants,
   getSynonyms,
   getIntentPatterns,
+  getModuleIntents,
   getDomainSchemas,
   getDomainSchema,
   versions,

@@ -1,6 +1,6 @@
-# Z-CALC 7.3.0 — Headless Public API
+# Z-CALC 7.3.x — Headless Public API
 
-**Status:** referensi API aktif untuk paket Z-CALC 7.3.0. Dokumen ini menjelaskan kontrak yang digunakan oleh source/package versi 7.3.0.
+**Status:** referensi API aktif untuk paket Z-CALC 7.3.x, termasuk patch 7.3.1. Perubahan 7.3.1 tidak mengubah kontrak public API headless.
 
 ## 1. Public API dan packaging
 

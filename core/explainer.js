@@ -1,2 +1,4 @@
 'use strict';
-module.exports=require('../reasoning/explainer');
+
+// Compatibility shim: the canonical explainer implementation lives in ../reasoning/explainer.
+module.exports = require('../reasoning/explainer');

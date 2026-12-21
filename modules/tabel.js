@@ -5,7 +5,7 @@ const parser = require('../core/expr-parser');
 const expr = require('../core/expression-evaluator');
 const prep = require('../core/prepare');
 
-const N = '(-?\\d+(?:\\.\\d+)?)';
+const N = '([+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?)';
 const RE = new RegExp(`^tabel\\s+(.+?)\\s+(?:dari\\s+)?${N}\\s+(?:sampai|hingga|s/d|ke)?\\s*${N}(?:\\s+(?:langkah|step|selang)?\\s*${N})?$`, 'i');
 const MAX_ROWS = 200;
 
@@ -23,7 +23,7 @@ module.exports = {
     if (![a, b, step].every(Number.isFinite)) throw new ZError('Batas dan langkah tabel harus berupa angka finite');
     if (step === 0 || (b - a) / step < 0) throw new ZError('Langkah tidak sesuai arah selang atau bernilai nol');
     const intervals = Math.abs((b - a) / step);
-    if (!Number.isFinite(intervals) || intervals + 1 > MAX_ROWS) throw new ZError(`Terlalu banyak baris (maks ${MAX_ROWS})`, 'Perbesar langkah');
+    if (!Number.isFinite(intervals) || intervals + 1 > MAX_ROWS + 1e-9) throw new ZError(`Terlalu banyak baris (maks ${MAX_ROWS})`, 'Perbesar langkah');
     const text = prep.symbolize(m[1]);
     const ast = parser.parse(text, { functions: new Set(Object.keys(expr.BUILTINS)) });
     const rows = []; const samples = []; const angle = (ctx && ctx.angle) || 'deg';

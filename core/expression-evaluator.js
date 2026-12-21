@@ -8,6 +8,47 @@ const { ZError } = require('../utils/guard');
 const isDecimal = value => value instanceof N.Decimal;
 const toNumber = value => isDecimal(value) ? value.toNumber() : Number(value);
 const MAX_SAFE_BIGINT = BigInt(Number.MAX_SAFE_INTEGER);
+const MIN_SAFE_BIGINT = -MAX_SAFE_BIGINT;
+/** BigInt → Number bila aman, selain itu tetap BigInt (tidak pernah memotong presisi). */
+const shrink = (value) => (value <= MAX_SAFE_BIGINT && value >= MIN_SAFE_BIGINT ? Number(value) : value);
+const isSafeIntNumber = (value) => typeof value === 'number' && Number.isSafeInteger(value);
+/** Nilai yang tidak boleh dipaksa ke Number: BigInt dan Decimal. */
+const isExactValue = (value) => typeof value === 'bigint' || isDecimal(value);
+/** Nilai yang TIDAK dapat bertahan dalam Number: BigInt di luar rentang aman, atau Decimal dengan > 15 digit signifikan. */
+const exceedsNumber = (value) => (typeof value === 'bigint' ? (value > MAX_SAFE_BIGINT || value < MIN_SAFE_BIGINT)
+  : isDecimal(value) ? (value.c < 0n ? -value.c : value.c).toString().length > 15 || (value.c < 0n ? -value.c : value.c) > MAX_SAFE_BIGINT : false);
+/** Bandingkan dua skalar tanpa kehilangan presisi (BigInt/Decimal/Number boleh bercampur). */
+function compareValues(a, b) {
+  if (isExactValue(a) || isExactValue(b)) return N.Decimal.from(a).compare(b);
+  return a === b ? 0 : a < b ? -1 : 1;
+}
+/** Integer Number aman: hitung dengan BigInt bila hasil Number akan melewati 2^53. */
+function exactIntegerOp(operator, a, b) {
+  const x = BigInt(a), y = BigInt(b);
+  return shrink(N.assertBigIntSize(operator === '+' ? x + y : operator === '-' ? x - y : x * y));
+}
+const floorDiv = (n, d) => { const q = n / d; return (n % d !== 0n && (n < 0n) !== (d < 0n)) ? q - 1n : q; };
+/** Fungsi yang harus tetap eksak untuk BigInt/Decimal (sebelumnya dipaksa lewat toNumber → kehilangan digit). */
+const EXACT_FUNCTIONS = Object.freeze({
+  abs: (x) => (typeof x === 'bigint' ? (x < 0n ? -x : x) : new N.Decimal(x.c < 0n ? -x.c : x.c, x.s)),
+  sign: (x) => (typeof x === 'bigint' ? (x > 0n ? 1 : x < 0n ? -1 : 0) : (x.c > 0n ? 1 : x.c < 0n ? -1 : 0)),
+  min: (...a) => a.reduce((best, value) => (compareValues(value, best) < 0 ? value : best)),
+  max: (...a) => a.reduce((best, value) => (compareValues(value, best) > 0 ? value : best)),
+  floor: (x) => { const d = N.Decimal.from(x); return shrink(floorDiv(d.c, 10n ** BigInt(d.s))); },
+  ceil: (x) => { const d = N.Decimal.from(x); return shrink(-floorDiv(-d.c, 10n ** BigInt(d.s))); },
+  trunc: (x) => { const d = N.Decimal.from(x); return shrink(d.c / 10n ** BigInt(d.s)); },
+  round: (x, digits) => {
+    const d = N.Decimal.from(x);
+    const places = digits === undefined ? 0 : Number(digits);
+    if (!Number.isInteger(places) || Math.abs(places) > 1000) throw new ZError('Jumlah digit round() harus integer antara -1000 dan 1000');
+    // Math.round: setengah dibulatkan ke arah +∞ → floor(x·10^p + 1/2), dihitung eksak sebagai pecahan BigInt.
+    const num = d.c * 10n ** BigInt(Math.max(places, 0));
+    const den = 10n ** BigInt(d.s + Math.max(-places, 0));
+    const r = floorDiv(2n * num + den, 2n * den);
+    if (digits === undefined) return shrink(r);
+    return places >= 0 ? new N.Decimal(r, places) : new N.Decimal(r * 10n ** BigInt(-places), 0);
+  },
+});
 function integerBigInt(value, label = 'Argumen') {
   if (typeof value === 'bigint') return value;
   if (Number.isSafeInteger(value)) return BigInt(value);
@@ -65,6 +106,7 @@ function addValues(values) {
   if (values.some(value => typeof value === 'bigint')) {
     return values.reduce((sum, value) => N.assertBigIntSize(sum + N.toBigIntExact(value)), 0n);
   }
+  if (values.every(isSafeIntNumber)) return shrink(values.reduce((sum, value) => sum + BigInt(value), 0n));
   return values.reduce((sum, value) => sum + value, 0);
 }
 function meanValues(values) {
@@ -109,6 +151,25 @@ const BUILTINS = Object.freeze({
   lu: ([a]) => M.lu(a), solve: ([a,b]) => M.solve(a, Array.isArray(b) && b.length === 1 && Array.isArray(b[0]) ? b[0] : b),
   eigenvalues: ([a]) => M.eigenvalues(a), eigenvectors: ([a]) => M.eigenvectors(a)
 });
+/** Jumlah argumen yang diterima fungsi bawaan [min, maks]. Mencegah argumen berlebih diabaikan diam-diam (mis. log(8,2)). */
+const ARITY = Object.freeze({
+  ...Object.fromEntries(['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sec', 'csc', 'cot', 'sinh', 'cosh', 'tanh', 'sqrt', 'cbrt', 'abs', 'log', 'log10', 'log2', 'ln', 'exp', 'floor', 'ceil', 'trunc', 'sign', 'fact', 'fib', '__rad',
+    'det', 'rank', 'transpose', 'inv', 'inverse', 'rref', 'gauss', 'gaussian', 'lu', 'eigenvalues', 'eigenvectors'].map((name) => [name, [1, 1]])),
+  ...Object.fromEntries(['root', 'logb', 'comb', 'perm', 'pow', 'decadd', 'decsub', 'decmul', 'solve'].map((name) => [name, [2, 2]])),
+  round: [1, 2], decdiv: [2, 3],
+  ...Object.fromEntries(['min', 'max', 'hypot', 'sum', 'mean', 'avg'].map((name) => [name, [1, Infinity]])),
+});
+const ARITY_HINTS = Object.freeze({
+  log: 'log(x) adalah logaritma basis 10. Untuk basis lain gunakan logb(basis, x), mis. logb(2, 8).',
+  root: 'Format: root(n, x), mis. root(3, 27) untuk akar pangkat 3 dari 27.',
+  logb: 'Format: logb(basis, x), mis. logb(2, 8).',
+});
+function assertArity(name, count) {
+  const range = ARITY[name];
+  if (!range || (count >= range[0] && count <= range[1])) return;
+  const expected = range[0] === range[1] ? `${range[0]}` : range[1] === Infinity ? `minimal ${range[0]}` : `${range[0]}–${range[1]}`;
+  throw new ZError(`Fungsi ${name}() menerima ${expected} argumen, tetapi diberi ${count}`, ARITY_HINTS[name] || `Periksa jumlah argumen untuk ${name}().`);
+}
 const TRIG_IN = new Set(['sin', 'cos', 'tan', 'sec', 'csc', 'cot']);
 const TRIG_OUT = new Set(['asin', 'acos', 'atan']);
 /** Argumen dianggap radian bila memuat pi/tau atau penanda __rad (mis. sin(pi/6), sin(1 rad)). */
@@ -139,7 +200,12 @@ function evaluate(ast, context = {}, depth = 0) {
     }
     case 'UnaryExpression': { const x=ev(ast.argument); v=isDecimal(x)?(ast.operator==='-'?N.Decimal.from(0).sub(x):x):ast.operator==='-'?-x:x; break; }
     case 'BinaryExpression': {
-      const a=ev(ast.left),b=ev(ast.right);
+      let a=ev(ast.left),b=ev(ast.right);
+      // BigInt berdampingan dengan Number pecahan/non-aman (mis. 10/100 = 0.1): naikkan ke Decimal, jangan crash.
+      if (typeof a==='bigint'||typeof b==='bigint') {
+        if (typeof a==='number'&&Number.isFinite(a)&&!Number.isSafeInteger(a)) a=N.Decimal.from(a);
+        if (typeof b==='number'&&Number.isFinite(b)&&!Number.isSafeInteger(b)) b=N.Decimal.from(b);
+      }
       const hasBigInt=typeof a==='bigint'||typeof b==='bigint';
       if (hasBigInt && !(isDecimal(a)||isDecimal(b))) {
         const x=N.toBigIntExact(a), y=N.toBigIntExact(b);
@@ -162,9 +228,9 @@ function evaluate(ast, context = {}, depth = 0) {
         }
       } else {
         switch(ast.operator){
-          case '+':v=Array.isArray(a)&&Array.isArray(b)?M.add(a,b):isDecimal(a)||isDecimal(b)?N.Decimal.from(a).add(b):a+b;break;
-          case '-':v=Array.isArray(a)&&Array.isArray(b)?M.sub(a,b):isDecimal(a)||isDecimal(b)?N.Decimal.from(a).sub(b):a-b;break;
-          case '*':v=Array.isArray(a)&&Array.isArray(b)?M.mul(a,b):isDecimal(a)||isDecimal(b)?N.Decimal.from(a).mul(b):a*b;if(typeof v==='number'&&v===0&&a!==0&&b!==0)throw new ZError('Perkalian mengalami underflow di luar rentang Number');break;
+          case '+':v=Array.isArray(a)&&Array.isArray(b)?M.add(a,b):isExactValue(a)||isExactValue(b)?N.Decimal.from(a).add(b):a+b;if(isSafeIntNumber(a)&&isSafeIntNumber(b)&&!Number.isSafeInteger(v))v=exactIntegerOp('+',a,b);break;
+          case '-':v=Array.isArray(a)&&Array.isArray(b)?M.sub(a,b):isExactValue(a)||isExactValue(b)?N.Decimal.from(a).sub(b):a-b;if(isSafeIntNumber(a)&&isSafeIntNumber(b)&&!Number.isSafeInteger(v))v=exactIntegerOp('-',a,b);break;
+          case '*':v=Array.isArray(a)&&Array.isArray(b)?M.mul(a,b):isExactValue(a)||isExactValue(b)?N.Decimal.from(a).mul(b):a*b;if(isSafeIntNumber(a)&&isSafeIntNumber(b)&&!Number.isSafeInteger(v))v=exactIntegerOp('*',a,b);if(typeof v==='number'&&v===0&&a!==0&&b!==0)throw new ZError('Perkalian mengalami underflow di luar rentang Number');break;
           case '/':if(isDecimal(b)?b.compare(0)===0:b===0)throw new ZError('Pembagian dengan nol');v=isDecimal(a)||isDecimal(b)?N.Decimal.from(a).div(b):a/b;if(typeof v==='number'&&v===0&&a!==0)throw new ZError('Pembagian mengalami underflow di luar rentang Number');break;
           case '%':
             if(isDecimal(a)||isDecimal(b))throw new ZError('Modulo tidak mendukung nilai Decimal');
@@ -200,20 +266,23 @@ function evaluate(ast, context = {}, depth = 0) {
       const decimalOps = new Set(['decadd','decsub','decmul','decdiv']);
       const args=decimalOps.has(ast.name)?ast.args.map(n=>n.type==='NumberLiteral'&&!n.unit?n.raw:ev(n)):ast.args.map(ev); const userFn = context.functions && Object.prototype.hasOwnProperty.call(context.functions, ast.name) ? context.functions[ast.name] : undefined; const builtinFn = Object.prototype.hasOwnProperty.call(BUILTINS, ast.name) ? BUILTINS[ast.name] : undefined; const fn = userFn || builtinFn;
       if(!fn)throw new ZError(`Fungsi "${ast.name}" tidak tersedia`);
+      if (!userFn) assertArity(ast.name, args.length);
       const deg = context.angle === 'deg';
       if (TRIG_IN.has(ast.name) && deg && ast.args[0] && !isRadianArg(ast.args[0])) args[0] = toNumber(args[0]) * Math.PI / 180;
-      if (decimalOps.has(ast.name))v=fn(...args);else if(['fact','comb','perm','gcd','lcm'].includes(ast.name))v=fn(...args);else if(['det','rank','transpose','inv','inverse','rref','gauss','gaussian','lu','solve','eigenvalues','eigenvectors'].includes(ast.name))v=fn(args.map(value => Array.isArray(value) ? value : toNumber(value)));else if(['sum','mean','avg'].includes(ast.name))v=fn(...args);else v=fn(...args.map(toNumber));
+      if (decimalOps.has(ast.name))v=fn(...args);
+      else if(!userFn&&Object.prototype.hasOwnProperty.call(EXACT_FUNCTIONS,ast.name)&&args.some(exceedsNumber))v=EXACT_FUNCTIONS[ast.name](...args.map(arg=>typeof arg==='number'&&!Number.isSafeInteger(arg)&&Number.isFinite(arg)?N.Decimal.from(arg):arg));
+      else if(['fact','comb','perm','gcd','lcm'].includes(ast.name))v=fn(...args);else if(['det','rank','transpose','inv','inverse','rref','gauss','gaussian','lu','solve','eigenvalues','eigenvectors'].includes(ast.name))v=fn(args.map(value => Array.isArray(value) ? value : toNumber(value)));else if(['sum','mean','avg'].includes(ast.name))v=fn(...args);else v=fn(...args.map(toNumber));
       if (TRIG_IN.has(ast.name)) v = tidy(v);
       if (TRIG_OUT.has(ast.name)) v = tidy(deg ? v * 180 / Math.PI : v);
       break;
     }
     case 'MatrixExpression': v=ast.rows.map(r=>r.map(value => toNumber(ev(value)))); M.validate(v); return v;
-    case 'Equation': { const a=ev(ast.left),b=ev(ast.right); return { type:'equation', left:a, right:b, residual:isDecimal(a)||isDecimal(b)?N.Decimal.from(a).sub(b):a-b }; }
-    case 'Comparison': { const a=ev(ast.left),b=ev(ast.right), c=isDecimal(a)||isDecimal(b)?N.Decimal.from(a).compare(b):a===b?0:a<b?-1:1; return ({'==':c===0,'!=':c!==0,'<':c<0,'>':c>0,'<=':c<=0,'>=':c>=0})[ast.operator]; }
+    case 'Equation': { const a=ev(ast.left),b=ev(ast.right); return { type:'equation', left:a, right:b, residual:isExactValue(a)||isExactValue(b)?N.Decimal.from(a).sub(b):a-b }; }
+    case 'Comparison': { const a=ev(ast.left),b=ev(ast.right), c=compareValues(a,b); return ({'==':c===0,'!=':c!==0,'<':c<0,'>':c>0,'<=':c<=0,'>=':c>=0})[ast.operator]; }
     default: throw new ZError(`AST tidak dikenal: ${ast.type}`);
   }
   if(typeof v==='number'&&!Number.isFinite(v))throw new ZError('Hasil perhitungan tidak finite (overflow/domain error)');
   return v;
 }
-function format(value, digits=12){if(Array.isArray(value)){if(value.length&&Array.isArray(value[0]))return value.map(r=>`[ ${r.map(x=>format(x,digits)).join(', ')} ]`).join('\n');return `[ ${value.map(x=>format(x,digits)).join(', ')} ]`;}if(value&&value.type==='equation')return `${format(value.left,digits)} = ${format(value.right,digits)} (residual ${format(value.residual,digits)})`;if(typeof value==='number')return Number(value.toPrecision(digits)).toString();if(typeof value==='bigint')return value.toString();if(value instanceof N.Decimal)return value.toString();if(value&&typeof value==='object')return JSON.stringify(value,(k,v)=>typeof v==='bigint'?v.toString():v);return String(value);}
+function format(value, digits=12){if(Array.isArray(value)){if(value.length&&Array.isArray(value[0]))return value.map(r=>`[ ${r.map(x=>format(x,digits)).join(', ')} ]`).join('\n');return `[ ${value.map(x=>format(x,digits)).join(', ')} ]`;}if(value&&value.type==='equation')return `${format(value.left,digits)} = ${format(value.right,digits)} (residual ${format(value.residual,digits)})`;if(typeof value==='number')return Number.isSafeInteger(value)?String(value):Number(value.toPrecision(digits)).toString();if(typeof value==='bigint')return value.toString();if(value instanceof N.Decimal)return value.toString();if(value&&typeof value==='object')return JSON.stringify(value,(k,v)=>typeof v==='bigint'?v.toString():v);return String(value);}
 module.exports={evaluate,format,BUILTINS};

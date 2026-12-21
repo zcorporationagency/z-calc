@@ -1,5 +1,143 @@
 # Changelog
 
+## 7.4.0 — Stable
+
+> Status: rilis 7.4.0 siap dipublikasikan. Git tag dan GitHub Release dibuat saat publikasi.
+
+### Full-system audit fixes
+
+- Preserve scientific notation in unit conversion, geometry parameters, and quantity scanning; explicitly reject non-finite conversions and non-zero underflow.
+- Preserve case-sensitive SI symbols so mega and milli units remain distinct across force, power, pressure, energy, frequency, and length.
+- Align independent age verification with the solver’s documented 29-February anniversary clamping policy.
+- Validate public session options before object spread and reject unsafe accessor/Symbol-key data before user-controlled getters can execute.
+- Batch CLI: `--format json` and `--format csv` no longer apply Indonesian display localisation (`50.000`, `2,5`), so machine-readable output is identical regardless of the saved `angka` setting. Plain TXT output keeps the display locale.
+- CLI: unknown long options (for example `--bogus`, `--angka=fr`) are rejected with exit code 2 instead of being silently joined into the expression.
+- Finance: interest results now note the earned interest next to the final value (`Hasil utama adalah nilai akhir … Bunga yang diperoleh saja = …`) so the answer is not misread as the interest amount.
+- Module loading: built-in modules now fail fast with a clear error when any fails to load (override with `ZCALC_ALLOW_PARTIAL_MODULES=1`); custom module folders still skip broken modules with a warning.
+- `release-check` reports a single clear failure when run outside a Git checkout (for example from a ZIP) instead of three confusing Git errors.
+- Finance: `bunga sederhana` is accepted as a synonym for `bunga tunggal`, and both plus `simple interest` are recognised by finance intent detection.
+- Add regression coverage for each confirmed bug. Full details and complete validation results: `docs/Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md`.
+
+
+### Release engineering preparation
+- Pin GitHub Actions to verified Node 24-compatible commits: `actions/checkout` v7.0.1, `actions/setup-node` v7.2.0, and `softprops/action-gh-release` v3.1.0.
+- Add release-guardian checks preventing regressions to Node 20-based action majors.
+
+**Release prepared:** 21 December 2026. **Publication status:** not yet published; no Git tag, GitHub Release, or npm publication has been created.
+
+Z-CALC 7.4.0 consolidates the Phase 3A–6 implementation checkpoints while preserving the 22-module core, embedded/local-first runtime, CommonJS/ESM public API, and zero runtime dependencies.
+
+### Mathematics engines
+- Extends numerical/algebraic foundations and independent mathematical verification.
+- Deepens advanced mathematics: polynomial/function graph analysis, supported trigonometric identity proofs, directed/weighted graph algorithms, general/complex eigenpairs, selected symbolic integration, and numerical initial-value solvers.
+- Adds applied-mathematics coverage across 11 domains: 2D/3D geometry, conversion, dates, tables, statistics, probability, physics, electronics, finance, and structured word problems.
+
+### Language, integration, and CLI
+- Adds bilingual intent classification across 21 module categories, conservative typo recovery, ambiguity handling, contextual intent, and explicitly heuristic confidence scoring.
+- Preserves embedded/local-first Layer 07 integration. Adds an optional adopter-owned atomic idempotency store for event deduplication/delivery replay; calculator session state remains instance-owned.
+- Expands batch CLI with bounded file/stdin reads, item/question limits, per-item error recovery, TXT/JSON/CSV output, atomic writes, and stable exit codes `0`, `1`, and `2`.
+
+### Validation recorded for this release
+- Node.js 22.16.0: `npm ci --ignore-scripts`, `npm test` 108/108, and syntax 255/255.
+- Prior phase regression evidence: golden 141/141, quick benchmark 2,357/2,357, cross-route 72/72, performance audit 16/16 VERIFIED, package consumer 252 files; these are re-run as part of Phase 7 final checks below.
+- Node.js 24.x and 26.x are configured in CI matrices but are not locally executed in this environment. GitHub CI must pass on the synchronized release commit before publication.
+
+This section prepares stable release notes and metadata only. It does not assert that a public registry/GitHub release exists. Repository source must be synchronized with this release before an official Git tag is created.
+
+### Development checkpoint — Phase 6 batch CLI expansion
+
+Pada checkpoint Phase 6 sebelum sinkronisasi versi, metadata paket masih `7.3.1`. Perubahan ini kini termasuk dalam rilis lokal `7.4.0`; belum ada publikasi, Git commit, atau release tag.
+
+- Adds bounded asynchronous batch input reading for regular files and stdin. The configured `limits.maxFileBytes` (default 2 MiB) is checked from file metadata and enforced again while streaming to close file-growth races.
+- Applies `limits.maxBatchQuestions` (default 10,000) while parsing, before the first solver call. Applies `limits.inputLength` (default 4,096 characters) per item; oversized questions produce an item-level error and do not stop later questions.
+- Preserves numbered (`1.`, `1)`) and plain line input, wrapped continuation lines, CRLF, blank/comment filtering, and the legacy TXT output.
+- Adds `--format txt|json|csv` for file and stdin batches. JSON exposes schema version 1, aggregate summary, item-processing duration/throughput metrics, and per-question success/error details. CSV uses RFC-style cell quoting, a stable header, and apostrophe-prefix protection for formula-like text cells.
+- Standardizes exit codes: `0` all items succeeded, `1` one or more calculation items failed, `2` argument/input/limit/output failure. File reports remain atomic and same-file/symlink/hardlink input-output protections remain active.
+- Keeps sequential per-question recovery: one failed item is recorded with a stable error code and subsequent items continue. Both `-f` and the `solve -f` alias use bounded reads and configured limits. The numbered parser now joins continuation fragments once instead of repeatedly concatenating strings.
+- Adds regression coverage for stdin/file reads, structured output and CSV formula safety, 2 MiB input cap, 10,001-item rejection, 4,096-character item limit, recovery after failure, 5,000-line wrapped questions, 2,500-item throughput, output write failures, and path alias protections.
+- Validation on Node.js 22.16.0: full `npm test` **108/108** in one process; syntax **255/255**; golden **141/141**; dataset **16,128 records / 1,515 patterns**; quick benchmark **2,357/2,357**; cross-route **72/72**; performance audit **16/16 VERIFIED**; package consumer smoke **252 files**; NLP benchmark **42/42** plus ambiguity 4/4, unknown 4/4, typo recovery 5/5.
+- Full verifier corpus was completed in bounded ranges: 16,128 dataset records plus 141 golden cases (16,269 total), aggregating to **16,148 VERIFIED**, **70 EXPECTED-ERROR**, **45 CALCULATION_OK**, **6 NOT_APPLICABLE**, and no fatal statuses. The all-in-one `npm run audit` orchestrator exceeded the command time limit, so the complete ranges were run directly and aggregated.
+- A real-pipeline batch of 2,500 simple arithmetic items completed with 2,500 successes in 1,479.47 ms (about 1,689.8 items/s) on this Node.js 22.16.0 environment; timing is observational, not a performance guarantee.
+
+### Development checkpoint — Phase 5 integration architecture
+
+Pada checkpoint Phase 5 sebelum sinkronisasi versi, metadata paket masih `7.3.1`. Perubahan ini kini termasuk dalam rilis lokal `7.4.0`; belum ada publikasi, Git commit, atau release tag.
+
+- Preserves embedded/local-first execution: the adopter loads one `createZCalc({ config })` instance in its own Node.js process and passes that exact instance to platform adapters and LLM integrations. No REST server, hosting, Redis, remote database, Docker, cloud function, domain, or dedicated port is installed or required.
+- Adds an optional adopter-owned `idempotencyStore` contract to `createAdapterBridge()` with atomic `claim`, `get`, `set`, and `claimPending` operations for cross-process event deduplication and failed-delivery replay. Store outages fail closed before calculation execution.
+- Exports `createMemoryIdempotencyStore()` as a bounded process-local reference implementation; it can be shared across bridge instances in one process but is not a distributed store. Delivery metadata exposes the stable `idempotencyKey` to custom adapter callbacks.
+- Clarifies that the optional store persists the event/delivery ledger, not calculator pipeline state. Session variables, `ans`, user functions, language, and angle mode remain scoped to the `createZCalc()` instance; multi-process adopters own session affinity/state strategy. Delivery remains at-least-once around a provider-accepted send followed by a failed store write, so provider callbacks should use provider idempotency where available.
+- Adds cross-bridge store regression coverage for atomic claims, duplicate suppression, failed-delivery replay, concurrency, storage outage handling, and capacity bounds. Adds CommonJS/ESM package-consumer checks and TypeScript declarations for the public store contract.
+- Validation on Node.js 22.16.0: `npm test` 108/108 in one process; syntax 255/255; golden 141/141; calculation dataset valid (16,128 records / 1,515 patterns); quick benchmark 2,357/2,357; cross-route 72/72; performance audit 16/16 VERIFIED; package consumer smoke 251 files; strict TypeScript public API check passed. The aggregate `quality:check` release gate remains blocked only at Git status/HEAD verification because this input archive has no `.git` metadata.
+
+### Development checkpoint — Phase 4 NLP & language intelligence
+
+Pada checkpoint Phase 4 sebelum sinkronisasi versi, metadata paket masih `7.3.1`. Implementasi ini kini termasuk dalam rilis lokal `7.4.0`; tidak ada publikasi atau release tag yang dibuat.
+
+- Adds `language/data/module_intents.json`, a strictly validated bilingual catalogue of 21 reviewed solver-module intent categories. Each entry references an existing local module; the catalogue is classification metadata and does not falsely claim 21 new semantic slot handlers.
+- Extends Indonesian and English reviewed typing variants to data version `1.3.0`, with correction metadata exposed by the detection API. Normalization operates on a separate detection copy and never silently rewrites the original solver input.
+- Adds bounded one-edit fuzzy phrase matching for long tokens, typo correction signals, category candidate ranking, explicit ambiguity detection, and `contextIntent` disambiguation for candidates already detected. Confidence is explicitly marked heuristic and not calibrated.
+- Ranks legacy keyword cues by domain specificity so generic parameter terms such as `area/luas` do not override explicit subject-domain cues such as `physics/fisika`. Competing broad legacy keywords alone do not force a clarification.
+- Adds a separate 42-case bilingual NLP benchmark (`npm run bench:nlp`): 42/42 category cases, 4/4 explicit ambiguity cases, 4/4 unknown/out-of-scope cases, and 5/5 reviewed typo cases pass. Dataset is stored in `bench/nlp/`, outside the calculation benchmark corpus.
+- Adds regression tests for catalog schema/module references, confidence metadata, typo correction transparency, contextual disambiguation, unknown rejection, and pipeline integration.
+- Validation on Node.js 22.16.0: `npm test` 107/107 in one process; NLP benchmark 42/42 + 4/4 ambiguity + 4/4 unknown + 5/5 typos; golden 141/141; syntax 253/253; calculation dataset valid (16,128 records / 1,515 patterns); quick benchmark 2,357/2,357; cross-route 72/72; package consumer smoke 249 files. The quality-check release sub-gate remains blocked by missing `.git` metadata in the source archive.
+
+### Development checkpoint — Phase 3C applied mathematics hardening
+
+Pada checkpoint Phase 3C sebelum sinkronisasi versi, metadata paket masih `7.3.1`. Perubahan ini kini termasuk dalam rilis lokal `7.4.0`; belum ada publikasi atau release tag.
+
+- **Geometry:** validates triangle inequality and rejects mixed explicit length units for a single 2D shape; expands triangular-prism volume, total surface area, and lateral area formulas, with altitude/side consistency validation and an independent reference formula using the three supplied base sides.
+- **Unit conversion:** adds energy, power, pressure, force, frequency, and IEC binary data prefixes; validates absolute-zero bounds for temperature conversion and adds explicit aliases for watt-hour/kilowatt-hour and electronvolt.
+- **Calendar and tables:** uses completed Gregorian calendar anniversaries for year/month/day decomposition (including leap-day/month-end clamping); table input supports signed/scientific numeric bounds and fractional steps with a strict row cap.
+- **Statistics:** exposes quartile, percentile, and IQR commands using the documented linear `(n−1)p` quantile convention, plus input-bound checks and an independent interpolation verifier.
+- **Probability:** exposes Poisson PMF/CDF and inverse normal quantile; production Poisson CDF starts from a numerically suitable tail, while the independent verifier uses a separate recurrence to avoid underflow at large lambda.
+- **Physics and electronics:** adds ideal free-fall from rest with explicit/default gravity; capacitor series/parallel calculations accept 2–10 sequentially numbered capacitors with positivity and overflow checks.
+- **Finance:** adds nominal-to-effective annual interest conversion for monthly, quarterly, semiannual, and annual compounding in Indonesian/English command forms; an independent power-form reference verifies the result.
+- **Structured problem solving:** preserves and regression-tests the existing `soal` module through the public pipeline; no general free-form NLP claim is made.
+- **Routing and regression:** fixes `prisma segitiga` routing to 3D, adds exact feature routing for statistical quantiles, and adds `test/modules/phase3c-applied.test.js` covering the 11 Phase 3C domains and edge cases.
+
+### Development checkpoint — Phase 3B mathematical engine deepening
+
+Pada checkpoint Phase 3B sebelum sinkronisasi versi, metadata paket masih `7.3.1`. Perubahan ini kini termasuk dalam rilis lokal `7.4.0`; belum ada publikasi atau release tag.
+
+- **Graphing:** adds exact rational Sturm root counting/isolation and polynomial function analysis for degrees 0–8, domain-filtered roots/critical points/inflections, monotonicity and concavity intervals, and polynomial global-range classification. General functions use available symbolic derivatives plus numerical root searches and remain explicitly approximate.
+- **Trigonometry:** adds a symbolic rational-function normalizer/prover for supported Pythagorean, quotient, sum/difference-angle, double-angle, and parity transformations. Unsupported identities return a non-proof result rather than being treated as proven. This is not a universal theorem prover.
+- **Discrete graph theory:** adds directed/undirected and weighted/unweighted graph parsing, Dijkstra shortest paths for nonnegative weights, Kahn topological sorting, and Kruskal minimum spanning tree/forest for undirected weighted graphs.
+- **General matrix eigen-decomposition:** adds numerical eigenvalues/eigenvectors for real square matrices up to 12×12, including complex eigenpairs and residual reporting. Non-diagonalizable matrices are rejected; non-structured cases are approximate.
+- **Calculus:** extends selected symbolic antiderivative patterns through integration by parts/substitution and inverse-trigonometric forms; adds first-/second-order explicit IVP solvers with RK4 and finite/step-count safeguards. IVP results are numerical approximations.
+- Adds/extends regression coverage for domain-restricted polynomial roots, graph weights (including negative-weight rejection), supported identity proofs and false-proof rejection, general/complex eigenpairs and defective matrices, symbolic integration patterns, and RK4 initial-value problems.
+- At the Phase 3B checkpoint, `package.json`/lock remained at `7.3.1`; Phase 7 later synchronizes the local release to `7.4.0`.
+
+### Post-7.3.1 accuracy fixes
+
+Found by an independent answer audit; each fix has a regression test in `test/unit/post-release-bugfix-regressions.test.js`.
+
+- **Fixed (tax):** `pajak 10% dari 500000` returned 550000 (price + tax) because it was normalized to `ppn 10% 500000`. "pajak/ppn X% dari Y" (also `tax X% of Y`, `harga … dikenai pajak X%, berapa pajaknya`) now returns the tax amount only (50000). `ppn X% Y` / `pajak Y X%` still mean total, as the bench datasets define. Word forms such as `harga barang 500000 dikenai ppn 11%, berapa total` previously returned 500011 (11 added as a plain number) and now return 555000.
+- **Fixed (precision):** `+ - *` on two safe integers whose result exceeds 2^53 silently became a float (`123456789 * 987654321` → 121932631113000000); they are now exact (BigInt). `x mod y` was routed to the Number-only legacy evaluator (`9007199254740993 mod 10` → 2); it is now evaluated canonically. Safe integers with more than 12 digits were displayed rounded to 12 significant digits.
+- **Fixed (precision):** `abs/min/max/sign/floor/ceil/trunc/round` coerced BigInt/Decimal to Number; BigInt next to a fractional Number (`10% dari 99999999999999999`) crashed; BigInt-vs-Number comparisons were wrong. All are exact now. `sum()` of safe integers is exact.
+- **Changed (finance):** `modules/keuangan.js` now uses exact BigInt/Decimal arithmetic (cent rounding half-up per step, exact annuity fraction up to 100 years); results above 12 significant digits are returned as Decimal. New independent verifier kinds `finance-exact` and `statistics-exact`; statistics on data that does not fit Number is computed with exact fractions.
+- **Fixed (verifier):** `gcd(big, 3)`, `selisih big dan big`, `diskon 15% 33.33`, `ppn 11% 10,5` were reported FAILED although correct; Number-based references can no longer return VERIFIED for expressions containing integers beyond 2^53. Legacy Number-based modules (konversi, geometri, …) now emit a warning and `PRECISION_LIMITED` for inputs/results beyond 2^53.
+- **Fixed:** `deret aritmetika a=2 b=3 n=10` returned 15 (sum of the numbers) because "deret" was routed to statistics; it now returns S10 = 155. Compact `a= b|d= n=` / `a= r= n=` forms work for arithmetic and geometric sequences, and unrecognised sequence questions are rejected with a clear message.
+- **Fixed:** `luas selimut` (lateral area) was ignored and returned the total surface area. Added a `selimut` goal for cylinder, cone, prism and pyramid.
+- **Fixed:** built-in functions silently ignored extra arguments (`log(8,2)` returned log10(8)). Argument counts are now validated with hints.
+- **Fixed:** `fpb(48,36)`, `kpk(4,6)`, `permutasi(5,2)`, `kombinasi(5,2)` rejected a comma between arguments inside call parentheses.
+- **Fixed:** `mod` after a BigInt result crashed with an internal error.
+- **Fixed:** rational equations such as `4/x = 2` reported "division by zero"; they now fall back to numeric root finding.
+- **Docs:** README project tree synchronised with the repository.
+
+## 7.3.1 — Stable · STRUCTURAL REFINEMENT
+
+**Release date:** 20 December 2026.
+
+Z-CALC 7.3.1 is a maintenance/patch release built on the 7.3.0 Layer 07 baseline. It improves internal structure and expression analysis without replacing the canonical calculation engine or changing the public package entry points. The local source/package candidate and its release checks are synchronized to `7.3.1`; registry publication and Git tag creation remain separate repository operations.
+
+- Replaces the unused legacy `utils/symbolic.js` implementation with `utils/expression_analyzer.js`, a structural analyzer that reuses the canonical AST and polynomial engine rather than duplicating symbolic/calculus operations.
+- Adds advisory Expression Analyzer metadata to the pipeline and reasoning. Existing domain solvers remain the authority for calculation results, and analyzer failures fail open so the prior calculation path can continue.
+- Adds architecture and analyzer documentation plus regression coverage for analyzer boundaries, pipeline metadata, fail-open behavior, and the 22-module solver discovery contract.
+- Removes the nonexistent `training` test group from the test runner and clarifies the root CLI launcher documentation.
+- Keeps root `index.js`, solver locations, the 22-solver registry, public package exports, runtime dependency list, and Node.js `>=22` requirement unchanged.
+- Synchronizes `package.json`, `package-lock.json`, release checks, README, catalog, and CLI version reporting to `7.3.1`.
+
 ## 7.3.0 — Stable · LAYER 7 UPDATE
 
 **Release date:** 19 December 2026.

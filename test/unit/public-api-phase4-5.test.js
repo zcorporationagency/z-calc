@@ -35,6 +35,13 @@ module.exports = () => {
   assert.equal(rational.result.exact.numerator, '1');
   assert.equal(rational.result.exact.denominator, '2');
 
+  // Expression analysis survives the public headless API and treats the
+  // reserved `ans` register as a scalar coefficient in a relative expression.
+  const analyzedChain = calc.execute('x=2 lalu x^2', { sessionId: 'analysis:public-api' });
+  assert.equal(analyzedChain.result.value, 8);
+  assert.match(analyzedChain.explanation.summary, /polinomial kuadrat/);
+  assert.match(analyzedChain.explanation.summary, /Koefisien polinomial.*0, 0, 2/);
+
   // Per-session ans, variables, functions, language, and angle mode are isolated.
   calc.execute('x = 10', { sessionId: 'telegram:tenant-a:chat-1' });
   calc.execute('x = 3', { sessionId: 'telegram:tenant-a:chat-2' });
@@ -60,6 +67,20 @@ module.exports = () => {
   assert.equal(calc.getLanguage({ sessionId: 'language:b' }), 'id');
   calc.setAngleMode('rad', { sessionId: 'angle:a' });
   assert.equal(calc.createSession('angle:a').setAngleMode('deg'), 'deg');
+  const sessionApi = calc.createSession('session-options-validation');
+  assert.throws(() => sessionApi.execute('1+1', null), /executionOptions harus berupa object/);
+  assert.throws(() => sessionApi.execute('1+1', 7), /executionOptions harus berupa object/);
+  let sessionGetterInvoked = false;
+  const unsafeSessionOptions = Object.defineProperty({}, 'explain', { enumerable: true, get() { sessionGetterInvoked = true; return false; } });
+  assert.throws(() => sessionApi.execute('1+1', unsafeSessionOptions), /getter\/setter/);
+  assert.equal(sessionGetterInvoked, false, 'session.execute must validate descriptors before spreading options');
+  let symbolGetterInvoked = false;
+  const symbolKey = Symbol('unsafe-option');
+  const symbolOptions = Object.defineProperty({}, symbolKey, { enumerable: true, get() { symbolGetterInvoked = true; return true; } });
+  assert.throws(() => sessionApi.execute('1+1', symbolOptions), /Symbol key/i);
+  assert.equal(symbolGetterInvoked, false, 'Symbol-key getters must be rejected before object spread');
+  assert.throws(() => calc.execute('1+1', symbolOptions), /Symbol key/i);
+  assert.equal(sessionApi.execute('1+1', { explain: false }).result.value, 2);
 
   // Per-instance config scopes do not mutate the process-global singleton.
   const limited = createZCalc({ config: { limits: { inputLength: 16 } } });

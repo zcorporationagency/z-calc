@@ -1,6 +1,7 @@
 'use strict';
 /** Geometri 2D: luas & keliling (persegi, persegi panjang, segitiga, lingkaran, trapesium, belah ketupat, dll). */
 const { makeSolver } = require('../utils/shape');
+const { ZError } = require('../utils/guard');
 
 const D = { r: { from: 'd', f: (d) => d / 2, text: 'r = d ÷ 2' } };
 const shapes = {
@@ -78,6 +79,12 @@ const shapes = {
 const solve = makeSolver({
   family: '2d',
   shapes,
+  validate({ values, shape }) {
+    if (shape === 'segitiga' && ['a', 'b', 'c'].every((key) => values[key] !== undefined)) {
+      const [a, b, c] = [values.a, values.b, values.c].sort((x, y) => x - y);
+      if (!(a + b > c)) throw new ZError('Sisi-sisi tidak membentuk segitiga: jumlah dua sisi harus lebih besar dari sisi ketiga');
+    }
+  },
   goalWords: { luas: /\b(luas|area)\b/, keliling: /\b(keliling|perimeter)\b/ },
   prefix: { l: 'luas', k: 'keliling' }, defaultGoal: 'luas', power: { luas: 2, keliling: 1 },
   example: 'luas lingkaran r=7',

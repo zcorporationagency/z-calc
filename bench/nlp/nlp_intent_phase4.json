@@ -1,0 +1,370 @@
+{
+  "version": "1.0.0",
+  "description": "Curated bilingual regression set for bounded Z-CALC intent classification. Heuristic confidence is not a calibrated probability.",
+  "cases": [
+    {
+      "id": "id-arithmetic-01",
+      "language": "id",
+      "input": "Tolong jumlahkan 8, 9, dan 10.",
+      "expected": "arithmetic"
+    },
+    {
+      "id": "en-arithmetic-01",
+      "language": "en",
+      "input": "Add 12 and 18.",
+      "expected": "arithmetic"
+    },
+    {
+      "id": "id-number-01",
+      "language": "id",
+      "input": "Cari FPB dari 24 dan 36.",
+      "expected": "numberTheory"
+    },
+    {
+      "id": "en-number-01",
+      "language": "en",
+      "input": "Find the least common multiple of 8 and 12.",
+      "expected": "numberTheory"
+    },
+    {
+      "id": "id-roots-01",
+      "language": "id",
+      "input": "Berapa akar kuadrat dari 144?",
+      "expected": "powersRoots"
+    },
+    {
+      "id": "en-roots-01",
+      "language": "en",
+      "input": "Compute the cube root of 125.",
+      "expected": "powersRoots"
+    },
+    {
+      "id": "id-algebra-01",
+      "language": "id",
+      "input": "Selesaikan persamaan kuadrat x^2 - 5x + 6 = 0.",
+      "expected": "algebra"
+    },
+    {
+      "id": "en-algebra-01",
+      "language": "en",
+      "input": "Solve the linear equation 2x + 3 = 11.",
+      "expected": "algebra"
+    },
+    {
+      "id": "id-symbolic-01",
+      "language": "id",
+      "input": "Tolong sederhanakan bentuk aljabar ini: (x+1)^2.",
+      "expected": "symbolic"
+    },
+    {
+      "id": "en-symbolic-01",
+      "language": "en",
+      "input": "Expand this algebraic expression: (x+2)^2.",
+      "expected": "symbolic"
+    },
+    {
+      "id": "id-log-01",
+      "language": "id",
+      "input": "Berapa logaritma basis 2 dari 16?",
+      "expected": "logarithm"
+    },
+    {
+      "id": "en-log-01",
+      "language": "en",
+      "input": "Solve this logarithmic equation: log(x)=2.",
+      "expected": "logarithm"
+    },
+    {
+      "id": "id-matrix-01",
+      "language": "id",
+      "input": "Hitung determinan matriks 2x2 berikut.",
+      "expected": "matrix"
+    },
+    {
+      "id": "en-matrix-01",
+      "language": "en",
+      "input": "Find the eigenvalue of this matrix.",
+      "expected": "matrix"
+    },
+    {
+      "id": "id-calculus-01",
+      "language": "id",
+      "input": "Hitung turunan fungsi x^2 + 3x.",
+      "expected": "calculus"
+    },
+    {
+      "id": "en-calculus-01",
+      "language": "en",
+      "input": "Differentiate the function x^3 + 2x.",
+      "expected": "calculus"
+    },
+    {
+      "id": "id-trig-01",
+      "language": "id",
+      "input": "Tentukan fungsi sinus untuk sudut 30 derajat.",
+      "expected": "trigonometry"
+    },
+    {
+      "id": "en-trig-01",
+      "language": "en",
+      "input": "Evaluate the sine of 30 degrees.",
+      "expected": "trigonometry"
+    },
+    {
+      "id": "id-graph-01",
+      "language": "id",
+      "input": "Gambar grafik fungsi y=x^2.",
+      "expected": "graphing"
+    },
+    {
+      "id": "en-graph-01",
+      "language": "en",
+      "input": "Plot y = x^2 on a graph.",
+      "expected": "graphing"
+    },
+    {
+      "id": "id-discrete-01",
+      "language": "id",
+      "input": "Buat tabel kebenaran logika untuk dua proposisi.",
+      "expected": "discreteMath"
+    },
+    {
+      "id": "en-discrete-01",
+      "language": "en",
+      "input": "Find a shortest path in this directed graph.",
+      "expected": "discreteMath"
+    },
+    {
+      "id": "id-geometry-01",
+      "language": "id",
+      "input": "Hitung luas lingkaran dengan jari-jari 7 cm.",
+      "expected": "geometry"
+    },
+    {
+      "id": "en-geometry-01",
+      "language": "en",
+      "input": "Calculate the perimeter of a square with side 5.",
+      "expected": "geometry"
+    },
+    {
+      "id": "id-convert-01",
+      "language": "id",
+      "input": "Konversi 5 kilometer ke meter.",
+      "expected": "conversion"
+    },
+    {
+      "id": "en-convert-01",
+      "language": "en",
+      "input": "Convert 5 kilometers to meters.",
+      "expected": "conversion"
+    },
+    {
+      "id": "id-date-01",
+      "language": "id",
+      "input": "Hitung selisih antara dua tanggal: 1 Januari 2025 dan 10 Januari 2025.",
+      "expected": "dateTime"
+    },
+    {
+      "id": "en-date-01",
+      "language": "en",
+      "input": "How many days between two dates: January 1 and January 10?",
+      "expected": "dateTime"
+    },
+    {
+      "id": "id-table-01",
+      "language": "id",
+      "input": "Buat tabel nilai fungsi f(x)=x^2.",
+      "expected": "tables"
+    },
+    {
+      "id": "en-table-01",
+      "language": "en",
+      "input": "Create a table of values for y=x^2.",
+      "expected": "tables"
+    },
+    {
+      "id": "id-stat-01",
+      "language": "id",
+      "input": "Hitung median dari data 2, 5, 7, 9.",
+      "expected": "statistics"
+    },
+    {
+      "id": "en-stat-01",
+      "language": "en",
+      "input": "Find the average of the data 2, 5, 7, and 9.",
+      "expected": "statistics"
+    },
+    {
+      "id": "id-prob-01",
+      "language": "id",
+      "input": "Hitung peluang suatu kejadian jika peluang sukses 0,4.",
+      "expected": "probability"
+    },
+    {
+      "id": "en-prob-01",
+      "language": "en",
+      "input": "What is the probability of an event with success chance 0.4?",
+      "expected": "probability"
+    },
+    {
+      "id": "id-physics-01",
+      "language": "id",
+      "input": "Terapkan hukum kedua Newton pada benda bermassa 2 kg.",
+      "expected": "physics"
+    },
+    {
+      "id": "en-physics-01",
+      "language": "en",
+      "input": "Calculate gravitational potential energy for a 2 kg object.",
+      "expected": "physics"
+    },
+    {
+      "id": "id-electronics-01",
+      "language": "id",
+      "input": "Gunakan hukum Ohm untuk rangkaian ini.",
+      "expected": "electronics"
+    },
+    {
+      "id": "en-electronics-01",
+      "language": "en",
+      "input": "Calculate a voltage divider with two resistors.",
+      "expected": "electronics"
+    },
+    {
+      "id": "id-finance-01",
+      "language": "id",
+      "input": "Hitung bunga majemuk dari modal awal.",
+      "expected": "finance"
+    },
+    {
+      "id": "en-finance-01",
+      "language": "en",
+      "input": "Calculate compound interest for the principal.",
+      "expected": "finance"
+    },
+    {
+      "id": "id-word-01",
+      "language": "id",
+      "input": "Tolong selesaikan soal cerita matematika ini.",
+      "expected": "wordProblem"
+    },
+    {
+      "id": "en-word-01",
+      "language": "en",
+      "input": "Solve this word problem step by step.",
+      "expected": "wordProblem"
+    }
+  ],
+  "ambiguous": [
+    {
+      "id": "ambiguous-id-01",
+      "language": "id",
+      "input": "Hitung integral dan peluang suatu kejadian.",
+      "expectedCandidates": [
+        "calculus",
+        "probability"
+      ]
+    },
+    {
+      "id": "ambiguous-id-02",
+      "language": "id",
+      "input": "Rata-rata data dan peluang suatu kejadian perlu dihitung.",
+      "expectedCandidates": [
+        "statistics",
+        "probability"
+      ]
+    },
+    {
+      "id": "ambiguous-en-01",
+      "language": "en",
+      "input": "Calculate integral and probability of an event.",
+      "expectedCandidates": [
+        "calculus",
+        "probability"
+      ]
+    },
+    {
+      "id": "ambiguous-en-02",
+      "language": "en",
+      "input": "Find the average of the data and the probability of an event.",
+      "expectedCandidates": [
+        "statistics",
+        "probability"
+      ]
+    }
+  ],
+  "unknown": [
+    {
+      "id": "unknown-01",
+      "language": "id",
+      "input": "Halo, apa kabar hari ini?"
+    },
+    {
+      "id": "unknown-02",
+      "language": "id",
+      "input": "Tolong rekomendasikan film untuk malam ini."
+    },
+    {
+      "id": "unknown-03",
+      "language": "en",
+      "input": "What is the weather like this weekend?"
+    },
+    {
+      "id": "unknown-04",
+      "language": "en",
+      "input": "Tell me a short story about a lighthouse."
+    }
+  ],
+  "typos": [
+    {
+      "id": "typo-en-01",
+      "language": "en",
+      "input": "trigonometric identitiy",
+      "expected": "trigonometry",
+      "correction": {
+        "from": "identitiy",
+        "to": "identity"
+      }
+    },
+    {
+      "id": "typo-en-02",
+      "language": "en",
+      "input": "differentiate the functon",
+      "expected": "calculus",
+      "correction": {
+        "from": "functon",
+        "to": "function"
+      }
+    },
+    {
+      "id": "typo-en-03",
+      "language": "en",
+      "input": "matrix determinnt",
+      "expected": "matrix",
+      "correction": {
+        "from": "determinnt",
+        "to": "determinant"
+      }
+    },
+    {
+      "id": "typo-id-01",
+      "language": "id",
+      "input": "hitung integrall",
+      "expected": "calculus",
+      "correction": {
+        "from": "integrall",
+        "to": "integral"
+      }
+    },
+    {
+      "id": "typo-en-04",
+      "language": "en",
+      "input": "An object has a mass of 5 kg and moves at 20 m/s. Calculate energy of motoin.",
+      "expected": "kineticEnergy",
+      "correction": {
+        "from": "motoin",
+        "to": "motion"
+      }
+    }
+  ]
+}

@@ -13,9 +13,9 @@ const show = (v) => fmt.num(v, { digits: 15, thousands: true });
 
 const RE = {
   sisa: /\bsisa\s+(?:pembagian\s+)?(-?\d+)\s+(?:oleh|dibagi(?:\s+oleh)?|:|\/)\s*(-?\d+)/i,
-  baseLong: new RegExp(`\\b${BASE_NAMES}\\s+([0-9a-f]+)\\s+(?:ke|menjadi|dalam)\\s+(?:bilangan\\s+)?${BASE_NAMES}\\b`, 'i'),
-  baseShort: new RegExp(`^(?:ubah\\s+|konversi(?:kan)?\\s+)?(\\d+)\\s+(?:ke|menjadi|dalam)\\s+(?:bilangan\\s+)?(biner|oktal|heksadesimal|hex)$`, 'i'),
-  baseCmd: /^(biner|oktal|heksadesimal|hex)\s+(\d+)$/i,
+  baseLong: new RegExp(`\\b${BASE_NAMES}\\s+([+-]?[0-9a-f]+)\\s+(?:ke|menjadi|dalam)\\s+(?:bilangan\\s+)?${BASE_NAMES}\\b`, 'i'),
+  baseShort: new RegExp(`^(?:ubah\\s+|konversi(?:kan)?\\s+)?([+-]?\\d+)\\s+(?:ke|menjadi|dalam)\\s+(?:bilangan\\s+)?(biner|oktal|heksadesimal|hex)$`, 'i'),
+  baseCmd: /^(biner|oktal|heksadesimal|hex)\s+([+-]?\d+)$/i,
   prima: /^(?:apakah\s+)?(\d+)\s+(?:adalah\s+)?(?:bilangan\s+)?prima$|^(?:cek\s+)?(?:bilangan\s+)?prima\s+(\d+)$/i,
   faktorPrima: /\bfaktor(?:isasi)?\s+prima\s+(?:dari\s+)?(\d+)/i,
   fib: /^(?:bilangan\s+)?fibonacci\s+(?:ke-?\s*)?(\d+)$|^fib\s+(\d+)$/i,
@@ -27,10 +27,12 @@ function toBase(value, base) { return value.toString(base).toUpperCase(); }
 
 function divisionSteps(v, base) {
   if (v === 0n) return ['0 → 0'];
-  const steps = []; let x = v;
+  const negative = v < 0n;
+  const steps = []; let x = negative ? -v : v;
   while (x > 0n && steps.length < 14) { const r = x % BigInt(base); steps.push(`${x} ÷ ${base} = ${x / BigInt(base)} sisa ${r.toString(base).toUpperCase()}`); x /= BigInt(base); }
   if (x > 0n) steps.push('…');
   else steps.push('Baca sisa dari bawah ke atas');
+  if (negative) steps.push('Pertahankan tanda negatif pada hasil konversi');
   return steps;
 }
 
@@ -64,8 +66,11 @@ module.exports = {
       : (m = RE.baseShort.exec(input)) ? { from: 10, text: m[1], to: BASES[m[2].toLowerCase()] }
         : (m = RE.baseCmd.exec(input)) ? { from: 10, text: m[2], to: BASES[m[1].toLowerCase()] } : null;
     if (conv) {
-      if (!DIGITS[conv.from].test(conv.text)) throw new ZError(`"${conv.text}" bukan bilangan basis ${conv.from}`, conv.from === 2 ? 'Biner hanya memakai 0 dan 1' : undefined);
-      const v = conv.from === 10 ? BigInt(conv.text) : BigInt(`0${{ 2: 'b', 8: 'o', 16: 'x' }[conv.from]}${conv.text}`);
+      const negative = conv.text.startsWith('-');
+      const digits = conv.text.replace(/^[+-]/, '');
+      if (!DIGITS[conv.from].test(digits)) throw new ZError(`"${conv.text}" bukan bilangan basis ${conv.from}`, conv.from === 2 ? 'Biner hanya memakai 0 dan 1' : undefined);
+      const magnitude = conv.from === 10 ? BigInt(digits) : BigInt(`0${{ 2: 'b', 8: 'o', 16: 'x' }[conv.from]}${digits}`);
+      const v = negative ? -magnitude : magnitude;
       const s = toBase(v, conv.to);
       const steps = conv.to === 10 ? [`${conv.text} (basis ${conv.from}) = ${v}`] : divisionSteps(v, conv.to);
       return { formula: ['Bagi berulang dengan basis tujuan, baca sisa dari bawah ke atas'], subst: `${conv.text} (basis ${conv.from}) → basis ${conv.to}`, steps, result: v, resultLines: [s], notes: [`${v} (desimal) = ${s} (basis ${conv.to})`], verificationSpec: { kind: 'integer-base', context: { sourceText: conv.text, from: conv.from, to: conv.to, output: s } } };

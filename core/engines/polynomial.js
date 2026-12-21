@@ -8,5 +8,29 @@ function subtract(a,b){return clean(Array.from({length:Math.max(a.length,b.lengt
 function evaluate(c,x){if(!Number.isFinite(x))throw new ZError('Nilai evaluasi polinomial harus finite');const result=c.reduceRight((s,v)=>s*x+v,0);if(!Number.isFinite(result))throw new ZError('Evaluasi polinomial mengalami overflow');return result;}
 function derivative(c){return c.length<2?[0]:clean(c.slice(1).map((v,i)=>v*(i+1)));}
 function divideByLinear(c,root,tol=1e-10){if(!Number.isFinite(root)||!(tol>0))throw new ZError('Akar dan toleransi harus valid');const n=c.length-1;if(n<1)throw new ZError('Polinom harus berderajat minimal satu');const q=Array(n).fill(0);q[n-1]=c[n];for(let i=n-2;i>=0;i--)q[i]=c[i+1]+root*q[i+1];const rem=c[0]+root*q[0];if(Math.abs(rem)>tol*Math.max(1,...c.map(Math.abs)))throw new ZError('Nilai bukan akar polinomial dalam toleransi');return{quotient:clean(q),remainder:rem};}
-function factorQuadratic(c,tol=1e-10){if(c.length!==3)throw new ZError('Faktorisasi ini hanya menerima polinom derajat dua');if(c.some(x=>!Number.isFinite(x))||!(tol>0))throw new ZError('Koefisien atau toleransi faktorisasi tidak valid');const [C,B,A1]=c;const scale=Math.max(Math.abs(C),Math.abs(B),Math.abs(A1));if(scale===0||Math.abs(A1/scale)<=tol)throw new ZError('Koefisien pangkat dua nol atau terlalu kecil relatif terhadap skala polinom');const a=A1/scale,b=B/scale,cc=C/scale;const d=b*b-4*a*cc;if(!Number.isFinite(d))throw new ZError('Diskriminan mengalami overflow');if(d<0)return{real:false,discriminant:d,roots:[]};const root=Math.sqrt(d);let roots=[(-b+root)/(2*a),(-b-root)/(2*a)];if(roots.some(x=>!Number.isFinite(x)))throw new ZError('Akar polinomial mengalami overflow');const near=x=>Math.abs(x-Math.round(x))<=1e-9*Math.max(1,Math.abs(x));const factorableOverIntegers=roots.every(x=>near(x)&&Math.abs(x)<=Number.MAX_SAFE_INTEGER);if(factorableOverIntegers)roots=roots.map(Math.round);return{real:true,discriminant:d,roots,factorableOverIntegers};}
+function factorQuadratic(c,tol=1e-10){
+ if(c.length!==3)throw new ZError('Faktorisasi ini hanya menerima polinom derajat dua');
+ if(c.some(x=>!Number.isFinite(x))||!(tol>0)||!Number.isFinite(tol))throw new ZError('Koefisien atau toleransi faktorisasi tidak valid');
+ const [C,B,A1]=c,scale=Math.max(Math.abs(C),Math.abs(B),Math.abs(A1));
+ if(scale===0||Math.abs(A1/scale)<=tol)throw new ZError('Koefisien pangkat dua nol atau terlalu kecil relatif terhadap skala polinom');
+ const a=A1/scale,b=B/scale,cc=C/scale,d=b*b-4*a*cc;
+ if(!Number.isFinite(d))throw new ZError('Diskriminan mengalami overflow');
+ if(d<0)return{real:false,discriminant:d,roots:[],factorableOverIntegers:false};
+ let roots;
+ if(d===0) roots=[-b/(2*a),-b/(2*a)];
+ else {
+  const root=Math.sqrt(d),q=-0.5*(b+(b<0?-root:root));
+  roots=q===0?[(-b+root)/(2*a),(-b-root)/(2*a)]:(b<0?[q/a,cc/q]:[cc/q,q/a]);
+ }
+ if(roots.some(x=>!Number.isFinite(x)))throw new ZError('Akar polinomial mengalami overflow');
+ // Preserve the historical (+sqrt, -sqrt) result order without the unstable direct subtraction.
+ const integerTolerance=64*Number.EPSILON;
+ const rounded=roots.map(Math.round);
+ const near=roots.every((x,i)=>Math.abs(x-rounded[i])<=integerTolerance*Math.max(1,Math.abs(x))&&Math.abs(x)<=Number.MAX_SAFE_INTEGER);
+ const reconstructedB=near?-a*(rounded[0]+(rounded[1]??rounded[0])):NaN;
+ const reconstructedC=near?a*rounded[0]*(rounded[1]??rounded[0]):NaN;
+ const factorableOverIntegers=near&&Math.abs(reconstructedB-b)<=integerTolerance*Math.max(1,Math.abs(b))&&Math.abs(reconstructedC-cc)<=integerTolerance*Math.max(1,Math.abs(cc));
+ if(factorableOverIntegers) roots=rounded;
+ return{real:true,discriminant:d,roots,factorableOverIntegers};
+}
 module.exports={toCoefficients,add,subtract,multiply,evaluate,derivative,divideByLinear,factorQuadratic};

@@ -14,7 +14,29 @@ export interface PlatformAdapter {
   readonly name: string;
   normalize(payload: unknown): AdapterMessage | null;
   normalizeMany?(payload: unknown, options?: { limit?: number }): AdapterMessage[];
-  send?: ((message: AdapterMessage, text: string, metadata: { platform: string; sessionId: string; messageId: string | null; command: boolean }) => void | Promise<void>) | null;
+  send?: ((message: AdapterMessage, text: string, metadata: { platform: string; sessionId: string; messageId: string | null; command: boolean; idempotencyKey: string | null }) => void | Promise<void>) | null;
+}
+
+export interface AdapterIdempotencyRecord {
+  status: 'processing' | 'pending_delivery' | 'delivering' | 'delivered';
+  expiresAt: number;
+  message: AdapterMessage;
+  reply: string | null;
+  metadata: { platform: string; sessionId: string; messageId: string | null; command: boolean; idempotencyKey: string | null };
+}
+
+/**
+ * Optional adopter-owned store for idempotency across multiple Z-CALC processes.
+ * `claim` and `claimPending` MUST be atomic operations in the backing store.
+ * The default remains a bounded process-local cache.
+ */
+export interface AdapterIdempotencyStore {
+  /** Atomically insert `record` only when the key is absent or expired. */
+  claim(key: string, record: AdapterIdempotencyRecord, ttlMs: number): boolean | Promise<boolean>;
+  get(key: string): AdapterIdempotencyRecord | null | Promise<AdapterIdempotencyRecord | null>;
+  set(key: string, record: AdapterIdempotencyRecord, ttlMs: number): void | Promise<void>;
+  /** Atomically change pending_delivery to delivering; return false if another worker owns it. */
+  claimPending(key: string, ttlMs: number): boolean | Promise<boolean>;
 }
 
 export interface AdapterBridgeOptions {
@@ -31,6 +53,8 @@ export interface AdapterBridgeOptions {
   maxDedupEntries?: number;
   /** Maximum normalized messages handled by handleBatch (1–500; default 50). */
   maxBatchMessages?: number;
+  /** Optional adopter-owned atomic store. Omit for process-local idempotency. */
+  idempotencyStore?: AdapterIdempotencyStore;
 }
 
 export interface AdapterHandleResult {
@@ -43,6 +67,7 @@ export interface AdapterHandleResult {
   result?: ZCalcResult | null;
   reason?: string;
   command?: boolean;
+  persistenceWarning?: 'delivery_state_not_saved' | 'retry_state_not_saved';
 }
 
 export interface AdapterBatchHandleResult {
@@ -52,6 +77,8 @@ export interface AdapterBatchHandleResult {
   results: AdapterHandleResult[];
   reason?: string;
 }
+
+export declare function createMemoryIdempotencyStore(options?: { maxEntries?: number }): AdapterIdempotencyStore & { delete(key: string): boolean; readonly size: number };
 
 export declare function createAdapterBridge(options: AdapterBridgeOptions): {
   register(adapter: PlatformAdapter): string;

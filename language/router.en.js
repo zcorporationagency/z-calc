@@ -396,6 +396,13 @@ function normalize(input, options = {}) {
     const price = discountTax[1].replace(/,/g, '');
     return idRouter.normalize(`harga ${price} diskon ${discountTax[2]}% lalu PPN ${discountTax[3]}%`, options);
   }
+  // Tax: "tax 10% of 500000" = the tax amount only; "VAT 11% 100000" = price + tax (same convention as the Indonesian module).
+  const EN_MONEY = '[$€£]?((?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?)';
+  const EN_RATE = '(\\d+(?:\\.\\d+)?)\\s*(?:%|percent|per\\s+cent)';
+  const taxOnly = numbered.match(new RegExp(`^\\s*(?:(?:what\\s+is|calculate|compute|find|determine)\\s+)?(?:the\\s+)?(?:(?:vat|tax)\\s+(?:of\\s+)?${EN_RATE}|${EN_RATE}\\s+(?:vat|tax))\\s+(?:of|on)\\s+${EN_MONEY}\\s*[?.!]*$`, 'i'));
+  if (taxOnly) return idRouter.normalize(`pajak ${taxOnly[1] || taxOnly[2]}% dari ${taxOnly[3].replace(/,/g, '')}`, options);
+  const taxTotal = numbered.match(new RegExp(`^\\s*(?:(?:what\\s+is|calculate|compute|find|determine)\\s+)?(?:the\\s+)?(?:total\\s+(?:with|including)\\s+)?(?:vat|tax)\\s+${EN_RATE}\\s+${EN_MONEY}\\s*[?.!]*$`, 'i'));
+  if (taxTotal) return idRouter.normalize(`ppn ${taxTotal[1]}% ${taxTotal[2].replace(/,/g, '')}`, options);
   const discountRate = numbered.match(/(\d+(?:[.,]\d+)?)\s*(?:%|percent(?:age)?|per\s+cent)/i);
   if (discountRate && /\b(?:off|discount|discounted|final\s+price|price|costs?)\b/i.test(numbered)) {
     const moneyTokens = [...numbered.matchAll(/(?:[$€£]\s*)?\d{1,3}(?:,\d{3})+(?:\.\d+)?|(?:[$€£]\s*)?\d+(?:\.\d+)?/g)];

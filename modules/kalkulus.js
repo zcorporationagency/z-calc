@@ -63,7 +63,47 @@ function implicitDerivative(input, ctx) {
   return implicitDerivativeAst(parseExpression(source), ctx);
 }
 
+
+function solveOdeIVP(input, ctx) {
+  const number = '[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?';
+  const values = {};
+  const parameter = new RegExp(`\\b(x0|y0|dy0|x1|h|step)\\s*=\\s*(${number})`, 'gi');
+  let source = String(input || '').toLowerCase().replace(/[′’]/g, "'");
+  source = source.replace(/^\s*(?:(?:selesaikan|solve|ode|ivp|persamaan\s+diferensial(?:\s+biasa)?|differential\s+equation)\s*)+/i, '');
+  source = source.replace(parameter, (_match, key, raw) => { values[key.toLowerCase()] = Number(raw); return ' '; }).trim();
+  if (!Object.keys(values).length) return null;
+  const equation = source.match(/^y(''?)\s*=\s*(.+)$/i);
+  if (!equation) throw new ZError("Format ODE IVP: ode ivp y'=x+y x0=0 y0=1 x1=1 h=0.1; untuk orde dua gunakan y''=... dan dy0=...");
+  for (const required of ['x0', 'y0', 'x1']) if (!Number.isFinite(values[required])) throw new ZError(`Parameter ${required}= wajib diisi dan harus finite`);
+  const order = equation[1].length === 2 ? 2 : 1;
+  if (order === 2 && !Number.isFinite(values.dy0)) throw new ZError("ODE orde dua memerlukan kondisi awal dy0=...");
+  const stepSize = values.h ?? values.step ?? 0.1;
+  const rhs = parseExpression(equation[2]);
+  const evaluateRhs = (x, y, dy = 0) => {
+    const result = Evaluator.evaluate(rhs, { variables: { x, y, dy, yp: dy, yprime: dy }, angle: 'rad' });
+    if (typeof result !== 'number' || !Number.isFinite(result)) throw new ZError('Ruas kanan ODE harus menghasilkan bilangan real finite');
+    return result;
+  };
+  const result = order === 1
+    ? Engine.solveIVP((x, y) => evaluateRhs(x, y), { x0: values.x0, y0: values.y0, x1: values.x1, stepSize, maxSteps: 10000 })
+    : Engine.solveSecondOrderIVP((x, y, dy) => evaluateRhs(x, y, dy), { x0: values.x0, y0: values.y0, dy0: values.dy0, x1: values.x1, stepSize, maxSteps: 10000 });
+  const shown = result.points.length <= 41 ? result.points : result.points.filter((_point, index) => index === 0 || index === result.points.length - 1 || index % Math.ceil(result.points.length / 40) === 0);
+  const lines = shown.map(point => order === 1
+    ? `x=${fmt.num(point.x)} | y=${fmt.num(point.y)}`
+    : `x=${fmt.num(point.x)} | y=${fmt.num(point.y)} | y'=${fmt.num(point.dy)}`);
+  return {
+    formula: [order === 1 ? "y' = f(x,y), metode Runge-Kutta orde 4" : "y'' = f(x,y,y'), dikonversi menjadi sistem orde satu dan diselesaikan dengan Runge-Kutta orde 4"],
+    subst: `${equation[0]}, x0=${values.x0}, y0=${values.y0}${order === 2 ? `, dy0=${values.dy0}` : ''}, x1=${values.x1}, h=${stepSize}`,
+    steps: [`Metode: ${result.method.toUpperCase()}`, `Jumlah langkah: ${result.steps}`, `Solusi akhir pada x=${fmt.num(result.final.x)}: y=${fmt.num(result.final.y)}${order === 2 ? `, y'=${fmt.num(result.final.dy)}` : ''}`].map(ctx.t),
+    result: { ...result, order },
+    resultLines: lines,
+    notes: ['Ini solusi numerik initial-value problem (IVP), bukan solusi simbolik umum.', 'Akurasi dipengaruhi ukuran langkah; gunakan h yang lebih kecil untuk pemeriksaan konvergensi.'],
+  };
+}
+
 function solveOde(input, ctx) {
+  const ivp = solveOdeIVP(input, ctx);
+  if (ivp) return ivp;
   let source = String(input || '').toLowerCase().replace(/[′’]/g, "'").replace(/\s+/g, '');
   source = source.replace(/^(?:(?:selesaikan|solve|ode|persamaan(?:diferensial(?:biasa)?)?|differentialequation)[: ]*)+/i, '');
   const equation = source.match(/^(.+)=0$/);
@@ -210,7 +250,7 @@ function integral(input, ctx) {
 module.exports = {
   name: 'kalkulus',
   description: 'Turunan orde-n, integral tak tentu/tentu, dan limit melalui satu engine simbolik kanonis',
-  keywords: ['turunan', 'derivatif', 'diferensial', 'integral', 'integrasi', 'antiturunan', 'derivative', 'differentiate', 'implicit derivative', 'turunan implisit', 'kalkulus', 'limit', 'lim', 'ode', 'persamaan diferensial'],
+  keywords: ['turunan', 'derivatif', 'diferensial', 'integral', 'integrasi', 'antiturunan', 'derivative', 'differentiate', 'implicit derivative', 'turunan implisit', 'kalkulus', 'limit', 'lim', 'ode', 'initial value problem', 'ivp', 'persamaan diferensial'],
   patterns: [{ re: /\b(?:turunan|derivatif|diferensial|integral|integrasi|antiturunan|differentiate|derivative|implicit\s+derivative|limit|lim)\b/i, w: 10 }, { re: /d\s*\/\s*d[a-z]/i, w: 10 }, { re: /∫/, w: 10 }, { re: /\bd[xyt]\s*$/i, w: 4 }, { re: /\by\s*''\s*[+-=]/i, w: 12 }, { re: /\b(?:ode|persamaan\s+diferensial)\b/i, w: 12 }],
   formulas: { pangkat: 'd/dx xⁿ = n·xⁿ⁻¹', sin: 'd/dx sin x = cos x', exp: 'd/dx eˣ = eˣ', ln: 'd/dx ln x = 1/x', int_pangkat: '∫ xⁿ dx = xⁿ⁺¹/(n+1) + C', int_1x: '∫ 1/x dx = ln|x| + C' },
   note: 'Kalkulus simbolik menggunakan engine kanonis core/engines/calculus.js',

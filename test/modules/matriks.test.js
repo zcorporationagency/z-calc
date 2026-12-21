@@ -27,4 +27,12 @@ module.exports = () => {
   assert.deepEqual(oneByOne.resultLines, ['λ1 = 2']);
   const scientific = p.execute('solve [[2,0],[0,4]] b=[4e0,8e0]').final;
   assert.deepEqual(scientific.resultLines, ['λ1 = 2', 'λ2 = 2']);
+
+  const eigenvalues = p.execute('matriks eigenvalues [[2,1],[1,2]]').final;
+  assert.deepEqual(eigenvalues.resultLines, ['λ1 = 3', 'λ2 = 1']);
+  const eigenvectors = p.execute('matriks eigenvectors [[2,1],[1,2]]').final;
+  assert.equal(eigenvectors.resultLines.length, 2);
+  const lu = p.execute('matriks lu decomposition [[0,1],[1,1]]').final;
+  assert.ok(lu.resultLines.some((line) => line.startsWith('P = ')));
+  assert.ok(lu.steps.some((step) => step.includes('P·A = L·U')));
 };

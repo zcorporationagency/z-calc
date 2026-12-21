@@ -8,7 +8,9 @@ module.exports = () => {
   // PHASE 2: verifier taxonomy and conservative semantic/completeness claims.
   assert.equal(verifier.verify({ kind: 'not-supported' }).status, 'UNVERIFIED');
   assert.equal(verifier.verify({ kind: 'numeric', input: '2+2', answer: 4, context: { interpretationVerified: false } }).status, 'CALCULATION_OK');
-  assert.equal(verifier.verify({ kind: 'equation', input: 'x^3-1=0', answer: [1] }).status, 'PARTIAL');
+  const cubic = verifier.verify({ kind: 'equation', input: 'x^3-1=0', answer: [1] });
+  assert.equal(cubic.status, 'VERIFIED');
+  assert.equal(cubic.completeness, 'GUARANTEED_BY_EXACT_RATIONAL_STURM');
   assert.equal(verifier.verify({ kind: 'equation', input: 'x^2-5x+6=0', answer: [2, 3] }).status, 'VERIFIED');
   assert.equal(verifier.verify({ kind: 'equation', input: 'x^2-1=0', answer: [1] }).status, 'FAILED', 'quadratic verifier must reject a missing root');
   assert.equal(verifier.verify({ kind: 'equation', input: 'x^2+1=0', answer: [], context: { complexRoots: [{ re: 0, im: 1 }] } }).status, 'FAILED', 'complex quadratic verifier must reject a missing conjugate root');
@@ -37,11 +39,12 @@ module.exports = () => {
   assert.equal(negativePower.exact.formatted, '1/8');
   assert.equal(negativePower.verification.status, 'VERIFIED');
 
-  // The numerical solver now searches for tangent/even-multiplicity roots,
-  // but the verifier does not claim the full root set for degree > 2.
+  // Exact-rational Sturm isolation proves the distinct real-root set even
+  // when one root has even multiplicity and does not change the function sign.
   const tangent = p.execute('(x-1.003)^2*(x+2)*(x-3)=0').final;
-  assert.equal(tangent.verification.status, 'PARTIAL');
-  assert.equal(tangent.verification.completeness, 'NOT_GUARANTEED');
+  assert.equal(tangent.verification.status, 'VERIFIED');
+  assert.equal(tangent.verification.completeness, 'GUARANTEED_BY_EXACT_RATIONAL_STURM');
+  assert.equal(tangent.verification.rootCount, 3);
   const tangentRoot = tangent.resultLines.find(line => /1\.00/.test(line));
   assert.ok(tangentRoot, 'even-multiplicity root must be present in the candidate set');
   near(Number(tangentRoot.split('=').at(-1)), 1.003, 1e-5);

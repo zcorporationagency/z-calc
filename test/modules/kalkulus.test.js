@@ -3,6 +3,10 @@
   assert.ok(String(E.execute('integral 1/x',c).final.result).includes('ln(abs(x))'));
   assert.ok(String(E.execute('integral 2/(2x+1)',c).final.result).includes('ln(abs'));
   assert.ok(String(E.execute('integral tan(x)',c).final.result).includes('ln(abs(cos(x)))'));
+  assert.ok(String(E.execute('integral x*exp(2*x)',c).final.result).includes('exp((2 * x))'), 'integration by parts for x*exp(2x)');
+  assert.ok(String(E.execute('integral x*sin(3*x)',c).final.result).includes('cos((3 * x))'), 'integration by parts for x*sin(3x)');
+  assert.ok(String(E.execute('integral 2x*sin(x^2)',c).final.result).includes('cos((x ^ 2))'), 'substitution integral for derivative of x²');
+  assert.ok(String(E.execute('integral 1/sqrt(1-x^2)',c).final.result).includes('asin(x)'), 'inverse-trig derivative pattern');
   assert.ok(String(E.execute('integral x^2',c).final.result).includes('x³ / 3'), 'integral x² harus memakai format kanonis x³/3 + C');
   assert.ok(String(E.execute('integral x^2',c).final.result).includes('x³ / 3'), 'integral x² harus memakai format kanonis x³/3 + C');
   assert.equal(E.execute('integral 2x dari 0 sampai 2',c).final.result, 4);
@@ -13,6 +17,13 @@
   assert.ok(Math.abs(E.execute('lim x->inf (1+1/x)^x',c).final.result - Math.E) < 1e-7, 'limit at positive infinity');
   assert.match(String(E.execute('turunan implisit x^2+y^2=25',c).final.result), /dy\/dx.*x.*y/i, 'implicit derivative');
   assert.match(String(E.execute("y''+y=0",c).final.result), /C1\*cos\(x\).*C2\*sin\(x\)/i, 'second-order ODE');
+  const ivp = E.execute("ode ivp y'=x+y x0=0 y0=1 x1=1 h=0.05", c).final.result;
+  assert.equal(ivp.method, 'rk4');
+  assert.equal(ivp.exactness, 'numerical-approximation');
+  assert.ok(Math.abs(ivp.final.y - (2 * Math.E - 2)) < 1e-6, 'first-order IVP uses RK4 within stated tolerance');
+  const secondIvp = E.execute("ode ivp y''=-y x0=0 y0=0 dy0=1 x1=1.57079632679 h=0.01", c).final.result;
+  assert.ok(Math.abs(secondIvp.final.y - 1) < 1e-7, 'second-order IVP reaches sin(pi/2)');
+  assert.throws(() => E.execute("ode ivp y'=y x0=0 y0=1 x1=2 h=0", c), /step|langkah|positif/i);
   assert.equal(E.execute('limit sqrt(x) x->0+', c).final.result, 0);
   assert.throws(() => E.execute('limit sin(1/x)^2 x->0', c), /tidak konvergen|tidak stabil/i);
 };

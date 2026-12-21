@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "language": "en",
   "variants": {
     "plz": "please",
@@ -14,6 +14,19 @@
     "velocitty": "velocity",
     "accelleration": "acceleration",
     "gravitiy": "gravity",
-    "projectle": "projectile"
+    "projectle": "projectile",
+    "matrx": "matrix",
+    "integrl": "integral",
+    "derivitive": "derivative",
+    "trigonomtry": "trigonometry",
+    "probabilty": "probability",
+    "statistcs": "statistics",
+    "geomtry": "geometry",
+    "logrithm": "logarithm",
+    "permutaton": "permutation",
+    "combinaton": "combination",
+    "calculusl": "calculus",
+    "eigenvctor": "eigenvector",
+    "enery": "energy"
   }
 }

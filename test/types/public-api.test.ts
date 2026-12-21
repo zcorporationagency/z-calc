@@ -7,13 +7,15 @@ session.execute('2^10');
 const formatted: string = result.result.formatted;
 void formatted;
 
-import { createAdapterBridge, createWebAdapter, type AdapterHandleResult } from '../../layer7/adapters';
+import { createAdapterBridge, createWebAdapter, createMemoryIdempotencyStore, type AdapterHandleResult } from '../../layer7/adapters';
 import { createLlmToolBridge, createCustomLlmAdapter, createUniversalLlmAdapter } from '../../layer7/integrations';
 
 const adapter = createWebAdapter();
+const idempotencyStore = createMemoryIdempotencyStore();
 const bridge = createAdapterBridge({
   calc,
   adapters: [adapter],
+  idempotencyStore,
   deduplicate: true,
   dedupTtlMs: 60_000,
   maxDedupEntries: 100,

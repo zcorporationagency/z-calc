@@ -69,6 +69,68 @@ function binomialCdf(n, k, p) {
   return Math.min(1, finite(sum, 'CDF binomial'));
 }
 
+function poissonPmf(k, lambda) {
+  if (!Number.isSafeInteger(k) || k < 0) throw new ZError('k Poisson harus integer aman non-negatif');
+  finite(lambda, 'Parameter lambda');
+  if (!(lambda >= 0)) throw new ZError('lambda Poisson tidak boleh negatif');
+  if (lambda === 0) return k === 0 ? 1 : 0;
+  const logP = k * Math.log(lambda) - lambda - logGamma(k + 1);
+  const result = Math.exp(logP);
+  return finite(result, 'PMF Poisson');
+}
+
+function poissonCdf(k, lambda) {
+  if (!Number.isSafeInteger(k)) throw new ZError('k Poisson harus integer aman');
+  finite(lambda, 'Parameter lambda');
+  if (!(lambda >= 0)) throw new ZError('lambda Poisson tidak boleh negatif');
+  if (k < 0) return 0;
+  if (lambda === 0) return 1;
+  if (k + 1 > config.get().precision.maxIterations) throw new ZError('CDF Poisson membutuhkan terlalu banyak iterasi');
+  // Summation from the mode avoids starting at an underflowed P(X=0) when
+  // lambda is large. The lower tail is summed directly for k below lambda;
+  // otherwise use 1 - upper tail to reduce cancellation.
+  if (k < lambda) {
+    let term = poissonPmf(k, lambda), sum = term;
+    for (let i = k; i > 0; i--) { term *= i / lambda; sum += term; }
+    return Math.min(1, finite(sum, 'CDF Poisson'));
+  }
+  let term = poissonPmf(k, lambda), upper = 0;
+  const max = Math.min(config.get().precision.maxIterations, Math.ceil(lambda + 16 * Math.sqrt(lambda + 1) + 100));
+  let i = k;
+  while (i < max + k) {
+    i++;
+    term *= lambda / i;
+    upper += term;
+    if (term <= Number.EPSILON * Math.max(upper, Number.MIN_VALUE) && i > lambda) break;
+  }
+  const result = 1 - upper;
+  return Math.max(0, Math.min(1, finite(result, 'CDF Poisson')));
+}
+
+function normalQuantile(p, mu = 0, sigma = 1) {
+  finite(p, 'Probabilitas'); finite(mu, 'mu'); finite(sigma, 'sigma');
+  if (!(p > 0 && p < 1)) throw new ZError('Probabilitas kuantil normal harus berada di antara 0 dan 1 (eksklusif)');
+  if (!(sigma > 0)) throw new ZError('Simpangan baku harus positif');
+  // Peter J. Acklam rational approximation; absolute error is generally below 1e-9.
+  const a = [-3.969683028665376e+1, 2.209460984245205e+2, -2.759285104469687e+2, 1.383577518672690e+2, -3.066479806614716e+1, 2.506628277459239];
+  const b = [-5.447609879822406e+1, 1.615858368580409e+2, -1.556989798598866e+2, 6.680131188771972e+1, -1.328068155288572e+1];
+  const c = [-7.784894002430293e-3, -3.223964580411365e-1, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  const d = [7.784695709041462e-3, 3.224671290700398e-1, 2.445134137142996, 3.754408661907416];
+  const plow = 0.02425, phigh = 1 - plow;
+  let x;
+  if (p < plow) {
+    const q = Math.sqrt(-2 * Math.log(p));
+    x = (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+  } else if (p > phigh) {
+    const q = Math.sqrt(-2 * Math.log1p(-p));
+    x = -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+  } else {
+    const q = p - 0.5, r = q*q;
+    x = (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+  }
+  return finite(mu + sigma * x, 'Kuantil normal');
+}
+
 function normalPdf(x, mu = 0, sigma = 1) {
   finite(x, 'x'); finite(mu, 'mu'); finite(sigma, 'sigma');
   if (!(sigma > 0)) throw new ZError('Simpangan baku harus positif');
@@ -167,4 +229,4 @@ function independent(a, b) {
   return a * b;
 }
 
-module.exports = { permutations, combinations, probability, conditional, independent, binomialPmf, binomialCdf, normalPdf, normalCdf, regularizedBeta, studentTCdf, expected, variance };
+module.exports = { permutations, combinations, probability, conditional, independent, binomialPmf, binomialCdf, poissonPmf, poissonCdf, normalPdf, normalCdf, normalQuantile, regularizedBeta, studentTCdf, expected, variance };

@@ -338,9 +338,184 @@ function eigenSymmetric(A, tolerance = config.get().precision.tolerance, maxIter
   throw new ZError('Iterasi eigenvalue Jacobi tidak konvergen');
 }
 
+
+function cAdd(a, b) { return { re: a.re + b.re, im: a.im + b.im }; }
+function cSub(a, b) { return { re: a.re - b.re, im: a.im - b.im }; }
+function cMul(a, b) { return { re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re }; }
+function cDiv(a, b) {
+  const scale = b.re * b.re + b.im * b.im;
+  if (scale === 0) throw new ZError('Pembagian kompleks nol dalam eigen decomposition');
+  return { re: (a.re * b.re + a.im * b.im) / scale, im: (a.im * b.re - a.re * b.im) / scale };
+}
+function cAbs(a) { return Math.hypot(a.re, a.im); }
+function cScale(a, scale) { return { re: a.re * scale, im: a.im * scale }; }
+function cZero() { return { re: 0, im: 0 }; }
+function cOne() { return { re: 1, im: 0 }; }
+function realMatrixMultiply(A, B) {
+  const n = A.length;
+  return Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => {
+    let sum = 0;
+    for (let k = 0; k < n; k++) sum += A[i][k] * B[k][j];
+    return sum;
+  }));
+}
+function isTriangular(A, tolerance) {
+  let upper = true, lower = true;
+  const scale = Math.max(1, ...A.flat().map(Math.abs));
+  for (let i = 0; i < A.length; i++) for (let j = 0; j < A.length; j++) {
+    if (i > j && Math.abs(A[i][j]) > tolerance * scale) upper = false;
+    if (i < j && Math.abs(A[i][j]) > tolerance * scale) lower = false;
+  }
+  return upper || lower;
+}
+function characteristicPolynomial(A) {
+  const n = A.length;
+  let B = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => i === j ? 1 : 0));
+  const coefficients = [1];
+  for (let k = 1; k <= n; k++) {
+    const product = realMatrixMultiply(A, B);
+    const trace = product.reduce((sum, row, i) => sum + row[i], 0);
+    const coefficient = -trace / k;
+    if (!Number.isFinite(coefficient)) throw new ZError('Koefisien characteristic polynomial tidak finite');
+    coefficients.push(coefficient);
+    B = product.map((row, i) => row.map((value, j) => value + (i === j ? coefficient : 0)));
+  }
+  return coefficients;
+}
+function evaluateComplexPolynomial(coefficients, value) {
+  let result = cZero();
+  for (const coefficient of coefficients) result = cAdd(cMul(result, value), { re: coefficient, im: 0 });
+  return result;
+}
+function durandKerner(coefficients, options = {}) {
+  const n = coefficients.length - 1;
+  if (n === 1) return [{ re: -coefficients[1], im: 0 }];
+  const tolerance = options.tolerance ?? 1e-11;
+  const maxIterations = options.maxIterations ?? 4000;
+  const radius = 1 + Math.max(...coefficients.slice(1).map(Math.abs));
+  if (!Number.isFinite(radius)) throw new ZError('Characteristic polynomial terlalu besar untuk pencarian eigenvalue');
+  let roots = Array.from({ length: n }, (_, index) => {
+    const angle = 2 * Math.PI * (index + 0.25) / n;
+    return { re: radius * Math.cos(angle), im: radius * Math.sin(angle) };
+  });
+  let converged = false;
+  for (let iteration = 0; iteration < maxIterations; iteration++) {
+    let largest = 0;
+    const next = roots.map((root, index) => {
+      let denominator = cOne();
+      for (let other = 0; other < n; other++) if (other !== index) denominator = cMul(denominator, cSub(root, roots[other]));
+      if (cAbs(denominator) < Number.EPSILON) return root;
+      const correction = cDiv(evaluateComplexPolynomial(coefficients, root), denominator);
+      const updated = cSub(root, correction);
+      largest = Math.max(largest, cAbs(correction));
+      return updated;
+    });
+    roots = next;
+    if (largest <= tolerance * Math.max(1, ...roots.map(cAbs))) { converged = true; break; }
+  }
+  if (!converged || roots.some(root => !Number.isFinite(root.re) || !Number.isFinite(root.im))) {
+    throw new ZError('Akar characteristic polynomial tidak konvergen; matriks mungkin memiliki eigenvalue berulang atau sangat ill-conditioned');
+  }
+  for (const root of roots) if (Math.abs(root.im) <= tolerance * Math.max(1, Math.abs(root.re))) root.im = 0;
+  return roots.sort((a, b) => b.re - a.re || b.im - a.im);
+}
+function complexNullspace(A, eigenvalue, tolerance) {
+  const n = A.length;
+  const matrix = A.map((row, i) => row.map((value, j) => ({ re: value - (i === j ? eigenvalue.re : 0), im: i === j ? -eigenvalue.im : 0 })));
+  const pivots = [];
+  let pivotRowIndex = 0;
+  for (let column = 0; column < n && pivotRowIndex < n; column++) {
+    let selected = pivotRowIndex, largest = 0;
+    for (let row = pivotRowIndex; row < n; row++) {
+      const magnitude = cAbs(matrix[row][column]);
+      if (magnitude > largest) { largest = magnitude; selected = row; }
+    }
+    if (largest <= tolerance) continue;
+    [matrix[selected], matrix[pivotRowIndex]] = [matrix[pivotRowIndex], matrix[selected]];
+    const pivot = matrix[pivotRowIndex][column];
+    for (let j = column; j < n; j++) matrix[pivotRowIndex][j] = cDiv(matrix[pivotRowIndex][j], pivot);
+    for (let row = 0; row < n; row++) {
+      if (row === pivotRowIndex) continue;
+      const factor = matrix[row][column];
+      if (cAbs(factor) <= tolerance) continue;
+      for (let j = column; j < n; j++) matrix[row][j] = cSub(matrix[row][j], cMul(factor, matrix[pivotRowIndex][j]));
+    }
+    pivots.push(column);
+    pivotRowIndex++;
+  }
+  const freeColumns = Array.from({ length: n }, (_, index) => index).filter(column => !pivots.includes(column));
+  const vectors = freeColumns.map(free => {
+    const vector = Array.from({ length: n }, () => cZero());
+    vector[free] = cOne();
+    pivots.forEach((column, row) => { vector[column] = cScale(matrix[row][free], -1); });
+    const norm = Math.sqrt(vector.reduce((sum, value) => sum + cAbs(value) ** 2, 0));
+    return vector.map(value => cScale(value, 1 / norm));
+  });
+  return vectors;
+}
+function cleanComplex(value, tolerance = 1e-10) {
+  const re = Math.abs(value.re) < tolerance ? 0 : value.re;
+  const im = Math.abs(value.im) < tolerance ? 0 : value.im;
+  return { real: re, imaginary: im };
+}
+function eigendecompositionGeneral(A, options = {}) {
+  const [rows, columns] = validate(A);
+  if (rows !== columns) throw new ZError('Eigen decomposition memerlukan matriks persegi');
+  if (rows > 12) throw new ZError('Eigen decomposition umum dibatasi hingga matriks 12×12 untuk menjaga stabilitas dan biaya komputasi');
+  const tolerance = options.tolerance ?? config.get().precision.tolerance;
+  validateTolerance(tolerance);
+  const scale = Math.max(0, ...A.flat().map(Math.abs));
+  const normalized = scale === 0 ? A.map(row => row.slice()) : A.map(row => row.map(value => value / scale));
+  let normalizedRoots;
+  if (isTriangular(normalized, tolerance)) {
+    normalizedRoots = normalized.map((row, index) => ({ re: row[index], im: 0 })).sort((a, b) => b.re - a.re || b.im - a.im);
+  } else {
+    const coefficients = characteristicPolynomial(normalized);
+    normalizedRoots = durandKerner(coefficients, { tolerance: Math.max(1e-13, tolerance), maxIterations: options.maxIterations ?? 4000 });
+  }
+  const roots = normalizedRoots.map(root => ({ re: root.re * scale, im: root.im * scale }));
+  const groups = [];
+  const groupTolerance = Math.max(1e-8, tolerance * 100);
+  for (const root of roots) {
+    const existing = groups.find(group => cAbs(cSub(group.value, root)) <= groupTolerance * Math.max(1, cAbs(root)));
+    if (existing) existing.multiplicity++;
+    else groups.push({ value: root, multiplicity: 1 });
+  }
+  const vectors = [];
+  for (const group of groups) {
+    const vectorBasis = complexNullspace(normalized, cScale(group.value, scale === 0 ? 1 : 1 / scale), Math.max(1e-10, tolerance * 10));
+    if (vectorBasis.length < group.multiplicity) {
+      throw new ZError(`Matriks tidak dapat didiagonalisasi: eigenvalue ${group.value.re}${group.value.im ? ` ${group.value.im}i` : ''} memiliki multiplisitas aljabar ${group.multiplicity}, tetapi hanya ${vectorBasis.length} eigenvector bebas`);
+    }
+    for (const vector of vectorBasis.slice(0, group.multiplicity)) vectors.push({ value: group.value, vector });
+  }
+  if (vectors.length !== rows) throw new ZError('Eigen decomposition tidak lengkap: jumlah eigenvector bebas tidak sama dengan dimensi matriks');
+  const residuals = vectors.map(({ value, vector }) => {
+    let sum = 0;
+    for (let row = 0; row < rows; row++) {
+      let product = cZero();
+      for (let column = 0; column < columns; column++) product = cAdd(product, cScale(vector[column], normalized[row][column]));
+      const expected = cMul(cScale(value, scale === 0 ? 0 : 1 / scale), vector[row]);
+      sum += cAbs(cSub(product, expected)) ** 2;
+    }
+    return Math.sqrt(sum);
+  });
+  const vectorMatrix = Array.from({ length: rows }, (_, row) => vectors.map(item => cleanComplex(item.vector[row])));
+  return {
+    values: roots.map(root => cleanComplex(root, groupTolerance)),
+    vectors: vectorMatrix,
+    eigenpairs: vectors.map((item, index) => ({ value: cleanComplex(item.value, groupTolerance), vector: item.vector.map(value => cleanComplex(value)), residual: residuals[index] })),
+    residuals,
+    method: isTriangular(normalized, tolerance) ? 'triangular-diagonal-eigenvalues-plus-complex-nullspace' : 'faddeev-leverrier-characteristic-polynomial-plus-durand-kerner',
+    exactness: 'numerical-approximation',
+    diagonalizable: true,
+  };
+}
+
 module.exports = {
   validate, add, sub, mul, transpose, determinant, inverse, rref,
   gaussianElimination, gaussJordan: rref, rank, solve, lu,
   eigenvalues: (matrix, options) => eigenSymmetric(matrix, options).values,
   eigenvectors: (matrix, options) => eigenSymmetric(matrix, options).vectors,
+  eigendecompositionGeneral,
 };

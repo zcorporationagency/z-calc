@@ -1,11 +1,13 @@
-# Z-CALC — Math/Science/Electronics Solver Module Catalog
+# Z-CALC 7.4.0 — Katalog Fitur Lengkap
 
-**Stable release:** `7.3.0` · **Track:** LAYER 7 UPDATE
+**Versi:** `7.4.0` · **Cakupan:** MATHEMATICS, SCIENCE, ELECTRONICS & WORKFLOW
 **Integration tag:** `— layer 07 // connected`
 
-Katalog ini mencatat 22 modul solver yang tersedia di Z-CALC. Jumlah modul tetap 22 pada rilis 7.3.0; rilis ini mengonsolidasikan dan meningkatkan konektivitas host di Layer 07 serta memperbaiki temuan numerik matriks tanpa menambah solver domain baru. Peningkatan Scientific Engine 7.1.0 tetap berlaku pada modul `fisika` dan `elektronika`. Nama modul merujuk pada file implementasi di `modules/`. Contoh input menunjukkan pola yang didukung, bukan jaminan bahwa semua variasi kalimat bebas dapat dipahami.
+Katalog ini adalah referensi fitur lengkap Z-CALC 7.4.0. Isinya mencakup 22 modul solver, core engines, Expression Analyzer, language intelligence bilingual, Layer 07 adapters dan LLM integrations, batch CLI, penyimpanan/integritas, serta batas dan asumsi setiap domain. Nama modul merujuk pada file implementasi di `modules/`. Contoh input menunjukkan pola yang didukung, bukan jaminan bahwa semua variasi kalimat bebas dapat dipahami.
 
-> **Status versi:** kemampuan solver dan pengalaman terminal dari baseline sebelumnya dipertahankan. Rilis 7.3.0 meningkatkan implementasi Adapters/Integrations, mengubah package subpaths ke `layer7/`, memperkuat validasi batch dan LLM tool calls, serta memperbaiki presisi matriks.
+> **Status versi:** `7.4.0` adalah rilis yang siap dipublikasikan. Package belum dipublikasikan dan belum diberi Git tag. Node.js 22.16.0 diuji langsung; Node.js 24.x/26.x menunggu CI pada repository source yang sinkron.
+
+Dokumentasi struktur: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Referensi internal Expression Analyzer: [`docs/EXPRESSION-ANALYZER.md`](docs/EXPRESSION-ANALYZER.md).
 
 ## Cara membaca katalog
 
@@ -23,31 +25,82 @@ Solver inti berjalan lokal. AI Brain tidak diperlukan untuk perhitungan yang tel
 | 1 | `aritmatika` | Operasi hitung, persen, faktorial |
 | 2 | `aljabar` | Persamaan dan sistem linear |
 | 3 | `bilangan` | Teori bilangan dan representasi |
-| 4 | `elektronika` | Elektronika dasar, pemeriksaan KCL/KVL, impedansi RLC |
-| 5 | `fisika` | Mekanika dasar, proyektil ideal, kalor, dan gelombang |
+| 4 | `elektronika` | Hukum Ohm, KCL/KVL, resistor dan 2–10 kapasitor seri/paralel, RC, reaktansi, impedansi RLC |
+| 5 | `fisika` | Kinematika, jatuh bebas/proyektil ideal, energi, momentum, kalor, dan gelombang |
 | 6 | `geometri_2d` | Bangun datar |
-| 7 | `geometri_3d` | Bangun ruang |
+| 7 | `geometri_3d` | Volume, luas permukaan/selimut; prisma segitiga |
 | 8 | `graphing` | Tabel sampel dan plot ASCII |
 | 9 | `kalkulus` | Turunan, integral, limit, ODE terpilih |
-| 10 | `keuangan` | Diskon, pajak, bunga, cicilan |
-| 11 | `konversi` | Konversi satuan |
+| 10 | `keuangan` | Diskon, pajak, bunga tunggal/majemuk/efektif, cicilan |
+| 11 | `konversi` | Konversi panjang, massa, waktu, suhu, energi, daya, tekanan, gaya, frekuensi, data |
 | 12 | `logaritma` | Logaritma dan eksponen terkait |
 | 13 | `matematika_diskrit` | Kombinatorik, FPB, KPK |
 | 14 | `matriks` | Operasi matriks |
 | 15 | `pangkat_akar` | Pangkat dan akar |
-| 16 | `probabilitas` | Peluang dan distribusi |
+| 16 | `probabilitas` | Binomial, Poisson, normal PDF/CDF/kuantil, peluang bersyarat |
 | 17 | `soal` | Soal cerita terstruktur |
-| 18 | `statistik` | Statistik deskriptif dan relasi data |
+| 18 | `statistik` | Deskriptif/bivariat, kuartil, persentil, IQR, korelasi, regresi |
 | 19 | `symbolic` | Aljabar simbolik terpilih |
 | 20 | `tabel` | Tabel nilai fungsi |
 | 21 | `tanggal` | Operasi kalender |
 | 22 | `trigonometri` | Trigonometri |
 
+
+## Mesin Matematika Lanjutan
+
+| Mesin | Cakupan kemampuan | Batas dan ketentuan |
+|---|---|---|
+| `matriks` | Matrix operations, determinant/inverse, linear systems, LU, eigenvalues/eigenvectors, complex eigenpairs, and residual reporting. | General numerical eigenvector decomposition requires diagonalizability; defective cases may return eigenvalues but reject a complete eigenbasis. Numerical tolerance is scale-aware and results remain approximate. |
+| `kalkulus` | Differentiation, selected symbolic antiderivatives, limits, numerical integration, and first-/second-order initial-value solvers. | Symbolic integration is a documented pattern catalogue, not a universal CAS. RK4/RK45 initial-value results are numerical approximations with finite step/tolerance bounds. |
+| `trigonometri` | Exact special-angle values, equation solving in supported ranges, and symbolic identity normalization/proofs for Pythagorean, quotient, sum/difference, double-angle, product-to-sum, and parity rules. | Proofs apply only when the expression reduces under the implemented rewrite system; this is not a general theorem prover. Domain restrictions and singular points remain relevant. |
+| `graphing` | Polynomial root isolation/counting with Sturm for supported degrees, domain-filtered critical points, monotonicity/concavity intervals, and sampled analysis for general functions. | Polynomial completeness claims are limited to the exact supported polynomial path. General-function extrema, roots, and intersections are numerical candidates and may miss behavior between samples. |
+| `matematika_diskrit` | Set operations, logic/truth tables, sequences, directed/undirected weighted graphs, BFS, Dijkstra, Bellman–Ford, topological sorting, and Kruskal minimum spanning forest. | Dijkstra requires nonnegative edge weights; Bellman–Ford detects relevant negative cycles; MST applies only to undirected weighted graphs. |
+
+`VERIFIED` is reserved for checks backed by an independent reference. Numerical root/graph/eigen/ODE results are not re-labelled exact merely because they pass regression tests.
+
+
+## Matematika Terapan dan Sains
+
+Kemampuan matematika terapan dan sains berjalan di paket lokal yang sama. Tidak diperlukan service eksternal maupun dependency runtime tambahan.
+
+| Modul | Perintah/contoh baru atau diperkuat | Batas penting |
+|---|---|---|
+| `geometri_2d` | Validasi ketaksamaan segitiga dan satuan panjang campuran | Untuk satu bangun, seluruh panjang eksplisit harus memakai satu satuan yang sama; tidak ada konversi implisit pada parameter geometri. |
+| `geometri_3d` | `volume prisma segitiga a=3 b=4 c=5 ta=4 t=10`; luas total dan selimut | Alas segitiga harus memenuhi ketaksamaan segitiga; tinggi segitiga harus konsisten dengan tiga sisi bila semuanya diberikan. |
+| `konversi` | Energi, daya, tekanan, gaya, frekuensi, satuan data IEC, serta validasi nol mutlak | Faktor adalah faktor konversi satuan konvensional yang didokumentasikan; angka tetap tunduk pada presisi Number. |
+| `tanggal` | Perincian tahun-bulan-hari memakai ulang tahun kalender yang telah selesai | UTC/Gregorian untuk menghindari pergeseran zona waktu; hari kalender dan durasi jam bukan konsep yang sama. |
+| `tabel` | Angka scientific notation dan langkah pecahan, dengan batas jumlah baris | Maksimum 200 baris; titik akhir hanya disertakan bila tercapai oleh langkah. |
+| `statistik` | `kuartil 1`, `persentil 90`, `iqr` | Menggunakan interpolasi linear posisi `(n−1)p`; bukan definisi kuartil Tukey/median-of-halves. |
+| `probabilitas` | `poisson k lambda`, `poisson-cdf k lambda`, `normal-quantile p [mu] [sigma]` | CDF dibatasi iterasi; kuantil normal memakai aproksimasi rasional, bukan bentuk tertutup eksak. |
+| `fisika` | `fisika jatuh bebas tinggi=20 m gravitasi=10 m/s2` | Model dari keadaan diam, gravitasi konstan, dan tanpa hambatan udara. |
+| `elektronika` | Dua sampai sepuluh kapasitor seri/paralel | Komponen ideal; toleransi, ESR, suhu, dan efek parasitik tidak dimodelkan. |
+| `keuangan` | `bunga efektif 12% majemuk per bulan` / `effective annual rate 12% compounded per month` | Menghitung tarif efektif tahunan dari tarif nominal dan frekuensi; biaya, pajak, dan rekomendasi investasi tidak dicakup. |
+| `soal` | Regression jalur pemecahan soal terstruktur pada pipeline publik | Hanya pola soal yang dikenali modul yang dihitung; narasi bebas yang ambigu harus diklarifikasi/ditolak. |
+
+`VERIFIED` diberikan hanya ketika verifier independen memiliki rumus referensi yang sesuai. Hasil numerik aproksimatif tidak dipromosikan menjadi hasil eksak.
+
 ---
 
-## Layer 07 // Connected — Platform & LLM Integration (7.3.0)
+## Pemrosesan Batch melalui CLI
 
-**Layer 07 // Connected** adalah lapisan integrasi host pada Z-CALC 7.3.0. Tujuannya menghubungkan satu calculation engine dengan beberapa kanal/platform. Layer ini bukan modul solver ke-23 dan tidak mengubah indeks 22 modul di atas.
+CLI batch menerima input dari file maupun stdin dan memproses soal secara berurutan. Parser mempertahankan format teks biasa serta format bernomor, menyediakan pemulihan per soal, dan menerapkan batas sumber daya sebelum solver dijalankan.
+
+| Pengaturan / opsi | Default | Perilaku |
+|---|---:|---|
+| `limits.maxFileBytes` | 2 MiB | Hard byte limit for file and stdin input; enforced during stream reads. |
+| `limits.maxBatchQuestions` | 10,000 | Maximum parsed questions; the whole batch is rejected before calculation when exceeded. |
+| `limits.inputLength` | 4,096 chars | Maximum individual question length; an overlong item is marked as an error and later items continue. |
+| `--format txt` | `txt` | Default human-readable output. |
+| `--format json` | — | Versioned JSON with summary, metrics, and per-item result/error. |
+| `--format csv` | — | Escaped CSV with stable columns for number, input, status, result, error, and steps. |
+
+Kode keluar: `0` seluruh soal berhasil; `1` sedikitnya satu soal gagal; `2` argumen tidak valid, kegagalan baca/tulis, atau batas seluruh batch terlampaui. Laporan file ditulis melalui temporary file dan atomic rename; file input dan output tidak boleh menunjuk lokasi yang sama. See [`docs/BATCH-CLI.md`](docs/BATCH-CLI.md).
+
+---
+
+## Layer 07 // Connected — Integrasi Platform dan LLM (7.4.0)
+
+**Layer 07 // Connected** adalah lapisan integrasi host pada Z-CALC 7.4.0. Tujuannya menghubungkan satu calculation engine dengan beberapa kanal/platform. Layer ini bukan modul solver ke-23 dan tidak mengubah indeks 22 modul di atas.
 
 ### Peta adaptor platform
 
@@ -74,11 +127,11 @@ Semua adaptor memakai kontrak pesan internal yang sama. Callback pengiriman opsi
 ```js
 const { createZCalc } = require('z-calc');
 const {
-  createAdapterBridge,
-  createTelegramAdapter,
-  createDiscordAdapter,
-  createWhatsAppAdapter,
-  createWebAdapter,
+ createAdapterBridge,
+ createTelegramAdapter,
+ createDiscordAdapter,
+ createWhatsAppAdapter,
+ createWebAdapter,
 } = require('z-calc/layer7/adapters');
 
 const calc = createZCalc({ maxSessions: 5000 });
@@ -89,10 +142,10 @@ const sendText = async (recipient, text, options) => { /* kirim lewat WhatsApp C
 const sendReply = async (reply) => { /* kirim ke transport web milik host */ };
 
 const adapters = [
-  createTelegramAdapter({ tenantId: 'bot-production', sendMessage }),
-  createDiscordAdapter({ tenantId: 'discord-production', sendMessage }),
-  createWhatsAppAdapter({ sendText }),
-  createWebAdapter({ sendReply }),
+ createTelegramAdapter({ tenantId: 'bot-production', sendMessage }),
+ createDiscordAdapter({ tenantId: 'discord-production', sendMessage }),
+ createWhatsAppAdapter({ sendText }),
+ createWebAdapter({ sendReply }),
 ];
 const bridge = createAdapterBridge({ calc, adapters });
 
@@ -105,7 +158,11 @@ await bridge.handle('web', webChatMessage);
 
 Fungsi callback `sendMessage`, `sendText`, dan `sendReply` pada contoh adalah fungsi milik aplikasi host. Contoh ini menunjukkan wiring adapter; bukan koneksi langsung ke akun provider.
 
-### LLM Tool Bridge
+### Penyimpanan idempotensi opsional milik aplikasi adopter
+
+`createAdapterBridge({ idempotencyStore })` accepts an optional adopter-owned atomic store. The store must implement `claim`, `get`, `set`, and `claimPending`; `createMemoryIdempotencyStore()` is available as a bounded process-local reference. The shared store covers only event deduplication and delivery replay, not calculator session variables or `ans`. Detailed contract: [`docs/PLATFORM-INTEGRATION.md`](docs/PLATFORM-INTEGRATION.md).
+
+### Penghubung Tool LLM
 
 Subpath `z-calc/layer7/integrations` menyediakan tool schema dan response normalizer untuk OpenAI, Anthropic, dan Gemini. Alurnya:
 
@@ -116,7 +173,7 @@ Subpath `z-calc/layer7/integrations` menyediakan tool schema dan response normal
 
 Argumen tool dari model hanya memuat `input`; identitas sesi berasal dari host. Bridge membatasi jumlah tool call (default empat). Bridge tidak menyimpan API key, tidak membuat request jaringan, dan tidak menjadikan jawaban model sebagai sumber hasil matematika.
 
-#### Custom LLM Adapter SDK — model developer, private, dan lokal
+#### SDK Adaptor LLM Kustom — model developer, privat, dan lokal
 
 `createCustomLlmAdapter()` (alias `createUniversalLlmAdapter()`) menyediakan interface netral bagi LLM yang API/protokolnya tidak termasuk tiga provider native di atas. Nilai `protocol` yang diterima:
 
@@ -136,21 +193,21 @@ const { createCustomLlmAdapter } = require('z-calc/layer7/integrations');
 
 const calc = createZCalc();
 const adapter = createCustomLlmAdapter({
-  calc,
-  protocol: 'json-rpc',
-  normalizeRequest: ({ request, tools }) => ({
-    jsonrpc: '2.0', method: 'model.generate',
-    params: { ...request, tools },
-  }),
-  normalizeResponse: (response) => response.result.toolCalls.map((call) => ({
-    id: call.id, name: call.functionName, args: call.arguments,
-  })),
-  send: (payload) => hostRpcClient.call(payload),
+ calc,
+ protocol: 'json-rpc',
+ normalizeRequest: ({ request, tools }) => ({
+ jsonrpc: '2.0', method: 'model.generate',
+ params: { ...request, tools },
+ }),
+ normalizeResponse: (response) => response.result.toolCalls.map((call) => ({
+ id: call.id, name: call.functionName, args: call.arguments,
+ })),
+ send: (payload) => hostRpcClient.call(payload),
 });
 
 const result = await adapter.run(
-  { messages: [{ role: 'user', content: 'Calculate 125 * 8' }] },
-  { sessionId: 'tenant-1:user-2:chat-3' },
+ { messages: [{ role: 'user', content: 'Calculate 125 * 8' }] },
+ { sessionId: 'tenant-1:user-2:chat-3' },
 );
 // Host mengirim result.toolResults kembali ke percakapan model.
 ```
@@ -159,28 +216,92 @@ const result = await adapter.run(
 
 `send` bersifat opsional. Tanpa `send`, host dapat memanggil `createRequest(request)`, melakukan transport dengan SDK/jaringannya sendiri, lalu memberi response ke `executeResponse(response, { sessionId })`. `run()` adalah helper async yang melakukan ketiga tahap request → send → execute dan mengembalikan raw response, hasil eksekusi, serta `toolResults` yang bisa diformat melalui `formatToolResults`.
 
-**Batas integrasi:** protocol labels tidak berarti package memiliki HTTP client, WebSocket client, atau runtime LLM lokal. Developer harus menyediakan transport, kredensial, autentikasi, request/retry, dan normalizer format model. `run()` tidak otomatis mengirim hasil tool kembali ke model untuk melanjutkan turn berikutnya. Model text-only memerlukan parser/normalizer terstruktur yang dikembangkan host; jangan menjalankan kode atau teks bebas dari model. Detail kontrak dan contoh terbaru: [`docs/Z-CALC-7.3-LAYER-07-GUIDE.md`](docs/Z-CALC-7.3-LAYER-07-GUIDE.md).
+**Batas integrasi:** protocol labels tidak berarti package memiliki HTTP client, WebSocket client, atau runtime LLM lokal. Developer harus menyediakan transport, kredensial, autentikasi, request/retry, dan normalizer format model. `run()` tidak otomatis mengirim hasil tool kembali ke model untuk melanjutkan turn berikutnya. Model text-only memerlukan parser/normalizer terstruktur yang dikembangkan host; jangan menjalankan kode atau teks bebas dari model. Detail kontrak dan contoh: [`docs/PLATFORM-INTEGRATION.md`](docs/PLATFORM-INTEGRATION.md).
 
 ### Batas dan tanggung jawab host
 
-Layer 07 bukan server webhook atau bot yang berjalan sendiri. Aplikasi host tetap bertanggung jawab atas credential, autentikasi, verifikasi signature webhook, request/retry jaringan, rate limit lintas instance, persistent idempotency bersama, serta pengiriman pesan ke provider. Cache deduplikasi adaptor hanya hidup di memori satu proses; deployment multi-instance memerlukan penyimpanan/koordinasi bersama pada gateway, Redis, atau database. Jalankan `npm run test:package` untuk menguji subpath adapter dan LLM dari tarball lokal.
+Layer 07 bukan server webhook atau bot yang berjalan sendiri. Aplikasi host tetap bertanggung jawab atas credential, autentikasi, verifikasi signature webhook, request/retry jaringan, rate limit lintas instance, dan pengiriman pesan ke provider. Default deduplikasi tetap process-local. Untuk idempotency lintas proses, bridge menerima `idempotencyStore` milik adopter dengan operasi atomik `claim`, `get`, `set`, dan `claimPending`; tidak ada Redis/database yang diwajibkan atau dipasang oleh Z-CALC. State kalkulator sendiri (variabel, `ans`, fungsi, dan preferensi sesi) tetap hidup pada instance engine sehingga host perlu session affinity/state strategy saat menjalankan beberapa proses. Jalankan `npm run test:package` untuk menguji subpath adapter dan LLM dari tarball lokal.
 
-Dokumentasi implementasi aktif: [`docs/Z-CALC-7.3-LAYER-07-GUIDE.md`](docs/Z-CALC-7.3-LAYER-07-GUIDE.md), migrasi package: [`docs/Z-CALC-7.3-LAYER-07-MIGRATION.md`](docs/Z-CALC-7.3-LAYER-07-MIGRATION.md), dan checklist rilis: [`docs/Z-CALC-7.3.0-RELEASE.md`](docs/Z-CALC-7.3.0-RELEASE.md).
+Dokumentasi implementasi: [`docs/PLATFORM-INTEGRATION.md`](docs/PLATFORM-INTEGRATION.md), arsitektur: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), dan release checklist: [`docs/RELEASE-STATUS.md`](docs/RELEASE-STATUS.md).
 
 ---
 
-## Understanding and Experience Update — Z-CALC 7.1.0
+## Fitur Lintas-Sistem 7.4.0
 
-Bagian ini mencatat kemampuan lintas-modul dan pengalaman pengguna. Fitur-fitur berikut **tidak menambah jumlah modul solver**; semuanya merupakan peningkatan pada modul dan alur yang sudah tersedia.
+Bagian ini melengkapi katalog 22 modul. Fitur di bawah bekerja lintas modul atau menyediakan jalur operasional untuk menggunakan solver.
 
-| Area | Implementasi pada rilis 7.1.0 | Batas utama |
+### Inti Numerik, Expression Analyzer, dan Verifier
+
+| Komponen | Kemampuan | Batas dan ketentuan |
 |---|---|---|
-| Interactive TUI Dashboard | Sembilan halaman terminal: Overview, Scientific Engine, Electronics Lab, AI & Language, Database Manager, Module Manager, System Monitoring, Security, dan Settings. | Settings menyediakan toggle Metrics tervalidasi melalui layanan konfigurasi; editor bebas untuk semua nilai belum disediakan. Uji langsung Termux/desktop tetap diperlukan. |
-| Natural Language Intelligence 2.0 | Pola deterministik Indonesia/English untuk gerak proyektil, energi kinetik, KCL, dan KVL; ekstraksi variabel, pemilihan formula, dan permintaan klarifikasi. | Bukan pemahaman kalimat bebas; hanya pola dan satuan yang didukung. |
-| Calculation Experience 2.0 | `run.experience` dengan delapan fase: pengenalan masalah, variabel, formula, satuan, proses, verifikasi, jawaban, dan penjelasan. | Jejak satuan/verifikasi mengikuti data yang benar-benar disediakan modul; status tidak dinaikkan secara otomatis. |
-| Release quality gate | Dataset regresi 7.1, test tambahan, `npm run quality:check`, dan `npm run perf:audit`. | Pemeriksaan tetap terikat pada kemampuan yang benar-benar diimplementasikan dan diuji. |
+| Exact arithmetic | Pecahan rasional dan BigInt pada operasi yang memiliki jalur eksak; konversi angka, pembulatan, dan finite validation. | Jalur floating-point tetap tunduk pada presisi Number dan toleransi yang dinyatakan. Tidak semua solver mengembalikan bentuk eksak. |
+| Polynomial engine | Ekstraksi polinomial, operasi rasional, akar, dan Sturm sequence untuk isolasi/kelengkapan akar pada derajat yang didukung. | Kelengkapan akar hanya diklaim pada kelas polinomial dan koefisien yang didukung; bukan solver semua persamaan. |
+| Expression Analyzer | Membaca AST kanonis dan menyediakan metadata bentuk ekspresi (variabel, fungsi, relasi, matriks, dan fitur AST terkait) untuk reasoning. | Advisory/fail-open: tidak mengevaluasi ekspresi, tidak memilih solver, dan tidak mengubah jawaban kanonis. |
+| Independent verifier | Memeriksa ulang hasil yang memiliki referensi terpisah dan memberi status eksplisit. | `CALCULATION_OK` dan `NOT_APPLICABLE` bukan bukti formal. Hanya `VERIFIED` yang menunjukkan referensi independen yang tersedia cocok dalam batas pengujiannya. |
+| Numeric safety | Validasi finite, overflow/underflow checks pada jalur terkait, toleransi relatif pada matriks, dan batas input. | Tidak menjanjikan presisi arbitrer untuk semua operasi floating-point. |
 
-Dokumentasi cakupan: [`docs/Z-CALC-7.1-SCIENCE-NLP.md`](docs/Z-CALC-7.1-SCIENCE-NLP.md), [`docs/Z-CALC-7.1-IMPLEMENTATION-STATUS.md`](docs/Z-CALC-7.1-IMPLEMENTATION-STATUS.md), dan [`docs/Z-CALC-7.1-CALCULATION-QUALITY.md`](docs/Z-CALC-7.1-CALCULATION-QUALITY.md).
+### Pemahaman Bahasa Indonesia dan Inggris
+
+- **Intent taxonomy:** 21 kategori intent yang dipetakan ke domain/module topics.
+- **Bilingual:** pola Bahasa Indonesia dan English, sinonim, variasi pengetikan, dan normalisasi ejaan untuk istilah yang terdaftar.
+- **Typo recovery:** koreksi konservatif mengembalikan kandidat/saran; input asli tidak diam-diam diganti.
+- **Ambiguity handling:** konflik intent yang eksplisit dapat meminta klarifikasi; kata parameter umum tidak otomatis dianggap sebagai intent kedua.
+- **Context:** `contextIntent` dapat membantu menyelesaikan konteks yang tersedia; tidak menyimpan percakapan bebas tanpa batas.
+- **Confidence:** skor heuristik untuk ranking/diagnostik, bukan probabilitas terkalibrasi.
+- **Semantic slot handlers:** empat topik memiliki ekstraksi slot khusus: projectile motion, kinetic energy, KCL, dan KVL. Kategori lain memakai router/solver deterministik yang tersedia, bukan universal natural-language handler.
+
+Referensi: [`docs/LANGUAGE-INTELLIGENCE.md`](docs/LANGUAGE-INTELLIGENCE.md), [`docs/language-data.md`](docs/language-data.md), dan [`docs/language-routing.md`](docs/language-routing.md).
+
+### API Publik Headless dan Kontrak Paket
+
+- Root package menyediakan CommonJS dan ESM melalui `createZCalc()`; TypeScript declarations disertakan.
+- API berjalan dalam proses aplikasi host dan tidak menyalakan CLI, HTTP server, maupun transport jaringan.
+- Session ID memisahkan variabel, fungsi pengguna, `ans`, bahasa, dan mode sudut. Namespace session harus ditentukan oleh host.
+- `session.execute()` dan public options divalidasi sebelum digunakan; opsi harus berupa plain safe data record dan accessor/Symbol keys ditolak pada jalur tervalidasi.
+- Package exports yang didukung: root API, `./cli`, `./package.json`, `./layer7/adapters`, dan `./layer7/integrations`.
+
+### Layer 07 // Connected
+
+| Area | Fitur pada 7.4.0 | Tanggung jawab host |
+|---|---|---|
+| Platform adapters | Telegram, Discord, WhatsApp Cloud API, dan web; normalisasi pesan, identitas tenant/conversation, session isolation, command handling, message bounds. | SDK platform, request HTTP, webhook endpoint, signature verification, credential, otorisasi, rate limit lintas instance. |
+| Batch webhook | `handleBatch()` untuk payload WhatsApp yang berisi beberapa pesan; batas jumlah pesan. | Kebijakan queue, retry jaringan, observabilitas, dan delivery provider. |
+| Deduplication | Process-local cache dengan TTL/capacity; replay delivery yang gagal tanpa kalkulasi ulang pada event tersimpan. | Adopter dapat menyediakan shared store dengan atomic `claim`, `get`, `set`, dan `claimPending` untuk lintas bridge/worker. |
+| LLM native bridge | Tool schema dan response normalization untuk OpenAI, Anthropic, dan Gemini. | API key, provider SDK, request jaringan, percakapan lanjutan model, dan retry. |
+| Custom LLM Adapter SDK | Kontrak normalisasi request/response untuk `rest`, `json-rpc`, `websocket`, `local`, dan `custom`. | Transport callback/SDK dan protocol parser yang benar-benar sesuai provider. |
+
+**Penting:** idempotency store menyimpan ledger event/delivery, bukan calculator session state (`ans`, variabel, fungsi, atau preferensi). Exactly-once delivery tidak dapat dijanjikan bila provider menerima pesan tetapi acknowledgement/status storage gagal. Gunakan provider idempotency bila tersedia.
+
+Dokumentasi: [`docs/PLATFORM-INTEGRATION.md`](docs/PLATFORM-INTEGRATION.md).
+
+### Batch CLI
+
+| Pengaturan | Default | Perilaku |
+|---|---:|---|
+| `limits.maxFileBytes` | 2 MiB | Membatasi file dan stdin; byte dihitung selama stream dibaca. |
+| `limits.maxBatchQuestions` | 10.000 | Batas jumlah soal; batch ditolak sebelum solver berjalan jika terlampaui. |
+| `limits.inputLength` | 4.096 karakter | Soal yang melewati batas menjadi error per item; item berikutnya tetap diproses. |
+| `--format txt` | `txt` | Output manusia yang mempertahankan format default. |
+| `--format json` | — | JSON schema version 1 dengan summary, metrics, dan hasil/error per soal. |
+| `--format csv` | — | CSV escaped dengan perlindungan formula injection pada text cells. |
+
+Exit code: `0` semua soal berhasil; `1` satu atau lebih soal gagal tetapi batch selesai; `2` argumen/input/output atau whole-batch limit ditolak. Output file ditulis dengan temporary file dan atomic rename; file input/output yang sama ditolak. Proses berjalan berurutan memakai session pipeline yang tersedia.
+
+Dokumentasi: [`docs/BATCH-CLI.md`](docs/BATCH-CLI.md).
+
+### Dashboard, Penyimpanan, dan Integritas
+
+- **Calc Dashboard TUI:** antarmuka terminal interaktif dengan sembilan halaman, navigasi, halaman konfigurasi, metrics, data/backup, serta Integrity Guardian.
+- **Local storage:** data pengguna dipisahkan dari source tree; lokasi dapat diatur melalui konfigurasi/environment yang didukung.
+- **Backup/restore:** operasi preview, verify, export, restore terkonfirmasi, dan rollback snapshot sesuai implementasi dashboard/storage.
+- **Hashing:** hash dan HMAC untuk integritas data/file sesuai helper yang tersedia.
+- **Integrity Guardian:** pemeriksaan manifest/integritas dan mekanisme Merkle Tree/Ed25519 pada fitur yang mendukung.
+
+Referensi: [`docs/calc-dashboard.md`](docs/calc-dashboard.md), [`docs/hashing.md`](docs/hashing.md), dan [`docs/integrity-guardian.md`](docs/integrity-guardian.md).
+
+### Profil Validasi Rilis
+
+Rilis lokal 7.4.0 telah diuji pada Node.js 22.16.0. Hasil yang tercatat pada source audit mencakup full test 109/109, syntax 256/256, golden 141/141, corpus kalkulasi 16.128/16.128, full verifier 16.269 input tanpa PARTIAL/FAILED/UNEXPECTED-ERROR/fatal, serta runtime dependency audit 0 vulnerability. Node.js 24/26 dan status repository/tag resmi tetap memerlukan CI dan sinkronisasi repository rilis.
 
 ## 1. `aritmatika` — Operasi hitung
 
@@ -227,7 +348,7 @@ prima 97
 
 ## 4. `elektronika` — Elektronika dasar
 
-**Cakupan:** Hukum Ohm, daya listrik, resistor dan kapasitor seri/paralel, pembagi tegangan, muatan, energi kapasitor, konstanta waktu RC, reaktansi, dan impedansi RLC ideal. Rilis 7.1.0 menambahkan pemeriksaan total KCL/KVL serta keluaran bentuk kompleks dan fase pada perhitungan seri RLC.
+**Cakupan:** Hukum Ohm, daya listrik, resistor dan kapasitor seri/paralel, pembagi tegangan, muatan, energi kapasitor, konstanta waktu RC, reaktansi, dan impedansi RLC ideal. Modul menyediakan pemeriksaan residual total KCL/KVL serta keluaran bentuk kompleks dan fase pada perhitungan seri RLC.
 
 **Contoh dasar:**
 
@@ -238,7 +359,7 @@ elektronika pembagi tegangan Vin=12V R1=1kΩ R2=2kΩ
 Vin=12 R1=1k R2=2k voltage divider
 ```
 
-**Contoh tambahan `7.1.0`:**
+**Contoh tambahan:**
 
 ```text
 elektronika KCL arus masuk=2 A arus keluar=2 A
@@ -255,11 +376,11 @@ Parser menerima parameter bernama maupun simbol `R`, `L`, `C`, dan `f` pada kont
 
 **Asumsi:** komponen dan model rangkaian ideal. Pembagi tegangan menggunakan `Vout = Vin × R2 / (R1 + R2)` dengan `R1` sebagai resistor sisi sumber dan `R2` sebagai resistor sisi ground. KCL membandingkan dua magnitudo total arus yang diberikan; KVL membandingkan tegangan sumber dengan jumlah jatuh tegangan pada satu loop.
 
-**Batas:** pemeriksaan KCL/KVL bukan solver jaringan multi-cabang, nodal, atau mesh. Modul bukan simulator SPICE. Toleransi komponen, suhu, ESR, noise, parasitik, beban output, transien, dan proteksi rangkaian tidak dihitung kecuali model khusus menyatakannya. Fitur tambahan 7.1.0 tetap mengikuti batas model dan satuan yang didokumentasikan.
+**Batas:** pemeriksaan KCL/KVL bukan solver jaringan multi-cabang, nodal, atau mesh. Modul bukan simulator SPICE. Toleransi komponen, suhu, ESR, noise, parasitik, beban output, transien, dan proteksi rangkaian tidak dihitung kecuali model khusus menyatakannya. Seluruh perhitungan tetap mengikuti batas model dan satuan yang didokumentasikan.
 
 ## 5. `fisika` — Fisika dasar
 
-**Cakupan:** persamaan mekanika, gerak, gaya, energi, usaha, momentum, kalor, gelombang, dan besaran yang memiliki model serta satuan terdaftar. Rilis 7.1.0 menambahkan gerak proyektil ideal.
+**Cakupan:** persamaan mekanika, gerak, gaya, energi, usaha, momentum, kalor, gelombang, dan besaran yang memiliki model serta satuan terdaftar. Model gerak proyektil ideal tersedia dengan asumsi tanpa hambatan udara.
 
 **Contoh dasar:**
 
@@ -268,7 +389,7 @@ fisika kecepatan jarak=100 m waktu=5 s
 Calculate force mass=10 kg acceleration=2 m/s2
 ```
 
-**Contoh gerak proyektil `7.1.0`:**
+**Contoh gerak proyektil:**
 
 ```text
 fisika gerak proyektil kecepatan awal=20 m/s sudut=30 derajat
@@ -308,23 +429,25 @@ volume of a cylinder with radius=2 height=5
 
 **Batas:** bangun majemuk, irisan tidak beraturan, dan model CAD bukan cakupan modul ini.
 
-## 8. `graphing` — Plot fungsi
+## 8. `graphing` — Plot dan analisis fungsi
 
-**Cakupan:** sampling fungsi yang dapat dievaluasi dan pembuatan grafik ASCII pada domain serta resolusi terbatas.
+**Cakupan:** pembuatan grafik ASCII dan analisis fungsi. Untuk polinomial derajat 0–8, engine mengekstrak koefisien rasional, menghitung jumlah akar real dengan Sturm, mengisolasi akar, serta menganalisis akar, titik kritis, klasifikasi ekstrem, titik belok, interval monoton, kecekungan, dan batas range global polinomial. Hasil akar dibatasi ke domain x yang diminta. Untuk fungsi umum, turunan simbolik yang tersedia dipakai untuk mencari akar turunan dan turunan kedua secara numerik, disertai interval valid, range teramati, dan estimasi titik potong dua fungsi.
 
 **Contoh:**
 
 ```text
-f(x)=x^2-4
-plot f
-tabel f 1 5
+plot x^2 - 4
+analisis fungsi x^2 - 4 domain -5..5
+akar fungsi x^2 - 2 domain 0..2
+ekstrem fungsi x^2 domain -5..5
+titik potong grafik x dan -x domain -2..2
 ```
 
-**Batas:** grafik merupakan sampling diskret, bukan representasi kontinu sempurna. Diskontinuitas, singularitas, osilasi cepat, dan domain kompleks dapat tidak tertangkap oleh resolusi sampling.
+**Batas penting:** kelengkapan isolasi akar hanya diklaim untuk polinomial rasional derajat 0–8 dalam domain real yang didukung. Koordinat akar irasional disajikan sebagai midpoint interval isolasi numerik. Klasifikasi titik kritis menggunakan evaluasi turunan pada koordinat pendekatan. Untuk fungsi nonpolinomial, pencarian akar/titik kritis/titik belok dan titik potong tetap bergantung pada sampling, aturan turunan yang tersedia, dan toleransi; akar singgung, singularitas, diskontinuitas, atau osilasi cepat dapat terlewat. Ini bukan analisis simbolik lengkap untuk semua fungsi. Jumlah sampel dibatasi oleh `graphSamples` pada konfigurasi.
 
 ## 9. `kalkulus` — Kalkulus
 
-**Cakupan:** turunan simbolik, turunan parsial/implisit pada bentuk tertentu, integral simbolik yang dikenali, integral tentu numerik, limit berbasis sampling, dan ODE linear homogen orde dua berkoefisien konstan.
+**Cakupan:** turunan simbolik, turunan parsial/implisit pada bentuk tertentu, integral simbolik untuk pola yang dikenali (termasuk tambahan integrasi parsial dan substitusi), integral tentu numerik, limit berbasis sampling, ODE linear homogen orde dua berkoefisien konstan, serta solver IVP numerik RK4 untuk persamaan eksplisit orde satu dan dua.
 
 **Contoh:**
 
@@ -337,15 +460,17 @@ lim x->inf (1+1/x)^x
 turunan implisit x^2+y^2=25
 Differentiate implicitly x^2+y^2=25
 ODE y''+y=0
+ode ivp y'=x+y x0=0 y0=1 x1=1 h=0.05
+ode ivp y''=-y x0=0 y0=0 dy0=1 x1=1.57 h=0.01
 ```
 
 **Batas penting:**
 
 - Integral tentu membutuhkan dua batas eksplisit. Tidak ada batas yang ditebak.
-- Antiturunan simbolik hanya tersedia untuk pola yang didukung. Fallback numerik Simpson memberi aproksimasi, bukan bentuk antiturunan.
+- Antiturunan simbolik hanya tersedia untuk pola yang didukung. Integrasi parsial/substitusi tambahan tidak membuat engine menjadi CAS universal; fallback numerik Simpson memberi aproksimasi, bukan bentuk antiturunan.
 - Limit tak hingga dan limit berbasis sampling adalah estimasi numerik pada titik sampel dan toleransi yang ditentukan.
 - Turunan implisit ditujukan untuk relasi dua variabel yang didukung; rumus `dy/dx` mensyaratkan `F_y ≠ 0` di titik yang dibahas.
-- ODE mencakup kelas persamaan linear homogen orde dua dengan koefisien konstan. Kondisi awal diperlukan untuk menetapkan konstanta solusi khusus.
+- ODE simbolik mencakup kelas persamaan linear homogen orde dua dengan koefisien konstan. Perintah `ode ivp` menyelesaikan RHS eksplisit orde satu (`y'=f(x,y)`) atau orde dua (`y''=f(x,y)`) dengan RK4, titik awal, kondisi awal, endpoint, dan langkah yang ditentukan. Hasilnya selalu berlabel aproksimasi numerik; kestabilan/error bergantung pada ukuran langkah dan perilaku RHS. Ini bukan solver ODE simbolik umum.
 
 ## 10. `keuangan` — Keuangan harian
 
@@ -395,31 +520,46 @@ log basis 2 dari 8
 
 ## 13. `matematika_diskrit` — Matematika diskrit
 
-**Cakupan:** FPB/KPK, faktorial terkait, permutasi, kombinasi, dan perhitungan kombinatorik lain yang terdaftar.
+**Cakupan:** FPB/KPK, faktorial terkait, permutasi, kombinasi, operasi himpunan, tabel kebenaran proposisional, graf berarah/tak berarah dan berbobot/tanpa bobot, serta barisan aritmetika/geometri. Tersedia pencarian lintasan BFS untuk graf lama, Dijkstra untuk graf berbobot nonnegatif, topological sort untuk graf berarah, dan Kruskal untuk minimum spanning tree/forest graf tak berarah.
 
 **Contoh:**
 
 ```text
 permutasi 5 2
 kombinasi 5 2
-permutation 5 2
-combination 5 2
+gabungan himpunan {1,2,3} dan {2,3,4}
+beda setangkup himpunan {1,2,3} dan {2,3,4}
+tabel kebenaran p AND (q OR r)
+derajat simpul A pada graf A-B, A-C, B-C
+lintasan dari A ke D pada graf A-B, B-C, C-D
+dijkstra dari A ke D pada graf berarah berbobot A->B:2, A->C:10, B->C:1, C->D:2
+urutan topologis pada graf berarah A->B, A->C, B->D, C->D
+minimum spanning tree pada graf berbobot A-B:4, B-C:2, A-C:9
+diskrit barisan aritmetika a=2 d=3 n=5
+diskrit barisan geometri a=2 r=3 n=5
 ```
 
-**Batas:** input kombinatorik harus memenuhi batas integer aman dan batas faktorial/BigInt yang dikonfigurasi.
+**Batas penting:** tabel kebenaran dibatasi hingga 8 proposisi. Graf lanjutan dibatasi 1.000 simpul dan 10.000 sisi; Dijkstra menolak bobot negatif, topological sort hanya bermakna untuk DAG, dan MST Kruskal hanya menerima graf tak berarah. Graf legacy tetap memakai BFS tanpa bobot dengan batas 1.000 simpul/sisi. Barisan dipilih melalui awalan eksplisit `diskrit barisan` agar tidak mengambil alih format barisan lama yang ditangani modul `soal`. Parameter integer barisan menggunakan BigInt selama batas konfigurasi terpenuhi; parameter pecahan memakai floating-point Number. Input kombinatorik tetap tunduk pada batas integer aman dan batas faktorial/BigInt yang dikonfigurasi.
 
 ## 14. `matriks` — Matriks
 
-**Cakupan:** operasi matriks, determinan, invers, transpose, perkalian, dan reduksi bentuk yang didukung.
+**Cakupan:** operasi matriks, determinan, invers, transpose, perkalian, rank, eliminasi Gauss, RREF, penyelesaian sistem linear, dekomposisi LU dengan pivoting, serta eigenvalues/eigenvectors. Matriks simetris real memakai metode Jacobi; perintah `general` menyediakan eigen-decomposition numerik untuk matriks real persegi umum, termasuk pasangan eigen kompleks dan residual.
 
 **Contoh:**
 
 ```text
 matriks determinan [[1,2],[3,4]]
 matriks invers [[1,2],[3,4]]
+matriks rank [[1,2],[2,4]]
+matriks eigenvalues [[2,1],[1,2]]
+matriks eigenvectors [[2,1],[1,2]]
+matriks eigenvalues general [[0,-1],[1,0]]
+matriks eigenvectors general [[0,-1],[1,0]]
+matriks eigendecomposition general [[1,2],[0,3]]
+matriks lu decomposition [[0,1],[1,1]]
 ```
 
-**Batas:** ukuran dibatasi oleh `matrixRows`, `matrixCols`, dan `matrixCells` pada konfigurasi. Matriks singular tidak memiliki invers.
+**Batas penting:** ukuran operasi umum dibatasi oleh `matrixRows`, `matrixCols`, dan `matrixCells`; eigen-decomposition general dibatasi hingga 12×12. Jalur umum memakai polynomial characteristic + Durand–Kerner/complex nullspace dan bersifat numerik selain kasus struktur khusus; residual dilaporkan. Matriks defective/tidak dapat didiagonalisasi ditolak karena tidak memiliki basis eigenvector lengkap. Eigenvalue berulang dan akar polinomial yang berdekatan dapat menantang konvergensi; hasil tetap perlu dinilai dari residual. Matriks singular tidak memiliki invers.
 
 ## 15. `pangkat_akar` — Pangkat dan akar
 
@@ -521,7 +661,7 @@ Add 1 month to 2024-01-31
 
 ## 22. `trigonometri` — Trigonometri
 
-**Cakupan:** fungsi sinus, cosinus, tangen, invers yang tersedia, dan bentuk trigonometri yang didukung. Mode sudut dan notasi radian memengaruhi interpretasi.
+**Cakupan:** fungsi trigonometri dan invers yang tersedia, representasi eksak sudut istimewa melalui `eksak trig` / `exact trig`, penyelesaian analitik persamaan sederhana `sin x = c`, `cos x = c`, dan `tan x = c`, serta pembuktian identitas melalui normalisasi simbolik. Transformasi yang dikenali mencakup identitas Pythagoras, quotient (`tan/cot/sec/csc` ke `sin/cos`), jumlah/selisih sudut untuk sin/cos, sudut ganda, dan paritas sin/cos. Mode sudut dan notasi radian memengaruhi interpretasi fungsi numerik.
 
 **Contoh:**
 
@@ -529,15 +669,23 @@ Add 1 month to 2024-01-31
 sin 30
 sin 45 derajat
 sin(pi/6)
+eksak trig sin 210
+identitas sin^2(x) + cos^2(x)
+sederhanakan identitas 1+tan^2x=sec^2x
+buktikan identitas sin(x+y)=sin(x)*cos(y)+cos(x)*sin(y)
+buktikan identitas cos(2*x)=cos(x)^2-sin(x)^2
+sin x = 0.5
+cos(x) = 0.5
+tan x = 1
 ```
 
-**Batas:** fungsi tidak terdefinisi atau titik singular mengikuti domain matematis. Operasi kalkulus memakai radian.
+**Batas penting:** persamaan hanya diselesaikan pada satu periode `x ∈ [0°, 360°)`; solusi umum diperoleh dengan menambahkan periodenya. Pembuktian identitas bukan theorem prover universal: identitas dinyatakan terbukti hanya bila perbedaan ruas kiri/kanan dapat dinormalisasi menjadi nol melalui transformasi yang diimplementasikan. `NOT PROVEN` berarti sistem belum dapat membuktikan, bukan otomatis membuktikan identitas salah. Transformasi quotient berlaku dengan pengecualian domain saat penyebut trigonometri nol; kesetaraan dibaca pada domain bersama yang valid. Operasi kalkulus memakai radian.
 
 ---
 
-## Bug Slasher regression suite
+## Cakupan Regresi dan Jaminan Mutu
 
-Dataset stabil 7.0 tersedia pada `bench/dataset/bug_slasher_7_0.json`. Suite ini mereproduksi masalah di kategori:
+Regression corpus lintas domain tersedia pada `bench/dataset/bug_slasher_7_0.json`. Suite ini mereproduksi masalah di kategori:
 
 - routing English pada profil bahasa Indonesia, termasuk pola geometri natural-language;
 - sistem persamaan dengan kata pembuka `system`;
@@ -577,9 +725,9 @@ npm run release:check
 
 Dataset bukan data training dan benchmark bukan pembuktian bahwa semua soal dunia nyata benar. Tambahkan golden/unit test untuk setiap perbaikan; jangan ubah expected output hanya untuk membuat benchmark hijau.
 
-### Regression set rilis 7.1.0
+### Regresi Sains dan Bahasa Alami
 
-Rilis 7.1.0 menambahkan `bench/dataset/zcalc_7_1_stage45.json` dengan tujuh kasus terkurasi: narasi proyektil Indonesia/English, konversi satuan pada energi kinetik, KCL/KVL seimbang, serta input proyektil yang harus meminta klarifikasi karena variabel hilang atau ambigu.
+Korpus `bench/dataset/zcalc_7_1_stage45.json` memuat tujuh kasus terkurasi: narasi proyektil Indonesia/English, konversi satuan pada energi kinetik, KCL/KVL seimbang, serta input proyektil yang harus meminta klarifikasi karena variabel hilang atau ambigu.
 
 Jalankan kasus khusus dan gerbang kumulatif:
 
@@ -589,23 +737,38 @@ npm run quality:check
 npm run perf:audit
 ```
 
-`quality:check` memvalidasi corpus correctness regresi bawaan yang dipertahankan lintas rilis, syntax check, validasi dataset, quick benchmark, observasi performa/memori, dan metadata paket stabil versi 7.3.0. Full test suite, golden/cross-check, audit, dan NPM consumer smoke juga dijalankan pada CI. `perf:audit` hanya mencatat observasi p50/p95 dan penggunaan memori; hasilnya bergantung pada mesin.
+`quality:check` memvalidasi corpus correctness regresi bawaan yang dipertahankan lintas rilis, syntax check, validasi dataset, quick benchmark, observasi performa/memori, dan metadata paket versi 7.4.0. Full test suite, golden/cross-check, audit, dan NPM consumer smoke juga dijalankan pada CI. `perf:audit` hanya mencatat observasi p50/p95 dan penggunaan memori; hasilnya bergantung pada mesin.
 
-## Referensi internal
+## Audit Keamanan dan Perbaikan 7.4.0
 
-- `modules/` — source code 22 modul solver.
-- `layer7/adapters/` — normalisasi payload dan bridge platform Layer 07 // Connected (Telegram, Discord, WhatsApp Cloud API, dan web).
-- `layer7/integrations/llm.js` — native tool/function bridge untuk OpenAI, Anthropic, dan Gemini serta Custom LLM Adapter SDK universal untuk provider REST/JSON-RPC/WebSocket/local/custom.
-- Rilis 7.3.0: operasi determinan/invers matriks memakai pivot relatif dari matrix engine; input sel matriks harus numerik finite dan hasil aritmetika non-finite ditolak. Detail regresi: [`docs/Z-CALC-7.3-SOLVER-EVOLUTION.md`](docs/Z-CALC-7.3-SOLVER-EVOLUTION.md).
-- `reasoning/nlp.js` — pola NLI bilingual terpilih pada rilis 7.1.0.
-- `reasoning/calculation_experience.js` — delapan tahap Calculation Experience 2.0.
-- `dashboard/tui/` — dashboard terminal interaktif 7.1.0.
-- `core/engines/` — engine kalkulus, statistik, matriks, probabilitas, dan verifier.
-- `language/` — router dan leksikon ID/EN.
-- `test/modules/bug-slasher.test.js` — tes regresi tambahan 7.0.
-- `bench/dataset/bug_slasher_7_0.json` — dataset benchmark stabil Bug Slasher 7.0.
-- `bench/dataset/zcalc_7_1_stage45.json` — regresi tambahan rilis 7.1.0.
-- `docs/Z-CALC-7.1-SCIENCE-NLP.md` — rincian batas fitur sains dan NLP 7.1.0.
-- `docs/Z-CALC-7.1-IMPLEMENTATION-STATUS.md` — catatan tahap implementasi dan audit.
-- `docs/Z-CALC-7.1-CALCULATION-QUALITY.md` — Calculation Experience dan quality gate.
-- `docs/release-7.0.0.md` — ringkasan pengujian rilis stabil.
+Audit adversarial 7.4.0 memperbaiki enam kelas masalah yang direproduksi dan dikunci dengan regression tests:
+
+1. **Scientific notation pada konversi satuan:** exponent seperti `1e-320` tidak lagi dipecah menjadi token `e` dan pengurangan; overflow dan underflow non-zero ditangani eksplisit.
+2. **Case-sensitive SI prefixes:** simbol mega dan milli seperti `MN/mN`, `MW/mW`, `MPa/mPa`, `MJ/mJ`, `MHz/mHz`, dan `Mm/mm` dibedakan secara tepat.
+3. **Leap-day age verification:** verifier memakai anniversary 29 Februari yang di-clamp sesuai kebijakan kalender solver.
+4. **Session API option validation:** `session.execute()` memvalidasi plain safe data sebelum object spread.
+5. **Symbol-key accessor hardening:** Symbol own keys dan getter berbahaya ditolak sebelum dieksekusi.
+6. **Scientific notation pada geometri:** parameter berlabel dan positional arguments menerima exponent tanpa merusak format angka lokal Indonesia/English.
+
+Hasil audit tercatat pada [`docs/Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md`](docs/Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md). Regression test harus dipertahankan; expected output tidak boleh diubah hanya untuk membuat benchmark lulus.
+
+## Peta Source Code dan Referensi Teknis
+
+- `modules/` — 22 domain solvers.
+- `core/engines/` — numeric, polynomial, symbolic, calculus, matrix, graphing, probability, statistics, dan verifier engines.
+- `core/pipeline.js` / `core/router.js` — normalisasi, dispatch, eksekusi, dan hasil pipeline.
+- `utils/expression_analyzer.js` — AST Expression Analyzer internal (advisory/fail-open).
+- `language/` dan `reasoning/` — language router, intent, NLP, explanation, dan calculation experience.
+- `layer7/adapters/` — adapter bridge platform Telegram, Discord, WhatsApp, dan web.
+- `layer7/integrations/` — provider tool bridge dan Custom LLM Adapter SDK.
+- `storage/` — session, history, variables, settings, dan atomic storage primitives.
+- `dashboard/` / `terminal/` — interactive CLI/TUI.
+- `integrity/` dan `utils/hash.js` — Integrity Guardian, hashing, dan HMAC.
+- `bench/` — benchmark corpus kalkulasi dan NLP.
+- `test/` — unit, module, engine, integration, quality, security, stress, dan verification tests.
+- `tools/` — benchmark runner, full audit, syntax checker, package smoke, quality gate, performance audit, dan release checker.
+- `docs/ARCHITECTURE.md` — arsitektur source dan package.
+- `docs/PLATFORM-INTEGRATION.md` — kontrak integrasi embedded.
+- `docs/BATCH-CLI.md` — kontrak batch CLI.
+- `docs/LANGUAGE-INTELLIGENCE.md` — katalog intent dan batas NLP.
+- `docs/Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md` — hasil audit dan regression bugfix.

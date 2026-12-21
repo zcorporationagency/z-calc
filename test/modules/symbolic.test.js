@@ -10,6 +10,11 @@ module.exports = () => {
   assert.equal(Evaluator.execute('sederhanakan 24/36', context).final.result, '2 / 3');
   assert.equal(Evaluator.execute('sederhanakan 1/3+1/6', context).final.result, '1 / 2');
   assert.equal(Evaluator.execute('sederhanakan 2*3+x', context).final.result, 'x + 6');
+  assert.equal(Evaluator.execute('sederhanakan 0*x', context).final.result, '0');
+  assert.match(Evaluator.execute('sederhanakan 0*(1/x)', context).final.result, /1 \/ x/);
+  assert.match(Evaluator.execute('sederhanakan x^0', context).final.result, /x \^ 0/);
+  assert.equal(Evaluator.execute('sederhanakan 2^0', context).final.result, '1');
+  assert.equal(Evaluator.execute('substitusi x=9007199254740993 pada x+1', context).final.result, 9007199254740994n);
   assert.equal(Evaluator.execute('faktorkan x^2-2', context).final.result, '(x - sqrt(2))(x + sqrt(2))');
   assert.equal(Evaluator.execute('substitusi x=2 pada x^2+3*x', context).final.result, 10);
   assert.equal(Evaluator.execute('kembangkan (x+1)*(x+2)', context).final.result, 'x^2 + 3x + 2');

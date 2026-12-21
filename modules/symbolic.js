@@ -35,10 +35,11 @@ module.exports = {
     const operation = match[1].toLowerCase();
     const body = match[2];
     if (operation === 'substitusi' || operation === 'substitute') {
-      const substitution = body.match(/([a-z_]\w*)\s*=\s*(-?\d+(?:\.\d+)?)\s+(?:pada|dalam|in|ke)\s+(.+)/i);
+      const substitution = body.match(/([a-z_]\w*)\s*=\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s+(?:pada|dalam|in|ke)\s+(.+)/i);
       if (!substitution) throw new ZError('Format substitusi: substitusi x=2 pada x^2+3x');
       const [, variable, value, expression] = substitution;
-      const ast = S.substitute(P.parse(expression), { [variable]: Number(value) });
+      const replacement = P.parse(value);
+      const ast = S.substitute(P.parse(expression), { [variable]: replacement });
       const result = E.evaluate(ast);
       return {
         formula: ['Substitusi variabel ke ekspresi'],

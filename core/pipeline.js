@@ -29,6 +29,7 @@ const problemSolver = require('../reasoning/problem_solver');
 const formulaSelector = require('../reasoning/formula_selector');
 const naturalLanguage = require('../reasoning/nlp');
 const calculationExperience = require('../reasoning/calculation_experience');
+const expressionAnalyzer = require('../utils/expression_analyzer');
 const config = require('../config');
 const numeric = require('./engines/numeric');
 const legacyAdapter = require('./legacy_adapter');
@@ -39,8 +40,49 @@ const { classifyLanguageReason } = require('../dashboard/metrics');
 
 const CONSTS = ['pi', 'e', 'tau', 'ans'];
 const UNIT_HINT = /\d\s?(?:mm|cm|dm|km|mg|kg|ml|ton|liter|detik|menit|jam|hari|m|g)(?![\p{L}\p{N}_])/u;
+
+/**
+ * `ans` is a reserved calculator register, not an independent algebraic
+ * variable. When it currently holds a finite Number, substitute it into a
+ * cloned AST used only by the advisory analyzer. The calculation AST itself
+ * remains untouched and continues through the canonical evaluator/solver.
+ */
+function substituteAnalysisAns(node, value) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || !node || typeof node !== 'object') return node;
+  switch (node.type) {
+    case 'Variable':
+      return node.name.toLowerCase() === 'ans' ? AST.NumberLiteral(value, String(value)) : node;
+    case 'UnaryExpression':
+      return AST.UnaryExpression(node.operator, substituteAnalysisAns(node.argument, value));
+    case 'BinaryExpression':
+      return AST.BinaryExpression(node.operator, substituteAnalysisAns(node.left, value), substituteAnalysisAns(node.right, value));
+    case 'FunctionCall':
+      return AST.FunctionCall(node.name, node.args.map(arg => substituteAnalysisAns(arg, value)));
+    case 'MatrixExpression':
+      return AST.MatrixExpression(node.rows.map(row => row.map(item => substituteAnalysisAns(item, value))));
+    case 'Equation':
+      return AST.Equation(substituteAnalysisAns(node.left, value), substituteAnalysisAns(node.right, value));
+    case 'Comparison':
+      return AST.Comparison(node.operator, substituteAnalysisAns(node.left, value), substituteAnalysisAns(node.right, value));
+    case 'Assignment':
+      return AST.Assignment(node.name, substituteAnalysisAns(node.expression, value));
+    default:
+      return node;
+  }
+}
 const MONTHS = 'januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|jan|feb|mar|apr|jun|jul|agu|agt|aug|sep|sept|okt|oct|nov|des|dec';
 const DATE_HINT = new RegExp(`\\b\\d{4}-\\d{1,2}-\\d{1,2}\\b|\\b\\d{1,2}/\\d{1,2}/\\d{4}\\b|\\b\\d{1,2}\\s+(?:${MONTHS})\\.?\\s+\\d{4}\\b|\\bhari ini\\b`, 'i');
+
+function intentClarificationError(detected, language = 'id') {
+  const labelsId = { matrix: 'Matriks', calculus: 'Kalkulus', statistics: 'Statistika', probability: 'Probabilitas', graphing: 'Grafik fungsi', symbolic: 'Matematika simbolik', geometry: 'Geometri', conversion: 'Konversi satuan', trigonometry: 'Trigonometri', discreteMath: 'Matematika diskrit', dateTime: 'Tanggal dan waktu', tables: 'Tabel', physics: 'Fisika', electronics: 'Elektronika', finance: 'Matematika keuangan', numberTheory: 'Teori bilangan', powersRoots: 'Pangkat dan akar', logarithm: 'Logaritma', algebra: 'Aljabar', wordProblem: 'Soal cerita', arithmetic: 'Aritmatika' };
+  const labelsEn = { matrix: 'Matrices', calculus: 'Calculus', statistics: 'Statistics', probability: 'Probability', graphing: 'Function graphing', symbolic: 'Symbolic mathematics', geometry: 'Geometry', conversion: 'Unit conversion', trigonometry: 'Trigonometry', discreteMath: 'Discrete mathematics', dateTime: 'Date and time', tables: 'Tables', physics: 'Physics', electronics: 'Electronics', finance: 'Financial mathematics', numberTheory: 'Number theory', powersRoots: 'Powers and roots', logarithm: 'Logarithms', algebra: 'Algebra', wordProblem: 'Word problems', arithmetic: 'Arithmetic' };
+  const labels = (detected.candidates || []).map((candidate) => (language === 'en' ? labelsEn : labelsId)[candidate.intent] || candidate.label || candidate.topic || candidate.intent).filter(Boolean);
+  const choices = [...new Set(labels)].join(language === 'en' ? ' or ' : ' atau ');
+  return language === 'en'
+    ? new ZError(`Your request appears to combine more than one calculation area: ${choices}. Which one should I handle first?`, 'Separate the calculations into distinct requests, or specify the intended topic.')
+    : new ZError(`Permintaan ini memuat lebih dari satu jenis perhitungan: ${choices}. Mana yang ingin dikerjakan terlebih dahulu?`, 'Pisahkan perhitungannya menjadi permintaan terpisah atau sebutkan topik yang dimaksud.');
+}
+
 const MEAN_LIST = /^(?:mean|avg|average)\s+-?\d+(?:\.\d+)?(?:\s+-?\d+(?:\.\d+)?)+$/i; // "mean 2 4 6 8" = rata-rata, bukan perkalian implisit
 const isScalar = (v) => typeof v === 'number' || typeof v === 'bigint' || v instanceof numeric.Decimal;
 // Do not let the default Indonesian profile swallow unmistakable English requests.
@@ -60,7 +102,7 @@ function isClearlyEnglishRequest(input) {
     || /\b(?:plus|minus|add|subtract)\s+\d+\s+(?:days?|weeks?|months?|years?)\b/i.test(input)
     || /^\s*(?:solve\s+)?system\s+(?=[\s\S]*=)/i.test(input)
     || (/\bvin\s*=/i.test(input) && /\br1\s*=/i.test(input) && /\br2\s*=/i.test(input))
-    || /\b(?:discount|percent(?:age)?\s+off|final\s+price)\b/i.test(input)
+    || /\b(?:discount|percent(?:age)?\s+off|final\s+price|effective\s+annual\s+rate|compounded\s+per)\b/i.test(input)
     || /\b(?:area|perimeter|circumference|volume)\s+of\b/i.test(input)
     || /\b(?:add|plus|subtract|minus)\s+\d+\s+(?:days?|weeks?|months?|years?)\s+to\s+\d{4}-\d{1,2}-\d{1,2}/i.test(input)
     || /\b(?:what\s+is|how\s+much)\s+\d+(?:[.,]\d+)?\s*%\s+off\b/i.test(input);
@@ -185,7 +227,7 @@ class Pipeline {
       this.storage.session.set('ans', this.ctx.ans);
     }
     if (run) {
-      run.intent = run.intent || intent.detect(run.input);
+      run.intent = run.intent || intent.detect(run.input, { language: this.language });
       run = this.finish(run);
       run.suggestedFormula = formulaSelector.select(run.intent, { variables: run.final && run.final.variableDetection || {} });
       run.reasoning = this.explain(run);
@@ -239,6 +281,12 @@ class Pipeline {
       const hint = 'Jangan menebak nilai. Berikan nilai yang hilang atau jelaskan nilai mana yang benar bila satu variabel muncul lebih dari sekali.';
       throw new ZError(message, hint);
     }
+    if (!nlpAnalysis) {
+      const broadIntent = intent.detect(original, { language: activeRouter.id });
+      if (broadIntent.intent === 'ambiguous' && broadIntent.needsClarification) {
+        throw intentClarificationError(broadIntent, activeRouter.id);
+      }
+    }
     const rawDivider = /\b(?:vin|tegangan(?:\s+masuk)?)\s*=/i.test(original) && /\br1\s*=/i.test(original) && /\br2\s*=/i.test(original) && /\b(?:pembagi|divider)\b/i.test(original);
     const dividerValues = original.replace(/\b(?:voltage\s+divider|pembagi\s+tegangan)\b/ig, '').trim();
     // NLP parses numbers canonically using the detected language, then adapts the
@@ -255,6 +303,7 @@ class Pipeline {
         domain: nlpAnalysis.domain, topic: nlpAnalysis.topic,
         confidence: nlpAnalysis.confidence, variables: nlpAnalysis.variables,
         missing: nlpAnalysis.missing, ambiguous: nlpAnalysis.ambiguous,
+        matchType: nlpAnalysis.matchType || 'exact', corrections: nlpAnalysis.corrections || [],
       };
       run.final.variableDetection = nlpAnalysis.variables;
       run.final.formulaReason = nlpAnalysis.formulaReason;
@@ -324,14 +373,21 @@ class Pipeline {
     const text = (f) => (f.resultLines ? f.resultLines.join(' | ') : `${expr.format(f.result)}${f.unit ? ` ${f.unit}` : ''}`);
     const lines = done.map(({ run }, i) => `${i + 1}) ${run.input} = ${text(run.final)}`);
     const last = done[done.length - 1].run;
+    const lastAnalysis = last.expressionAnalysis || (last.final && last.final.expressionAnalysis) || null;
     const final = {
       formula: [`Terbaca sebagai ${parts.length} soal terpisah`],
       subst: parts.map((p, i) => `${i + 1}) ${p}`).join('  '),
       steps: lines, result: last.final.result, resultLines: lines,
       notes: ['Untuk menyambung hasil, pakai "lalu"/"terus". Untuk angka desimal, tulis tanpa spasi: 6,7'],
       origin: 'hitungan engine', givens: original, asked: 'hasil tiap soal',
+      ...(lastAnalysis ? { expressionAnalysis: lastAnalysis } : {}),
     };
-    const run = { input: original, segments: done.flatMap((d) => d.run.segments || []), chain: [...new Set(done.flatMap((d) => d.run.chain || []))], final, ans: this.ctx.ans, path: last.path, intent: last.intent, tasks: done.map((d) => d.run) };
+    const run = {
+      input: original, segments: done.flatMap((d) => d.run.segments || []),
+      chain: [...new Set(done.flatMap((d) => d.run.chain || []))], final,
+      ans: this.ctx.ans, path: last.path, intent: last.intent, tasks: done.map((d) => d.run),
+      ...(lastAnalysis ? { expressionAnalysis: lastAnalysis } : {}),
+    };
     run.reasoning = this.explain(run);
     run.experience = calculationExperience.build(run);
     return run;
@@ -353,18 +409,24 @@ class Pipeline {
       const segments = runs.flatMap(r => r.segments || []);
       const chain = [...new Set(segments.flatMap(s => s.solved.chain || []))];
       const paths = new Set(runs.map(r => r.path));
-      const run = { input: line, segments, chain, final: runs[runs.length - 1].final, ans: this.ctx.ans, intent: intent.detect(line), path: paths.size === 1 && paths.has('canonical') ? 'canonical' : 'legacy' };
+      const lastRun = runs[runs.length - 1];
+      const run = {
+        input: line, segments, chain, final: lastRun.final, ans: this.ctx.ans,
+        intent: intent.detect(line), path: paths.size === 1 && paths.has('canonical') ? 'canonical' : 'legacy',
+        ...(lastRun.expressionAnalysis ? { expressionAnalysis: lastRun.expressionAnalysis } : {}),
+      };
       this._suspendPersistence = false; return this.remember(run);
     } catch (error) { this._suspendPersistence = false; this.ctx.ans = previous; throw error; }
   }
 
   /** Diselesaikan modul domain. parseError = galat parser kanonis (dipakai bila tidak ada modul yang cocok). */
-  _module(line, detected, parseError) {
+  _module(line, detected, parseError, expressionAnalysis = null) {
     const previous = this.ctx.ans;
     const text = fnTools.expandText(line, this.userFunctions());
     try {
       const run = legacyAdapter.execute(text, this.ctx);
       run.intent = detected; run.path = 'legacy';
+      this._attachExpressionAnalysis(run, expressionAnalysis);
       return this.remember(run);
     } catch (error) {
       this.ctx.ans = previous;
@@ -375,6 +437,49 @@ class Pipeline {
       }
       throw error;
     }
+  }
+
+  /**
+   * Analyze only an AST already accepted by the canonical parser. Analysis is
+   * advisory: any analyzer limitation must never interrupt a calculation.
+   */
+  _analyzeExpression(ast) {
+    try {
+      const analysisAst = substituteAnalysisAns(ast, this.ctx.ans);
+      const analysis = expressionAnalyzer.analyze(analysisAst);
+      // Keep the user's/normalized pipeline expression in metadata even though
+      // the analyzer's private AST snapshot resolves the reserved `ans` value.
+      if (analysisAst !== ast) analysis.expression = expressionAnalyzer.formatExpression(ast);
+      const relevant = analysis.variables.length > 0
+        || analysis.functions.length > 0
+        || analysis.features.hasUnits
+        || ['equation', 'comparison', 'matrix', 'assignment'].includes(analysis.kind);
+      if (!relevant) return null;
+      return {
+        ...analysis,
+        summary: expressionAnalyzer.summarize(analysis),
+        source: 'canonical-ast',
+      };
+    } catch {
+      // Analyzer metadata is optional; preserve the established calculation path.
+      return null;
+    }
+  }
+
+  _attachExpressionAnalysis(run, analysis) {
+    if (!run || !analysis) return run;
+    run.expressionAnalysis = analysis;
+    if (run.final && typeof run.final === 'object') run.final.expressionAnalysis = analysis;
+    if (Array.isArray(run.segments)) {
+      for (const segment of run.segments) {
+        if (!segment || typeof segment !== 'object') continue;
+        segment.expressionAnalysis = analysis;
+        if (segment.solved && typeof segment.solved === 'object') {
+          segment.solved.expressionAnalysis = analysis;
+        }
+      }
+    }
+    return run;
   }
 
   _freeVariables(ast) {
@@ -389,7 +494,9 @@ class Pipeline {
     return found;
   }
   _record(line, detected, solved, extra = {}) {
-    const run = { input: line, segments: [{ input: line, module: solved.chain[0], ranking: [], solved, path: 'canonical' }], chain: solved.chain, final: solved, ans: this.ctx.ans, intent: detected, path: 'canonical', ...extra };
+    const { expressionAnalysis, ...recordExtra } = extra;
+    const run = { input: line, segments: [{ input: line, module: solved.chain[0], ranking: [], solved, path: 'canonical' }], chain: solved.chain, final: solved, ans: this.ctx.ans, intent: detected, path: 'canonical', ...recordExtra };
+    this._attachExpressionAnalysis(run, expressionAnalysis);
     return this.remember(run);
   }
 
@@ -398,7 +505,9 @@ class Pipeline {
     const line = sanitize(String(raw ?? ''), Number.MAX_SAFE_INTEGER).trim();
     if (!line) throw new ZError('Input kosong');
     if (line.length > config.get().limits.inputLength) throw new ZError('Input terlalu panjang');
-    const detected = intent.detect(line);
+    const activeRouter = this.language === 'id' && isClearlyEnglishRequest(line) ? languageRouters.get('en') : this.languageRouter;
+    const detected = intent.detect(line, { language: activeRouter.id });
+    if (detected.intent === 'ambiguous' && detected.needsClarification) throw intentClarificationError(detected, activeRouter.id);
     const featureMap = { matrix: 'matrices', calculus: 'calculus', statistics: 'statistics', probability: 'probability', graphing: 'graphing', symbolic: 'symbolic' };
     const requiredFeature = featureMap[detected.intent];
     if (requiredFeature && config.get().features[requiredFeature] === false) throw new ZError(`Fitur ${requiredFeature} sedang dinonaktifkan oleh konfigurasi`);
@@ -436,11 +545,14 @@ class Pipeline {
     let ast;
     try { ast = parser.parse(sym, { functions: this.functionNames(), units: unitsOn }); }
     catch (parseError) { return this._module(line, detected, parseError); }
+    const expressionAnalysis = this._analyzeExpression(ast);
 
-    if (ast.type === 'Equation' && (this._freeVariables(ast) || this._forceSolve)) return this._module(line, detected);
+    if (ast.type === 'Equation' && (this._freeVariables(ast) || this._forceSolve)) {
+      return this._module(line, detected, null, expressionAnalysis);
+    }
     if (this._unknownIdentifier(ast)) {
       const hasModuleCandidate = this.registry.some(module => router.score(module, line).s > 0);
-      if (hasModuleCandidate) return this._module(line, detected);
+      if (hasModuleCandidate) return this._module(line, detected, null, expressionAnalysis);
       const naturalWords = line.match(/\p{L}{3,}/gu) || [];
       const explicitOperator = /[+*/^=<>]/.test(line) || /\b(?:ditambah|dikurangi|dikali|dibagi)\b/i.test(line);
       if (naturalWords.length >= 5 && !explicitOperator) {
@@ -457,7 +569,9 @@ class Pipeline {
     let value;
     try { value = expr.evaluate(ast, this.evalContext()); }
     catch (error) {
-      if (error && error.isZ && /Evaluasi melewati kedalaman/.test(error.message)) return this._module(line, detected);
+      if (error && error.isZ && /Evaluasi melewati kedalaman/.test(error.message)) {
+        return this._module(line, detected, null, expressionAnalysis);
+      }
       throw error;
     }
     let answer = value;
@@ -473,7 +587,12 @@ class Pipeline {
       if (extra) { solved.resultLines = [expr.format(answer), `= ${extra}`]; solved.steps.push(`Bentuk eksak: ${extra}`); }
     }
     if (isScalar(answer)) this.ctx.ans = answer;
-    return this._record(line, detected, solved, { symbolic: sym, verifyAst: ast, segments: [{ input: line, module: 'expression-evaluator', ranking: [], solved, path: 'canonical' }] });
+    return this._record(line, detected, solved, {
+      symbolic: sym,
+      verifyAst: ast,
+      expressionAnalysis,
+      segments: [{ input: line, module: 'expression-evaluator', ranking: [], solved, path: 'canonical' }],
+    });
   }
   explain(run) { return explainer.explain(run && run.final, { input: run && run.input, path: run && run.path }); }
   modules() { return this.registry.map(m => ({ name: m.name, file: m.file, description: m.description })); }

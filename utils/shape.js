@@ -9,7 +9,7 @@
 const { ZError } = require('./guard');
 const quantities = require('../modules/lib/quantities');
 
-const NUM = '(-?\\d+(?:\\.\\d+)?)';
+const NUM = '(-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)';
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const loose = (s) => esc(s).replace(/[ -]/g, '[ -]?');
 
@@ -32,7 +32,7 @@ function extract(text, sh) {
   const vals = {};
   let rest = ' ' + text.toLowerCase() + ' ';
   let pos = null;
-  const fm = rest.match(/\(\s*(-?\d+(?:\.\d+)?(?:\s*[,;]\s*-?\d+(?:\.\d+)?)*)\s*\)/);
+  const fm = rest.match(/\(\s*((?:-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)(?:\s*[,;]\s*-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)*)\s*\)/);
   if (fm) { pos = fm[1].split(/[,;]/).map(Number); rest = rest.replace(fm[0], ' '); }
   const pairs = [];
   for (const [p, al] of Object.entries(sh.aliases)) for (const a of al) pairs.push([a, p]);
@@ -43,7 +43,7 @@ function extract(text, sh) {
     const m = rest.match(new RegExp(`(^|[^a-z0-9_])${loose(a)}${sep}${NUM}`, 'i'));
     if (m) { vals[p] = parseFloat(m[2]); rest = rest.replace(m[0], ' '); }
   }
-  if (!pos) pos = (rest.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+  if (!pos) pos = (rest.match(/-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g) || []).map(Number);
   return { vals, pos, rest };
 }
 
@@ -109,6 +109,15 @@ function makeSolver(def) {
     const notes = [];
     for (const [k, d] of Object.entries(sh.derive || {})) {
       if (vals[k] === undefined && vals[d.from] !== undefined) { vals[k] = d.f(vals[d.from]); notes.push(ctx.t(d.text)); }
+    }
+    if (typeof def.validate === 'function') def.validate({ values: vals, shape: found.key, goals, input, notes });
+
+    // The shape solver currently accepts scalar values in one common length
+    // unit. Reject mixed explicit units rather than silently treating cm as m.
+    const explicitLengths = scannedQuantities.filter((item) => item.dimension === 'length');
+    const lengthUnits = new Set(explicitLengths.map((item) => item.unit.toLowerCase()));
+    if (lengthUnits.size > 1) {
+      throw new ZError('Satuan panjang campuran tidak didukung dalam satu bangun', 'Gunakan satu satuan yang sama untuk semua sisi (misalnya seluruhnya cm atau seluruhnya m).');
     }
 
     const unitM = text.match(/\d\s*(mm|cm|dm|km|m|inch|in|ft)\b/);

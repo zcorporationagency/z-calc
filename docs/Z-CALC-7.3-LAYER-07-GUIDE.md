@@ -202,7 +202,7 @@ The bridge supports these commands:
 - Deduplication is enabled by default, with a 5-minute TTL and a maximum of 5,000 entries per bridge instance.
 - If a calculation completed but the delivery callback failed, the in-memory cache can replay the stored reply for a repeated event within the cache lifetime.
 
-The cache is process-local. It is not a distributed idempotency store and does not coordinate multiple host instances.
+The default cache is process-local. For adopter-controlled multi-process idempotency, `createAdapterBridge()` also accepts `idempotencyStore` implementing atomic `claim(key, record, ttlMs)`, `get(key)`, `set(key, record, ttlMs)`, and `claimPending(key, ttlMs)`. `claim` must be atomic create-if-absent; `claimPending` must atomically reserve a `pending_delivery` record for one sender. `createMemoryIdempotencyStore()` is an optional reference implementation that can be shared between bridges in the same process; it is not a cross-process backend. The store persists the dedupe/delivery ledger only: calculator session state (`ans`, variables, functions, and language/angle settings) remains in the owning `createZCalc()` instance. Multi-process adopters must implement their own session affinity/state strategy. See [`Z-CALC-7.4.0-PHASE-5-INTEGRATION.md`](Z-CALC-7.4.0-PHASE-5-INTEGRATION.md) for the complete store contract and failure semantics.
 
 ## 5. Integrations — external LLM tool calling
 

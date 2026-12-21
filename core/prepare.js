@@ -43,7 +43,7 @@ const rowNums = (t) => neg(t).split(/\s*,\s*|\s+dan\s+|\s+/).filter(Boolean).map
 const wordsToEq = (t) => t.replace(/\bsama dengan\b/gi, '=').replace(/\bditambah\b/gi, '+').replace(/\bdikurangi\b/gi, '-')
   .replace(/\bdikali(?:kan)?\b/gi, '*').replace(/\bdibagi\b/gi, '/');
 
-const SHAPE_NUM = '-?\\d+(?:\\.\\d+)?';
+const SHAPE_NUM = '-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?';
 const ASSIGN_RE = new RegExp(`^([a-z]\\w*)\\s*=\\s*(${SHAPE_NUM}\\s*[a-z]*)$`, 'i');
 
 /** "s=20cm*s=20cm*s=20cm" → "volume kubus s=20cm" (rumus dikenali otomatis). */
@@ -88,9 +88,9 @@ function toCommand(text) {
 
   // "1 jam berapa menit" / "kilometer 5000 meter" (sisa dari "berapa kilometer 5000 meter") → "N satuan ke satuan"
   const UW = '(?:km|kilometer|m|meter|cm|sentimeter|mm|milimeter|kg|kilogram|g|gram|ton|jam|menit|detik|hari|liter|l|ml|mililiter)';
-  m = s.match(new RegExp(`^(-?\\d+(?:\\.\\d+)?)\\s*(${UW})\\s+berapa\\s+(${UW})$`, 'i'));
+  m = s.match(new RegExp(`^(-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\s*(${UW})\\s+berapa\\s+(${UW})$`, 'i'));
   if (m) return `${m[1]} ${m[2]} ke ${m[3]}`;
-  m = s.match(new RegExp(`^(${UW})\\s+(-?\\d+(?:\\.\\d+)?)\\s+(${UW})$`, 'i'));
+  m = s.match(new RegExp(`^(${UW})\\s+(-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\s+(${UW})$`, 'i'));
   if (m) return `${m[2]} ${m[3]} ke ${m[1]}`;
 
   // matriks dengan baris pertama a, b dan baris kedua c, d [dan baris ketiga ...]
@@ -194,6 +194,11 @@ function symbolize(text) {
     insideFunctionArgs(source, offset) ? t : t.replace(/\./g, '').replace(',', '.')
   );
   s = s.replace(/\b\d{1,3}(?:\.\d{3}){2,}\b/g, (t) => t.replace(/\./g, ''));
+  // "a mod b" → "a % b": tanpa ini ekspresi jatuh ke evaluator legacy berbasis Number (9007199254740993 mod 10 → 2, seharusnya 3).
+  s = s.replace(/(?<=[\w).])\s+mod(?:ulo)?\s+([+-]?)([\w.]+|\([^()]*\))/gi, (match, sign, operand) => {
+    if (!sign) return ` % ${operand}`;
+    return /^\d/.test(operand) ? ` % (${sign}${operand})` : match; // "% -3" akan terbaca sebagai literal persen
+  });
   // koma desimal hanya pada ekspresi hitung murni (tanpa fungsi/daftar)
   if (/^[\d\s+\-*/^().,%×÷:]+$/.test(s) && /\d,\d/.test(s) && !/[(]\s*[^()]*\d\s*,\s*\d[^()]*[)]/.test(s)) s = s.replace(/(?<=\d),(?=\d)/g, '.');
   s = s.replace(/(?<=\d)\s+x\s+(?=\d)/gi, ' * ');

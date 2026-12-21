@@ -24,6 +24,11 @@ module.exports = () => {
   assert.equal(verifier.verify({ kind: 'statistics-summary', answer: 99, context: { values: [1, 2, 3], checks: [{ key: 'mean', actual: 99 }] } }).status, 'FAILED');
   assert.equal(verifier.verify({ kind: 'statistics-bivariate', context: { x: [1, 2, 3], y: [2, 4, 6], actuals: { correlation: 0.2 }, keys: ['correlation'] } }).status, 'FAILED');
 
+  // Leap-day birthdays follow the solver's documented month-end clamping rule.
+  const leapDayAge = { kind: 'calendar', context: { operation: 'age-years', birth: '2000-02-29T00:00:00Z', today: '2025-02-28T00:00:00Z' } };
+  assert.equal(verifier.verify({ ...leapDayAge, answer: 25 }).status, 'VERIFIED');
+  assert.equal(verifier.verify({ ...leapDayAge, answer: 24 }).status, 'FAILED');
+
   const probabilityCases = [
     'peluang 3 10', 'bersyarat 0.2 0.4', 'independen 0.2 0.5',
     'binomial 10 3 0.5', 'binomial-cdf 10 3 0.5', 'normal 1.96',

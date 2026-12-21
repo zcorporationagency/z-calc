@@ -1,19 +1,19 @@
 'use strict';
 
-const NUMBER_ID = '[+-]?(?:\\d{1,3}(?:\\.\\d{3}){2,}(?:,\\d+)?|\\d{1,3}\\.\\d{3},\\d+|\\d+(?:[.,]\\d+)?|\\.\\d+)';
-const NUMBER_EN = '[+-]?(?:\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?|\\.\\d+)';
+const NUMBER_ID = '[+-]?(?:(?:\\d{1,3}(?:\\.\\d{3}){2,}(?:,\\d+)?|\\d{1,3}\\.\\d{3},\\d+|\\d+(?:[.,]\\d+)?|\\.\\d+)(?:[eE][+-]?\\d+)?)';
+const NUMBER_EN = '[+-]?(?:(?:\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?|\\.\\d+)(?:[eE][+-]?\\d+)?)';
 function numberPattern() { return require('../../utils/locale').get() === 'id' ? NUMBER_ID : NUMBER_EN; }
 
 function parseNumber(raw) {
   const value = String(raw).trim();
   const locale = require('../../utils/locale').get();
   if (locale === 'id') {
-    if (/^[+-]?\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(value)) {
+    if (/^[+-]?\d{1,3}(?:\.\d{3})+(?:,\d+)?(?:[eE][+-]?\d+)?$/.test(value)) {
       return Number(value.replace(/\./g, '').replace(',', '.'));
     }
     return Number(value.replace(',', '.'));
   }
-  if (/^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(value)) {
+  if (/^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(value)) {
     return Number(value.replace(/,/g, ''));
   }
   return Number(value);

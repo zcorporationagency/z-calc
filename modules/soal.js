@@ -681,7 +681,22 @@ for (const f of FAMILIES) {
   f.re = { exec(text) { const found = text.match(/\d+(?:[.,]\d+)*/g) || []; const extra = f.id === 'kali-kemasan' ? found.filter((x) => x !== '1') : found; return (f.id === 'kali-kemasan' ? extra.length <= count : extra.length === count) ? pattern.exec(text) : null; } };
 }
 
-const match = (text) => { for (const f of FAMILIES) { const m = f.re.exec(text); if (m) return { f, m }; } return null; };
+/**
+ * Bentuk ringkas "deret aritmetika a=2 b=3 n=10" / "barisan geometri a=2 r=3 n=5" diubah ke kalimat baku
+ * agar memakai solver barisan/deret yang sama (deret = jumlah n suku, barisan = suku ke-n).
+ */
+function canonicalizeSequence(text) {
+  const kind = /\b(deret|barisan)\s+(aritmetika|geometri)\b/i.exec(text);
+  if (!kind) return text;
+  const geometric = kind[2].toLowerCase() === 'geometri';
+  const first = new RegExp(`\\b(?:a|u\\s*1|suku\\s+pertama)\\s*=\\s*${NUM}`, 'i').exec(text);
+  const step = new RegExp(`\\b(?:${geometric ? 'r|rasio' : 'b|d|beda'})\\s*=\\s*${NUM}`, 'i').exec(text);
+  const count = /\bn\s*=\s*(\d+)\b/i.exec(text);
+  if (!first || !step || !count) return text;
+  const head = `${kind[1].toLowerCase()} ${kind[2].toLowerCase()} suku pertama ${first[1]} dan ${geometric ? 'rasio' : 'beda'} ${step[1]}`;
+  return kind[1].toLowerCase() === 'deret' ? `${head} jumlah ${count[1]} suku` : `${head} suku ke ${count[1]}`;
+}
+const match = (raw) => { const text = canonicalizeSequence(raw); for (const f of FAMILIES) { const m = f.re.exec(text); if (m) return { f, m }; } return null; };
 
 module.exports = {
   name: 'soal',

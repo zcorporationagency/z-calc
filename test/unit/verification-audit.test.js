@@ -1,14 +1,23 @@
 'use strict';
 const { assert } = require('../util');
-const { audit } = require('../../tools/audit');
-const { expectedClarification } = require('../../tools/audit');
+const { audit, expectedClarification, FATAL_STATUSES, exitCodeForCounts } = require('../../tools/audit');
 const { createPipeline } = require('../../core/pipeline');
 const verifier = require('../../core/answer_verifier');
 const { ZError } = require('../../utils/guard');
 module.exports = () => {
-  // audit penuh diperlukan karena beberapa golden test membentuk state melalui definisi fungsi sebelumnya
-  const r = audit({ sample: 1 });
-  for (const bad of ['FAILED', 'INCOMPLETE', 'APPROXIMATE', 'UNEXPECTED-ERROR', 'EXPECTED-ERROR-MISSED']) assert.equal(r.counts[bad] || 0, 0, `${bad}: ${JSON.stringify(r.examples[bad])}`);
+  // Unit tests cover bounded audit execution; the complete corpus is run by
+  // `npm run audit` as a dedicated quality gate so it does not block all unit tests.
+  const r = audit({ from: 0, to: 32 });
+  assert.equal(r.n, 32, 'bounded audit must process the exact requested range');
+  assert.equal(r.from, 0);
+  assert.equal(r.to, 32);
+  for (const bad of ['FAILED', 'INCOMPLETE', 'APPROXIMATE', 'TANPA-VERIFIKASI', 'UNEXPECTED-ERROR', 'EXPECTED-ERROR-MISSED']) assert.equal(r.counts[bad] || 0, 0, `${bad}: ${JSON.stringify(r.examples[bad])}`);
+  assert.ok(FATAL_STATUSES.includes('TANPA-VERIFIKASI'));
+  for (const status of ['FAILED', 'INCOMPLETE', 'APPROXIMATE', 'TANPA-VERIFIKASI', 'UNEXPECTED-ERROR', 'EXPECTED-ERROR-MISSED']) {
+    assert.equal(exitCodeForCounts({ [status]: 1 }), 1, `${status} must fail the audit gate`);
+  }
+  assert.equal(exitCodeForCounts({ PARTIAL: 3, VERIFIED: 10 }), 0, 'PARTIAL remains visible but is not globally fatal');
+  assert.equal(exitCodeForCounts({}), 0);
   assert.ok((r.counts['EXPECTED-ERROR'] || 0) > 0, 'kasus error yang memang diharapkan harus dicatat terpisah');
   const clarification = new ZError('Gerak proyektil: Mohon lengkapi nilai yang belum diberikan.');
   assert.equal(expectedClarification({ acceptError: ['gerak\\s+proyektil.*mohon\\s+lengkapi'] }, clarification), true);

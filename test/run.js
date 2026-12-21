@@ -11,7 +11,7 @@ const originalDataDir = process.env.ZCALC_DATA_DIR;
 const testDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zcalc-test-data-'));
 process.env.ZCALC_DATA_DIR = testDataDir;
 const group = process.argv[2] || '';
-const allowed = new Set(['unit', 'engines', 'modules', 'integration', 'security', 'stress', 'verification', 'quality', 'training']);
+const allowed = new Set(['unit', 'engines', 'modules', 'integration', 'security', 'stress', 'verification', 'quality']);
 if (group && !allowed.has(group)) {
   console.error(`Grup test tidak dikenal: ${group}`);
   process.exit(2);

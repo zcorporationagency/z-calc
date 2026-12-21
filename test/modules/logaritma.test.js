@@ -7,6 +7,8 @@ module.exports = () => {
   near(mod.functions.log2([8]), 3);
   near(mod.functions.ln([Math.E]), 1);
   near(mod.functions.logb([2, 8]), 3);
+  assert(Number.isFinite(mod.functions.logb([1.0000000000000002, 100])));
+  near(mod.functions.logb([1.0000000000000002, 1.0000000000000004]), 2, 1e-12);
   near(mod.functions.exp([0]), 1);
   assert.throws(() => mod.functions.ln([0]), /bilangan > 0/i);
   assert.throws(() => mod.functions.logb([1, 8]), /basis/i);

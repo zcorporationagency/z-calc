@@ -35,10 +35,10 @@ function distributionParts(input) {
 
 module.exports = {
   name: 'probabilitas',
-  description: 'Peluang, kombinasi, permutasi, distribusi binomial/normal, peluang bersyarat, dan nilai harapan',
+  description: 'Peluang diskret, binomial, Poisson, distribusi normal (PDF/CDF/kuantil), peluang bersyarat, dan nilai harapan',
   keywords: [
     'peluang', 'probabilitas', 'probability', 'dice', 'die', 'binomial', 'binomial-cdf', 'distribusi normal',
-    'permutasi', 'kombinasi', 'normal-pdf', 'normal', 'expected value',
+    'permutasi', 'kombinasi', 'normal-pdf', 'normal-quantile', 'poisson', 'poisson-cdf', 'normal', 'expected value',
     'nilai harapan', 'harapan', 'varians probabilitas', 'bersyarat', 'independen'
   ],
   patterns: [{ re: /\b(?:peluang|probabilitas|probability|dice|die|binomial|distribusi normal|kombinasi|permutasi|bersyarat|independen|harapan|ekspektasi)\b/i, w: 8 }],
@@ -68,6 +68,24 @@ module.exports = {
       if (a.length !== 3) throw new ZError('Format: binomial-cdf n k p — tepat tiga parameter diperlukan');
       const value = Probability.binomialCdf(a[0], a[1], a[2]);
       return output('P(X≤k)=Σ C(n,i)p^i(1-p)^(n-i)', `n=${a[0]}, k=${a[1]}, p=${a[2]}`, [`CDF = ${value}`], value, { kind: 'probability', context: { operation: 'binomial-cdf', n: a[0], k: a[1], p: a[2] } });
+    }
+
+    if (/\b(?:poisson-cdf|cdf\s+poisson)\b/.test(low)) {
+      if (a.length !== 2) throw new ZError('Format: poisson-cdf k lambda — tepat dua parameter diperlukan');
+      const value = Probability.poissonCdf(a[0], a[1]);
+      return output('P(X≤k)=Σ exp(−λ)λ^i/i!', `k=${a[0]}, λ=${a[1]}`, [`CDF = ${value}`], value, { kind: 'probability', context: { operation: 'poisson-cdf', k: a[0], lambda: a[1] } });
+    }
+
+    if (/\bpoisson\b/.test(low)) {
+      if (a.length !== 2) throw new ZError('Format: poisson k lambda — tepat dua parameter diperlukan');
+      const value = Probability.poissonPmf(a[0], a[1]);
+      return output('P(X=k)=exp(−λ)λ^k/k!', `k=${a[0]}, λ=${a[1]}`, [`P(X=k) = ${value}`], value, { kind: 'probability', context: { operation: 'poisson-pmf', k: a[0], lambda: a[1] } });
+    }
+
+    if (/\b(?:normal-quantile|quantile\s+normal)\b/.test(low)) {
+      if (a.length < 1 || a.length > 3) throw new ZError('Format: normal-quantile p [mean] [sigma] — gunakan 1 sampai 3 parameter');
+      const value = Probability.normalQuantile(a[0], a[1] ?? 0, a[2] ?? 1);
+      return output('x = μ + σΦ⁻¹(p)', `p=${a[0]}, μ=${a[1] ?? 0}, σ=${a[2] ?? 1}`, [`Kuantil = ${value}`], value, { kind: 'probability', context: { operation: 'normal-quantile', p: a[0], mu: a[1] ?? 0, sigma: a[2] ?? 1 } });
     }
 
     if (/\b(?:normal-pdf|pdf\s+normal)\b/.test(low)) {
@@ -137,6 +155,6 @@ module.exports = {
     }
     if (a.length > 2) throw new ZError('Input peluang ambigu. Gunakan format peluang kejadian total, misalnya: peluang 9 40');
 
-    throw new ZError('Contoh: peluang 3 10, binomial 10 3 0.5, binomial-cdf 10 3 0.5, kombinasi 5 2, normal 1.96, bersyarat 0.2 0.4');
+    throw new ZError('Contoh: peluang 3 10, binomial 10 3 0.5, poisson 2 3, poisson-cdf 2 3, normal-quantile 0.975, kombinasi 5 2, normal 1.96, bersyarat 0.2 0.4');
   }
 };

@@ -12,9 +12,20 @@ const quantities = require('../modules/lib/quantities');
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Muat semua modul dari folder modules/ (urut alfabet). Modul rusak dilewati, bukan crash. */
-function loadModules(dir = path.join(__dirname, '..', 'modules')) {
+const BUILTIN_MODULES_DIR = path.join(__dirname, '..', 'modules');
+
+/**
+ * Muat semua modul dari folder modules/ (urut alfabet).
+ * Untuk folder bawaan, modul yang gagal dimuat menghentikan startup (fail-fast): modul yang hilang
+ * diam-diam membuat input salah rute. Folder kustom (strict:false) tetap melewati modul rusak dengan peringatan.
+ * Set ZCALC_ALLOW_PARTIAL_MODULES=1 untuk mengizinkan startup parsial pada folder bawaan.
+ */
+function loadModules(dir = BUILTIN_MODULES_DIR, opts = {}) {
+  const strict = opts.strict !== undefined
+    ? Boolean(opts.strict)
+    : path.resolve(dir) === path.resolve(BUILTIN_MODULES_DIR) && process.env.ZCALC_ALLOW_PARTIAL_MODULES !== '1';
   const mods = [];
+  const failures = [];
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js')).sort()) {
     try {
       const m = require(path.join(dir, f));
@@ -22,8 +33,15 @@ function loadModules(dir = path.join(__dirname, '..', 'modules')) {
       m._kw = (m.keywords || []).map((k) => ({ k, re: new RegExp(`(^|[^\\p{L}\\d_])${esc(k)}(?=$|[^\\p{L}\\d_])`, 'iu') }));
       mods.push(m);
     } catch (e) {
+      failures.push({ file: f, message: e.message });
       process.stderr.write(`[peringatan] modul ${f} gagal dimuat: ${e.message}\n`);
     }
+  }
+  if (strict && failures.length) {
+    throw new ZError(
+      `Modul bawaan gagal dimuat: ${failures.map((x) => `${x.file} (${x.message})`).join('; ')}`,
+      'Instalasi Z-CALC rusak atau tidak lengkap. Pasang ulang paket, atau set ZCALC_ALLOW_PARTIAL_MODULES=1 untuk menjalankan tanpa modul tersebut.',
+    );
   }
   return mods;
 }

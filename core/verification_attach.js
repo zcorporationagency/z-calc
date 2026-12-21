@@ -14,12 +14,59 @@ const exactForm = require('./exact');
 const verifier = require('./engines/independent_verifier');
 const config = require('../config');
 
+/** Ada literal bilangan bulat yang tidak dapat direpresentasikan eksak sebagai Number (> 2^53 − 1)? */
+function hasUnsafeIntegerLiteral(ast) {
+  let found = false;
+  AST.walk(ast, (node) => {
+    if (node.type === 'NumberLiteral' && !node.unit && /^\d+$/.test(String(node.raw || '')) && !Number.isSafeInteger(Number(node.raw))) found = true;
+  });
+  return found;
+}
+
+function equationVariableCount(input) {
+  try {
+    const ast = parser.parse(String(input || ''));
+    const names = new Set();
+    AST.walk(ast, node => {
+      if (node.type === 'Variable' && !['pi', 'e', 'tau', 'ans'].includes(String(node.name).toLowerCase())) names.add(String(node.name).toLowerCase());
+    });
+    return names.size;
+  } catch { return 0; }
+}
+
+const EXACT_SPEC_KINDS = new Set(['finance-exact', 'statistics-exact']);
+/**
+ * Modul legacy (konversi, geometri, fisika, …) menghitung dengan Number. Bila input memuat angka yang tidak muat di Number
+ * (> 15 digit / > 2^53) atau hasilnya melewati 2^53, digit terakhir tidak dijamin: beri peringatan dan jangan beri label VERIFIED.
+ */
+function applyPrecisionGuard(run, exactSpec) {
+  const final = run.final;
+  if (!final || run.path !== 'legacy' || exactSpec) return;
+  // Hasil yang sudah BigInt/Decimal dan diverifikasi eksak oleh modulnya tidak perlu dikoreksi.
+  const method = String(final.verification && final.verification.method || '');
+  if (typeof final.result === 'bigint' || /bigint|exact|integer|rational/i.test(method)) return;
+  // Hanya bilangan bulat yang dinilai: literal desimal panjang (mis. 0.15915494309189535) memang didefinisikan sebagai double.
+  const lossyInput = (String(run.input).match(/\d+(?:[.,]\d+)*/g) || []).filter((token) => /^\d+$/.test(token) || /^\d{1,3}(?:[.,]\d{3})+$/.test(token)).some((token) => {
+    const digits = token.replace(/[.,]/g, '').replace(/^0+/, '');
+    return digits.length > 16 || (digits.length === 16 && Number(digits) > Number.MAX_SAFE_INTEGER);
+  });
+  const lossyResult = typeof final.result === 'number' && Number.isInteger(final.result) && Math.abs(final.result) > Number.MAX_SAFE_INTEGER && !/\d\s*e[+-]?\d/i.test(String(run.input)); // notasi ilmiah memang meminta double
+  if (!lossyInput && !lossyResult) return;
+  const message = 'Perhitungan modul ini memakai Number (±15–16 digit signifikan); angka input/hasil melewati 2^53 sehingga digit terakhir tidak dijamin eksak. Untuk presisi penuh pakai ekspresi aritmetika biasa (BigInt/Decimal eksak).';
+  final.warnings = [...(Array.isArray(final.warnings) ? final.warnings : []), message];
+  const status = final.verification && final.verification.status;
+  if (status === verifier.STATUS.VERIFIED || status === verifier.STATUS.CALCULATION_OK || status === verifier.STATUS.APPROXIMATE || status === verifier.STATUS.FAILED) {
+    final.verification = { status: verifier.STATUS.PRECISION_LIMITED, method: 'number-precision-guard', residual: null, tolerance: null, reason: message };
+  }
+}
+
 function attachVerification(pl, run) {
     if (config.get().features.verify && run.final) {
       if ((run.segments || []).length > 1 && run.final.verification) return run; // rantai "… lalu …": pakai verifikasi tahap terakhir
       const value = run.final.result;
       if (run.final.verificationSpec) {
         const spec = run.final.verificationSpec;
+        run.__exactSpec = EXACT_SPEC_KINDS.has(spec.kind);
         run.final.verification = verifier.verify({ ...spec, answer: value, context: spec.context || {} });
         delete run.final.verificationSpec;
       } else if (run.path === 'legacy' && (run.chain || []).includes('aritmatika.js') && (typeof value === 'number' || typeof value === 'bigint' || value instanceof numeric.Decimal)) {
@@ -41,6 +88,15 @@ function attachVerification(pl, run) {
           const exactInteger = verifier.verify({ kind: 'integer-expression', ast: run.verifyAst, answer: value.toString() });
           run.final.verification = exactInteger.status === verifier.STATUS.UNVERIFIED
             ? { status: verifier.STATUS.PRECISION_LIMITED, method: 'integer-range-check', residual: null, tolerance: null, reason: 'Hasil BigInt dipertahankan eksak, tetapi bentuk AST belum didukung evaluator BigInt independen.' }
+            : exactInteger;
+        } else if (typeof value === 'number' && run.verifyAst && hasUnsafeIntegerLiteral(run.verifyAst)) {
+          // Ekspresi memuat bilangan bulat > 2^53 tetapi hasilnya Number (mis. gcd(…, 3) atau selisih dua bilangan besar):
+          // evaluator referensi berbasis Number akan membaca literalnya sudah dibulatkan, jadi tidak boleh dipakai.
+          const exactInteger = Number.isSafeInteger(value)
+            ? verifier.verify({ kind: 'integer-expression', ast: run.verifyAst, answer: String(value) })
+            : { status: verifier.STATUS.UNVERIFIED };
+          run.final.verification = exactInteger.status === verifier.STATUS.UNVERIFIED
+            ? { status: verifier.STATUS.PRECISION_LIMITED, method: 'integer-range-check', residual: null, tolerance: null, reason: 'Ekspresi memuat bilangan bulat di luar rentang aman Number; pembanding referensi berbasis Number tidak dapat dipakai dan bentuk ini belum didukung evaluator BigInt independen.' }
             : exactInteger;
         } else {
           // Exact rational cross-check runs independently of the decimal evaluator.
@@ -77,7 +133,7 @@ function attachVerification(pl, run) {
           const ast = parser.parse(run.input, { functions: pl.functionNames() });
           run.final.verification = verifier.verify({ kind: 'matrix-solve-expression', input: run.input, ast, answer: value, context: { variables: pl.variables(), ans: pl.ctx.ans, angle: pl.angleMode } });
         } catch { /* konteks matriks tidak dapat diekstrak: jangan klaim terverifikasi */ }
-      } else if (run.path === 'legacy' && run.intent && run.intent.intent === 'equation' && /(?:;|,\s*[a-z_]\w*\s*[^,]*=)/i.test(run.input)) {
+      } else if (run.path === 'legacy' && run.intent && run.intent.intent === 'equation' && (/(?:;|,\s*[a-z_]\w*\s*[^,]*=)/i.test(run.input) || ((run.final.result === 'tak hingga solusi' || run.final.result === 'tidak ada solusi') && equationVariableCount(run.input) > 1))) {
         const values = {};
         for (const line of (Array.isArray(run.final.resultLines) ? run.final.resultLines : [])) {
           const match = String(line).match(/^\s*([a-z_]\w*)\s*=\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?)\s*$/i);
@@ -89,12 +145,22 @@ function attachVerification(pl, run) {
         const equations = normalizedSystem.includes(';')
           ? normalizedSystem.split(';')
           : normalizedSystem.split(/,\s*(?=[a-z_]\w*\s*[^,]*=)/i);
-        run.final.verification = verifier.verify({
-          kind: 'equation-system',
-          input: run.input,
-          answer: values,
-          context: { equations: equations.map(part => part.trim()).filter(Boolean), variables: pl.variables() },
-        });
+        if (run.final.result === 'tak hingga solusi' || run.final.result === 'tidak ada solusi') {
+          run.final.verification = {
+            status: verifier.STATUS.NOT_APPLICABLE,
+            method: 'linear-system-rank-classification',
+            residual: null,
+            tolerance: null,
+            reason: 'Tidak ada vektor solusi tunggal untuk diuji dengan substitusi; hasil menyatakan klasifikasi rank sistem, bukan nilai solusi tunggal.',
+          };
+        } else {
+          run.final.verification = verifier.verify({
+            kind: 'equation-system',
+            input: run.input,
+            answer: values,
+            context: { equations: equations.map(part => part.trim()).filter(Boolean), variables: pl.variables() },
+          });
+        }
       } else if (run.path === 'legacy' && run.intent && run.intent.intent === 'equation') {
         const lines = Array.isArray(run.final.resultLines) ? run.final.resultLines : [];
         const parsedRoots = lines.map(line => {
@@ -154,6 +220,8 @@ function attachVerification(pl, run) {
         }
       }
     }
+  applyPrecisionGuard(run, run.__exactSpec);
+  delete run.__exactSpec;
   return run;
 }
 

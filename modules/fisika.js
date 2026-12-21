@@ -81,7 +81,7 @@ function sinDegrees(degrees) {
 function solve(input) {
   const s = input.toLowerCase();
   let m, value, formula, subst, steps, unit, verification;
-  const targetMatch = s.match(/^\s*(?:fisika\s+)?(?:hitung\s+|cari\s+)?(gerak proyektil|gerak parabola|projectile motion|projectile|tekanan hidrostatis|gaya apung|kecepatan gelombang|kecepatan akhir|impuls|panjang gelombang|energi kinetik|energi potensial|gaya sentripetal|gaya|berat|kecepatan|kelajuan|jarak|perpindahan|waktu|percepatan|momentum|usaha|daya mekanik|daya|massa jenis|densitas|tekanan|kalor|frekuensi|hukum hooke|pegas)\b/i);
+  const targetMatch = s.match(/^\s*(?:fisika\s+)?(?:hitung\s+|cari\s+)?(gerak proyektil|gerak parabola|projectile motion|projectile|jatuh bebas|free fall|tekanan hidrostatis|gaya apung|kecepatan gelombang|kecepatan akhir|impuls|panjang gelombang|energi kinetik|energi potensial|gaya sentripetal|gaya|berat|kecepatan|kelajuan|jarak|perpindahan|waktu|percepatan|momentum|usaha|daya mekanik|daya|massa jenis|densitas|tekanan|kalor|frekuensi|hukum hooke|pegas)\b/i);
   const target = targetMatch ? targetMatch[1].toLowerCase() : null;
   const mass = () => nonNegative(val(input, 'mass'), 'Massa');
   const speed = () => val(input, 'speed');
@@ -117,6 +117,18 @@ function solve(input) {
       asked: 'jangkauan horizontal, waktu terbang, dan tinggi maksimum',
       assumptions: ['Tanpa hambatan udara', 'Ketinggian awal sama dengan ketinggian akhir'],
     };
+  } else if (target === 'jatuh bebas' || target === 'free fall') {
+    const h = val(input, 'height');
+    const gravityInput = Q.read(input, { labels: ['gravitasi', 'percepatan gravitasi', 'gravity'], symbols: ['g'], units: UNITS.gravity, name: 'gravitasi' });
+    const g = gravityInput ? gravityInput.value : 9.80665;
+    if (h < 0) throw new ZError('Ketinggian jatuh tidak boleh negatif');
+    if (g <= 0) throw new ZError('Percepatan gravitasi harus lebih besar dari nol');
+    const flightTime = Math.sqrt(2 * h / g), finalSpeed = Math.sqrt(2 * g * h);
+    value = finalSpeed; formula = 't = √(2h/g); v = √(2gh)';
+    subst = `h=${fmt(h)} m, g=${fmt(g)} m/s²`;
+    steps = [`Waktu jatuh dari keadaan diam = √(2 × ${fmt(h)} ÷ ${fmt(g)}) = ${fmt(flightTime)} s`, `Kelajuan akhir = √(2 × ${fmt(g)} × ${fmt(h)}) = ${fmt(finalSpeed)} m/s`];
+    unit = 'm/s'; verification = `sqrt(2*${fmt(g)}*${fmt(h)})`;
+    return { ...Q.result({ formula, subst, steps, value, unit, verification, notes: ['Model jatuh bebas ideal dari keadaan diam; hambatan udara diabaikan.', 'Jika gravitasi tidak diberikan, digunakan 9,80665 m/s².'] }), resultLines: [`Waktu jatuh: ${fmt(flightTime)} s`, `Kelajuan akhir: ${fmt(finalSpeed)} m/s`] };
   } else if (target === 'kecepatan akhir') {
     const u = val(input, 'initialSpeed'), a = val(input, 'acceleration'), t = time();
     if (t < 0) throw new ZError('Waktu tidak boleh negatif');
@@ -228,10 +240,10 @@ function solve(input) {
 
 module.exports = {
   name: 'fisika', priority: 10,
-  description: 'Fisika SI: kinematika, gerak proyektil, gaya, energi, momentum, usaha, daya, tekanan, kalor, pegas, dan gelombang',
-  keywords: ['fisika', 'gerak proyektil', 'gerak parabola', 'projectile motion', 'energi kinetik', 'energi potensial', 'gaya sentripetal', 'massa jenis', 'hukum hooke', 'tekanan hidrostatis', 'gaya apung', 'impuls', 'kecepatan gelombang', 'panjang gelombang'],
+  description: 'Fisika SI: kinematika, jatuh bebas ideal, gerak proyektil ideal, gaya, energi, momentum, usaha, daya, tekanan, kalor, pegas, dan gelombang',
+  keywords: ['fisika', 'jatuh bebas', 'free fall', 'gerak proyektil', 'gerak parabola', 'projectile motion', 'energi kinetik', 'energi potensial', 'gaya sentripetal', 'massa jenis', 'hukum hooke', 'tekanan hidrostatis', 'gaya apung', 'impuls', 'kecepatan gelombang', 'panjang gelombang'],
   patterns: [{ re: /^\s*fisika\b/i, w: 50 }, { re: /^\s*(?:hitung|cari)\s+(?:kecepatan|jarak|waktu|gaya|berat|energi kinetik|energi potensial|momentum|usaha|daya|massa jenis|tekanan|kalor|frekuensi|percepatan|impuls|gaya apung|tekanan hidrostatis)\b(?=.*\w+\s*=)/i, w: 38 }],
-  formulas: { gerak_proyektil: 'R = v₀²·sin(2θ)/g; T = 2v₀·sin(θ)/g; Hmax = v₀²·sin²(θ)/(2g)', kecepatan: 'v = s/t', percepatan: 'a = Δv/t', gaya: 'F = m·a', energi_kinetik: 'Eₖ = ½mv²', energi_potensial: 'Eₚ = mgh', momentum: 'p = mv', tekanan: 'p = F/A', tekanan_hidrostatis: 'p = ρgh', gaya_apung: 'Fᵦ = ρgV', impuls: 'J = FΔt', kecepatan_gelombang: 'v = fλ', panjang_gelombang: 'λ = v/f', kalor: 'Q = mcΔT' },
+  formulas: { jatuh_bebas: 't = √(2h/g); v = √(2gh)', gerak_proyektil: 'R = v₀²·sin(2θ)/g; T = 2v₀·sin(θ)/g; Hmax = v₀²·sin²(θ)/(2g)', kecepatan: 'v = s/t', percepatan: 'a = Δv/t', gaya: 'F = m·a', energi_kinetik: 'Eₖ = ½mv²', energi_potensial: 'Eₚ = mgh', momentum: 'p = mv', tekanan: 'p = F/A', tekanan_hidrostatis: 'p = ρgh', gaya_apung: 'Fᵦ = ρgV', impuls: 'J = FΔt', kecepatan_gelombang: 'v = fλ', panjang_gelombang: 'λ = v/f', kalor: 'Q = mcΔT' },
   note: 'Modul fisika; hasil menggunakan satuan SI.',
   solve(input) { try { return solve(input); } catch (error) { if (error && error.isZ) throw error; throw new ZError(error.message); } },
 };

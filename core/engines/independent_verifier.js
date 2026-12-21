@@ -2,6 +2,7 @@
 const parser = require('../expr-parser');
 const AST = require('../ast');
 const config = require('../../config');
+const polynomialCompleteness = require('./polynomial_completeness');
 
 const STATUS = Object.freeze({
   VERIFIED: 'VERIFIED',
@@ -417,6 +418,15 @@ function referenceBivariate(x, y) {
   const intercept = my - slope * mx;
   return { covariance, correlation, slope, intercept, r: correlation, rSquared: correlation * correlation };
 }
+function logGammaReference(z) {
+  const coefficients = [676.5203681218851,-1259.1392167224028,771.3234287776531,-176.6150291621406,12.507343278686905,-0.13857109526572012,9.984369578019572e-6,1.5056327351493116e-7];
+  if (z < 0.5) return Math.log(Math.PI)-Math.log(Math.sin(Math.PI*z))-logGammaReference(1-z);
+  z -= 1; let x=0.99999999999980993;
+  for (let i=0;i<coefficients.length;i++) x += coefficients[i]/(z+i+1);
+  const t=z+coefficients.length-0.5;
+  return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x);
+}
+
 function referenceNormalCdf(z) {
   // Composite Simpson integration of the normal density, independent from production erf approximation.
   if (!finite(z)) throw new Error('z bukan finite');
@@ -488,7 +498,14 @@ function referenceGeometry(family, shape, goal, p) {
       case 'tabung': return goal === 'volume' ? pi * v('r') ** 2 * v('t') : 2 * pi * v('r') * (v('r') + v('t'));
       case 'kerucut': return goal === 'volume' ? pi * v('r') ** 2 * v('t') / 3 : pi * v('r') * (v('r') + (finite(p.s) ? v('s') : Math.hypot(v('r'), v('t'))));
       case 'bola': return goal === 'volume' ? 4 * pi * v('r') ** 3 / 3 : 4 * pi * v('r') ** 2;
-      case 'prisma': return goal === 'volume' ? v('a') * v('ta') * v('t') / 2 : v('a') * v('ta') + (v('a') + 2 * Math.hypot(v('a') / 2, v('ta'))) * v('t');
+      case 'prisma': {
+        if (goal === 'volume') return v('a') * v('ta') * v('t') / 2;
+        const perimeter = finite(p.b) && finite(p.c)
+          ? v('a') + v('b') + v('c')
+          : v('a') + 2 * Math.hypot(v('a') / 2, v('ta'));
+        if (goal === 'selimut') return perimeter * v('t');
+        return v('a') * v('ta') + perimeter * v('t');
+      }
       case 'limas': return goal === 'volume' ? v('s') ** 2 * v('t') / 3 : v('s') ** 2 + 2 * v('s') * Math.hypot(v('s') / 2, v('t'));
     }
   }
@@ -535,22 +552,27 @@ function referenceCalendar(operation, context) {
     const birth = referenceDate(context.birth), today = referenceDate(context.today);
     if (birth > today) throw new Error('Tanggal lahir berada di masa depan');
     let years = today.getUTCFullYear() - birth.getUTCFullYear();
-    const beforeBirthday = today.getUTCMonth() < birth.getUTCMonth() ||
-      (today.getUTCMonth() === birth.getUTCMonth() && today.getUTCDate() < birth.getUTCDate());
-    if (beforeBirthday) years--;
+    // Match the documented solver policy: a 29-Feb anniversary clamps to 28-Feb
+    // in non-leap years (the same rule used by referenceAddMonths).
+    if (referenceAddMonths(birth, years * 12) > today) years--;
     return years;
   }
   throw new Error(`Operasi kalender ${operation} belum didukung verifier`);
 }
 const REFERENCE_UNIT_FACTORS = Object.freeze({
-  panjang: { km:1000, hm:100, dam:10, m:1, dm:0.1, cm:0.01, mm:0.001, um:1e-6, nm:1e-9, mi:1609.344, yd:0.9144, ft:0.3048, in:0.0254 },
+  panjang: { Mm:1e6, km:1000, hm:100, dam:10, m:1, dm:0.1, cm:0.01, mm:0.001, um:1e-6, nm:1e-9, mi:1609.344, yd:0.9144, ft:0.3048, in:0.0254 },
   massa: { ton:1000, kwintal:100, kg:1, hg:0.1, dag:0.01, g:0.001, mg:1e-6, lb:0.45359237, oz:0.028349523125 },
   waktu: { ms:0.001, detik:1, menit:60, jam:3600, hari:86400, minggu:604800, tahun:31557600 },
   sudut: { rad:1, deg:Math.PI/180, grad:Math.PI/200, putaran:2*Math.PI },
   luas: { m2:1, km2:1e6, cm2:1e-4, ha:1e4, are:100 },
   volume: { l:1, ml:0.001, m3:1000, cm3:0.001, gal:3.785411784, cup_us:0.2365882365 },
   kecepatan: { 'm/s':1, 'km/jam':1/3.6, mph:0.44704, knot:0.514444 },
-  data: { bit:0.125, byte:1, kb:1024, mb:1048576, gb:1073741824, tb:1099511627776 },
+  data: { bit:0.125, byte:1, kb:1024, mb:1048576, gb:1073741824, tb:1099511627776, kib:1024, mib:1048576, gib:1073741824, tib:1099511627776 },
+  energi: { j:1, kj:1000, mj:1e6, mJ:1e-3, cal:4.184, kcal:4184, wh:3600, kwh:3.6e6, ev:1.602176634e-19 },
+  daya: { w:1, kw:1000, mw:1e6, mW:1e-3, hp:745.6998715822702 },
+  tekanan: { pa:1, kpa:1000, mpa:1e6, mPa:1e-3, bar:100000, mbar:100, atm:101325, mmhg:133.322387415, psi:6894.757293168 },
+  gaya: { n:1, kn:1000, mn:1e6, mN:1e-3, dyn:1e-5, lbf:4.4482216152605 },
+  frekuensi: { hz:1, khz:1e3, mhz:1e6, mHz:1e-3, ghz:1e9 },
 });
 function referenceUnitConversion(context) {
   const { category, from, to } = context;
@@ -594,6 +616,95 @@ function referenceAnnuity(context) {
     : principal * monthlyRate / (-Math.expm1(-payments * Math.log1p(monthlyRate)));
   if (!Number.isFinite(raw) || !Number.isFinite(raw * 100)) throw new Error('Cicilan anuitas di luar rentang referensi');
   return Math.round(raw * 100) / 100;
+}
+
+/* ------------------------------------------------------------------ referensi keuangan eksak
+ * Pecahan BigInt {n, d} (d > 0). Sengaja tidak memakai kelas Decimal milik modul keuangan agar pembanding
+ * tetap independen; hasil uang dibandingkan SAMA PERSIS dalam sen (tanpa toleransi floating point). */
+const FIN_MAX_TEXT = 5000;
+function finGcd(a, b) { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a || 1n; }
+function finReduce(f) { const g = finGcd(f.n, f.d); return { n: f.n / g, d: f.d / g }; }
+function finRational(value, label) {
+  const text = String(value).trim();
+  if (text.length > FIN_MAX_TEXT) throw new Error(`${label} terlalu panjang untuk verifier`);
+  const m = text.match(/^([+-]?)(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i);
+  if (!m || (!m[2] && !m[3])) throw new Error(`${label} bukan bilangan desimal yang valid`);
+  const frac = m[3] || '', exponent = Number(m[4] || 0);
+  if (!Number.isSafeInteger(exponent) || Math.abs(exponent) > FIN_MAX_TEXT) throw new Error(`${label} memiliki eksponen di luar batas verifier`);
+  let n = BigInt((m[2] || '0') + frac) * (m[1] === '-' ? -1n : 1n), d = 10n ** BigInt(frac.length);
+  if (exponent > 0) n *= 10n ** BigInt(exponent); else if (exponent < 0) d *= 10n ** BigInt(-exponent);
+  return finReduce({ n, d });
+}
+const finMul = (a, b) => ({ n: a.n * b.n, d: a.d * b.d });
+const finAdd = (a, b) => ({ n: a.n * b.d + b.n * a.d, d: a.d * b.d });
+const finSub = (a, b) => ({ n: a.n * b.d - b.n * a.d, d: a.d * b.d });
+const finPercent = (rate) => ({ n: rate.n, d: rate.d * 100n });
+const finFromCents = (cents) => ({ n: cents, d: 100n });
+const FIN_ONE = { n: 1n, d: 1n };
+/** Sen (BigInt), pembulatan setengah ke atas; hanya nilai non-negatif yang bermakna untuk nota. */
+function finCents(value) {
+  if (value.n < 0n) throw new Error('Nilai uang negatif tidak didukung verifier keuangan');
+  return (2n * value.n * 100n + value.d) / (2n * value.d);
+}
+function referenceFinanceExact(context) {
+  const operation = String(context.operation || '');
+  const rational = (key) => {
+    const value = finRational(context[key], key);
+    if (value.n < 0n) throw new Error(`${key} tidak boleh negatif`);
+    return value;
+  };
+  switch (operation) {
+    case 'tax-only': return { cents: finCents(finMul(rational('price'), finPercent(rational('taxRate')))) };
+    case 'tax-total': {
+      const price = rational('price');
+      const tax = finCents(finMul(price, finPercent(rational('taxRate'))));
+      return { cents: finCents(finAdd(price, finFromCents(tax))) };
+    }
+    case 'discount': {
+      const price = rational('price'), rate = rational('discountRate');
+      if (rate.n > 100n * rate.d) throw new Error('Diskon di atas 100%');
+      const cut = finCents(finMul(price, finPercent(rate)));
+      return { cents: finCents(finSub(price, finFromCents(cut))) };
+    }
+    case 'discount-then-tax': {
+      const price = rational('price'), discountRate = rational('discountRate'), taxRate = rational('taxRate');
+      if (discountRate.n > 100n * discountRate.d) throw new Error('Diskon di atas 100%');
+      const cut = finCents(finMul(price, finPercent(discountRate)));
+      const discounted = finCents(finSub(price, finFromCents(cut)));
+      const tax = finCents(finMul(finFromCents(discounted), finPercent(taxRate)));
+      return { cents: finCents(finAdd(finFromCents(discounted), finFromCents(tax))), assumptions: { order: 'discount-then-tax', taxBase: 'post-discount-price' } };
+    }
+    case 'simple-interest': {
+      const principal = rational('principal'), rate = rational('annualRate'), years = rational('years');
+      return { cents: finCents(finMul(principal, finAdd(FIN_ONE, finMul(finPercent(rate), years)))) };
+    }
+    case 'compound-interest': {
+      const principal = rational('principal'), rate = rational('annualRate'), years = rational('years');
+      const base = finReduce(finAdd(FIN_ONE, finPercent(rate)));
+      if (years.d !== 1n) {
+        // Lama investasi pecahan: pangkat tak rasional → referensi floating point (≈15 digit), bukan perbandingan sen eksak.
+        const value = Number(principal.n) / Number(principal.d) * Math.pow(Number(base.n) / Number(base.d), Number(years.n) / Number(years.d));
+        if (!Number.isFinite(value)) throw new Error('Nilai akhir di luar rentang referensi');
+        return { approx: Math.round(value * 100) / 100 };
+      }
+      if (years.n > 100000n) throw new Error('Lama investasi di luar batas verifier eksak');
+      const t = Number(years.n);
+      if ((base.n.toString().length + base.d.toString().length) * t > config.get().limits.bigIntDigits) throw new Error('Pangkat majemuk melewati batas digit verifier');
+      return { cents: finCents(finMul(principal, { n: base.n ** years.n, d: base.d ** years.n })) };
+    }
+    case 'annuity': {
+      const principal = rational('principal'), rate = rational('annualRate');
+      const payments = Number(context.payments);
+      if (!Number.isSafeInteger(payments) || payments < 1 || principal.n === 0n) throw new Error('Parameter anuitas tidak valid');
+      if (payments > 1200) return { approx: referenceAnnuity({ principal: Number(principal.n) / Number(principal.d), annualRate: Number(rate.n) / Number(rate.d), payments }) };
+      const i = { n: rate.n, d: rate.d * 1200n }; // bunga tahunan (%) → per bulan (pecahan)
+      const count = BigInt(payments);
+      if (i.n === 0n) return { cents: finCents({ n: principal.n, d: principal.d * count }) };
+      const growth = (i.d + i.n) ** count, base = i.d ** count;
+      return { cents: finCents({ n: principal.n * i.n * growth, d: principal.d * i.d * (growth - base) }) };
+    }
+    default: throw new Error(`Operasi keuangan ${operation || '(kosong)'} belum didukung verifier`);
+  }
 }
 
 function referenceWordProblem(operation, p) {
@@ -670,6 +781,10 @@ function evaluateIntegerReferenceAst(node) {
       const args = node.args.map(evaluateIntegerReferenceAst);
       const gcd = (x, y) => { x = x < 0n ? -x : x; y = y < 0n ? -y : y; while (y) [x, y] = [y, x % y]; return x; };
       if (node.name === 'sum') return bigintDigits(args.reduce((a, b) => a + b, 0n));
+      if (node.name === 'abs' && args.length === 1) return args[0] < 0n ? -args[0] : args[0];
+      if (node.name === 'sign' && args.length === 1) return args[0] > 0n ? 1n : args[0] < 0n ? -1n : 0n;
+      if (node.name === 'min' && args.length >= 1) return args.reduce((a, b) => (b < a ? b : a));
+      if (node.name === 'max' && args.length >= 1) return args.reduce((a, b) => (b > a ? b : a));
       if (node.name === 'gcd' && args.length >= 2) return args.reduce(gcd);
       if (node.name === 'lcm' && args.length >= 2) return args.reduce((a, b) => a === 0n || b === 0n ? 0n : bigintDigits((a / gcd(a, b)) * b));
       if (node.name === 'fact' && args.length === 1) {
@@ -1003,14 +1118,16 @@ function verify(input = {}) {
         const from = Number(context.from), to = Number(context.to);
         if (![2, 8, 10, 16].includes(from) || ![2, 8, 10, 16].includes(to)) throw new Error('Basis konversi tidak didukung verifier');
         const text = String(context.sourceText || '').toLowerCase();
-        if (!text || text.length > config.get().limits.bigIntDigits || !/^[0-9a-f]+$/.test(text)) throw new Error('Digit sumber konversi tidak valid');
+        const digits = text.replace(/^[+-]/, '');
+        if (!digits || digits.length > config.get().limits.bigIntDigits || !/^[0-9a-f]+$/.test(digits)) throw new Error('Digit sumber konversi tidak valid');
         expected = 0n;
-        for (const char of text) {
+        for (const char of digits) {
           const digit = parseInt(char, 16);
           if (digit >= from) throw new Error(`Digit ${char} tidak valid pada basis ${from}`);
           expected = expected * BigInt(from) + BigInt(digit);
           if (expected.toString().length > config.get().limits.bigIntDigits) throw new Error('Hasil konversi melewati batas digit verifier');
         }
+        if (text.startsWith('-')) expected = -expected;
         const rendered = expected.toString(to).toUpperCase();
         extraCheck = rendered === String(context.output || '').toUpperCase();
       } else if (kind === 'integer-fibonacci') {
@@ -1100,19 +1217,89 @@ function verify(input = {}) {
       const expected = referenceMatrixOperation(String(context.operator || ''), context.left, context.right);
       const compared = compareMatrices(input.answer, expected);
       out = result(compared.ok ? STATUS.VERIFIED : STATUS.FAILED, 'independent-matrix-operation-reference', compared.residual, compared.limit, compared.ok ? 'Seluruh elemen matriks cocok dengan operasi referensi independen' : 'Bentuk atau nilai matriks berbeda dari hasil referensi independen');
-    } else if (kind === 'finance-discount-tax') {
-      const price = Number(context.price), discountRate = Number(context.discountRate), taxRate = Number(context.taxRate);
-      if (![price, discountRate, taxRate].every(Number.isFinite) || price < 0 || discountRate < 0 || discountRate > 100 || taxRate < 0 || context.order !== 'discount-then-tax') {
-        return result(STATUS.UNVERIFIED, 'independent-discount-tax-input', null, tolerance, 'Harga, tarif, atau urutan diskon/pajak tidak valid atau tidak dinyatakan');
+    } else if (kind === 'statistics-exact') {
+      const values = (context.values || []).map(token => finRational(token, 'Data'));
+      if (!values.length) return result(STATUS.UNVERIFIED, 'independent-statistics-exact', null, 0, 'Data statistik kosong');
+      const N = BigInt(values.length), sample = context.sample === true;
+      const cmp = (a, b) => { const l = a.n * b.d, r = b.n * a.d; return l < r ? -1 : l > r ? 1 : 0; };
+      const sorted = [...values].sort(cmp);
+      const sum = values.reduce((acc, x) => finReduce(finAdd(acc, x)), { n: 0n, d: 1n });
+      const mean = finReduce({ n: sum.n, d: sum.d * N });
+      const half = (a, b) => finReduce({ n: (a.n * b.d + b.n * a.d), d: a.d * b.d * 2n });
+      const mid = Number(N) >> 1;
+      const variance = () => {
+        const den = sample ? N - 1n : N;
+        if (den < 1n) throw new Error('Varians sampel butuh minimal 2 data');
+        const ss = values.reduce((acc, x) => { const diff = finSub(x, mean); return finReduce(finAdd(acc, finMul(diff, diff))); }, { n: 0n, d: 1n });
+        return finReduce({ n: ss.n, d: ss.d * den });
+      };
+      const exactOf = {
+        sum: () => sum, mean: () => mean, min: () => sorted[0], max: () => sorted[sorted.length - 1],
+        range: () => finReduce(finSub(sorted[sorted.length - 1], sorted[0])),
+        median: () => (values.length % 2 ? finReduce(sorted[mid]) : half(sorted[mid - 1], sorted[mid])),
+        varians: variance,
+      };
+      let worst = 0; const failures = [], checked = [];
+      for (const check of context.checks || []) {
+        if (check.key === 'modus') continue;
+        if (check.key === 'stdev') {
+          const v = variance(), expected = Math.sqrt(Number(v.n) / Number(v.d));
+          const compared = closeNumber(Number(check.actual), expected, 1e-9, 1e-12);
+          if (!compared.ok) failures.push(`stdev: ${check.actual} ≠ ${expected}`);
+          worst = Math.max(worst, compared.residual); checked.push('stdev'); continue;
+        }
+        if (!exactOf[check.key]) continue;
+        const expected = exactOf[check.key]();
+        const decimalPlaces = 30n; // hasil bagi tak habis ditampilkan dengan 30 desimal (dibulatkan) oleh Decimal.div
+        const actual = finRational(check.actual, check.key);
+        const scale = 10n ** decimalPlaces;
+        const exactMatch = actual.n * expected.d === expected.n * actual.d;
+        const rounded = expected.d !== 1n && ((2n * expected.n * scale + expected.d * (expected.n < 0n ? -1n : 1n)) / (2n * expected.d) === actual.n * scale / actual.d && actual.d <= scale);
+        if (!exactMatch && !rounded) failures.push(`${check.key}: ${check.actual} ≠ ${expected.n}/${expected.d}`);
+        checked.push(check.key);
       }
-      const money = value => Math.round((value + Number.EPSILON) * 100) / 100;
-      const discounted = money(price - money(price * discountRate / 100));
-      const expected = money(discounted + money(discounted * taxRate / 100));
+      if (!checked.length) return result(STATUS.UNVERIFIED, 'independent-statistics-exact', null, 0, 'Tidak ada statistik yang dapat diperiksa secara eksak');
+      out = result(failures.length ? STATUS.FAILED : STATUS.VERIFIED, 'independent-statistics-exact-rational', worst, 0, failures.length ? failures.join('; ') : `Statistik (${checked.join(', ')}) cocok dengan pecahan BigInt eksak independen`);
+    } else if (kind === 'finance-effective-rate') {
+      const nominalRate = Number(context.nominalRate);
+      const periods = Number(context.periods);
       const actual = numeric(input.answer);
-      if (![expected, actual].every(Number.isFinite)) return result(STATUS.UNVERIFIED, 'independent-discount-tax-reference', null, tolerance, 'Hasil transaksi bukan nilai uang finite');
-      const compared = closeNumber(actual, expected, 0.005, 1e-10);
-      out = result(compared.ok ? STATUS.VERIFIED : STATUS.FAILED, 'independent-discount-then-tax', compared.residual, compared.limit, compared.ok ? 'Harga akhir cocok dengan diskon lebih dahulu dan pajak atas harga setelah diskon' : `Total berbeda dari perhitungan independen (${expected})`);
-      out.assumptions = { order: 'discount-then-tax', taxBase: 'post-discount-price' };
+      if (!Number.isFinite(nominalRate) || nominalRate < 0 || !Number.isSafeInteger(periods) || periods < 1 || periods > 365 || !finite(actual)) {
+        return result(STATUS.UNVERIFIED, 'independent-finance-effective-rate', null, tolerance, 'Tarif nominal, frekuensi, atau hasil bunga efektif tidak valid');
+      }
+      // Independent reference uses exponentiation rather than the production log1p/expm1 path.
+      const expected = (Math.pow(1 + nominalRate / (100 * periods), periods) - 1) * 100;
+      const compared = closeNumber(actual, expected, 2e-10, 2e-9);
+      out = result(compared.ok ? STATUS.VERIFIED : STATUS.FAILED, 'independent-finance-effective-rate-power', compared.residual, compared.limit, compared.ok ? 'Bunga efektif cocok dengan referensi pangkat independen' : `Bunga efektif berbeda dari referensi independen (${expected})`);
+    } else if (kind === 'finance-exact' || kind === 'finance-discount-tax') {
+      // 'finance-discount-tax' (lama) dipetakan ke referensi eksak yang sama; urutan diskon→pajak harus dinyatakan.
+      let spec = context;
+      if (kind === 'finance-discount-tax') {
+        if (context.order !== 'discount-then-tax') return result(STATUS.UNVERIFIED, 'independent-discount-tax-input', null, tolerance, 'Harga, tarif, atau urutan diskon/pajak tidak valid atau tidak dinyatakan');
+        spec = { operation: 'discount-then-tax', price: context.price, discountRate: context.discountRate, taxRate: context.taxRate };
+      }
+      let reference;
+      try { reference = referenceFinanceExact(spec); }
+      catch (error) { return result(STATUS.UNVERIFIED, 'independent-finance-exact-reference', null, 0, `Referensi keuangan eksak tidak dapat dihitung: ${error.message}`); }
+      const answer = input.answer;
+      const method = `independent-finance-exact-${spec.operation}`;
+      if (reference.approx !== undefined) {
+        const actual = numeric(answer);
+        if (!finite(actual)) return result(STATUS.UNVERIFIED, method, null, tolerance, 'Hasil keuangan bukan skalar finite');
+        const compared = closeNumber(actual, reference.approx, 0.011, 1e-9);
+        out = result(compared.ok ? STATUS.VERIFIED : STATUS.FAILED, `${method}-float`, compared.residual, compared.limit, compared.ok ? 'Cocok dengan referensi floating point independen (pangkat pecahan/tenor sangat panjang tidak punya pecahan eksak)' : `Berbeda dari referensi independen (${reference.approx})`);
+      } else {
+        let actualRational;
+        try { actualRational = finRational(typeof answer === 'number' ? String(answer) : String(answer && answer.toString ? answer.toString() : answer), 'Jawaban'); }
+        catch { return result(STATUS.UNVERIFIED, method, null, 0, 'Hasil keuangan bukan bilangan desimal yang valid'); }
+        const ok = actualRational.n * 100n === reference.cents * actualRational.d;
+        const expectedText = `${reference.cents / 100n}.${String(reference.cents % 100n).padStart(2, '0')}`;
+        const residual = ok ? 0 : Math.abs(Number(actualRational.n) / Number(actualRational.d) - Number(reference.cents) / 100);
+        out = result(ok ? STATUS.VERIFIED : STATUS.FAILED, method, residual, 0, ok
+          ? (spec.operation === 'discount-then-tax' ? 'Harga akhir cocok dengan diskon lebih dahulu dan pajak atas harga setelah diskon (pecahan BigInt eksak, sama persis sampai sen)' : 'Hasil cocok sampai sen dengan pecahan BigInt eksak independen')
+          : `Hasil berbeda dari perhitungan eksak independen (${expectedText})`);
+      }
+      if (reference.assumptions) out.assumptions = reference.assumptions;
     } else if (kind === 'finance-annuity') {
       const expected = referenceAnnuity(context);
       const actual = numeric(input.answer);
@@ -1182,6 +1369,15 @@ function verify(input = {}) {
       }
       out = result(failures.length ? STATUS.FAILED : STATUS.VERIFIED, 'independent-statistics-welford-kahan', maxResidual, maxLimit || 0, failures.length ? failures.join('; ') : `Semua ${checks.length} statistik cocok dengan referensi Welford/kompensasi independen`);
       out.checked = checks.map(check => check.key);
+    } else if (kind === 'statistics-quantile') {
+      const values=context.values;
+      if (!Array.isArray(values) || !values.length || values.some(v=>!finite(v))) throw new Error('Data kuantil referensi tidak valid');
+      const sorted=values.slice().sort((a,b)=>a-b), quantile=p=>{const pos=(sorted.length-1)*p,lo=Math.floor(pos),hi=Math.ceil(pos),w=pos-lo;return sorted[lo]*(1-w)+sorted[hi]*w;};
+      let expected;
+      if (context.operation==='iqr') expected=quantile(0.75)-quantile(0.25);
+      else {const p=Number(context.p);if(!Number.isFinite(p)||p<0||p>1)throw new Error('Probabilitas kuantil di luar 0..1');expected=quantile(p);}
+      const compared=closeNumber(input.answer,expected,1e-9,2e-8);
+      out=result(compared.ok?STATUS.VERIFIED:STATUS.FAILED,'independent-statistics-quantile',compared.residual,compared.limit,compared.ok?'Kuantil cocok dengan interpolasi linear referensi independen':'Kuantil tidak cocok dengan referensi independen');
     } else if (kind === 'statistics-bivariate') {
       const expected = referenceBivariate(context.x, context.y);
       const actual = context.actuals || {};
@@ -1234,6 +1430,40 @@ function verify(input = {}) {
         }
         case 'binomial-pmf': expected = referenceBinomialPmf(Number(context.n),Number(context.k),Number(context.p)); break;
         case 'binomial-cdf': expected = referenceBinomialCdf(Number(context.n),Number(context.k),Number(context.p)); break;
+        case 'poisson-pmf': {
+          const k=Number(context.k), lambda=Number(context.lambda);
+          if (!Number.isSafeInteger(k) || k<0 || !Number.isFinite(lambda) || lambda<0) throw new Error('Parameter Poisson tidak valid');
+          expected = lambda===0 ? (k===0?1:0) : Math.exp(k*Math.log(lambda)-lambda-logGammaReference(k+1)); break;
+        }
+        case 'poisson-cdf': {
+          const k=Number(context.k), lambda=Number(context.lambda);
+          if (!Number.isSafeInteger(k) || !Number.isFinite(lambda) || lambda<0) throw new Error('Parameter Poisson tidak valid');
+          if (k<0) expected=0;
+          else if (lambda===0) expected=1;
+          else if (k>20000) throw new Error('CDF Poisson melebihi batas verifier');
+          else if (k < lambda) {
+            // Lower tail: start at P(X=k), then recur downward. P(X=0)
+            // underflows for large lambda and is not a safe starting point.
+            let term=Math.exp(k*Math.log(lambda)-lambda-logGammaReference(k+1)), sum=term;
+            if (term===0 && k < lambda) expected=0;
+            else {
+              for(let i=k;i>0;i--){term*=i/lambda;sum+=term;}
+              expected=Math.min(1,sum);
+            }
+          } else {
+            // Upper tail: start at P(X=k+1), recur upward, then complement.
+            let i=k+1;
+            let term=Math.exp(i*Math.log(lambda)-lambda-logGammaReference(i+1));
+            let tail=term;
+            const maxTerms=Math.min(config.get().precision.maxIterations,20000);
+            for(let n=0;n<maxTerms;n++){
+              i++; term*=lambda/i; tail+=term;
+              if(term<=Number.EPSILON*Math.max(tail,Number.MIN_VALUE) && i>lambda) break;
+            }
+            expected=Math.max(0,Math.min(1,1-tail));
+          }
+          break;
+        }
         case 'normal-pdf': {
           const x=Number(context.x), mu=Number(context.mu ?? 0), sigma=Number(context.sigma ?? 1);
           if (![x,mu,sigma].every(Number.isFinite) || sigma<=0) throw new Error('Parameter normal PDF tidak valid');
@@ -1243,6 +1473,14 @@ function verify(input = {}) {
           const x=Number(context.x), mu=Number(context.mu ?? 0), sigma=Number(context.sigma ?? 1);
           if (![x,mu,sigma].every(Number.isFinite) || sigma<=0) throw new Error('Parameter normal CDF tidak valid');
           expected=referenceNormalCdf((x-mu)/sigma); break;
+        }
+        case 'normal-quantile': {
+          const p=Number(context.p), mu=Number(context.mu ?? 0), sigma=Number(context.sigma ?? 1), x=Number(input.answer);
+          if (!Number.isFinite(p) || !(p>0&&p<1) || !Number.isFinite(mu) || !Number.isFinite(sigma) || sigma<=0) throw new Error('Parameter kuantil normal tidak valid');
+          const cdf=referenceNormalCdf((x-mu)/sigma);
+          const compared=closeNumber(cdf,p,2e-7,2e-7);
+          out=result(compared.ok?STATUS.VERIFIED:STATUS.FAILED,'independent-probability-normal-quantile',compared.residual,compared.limit,compared.ok?'CDF pada kuantil kembali ke probabilitas masukan':'Kuantil normal tidak memenuhi probabilitas yang diminta');
+          return out;
         }
         default: throw new Error(`Operasi probabilitas ${op} belum didukung verifier`);
       }
@@ -1363,6 +1601,68 @@ function verify(input = {}) {
       } else {
         const roots = Array.isArray(input.answer) ? input.answer : (Array.isArray(context.roots) ? context.roots : [input.answer]);
         if (!roots.length) {
+          const variable = context.variable || 'x';
+          const identityPolynomial = polynomialCompleteness.polynomialFromAst(AST.BinaryExpression('-', ast.left, ast.right), variable);
+          if (Array.isArray(identityPolynomial) && identityPolynomial.length === 0) {
+            const verified = result(STATUS.VERIFIED, 'independent-exact-polynomial-identity', 0, context.absoluteTolerance || 1e-7,
+              'Kedua ruas identik sebagai polinomial rasional; seluruh bilangan real memenuhi persamaan');
+            verified.completeness = 'GUARANTEED_ALL_REAL_VALUES';
+            verified.rootCount = null;
+            return verified;
+          }
+          const completeRealSet = polynomialCompleteness.analyzePolynomialEquation(ast, variable);
+          if (completeRealSet && completeRealSet.degree > 0) {
+            if (completeRealSet.roots.length === 0) {
+              const verified = result(STATUS.VERIFIED, 'independent-exact-rational-sturm-no-real-roots', 0, context.absoluteTolerance || 1e-7,
+                `Teorema Sturm tidak menemukan akar real untuk polinomial rasional derajat ${completeRealSet.degree}`);
+              verified.completeness = 'GUARANTEED_BY_EXACT_RATIONAL_STURM';
+              verified.polynomialDegree = completeRealSet.degree;
+              verified.rootCount = 0;
+              verified.isolatingIntervals = [];
+              return verified;
+            }
+            const failed = result(STATUS.FAILED, 'independent-exact-rational-sturm-missing-root-set', null, context.rootTolerance || 1e-5,
+              `Verifier menemukan ${completeRealSet.roots.length} akar real, tetapi solver tidak mengembalikan akar apa pun`);
+            failed.completeness = 'GUARANTEED_BY_EXACT_RATIONAL_STURM';
+            failed.polynomialDegree = completeRealSet.degree;
+            failed.rootCount = completeRealSet.roots.length;
+            failed.isolatingIntervals = completeRealSet.isolatingIntervals;
+            return failed;
+          }
+          const quadraticReference = expectedPolynomialRoots(polynomialCoefficients(ast, variable));
+          if (quadraticReference) {
+            if (quadraticReference.real.length === 0) {
+              const verified = result(STATUS.VERIFIED, 'independent-quadratic-no-real-roots', 0, context.absoluteTolerance || 1e-7,
+                'Diskriminan referensi independen membuktikan tidak ada akar real');
+              verified.completeness = 'GUARANTEED_FOR_QUADRATIC_REFERENCE_SCOPE';
+              verified.polynomialDegree = quadraticReference.degree;
+              verified.rootCount = 0;
+              return verified;
+            }
+            const failed = result(STATUS.FAILED, 'independent-quadratic-missing-root-set', null, context.rootTolerance || 1e-5,
+              `Referensi kuadrat menemukan ${quadraticReference.real.length} akar real, tetapi solver tidak mengembalikan akar apa pun`);
+            failed.completeness = 'GUARANTEED_FOR_QUADRATIC_REFERENCE_SCOPE';
+            failed.polynomialDegree = quadraticReference.degree;
+            failed.rootCount = quadraticReference.real.length;
+            return failed;
+          }
+          const completeTrigSet = polynomialCompleteness.analyzeTrigonometricEquation(ast, variable, context.angle);
+          if (completeTrigSet) {
+            if (completeTrigSet.roots.length === 0) {
+              const verified = result(STATUS.VERIFIED, 'independent-analytic-trigonometric-no-roots', 0, context.absoluteTolerance || 1e-7,
+                `Persamaan ${completeTrigSet.function} tidak memiliki solusi pada satu periode [0°, 360°)`);
+              verified.completeness = 'GUARANTEED_WITHIN_ONE_DEGREE_PERIOD';
+              verified.rootCount = 0;
+              verified.completenessScope = completeTrigSet.scope;
+              return verified;
+            }
+            const failed = result(STATUS.FAILED, 'independent-analytic-trigonometric-missing-root-set', null, context.rootTolerance || 1e-5,
+              `Verifier menemukan ${completeTrigSet.roots.length} solusi dalam satu periode, tetapi solver tidak mengembalikan akar apa pun`);
+            failed.completeness = 'GUARANTEED_WITHIN_ONE_DEGREE_PERIOD';
+            failed.rootCount = completeTrigSet.roots.length;
+            failed.completenessScope = completeTrigSet.scope;
+            return failed;
+          }
           // A constant nonzero residual proves that no value of the variable is a solution.
           const symbolic = require('./symbolic');
           const reduced = symbolic.simplify(AST.BinaryExpression('-', ast.left, ast.right));
@@ -1380,23 +1680,59 @@ function verify(input = {}) {
           return Math.abs(left - right);
         });
         const residual = Math.max(...residuals), limit = context.absoluteTolerance || 1e-7;
-        const degree = estimatePolynomialDegree(ast, context.variable || 'x');
-        const rootsReference = expectedPolynomialRoots(polynomialCoefficients(ast, context.variable || 'x'));
-        const setComparison = rootsReference ? compareRealRootSets(roots, rootsReference.real, limit) : null;
+        const variable = context.variable || 'x';
+        const degree = estimatePolynomialDegree(ast, variable);
+        const polynomialAnalysis = polynomialCompleteness.analyzePolynomialEquation(ast, variable);
+        const trigonometricAnalysis = polynomialAnalysis
+          ? null
+          : polynomialCompleteness.analyzeTrigonometricEquation(ast, variable, context.angle);
+        const rootsReference = expectedPolynomialRoots(polynomialCoefficients(ast, variable));
+        const rootAnalysis = polynomialAnalysis || trigonometricAnalysis;
+        // The numerical solver is a candidate generator. A 1e-5 relative root
+        // tolerance accommodates its displayed precision; substitution still
+        // independently checks each candidate against the original equation.
+        const rootTolerance = Number.isFinite(context.rootTolerance) && context.rootTolerance > 0
+          ? context.rootTolerance : 1e-5;
+        const setComparison = polynomialAnalysis
+          ? compareRealRootSets(roots, polynomialAnalysis.roots, rootTolerance)
+          : trigonometricAnalysis
+            ? compareRealRootSets(roots, trigonometricAnalysis.roots, rootTolerance)
+            : rootsReference ? compareRealRootSets(roots, rootsReference.real, limit) : null;
         const calculationPassed = residual <= limit;
         const completenessKnown = context.completenessGuaranteed === true || Boolean(setComparison);
         const setPassed = context.completenessGuaranteed === true || (setComparison && setComparison.ok);
         const status = !calculationPassed || (completenessKnown && !setPassed)
           ? (calculationPassed ? STATUS.FAILED : (residual <= limit * 100 ? STATUS.APPROXIMATE : STATUS.FAILED))
           : (completenessKnown ? STATUS.VERIFIED : STATUS.PARTIAL);
+        const completeReason = polynomialAnalysis
+          ? `Himpunan ${roots.length} akar cocok dengan referensi polinomial independen; isolasi Sturm rasional eksak mencakup semua akar real berbeda`
+          : trigonometricAnalysis
+            ? `Himpunan ${roots.length} akar cocok dengan solusi ${trigonometricAnalysis.function} analitik pada satu periode [0°, 360°)`
+            : `Himpunan ${roots.length} akar cocok dengan referensi polinomial independen`;
         const reason = !calculationPassed
           ? 'Setidaknya satu akar tidak memenuhi persamaan'
           : completenessKnown
-            ? (setPassed ? `Himpunan ${roots.length} akar cocok dengan referensi polinomial independen` : setComparison?.reason || 'Kelengkapan akar tidak terbukti')
+            ? (setPassed ? completeReason : setComparison?.reason || 'Kelengkapan akar tidak terbukti')
             : `Semua ${roots.length} akar yang ditemukan lolos substitusi, tetapi kelengkapan akar tidak dijamin (derajat ${degree ?? 'tidak diketahui'})`;
-        out = result(status, 'substitution-and-independent-root-set', Math.max(residual, setComparison?.residual || 0), Math.max(limit, setComparison?.limit || 0), reason);
-        out.completeness = completenessKnown && setPassed ? 'GUARANTEED_FOR_VERIFIED_POLYNOMIAL_SCOPE' : 'NOT_GUARANTEED';
+        const method = polynomialAnalysis
+          ? 'substitution-and-exact-rational-sturm-root-set'
+          : trigonometricAnalysis
+            ? 'substitution-and-analytic-trigonometric-root-set'
+            : 'substitution-and-independent-root-set';
+        out = result(status, method, Math.max(residual, setComparison?.residual || 0), Math.max(limit, setComparison?.limit || 0), reason);
+        out.completeness = context.completenessGuaranteed === true
+          ? 'GUARANTEED_BY_EXPLICIT_CONTEXT'
+          : polynomialAnalysis && setPassed
+            ? 'GUARANTEED_BY_EXACT_RATIONAL_STURM'
+            : trigonometricAnalysis && setPassed
+              ? 'GUARANTEED_WITHIN_ONE_DEGREE_PERIOD'
+              : completenessKnown && setPassed ? 'GUARANTEED_FOR_VERIFIED_POLYNOMIAL_SCOPE' : 'NOT_GUARANTEED';
         out.polynomialDegree = degree;
+        if (rootAnalysis) {
+          out.rootCount = rootAnalysis.roots.length;
+          out.completenessScope = rootAnalysis.scope;
+          if (polynomialAnalysis) out.isolatingIntervals = polynomialAnalysis.isolatingIntervals;
+        }
       }
     } else if (kind === 'matrix-solve') {
       const A = context.A, b = context.b, x = input.answer;

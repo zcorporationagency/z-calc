@@ -10,6 +10,43 @@ const lock = require('../package-lock.json');
 const errors = [];
 const check = (condition, message) => { if (!condition) errors.push(message); };
 
+// Release artifacts are built from Git HEAD (git archive), not arbitrary
+// working-tree contents. Refuse to approve a release from a dirty checkout or
+// when package metadata differs from the commit that would actually ship.
+if (!fs.existsSync(path.join(root, '.git'))) {
+  check(false, 'Folder ini bukan checkout Git (.git tidak ada, mis. dari ZIP). release-check harus dijalankan di clone repository: release dibuat dari Git HEAD, bukan working directory.');
+  for (const message of errors) console.error(`FAIL: ${message}`);
+  console.error(`Release check: ${errors.length} issue(s).`);
+  process.exit(1);
+}
+const gitStatus = spawnSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' });
+check(gitStatus.status === 0, `Tidak dapat membaca status Git: ${(gitStatus.stderr || '').trim()}`);
+if (gitStatus.status === 0) {
+  check(!String(gitStatus.stdout || '').trim(), 'Working tree/index harus bersih sebelum release; commit seluruh perubahan yang memang akan dirilis.');
+}
+const headPackage = spawnSync('git', ['show', 'HEAD:package.json'], { cwd: root, encoding: 'utf8' });
+if (headPackage.status !== 0) {
+  check(false, `Tidak dapat membaca HEAD:package.json: ${(headPackage.stderr || '').trim()}`);
+} else {
+  try {
+    const headVersion = JSON.parse(headPackage.stdout).version;
+    check(headVersion === pkg.version, `Versi package.json working tree (${pkg.version}) berbeda dari Git HEAD (${headVersion}).`);
+  } catch (error) {
+    check(false, `HEAD:package.json tidak valid: ${error.message}`);
+  }
+}
+const headLock = spawnSync('git', ['show', 'HEAD:package-lock.json'], { cwd: root, encoding: 'utf8' });
+if (headLock.status !== 0) {
+  check(false, `Tidak dapat membaca HEAD:package-lock.json: ${(headLock.stderr || '').trim()}`);
+} else {
+  try {
+    const headLockVersion = JSON.parse(headLock.stdout).version;
+    check(headLockVersion === pkg.version, `Versi package-lock pada Git HEAD (${headLockVersion}) berbeda dari package.json (${pkg.version}).`);
+  } catch (error) {
+    check(false, `HEAD:package-lock.json tidak valid: ${error.message}`);
+  }
+}
+
 check(/^\d+\.\d+\.\d+$/.test(pkg.version), 'Versi rilis harus stable semver tanpa suffix alpha/beta/rc.');
 check(lock.version === pkg.version, `package-lock version ${lock.version} tidak sama dengan package.json ${pkg.version}.`);
 check(lock.packages && lock.packages[''] && lock.packages[''].version === pkg.version, 'Root package version di package-lock tidak sinkron.');
@@ -19,7 +56,7 @@ const nodeMin = /^>=\s*(\d+)(?:\.(\d+))?(?:\.(\d+))?$/.exec(nodeRange);
 check(Boolean(nodeMin && Number(nodeMin[1]) >= 22), 'Minimum runtime package harus berupa range >=22 atau lebih tinggi.');
 check(fs.existsSync(path.join(root, 'LICENSE')), 'LICENSE tidak ditemukan.');
 check(pkg.license === 'Apache-2.0', `package.json license harus Apache-2.0 sesuai LICENSE (ditemukan ${pkg.license}).`);
-check(pkg.version === '7.3.0', `Kandidat rilis ini harus menggunakan versi 7.3.0 (ditemukan ${pkg.version}).`);
+check(pkg.version === '7.4.0', `Rilis ini harus menggunakan versi 7.4.0 (ditemukan ${pkg.version}).`);
 check(pkg.files && pkg.files.includes('layer7/'), 'package.files harus menyertakan layer7/.');
 check(pkg.files && pkg.files.includes('NOTICE'), 'package.files harus menyertakan NOTICE.');
 const layer7Exports = { adapters: './layer7/adapters', integrations: './layer7/integrations' };
@@ -33,8 +70,8 @@ for (const [label, target] of Object.entries(layer7Exports)) {
     }
   }
 }
-check(!Object.prototype.hasOwnProperty.call(pkg.exports || {}, './adapters'), 'Legacy export ./adapters tidak boleh dipertahankan pada 7.3.0.');
-check(!Object.prototype.hasOwnProperty.call(pkg.exports || {}, './integrations/llm'), 'Legacy export ./integrations/llm tidak boleh dipertahankan pada 7.3.0.');
+check(!Object.prototype.hasOwnProperty.call(pkg.exports || {}, './adapters'), 'Legacy export ./adapters tidak boleh dipertahankan pada 7.4.x.');
+check(!Object.prototype.hasOwnProperty.call(pkg.exports || {}, './integrations/llm'), 'Legacy export ./integrations/llm tidak boleh dipertahankan pada 7.4.x.');
 check(!fs.existsSync(path.join(root, 'adapters')) && !fs.existsSync(path.join(root, 'integrations')), 'Direktori legacy root adapters/ dan integrations/ harus dihapus.');
 check(lock.packages && lock.packages[''] && lock.packages[''].license === pkg.license, 'License pada package-lock tidak sama dengan package.json.');
 check(fs.existsSync(path.join(root, 'README.md')) && fs.readFileSync(path.join(root, 'README.md'), 'utf8').includes(pkg.version), 'README harus menyebut versi stable yang sedang dirilis.');
@@ -48,6 +85,15 @@ check(pkg.bin && pkg.bin['z-calc'] && fs.existsSync(path.join(root, pkg.bin['z-c
 const ci = fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8');
 for (const version of ['22.x', '24.x', '26.x']) check(ci.includes(version), `CI matrix belum menguji Node.js ${version}.`);
 const release = fs.readFileSync(path.join(root, '.github/workflows/release.yml'), 'utf8');
+// GitHub Actions runners removed the Node 20 action runtime in September 2026.
+// Require the current Node 24-compatible action majors for both workflows.
+for (const [label, workflow] of [['CI', ci], ['release', release]]) {
+  check(workflow.includes('actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'), `${label} workflow harus mem-pin actions/checkout v7.0.1 dengan commit SHA penuh.`);
+  check(workflow.includes('actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'), `${label} workflow harus mem-pin actions/setup-node v7.2.0 dengan commit SHA penuh.`);
+  check(!workflow.includes('actions/checkout@v4') && !workflow.includes('actions/setup-node@v4'), `${label} workflow masih memakai first-party action lama berbasis Node 20.`);
+}
+check(release.includes('softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3'), 'Release workflow harus mem-pin softprops/action-gh-release v3.1.0 dengan commit SHA penuh (Node 24 runtime).');
+check(!release.includes('softprops/action-gh-release@v2'), 'Release workflow masih memakai softprops/action-gh-release@v2 (Node 20 runtime).');
 check(release.includes('needs: test'), 'Release job harus menunggu seluruh matrix test.');
 check(release.includes('npm test') && release.includes('npm run test:package'), 'Release workflow harus menjalankan full suite dan package consumer test.');
 check(release.includes('node: [22.x, 24.x, 26.x]'), 'Release workflow harus menjalankan matrix Node.js 22/24/26.');

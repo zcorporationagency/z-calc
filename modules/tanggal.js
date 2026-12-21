@@ -56,9 +56,15 @@ function shift(date, sign, n, unit) {
 }
 /** Selisih kalender: tahun, bulan, hari (a ≤ b). */
 function ymd(a, b) {
-  let y = b.getUTCFullYear() - a.getUTCFullYear(), m = b.getUTCMonth() - a.getUTCMonth(), d = b.getUTCDate() - a.getUTCDate();
-  if (d < 0) { m--; const prev = new Date(Date.UTC(2000, b.getUTCMonth(), 0)); prev.setUTCFullYear(b.getUTCMonth() === 0 ? b.getUTCFullYear() - 1 : b.getUTCFullYear()); d += new Date(Date.UTC(prev.getUTCFullYear(), prev.getUTCMonth() + 1, 0)).getUTCDate(); }
-  if (m < 0) { y--; m += 12; }
+  if (b < a) throw new ZError('Perincian kalender memerlukan tanggal awal tidak setelah tanggal akhir');
+  // Decompose by completed calendar anniversaries. addMonths clamps month-end
+  // dates (e.g. 31 Jan → 28/29 Feb, 29 Feb → 28 Feb in a non-leap year).
+  let totalMonths = (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth();
+  let anchor = addMonths(a, totalMonths);
+  if (anchor > b) { totalMonths--; anchor = addMonths(a, totalMonths); }
+  const y = Math.floor(totalMonths / 12);
+  const m = totalMonths % 12;
+  const d = days(anchor, b);
   return { y, m, d };
 }
 

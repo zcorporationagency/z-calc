@@ -14,6 +14,9 @@ module.exports = () => {
     [2.5, 'jam', 'time'], [7, 'cm', 'length'],
   ]);
   assert.ok(scanned.every((item) => Number.isInteger(item.start) && item.end > item.start));
+  const scientific = Q.scan('massa 1e3 kg, waktu 2.5e-2 jam, panjang 3e-3 m');
+  assert.deepEqual(scientific.map(({ value, unit }) => [value, unit]), [[1000, 'kg'], [0.025, 'jam'], [0.003, 'm']]);
+  near(Q.read('massa=1.25e2 kg', { labels: ['massa'], units: { kg: 1 }, required: true }).value, 125);
 
   // SI prefixes are case-sensitive: milli and mega must never collapse.
   near(Q.read('tegangan=12 mV', { labels: ['tegangan'], units: { V: 1, mV: 1e-3, MV: 1e6 }, required: true }).value, 0.012);
@@ -40,6 +43,7 @@ module.exports = () => {
   locale.set('en');
   near(Q.read('massa=1.234 kg', { labels: ['massa'], units: { kg: 1 }, required: true }).value, 1.234);
   near(Q.read('massa=1,234 kg', { labels: ['massa'], units: { kg: 1 }, required: true }).value, 1234);
+  near(Q.read('massa=1.25e2 kg', { labels: ['massa'], units: { kg: 1 }, required: true }).value, 125);
   locale.set(previousLocale);
   near(Q.read('massa=1.234.567 g', { labels: ['massa'], units: { g: 1e-3 }, required: true }).value, 1234.567);
 

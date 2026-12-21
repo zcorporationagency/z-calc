@@ -101,7 +101,7 @@ module.exports = async () => {
   assert.equal(limited.reason, 'batch_too_large');
 
   // Package metadata and the shipped license must agree.
-  assert.equal(pkg.version, '7.3.0');
+  assert.equal(pkg.version, '7.4.0');
   assert.equal(pkg.license, 'Apache-2.0');
 
   calc.close();

@@ -2,6 +2,7 @@
 
 const { createHash } = require('node:crypto');
 const { normalizeAdapterOutput } = require('./common');
+const { normalizeIdempotencyRecord, validateIdempotencyStore } = require('./idempotency-store');
 
 const HELP_TEXT = [
   'Z-CALC commands:',
@@ -43,6 +44,7 @@ function createAdapterBridge({
   dedupTtlMs = 5 * 60 * 1000,
   maxDedupEntries = 5000,
   maxBatchMessages = 50,
+  idempotencyStore = null,
 } = {}) {
   if (!calc || typeof calc.execute !== 'function' || typeof calc.clearSession !== 'function') {
     throw new TypeError('createAdapterBridge memerlukan instance createZCalc()');
@@ -67,6 +69,7 @@ function createAdapterBridge({
   if (!Number.isInteger(maxBatchMessages) || maxBatchMessages < 1 || maxBatchMessages > 500) {
     throw new TypeError('maxBatchMessages harus integer 1..500');
   }
+  const sharedStore = validateIdempotencyStore(idempotencyStore);
 
   const registry = new Map();
   const dedupCache = new Map();
@@ -140,22 +143,103 @@ function createAdapterBridge({
     return { status, platform, sessionId, duplicate: true };
   }
 
-  async function deliver(adapter, entry, replayed) {
+  function toStoreRecord(entry) {
+    return {
+      status: entry.status,
+      expiresAt: entry.expiresAt,
+      message: entry.message,
+      reply: entry.reply,
+      metadata: entry.metadata,
+    };
+  }
+
+  async function persistEntry(key, entry) {
+    if (!sharedStore || !key) return true;
+    await sharedStore.set(key, toStoreRecord(entry), dedupTtlMs);
+    return true;
+  }
+
+  function resultForEntry(entry, status, replayed = false) {
+    return {
+      status,
+      platform: entry.metadata.platform,
+      sessionId: entry.metadata.sessionId,
+      reply: entry.reply,
+      result: entry.result || null,
+      command: entry.metadata.command,
+      replayed,
+    };
+  }
+
+  async function deliver(adapter, entry, replayed, key = null) {
     if (typeof adapter.send !== 'function') {
       entry.status = 'delivered';
-      return { status: 'processed', platform: entry.metadata.platform, sessionId: entry.metadata.sessionId, reply: entry.reply, result: entry.result, command: entry.metadata.command, replayed: false };
+      entry.expiresAt = Date.now() + dedupTtlMs;
+      if (sharedStore && key) {
+        try { await persistEntry(key, entry); }
+        catch { return { ...resultForEntry(entry, 'processed'), persistenceWarning: 'delivery_state_not_saved' }; }
+      }
+      return resultForEntry(entry, 'processed');
     }
+
+    // A shared adopter store must atomically reserve pending delivery. This
+    // prevents two processes from replaying the same failed outbound callback
+    // at the same time. The local status is changed first to protect this process.
     entry.status = 'delivering';
+    if (sharedStore && key) {
+      try {
+        const claimed = await sharedStore.claimPending(key, dedupTtlMs);
+        if (claimed !== true) {
+          entry.status = 'pending_delivery';
+          return resultForDuplicate(entry.metadata.platform, entry.metadata.sessionId, 'duplicate_inflight');
+        }
+      } catch {
+        entry.status = 'pending_delivery';
+        return { status: 'rejected', platform: entry.metadata.platform, sessionId: entry.metadata.sessionId, reason: 'idempotency_store_unavailable' };
+      }
+    }
+
     try {
       await adapter.send(entry.message, entry.reply, entry.metadata);
       entry.status = 'delivered';
       entry.expiresAt = Date.now() + dedupTtlMs;
-      return { status: replayed ? 'replayed' : 'replied', platform: entry.metadata.platform, sessionId: entry.metadata.sessionId, reply: entry.reply, result: entry.result, command: entry.metadata.command, replayed };
+      if (sharedStore && key) {
+        try { await persistEntry(key, entry); }
+        catch {
+          // The outbound callback may already have succeeded. Preserve the
+          // local delivered state and surface the persistence warning; host
+          // callbacks should remain idempotent for their provider's retry model.
+          return { ...resultForEntry(entry, replayed ? 'replayed' : 'replied', replayed), persistenceWarning: 'delivery_state_not_saved' };
+        }
+      }
+      return resultForEntry(entry, replayed ? 'replayed' : 'replied', replayed);
     } catch {
       entry.status = 'pending_delivery';
       entry.expiresAt = Date.now() + dedupTtlMs;
-      return { status: 'delivery_failed', platform: entry.metadata.platform, sessionId: entry.metadata.sessionId, reply: entry.reply, result: entry.result, replayed };
+      if (sharedStore && key) {
+        try { await persistEntry(key, entry); }
+        catch {
+          return { status: 'delivery_failed', platform: entry.metadata.platform, sessionId: entry.metadata.sessionId, reply: entry.reply, result: entry.result || null, replayed, persistenceWarning: 'retry_state_not_saved' };
+        }
+      }
+      return { status: 'delivery_failed', platform: entry.metadata.platform, sessionId: entry.metadata.sessionId, reply: entry.reply, result: entry.result || null, replayed };
     }
+  }
+
+  async function loadSharedEntry(key, platform, sessionId) {
+    const raw = await sharedStore.get(key);
+    if (raw === null || raw === undefined) return null;
+    const entry = normalizeIdempotencyRecord(raw);
+    if (entry.expiresAt <= Date.now()) return null;
+    if (entry.metadata.platform !== platform || entry.metadata.sessionId !== sessionId || entry.metadata.idempotencyKey !== key
+      || entry.metadata.messageId !== entry.message.messageId) {
+      throw new TypeError('idempotency store mengembalikan record untuk identitas yang berbeda');
+    }
+    if (Buffer.byteLength(entry.message.text, 'utf8') > maxMessageBytes
+      || (entry.reply !== null && entry.reply.length > maxReplyChars)) {
+      throw new TypeError('idempotency store mengembalikan payload melebihi batas');
+    }
+    return entry;
   }
 
   async function processMessage(platform, adapter, message) {
@@ -173,21 +257,38 @@ function createAdapterBridge({
       const now = Date.now();
       const active = existing && (existing.status === 'processing' || existing.status === 'delivering');
       if (existing && (existing.expiresAt > now || active)) {
-        if (existing.status === 'pending_delivery') return deliver(adapter, existing, true);
+        if (existing.status === 'pending_delivery') return deliver(adapter, existing, true, key);
         return resultForDuplicate(platform, sessionId, existing.status === 'delivered' ? 'duplicate' : 'duplicate_inflight');
       }
       if (existing) dedupCache.delete(key);
       if (!pruneDedupCache(now)) {
         return { status: 'rejected', platform, sessionId, reason: 'dedup_cache_full' };
       }
-      cached = {
+      const initial = {
         status: 'processing',
-        expiresAt: Date.now() + dedupTtlMs,
+        expiresAt: now + dedupTtlMs,
         message,
         reply: null,
         result: null,
-        metadata: { platform, sessionId, messageId: message.messageId || null, command: false },
+        metadata: { platform, sessionId, messageId: message.messageId || null, command: false, idempotencyKey: key },
       };
+      if (sharedStore) {
+        try {
+          const claimed = await sharedStore.claim(key, toStoreRecord(initial), dedupTtlMs);
+          if (claimed !== true) {
+            const stored = await loadSharedEntry(key, platform, sessionId);
+            if (!stored) return resultForDuplicate(platform, sessionId, 'duplicate_inflight');
+            if (stored.status === 'pending_delivery') {
+              dedupCache.set(key, stored);
+              return deliver(adapter, stored, true, key);
+            }
+            return resultForDuplicate(platform, sessionId, stored.status === 'delivered' ? 'duplicate' : 'duplicate_inflight');
+          }
+        } catch (error) {
+          return { status: 'rejected', platform, sessionId, reason: error && error.code === 'ZCALC_IDEMPOTENCY_STORE_FULL' ? 'idempotency_store_full' : 'idempotency_store_unavailable' };
+        }
+      }
+      cached = initial;
       dedupCache.set(key, cached);
     }
 
@@ -214,21 +315,24 @@ function createAdapterBridge({
       result = null;
     }
     reply = truncate(reply);
-    const metadata = { platform, sessionId, messageId: message.messageId || null, command };
+    const metadata = { platform, sessionId, messageId: message.messageId || null, command, idempotencyKey: key };
 
     if (cached) {
       cached.reply = reply;
       cached.result = result;
       cached.metadata = metadata;
-      cached.status = 'pending_delivery';
+      cached.status = typeof adapter.send === 'function' ? 'pending_delivery' : 'delivered';
+      cached.expiresAt = Date.now() + dedupTtlMs;
+      if (sharedStore) {
+        try { await persistEntry(key, cached); }
+        catch {
+          return { status: 'rejected', platform, sessionId, reason: 'idempotency_store_unavailable' };
+        }
+      }
     }
     if (typeof adapter.send === 'function') {
-      const entry = cached || { message, reply, result, metadata, status: 'pending_delivery' };
-      return deliver(adapter, entry, false);
-    }
-    if (cached) {
-      cached.status = 'delivered';
-      cached.expiresAt = Date.now() + dedupTtlMs;
+      const entry = cached || { message, reply, result, metadata, status: 'pending_delivery', expiresAt: Date.now() + dedupTtlMs };
+      return deliver(adapter, entry, false, key);
     }
     return { status: 'processed', platform, sessionId, reply, result, command, replayed: false };
   }

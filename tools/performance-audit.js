@@ -13,6 +13,18 @@ const SCENARIOS = Object.freeze([
   { id: 'physics-projectile-narrative', language: 'id', input: 'Sebuah benda diluncurkan dengan kecepatan awal 20 m/s pada sudut 30 derajat. Hitung gerak proyektil.' },
   { id: 'electronics-kcl', language: 'id', input: 'Pada simpul, arus masuk total=3 A dan arus keluar total=3 A. Cek KCL.' },
   { id: 'matrix-determinant', language: 'id', input: 'det([[7,2,1],[3,8,2],[1,4,9]])' },
+  // Phase 3C applied-domain coverage. These are observational timings, not hard budgets.
+  { id: 'geometry-2d-triangle', language: 'id', input: 'luas segitiga a=3 b=4 c=5' },
+  { id: 'geometry-3d-prism', language: 'id', input: 'volume prisma segitiga a=3 b=4 c=5 ta=4 t=10' },
+  { id: 'conversion-pressure', language: 'id', input: 'konversi 1 atm ke kPa' },
+  { id: 'calendar-leap-day', language: 'id', input: 'selisih 2024-02-29 dan 2025-02-28' },
+  { id: 'function-table-fractional', language: 'id', input: 'tabel 2*x dari 1 sampai 5 langkah 0.5' },
+  { id: 'statistics-quartile', language: 'id', input: 'kuartil 1 data 1,2,3,4,5' },
+  { id: 'probability-poisson-large', language: 'id', input: 'poisson-cdf 1000 1000' },
+  { id: 'physics-free-fall', language: 'id', input: 'fisika jatuh bebas tinggi=20 m gravitasi=10 m/s2' },
+  { id: 'electronics-capacitor-series', language: 'id', input: 'elektronika kapasitor seri c1=100 uF c2=220 uF c3=330 uF' },
+  { id: 'finance-effective-rate', language: 'id', input: 'bunga efektif 12% majemuk per bulan' },
+  { id: 'structured-word-problem', language: 'id', input: 'soal: sebuah mobil menempuh 120 km selama 2 jam. Hitung kecepatan rata-rata.' },
 ]);
 
 function percentile(samples, fraction) {

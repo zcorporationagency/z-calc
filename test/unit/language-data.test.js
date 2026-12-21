@@ -5,12 +5,13 @@ const intent = require('../../reasoning/intent');
 
 module.exports = () => {
   const versions = data.versions();
-  assert.equal(versions.typingVariantsId, '1.2.0');
-  assert.equal(versions.typingVariantsEn, '1.2.0');
+  assert.equal(versions.typingVariantsId, '1.3.0');
+  assert.equal(versions.typingVariantsEn, '1.3.0');
   assert.equal(versions.synonymsId, '1.2.0');
   assert.equal(versions.synonymsEn, '1.2.0');
   assert.equal(versions.intentPatterns, '1.1.0');
   assert.equal(versions.domainSchemas, '1.1.0');
+  assert.equal(versions.moduleIntents, '1.0.0');
 
   assert.equal(data.normalizeTypingVariants('BRP kalo dgn yg 60km/jam'), 'berapa kalau dengan yang 60km/jam');
   assert.equal(data.normalizeTypingVariants('abrp _brp brp2 2brp'), 'abrp _brp brp2 2brp');
@@ -19,6 +20,8 @@ module.exports = () => {
   assert.equal(data.normalizeTypingVariants('PLZ calcluate 2 plus 2', 'en'), 'please calculate 2 plus 2');
   assert.equal(data.normalizeTypingVariants('perhitungn kecepatn gravitassi kinetk proyekil', 'id'), 'perhitungan kecepatan gravitasi kinetik proyektil');
   assert.equal(data.normalizeTypingVariants('caluclate equasion formulla velocitty accelleration gravitiy projectle', 'en'), 'calculate equation formula velocity acceleration gravity projectile');
+  assert.equal(data.normalizeTypingVariants('matrik integrl statistk kintetiknya', 'id'), 'matriks integral statistik kinetiknya');
+  assert.equal(data.normalizeTypingVariants('matrx integrl trigonomtry probabilty enery', 'en'), 'matrix integral trigonometry probability energy');
   assert.equal(data.normalizeTypingVariants('tidak bukan tanpa kecuali 12 + 7 - 3 * 2', 'id'), 'tidak bukan tanpa kecuali 12 + 7 - 3 * 2');
   assert.equal(data.normalizeTypingVariants('not without except 12 + 7 - 3 * 2', 'en'), 'not without except 12 + 7 - 3 * 2');
   assert.ok(Object.isFrozen(data.getTypingVariants('id')));
@@ -37,6 +40,8 @@ module.exports = () => {
   assert.equal(data.getDomainSchema('physics', 'projectileMotion').requiredSlots.join(','), 'initialSpeed,angle');
   assert.equal(data.getDomainSchema('physics', 'kineticEnergy').requiredSlots.join(','), 'mass,speed');
   assert.equal(data.getDomainSchema('unknown', 'topic'), null);
+  assert.equal(Object.keys(data.getModuleIntents()).length, 21);
+  assert.ok(Object.isFrozen(data.getModuleIntents().matrix.phrases.id));
 
   const typing = JSON.parse(JSON.stringify({
     version: '1.0.0', language: 'id', variants: { brp: 'berapa' },

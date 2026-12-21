@@ -46,6 +46,10 @@ function build(run) {
   const problemItems = [`Domain: ${domain}`];
   if (topic) problemItems.push(`Topic: ${topic}`);
   if (source.understood) problemItems.push(`Interpreted input: ${source.understood}`);
+  const expressionAnalysis = final.expressionAnalysis || source.expressionAnalysis;
+  if (expressionAnalysis) {
+    problemItems.push(`Expression structure: ${expressionAnalysis.summary || expressionAnalysis.kind || 'analyzed'}`);
+  }
   if (final.asked) problemItems.push(`Asked: ${final.asked}`);
   else if (source.input) problemItems.push(`Input: ${source.input}`);
 

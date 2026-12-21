@@ -1,6 +1,7 @@
 'use strict';
 /** Pangkat & akar: ^, **, pangkat, √, sqrt, akar, ∛, cbrt, akar pangkat n. */
 const { ZError } = require('../utils/guard');
+const Numeric = require('../core/engines/numeric');
 const finite = (x, label = 'Argumen') => { if (typeof x !== 'number' || !Number.isFinite(x)) throw new ZError(`${label} harus berupa bilangan finite`); return x; };
 const finiteResult = (x, label) => { if (!Number.isFinite(x)) throw new ZError(`${label} berada di luar rentang numerik yang didukung`); return x; };
 const sqrt = ([x]) => {
@@ -18,15 +19,8 @@ module.exports = {
   functions: {
     sqrt, akar: sqrt,
     cbrt: ([x]) => finiteResult(Math.cbrt(finite(x)), 'Akar kubik'),
-    root: ([n, x]) => {
-      finite(x);
-      if (!Number.isSafeInteger(n) || n === 0) throw new ZError('Pangkat akar harus integer aman dan bukan nol');
-      if (x < 0) { if (Math.abs(n % 2) === 1) { const r = finiteResult(-Math.pow(-x, 1 / n), 'Akar pangkat'); if (r === 0) throw new ZError('Akar pangkat mengalami underflow'); return r; } throw new ZError('Akar genap dari bilangan negatif tidak real'); }
-      const r = finiteResult(Math.pow(x, 1 / n), 'Akar pangkat');
-      if (x !== 0 && r === 0) throw new ZError('Akar pangkat mengalami underflow');
-      return r;
-    },
-    pow: ([a, b]) => { const base = finite(a), exponent = finite(b, 'Pangkat'); const r = finiteResult(Math.pow(base, exponent), 'Pangkat'); if (base !== 0 && r === 0 && exponent > 0) throw new ZError('Pangkat mengalami underflow'); return r; },
+    root: ([n, x]) => Numeric.nthRoot(finite(x), n),
+    pow: ([a, b]) => Numeric.pow(finite(a), finite(b, 'Pangkat')),
   },
   solve: (input, ctx) => ctx.evalExpr(input),
 };

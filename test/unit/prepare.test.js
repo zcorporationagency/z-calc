@@ -4,6 +4,7 @@ const P = require('../../core/prepare');
 const U = require('../../core/units');
 const { createPipeline } = require('../../core/pipeline');
 module.exports = () => {
+  assert.equal(P.toCommand('1e3 km berapa meter'), '1e3 km ke meter');
   assert.equal(P.prepare('Tolong bantu: Hitung 209 dibagi 11. Jelaskan langkahnya.'), '209 dibagi 11');
   assert.equal(P.prepare('Hitung determinan matriks dengan baris pertama 4, negatif 5 dan baris kedua 0, 4.'), 'det([[4,-5],[0,4]])');
   assert.equal(P.prepare('s=20cm*s=20cm*s=20cm'), 'volume kubus s=20cm');
