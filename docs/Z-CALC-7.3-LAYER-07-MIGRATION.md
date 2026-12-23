@@ -135,7 +135,7 @@ Z-CALC supplies transport-neutral adapters and tool bridges. The host applicatio
 
 ## Validation status
 
-The original 7.2.0 baseline is recorded in [`Z-CALC-7.2.0-BASELINE.md`](Z-CALC-7.2.0-BASELINE.md). After this migration, the following focused checks must pass:
+The original 7.2.0 baseline is recorded in [`Z-CALC-7.2.0-BASELINE.md`](history/Z-CALC-7.2.0-BASELINE.md). After this migration, the following focused checks must pass:
 
 - Full test suite.
 - JavaScript syntax check.

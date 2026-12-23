@@ -1,5 +1,6 @@
 'use strict';
 /** Aljabar: persamaan polinomial real/kompleks hingga derajat 8 dan sistem linear hingga 3 variabel. */
+const Extra = require('./lib/poly-extra');
 const { ZError } = require('../utils/guard');
 const fmt = require('../utils/format');
 const P = require('../core/parser');
@@ -357,18 +358,50 @@ function system(equations, names, ctx) {
   };
 }
 
+/** Derajat ≥ 3: tambahkan akar kompleks agar jawaban tidak terlihat lengkap padahal hanya akar real. */
+function withComplexRoots(r, source, v) {
+  let c;
+  try { const [L, R = '0'] = source.split('='); c = Extra.toCoefficients(`(${L})-(${R})`, v); } catch { return r; }
+  if (c.length < 4) return r;
+  const all = Extra.complexRoots(c);
+  if (!all) return r;
+  const complex = all.filter(([, im]) => Math.abs(im) > 1e-5).sort((p, q) => p[0] - q[0] || q[1] - p[1]);
+  if (!complex.length) return r;
+  const part = (re, im) => { const i = Extra.show(Math.abs(im)); const coef = i === '1' ? 'i' : `${i}i`; return Math.abs(re) < 1e-10 ? `${im < 0 ? '−' : ''}${coef}` : `${Extra.show(re)} ${im < 0 ? '−' : '+'} ${coef}`; };
+  const lines = complex.map(([re, im]) => `${v} = ${part(re, im)}`);
+  return { ...r, allRoots: all.map(([re, im]) => ({ re, im: Math.abs(im) <= 1e-5 ? 0 : im })), resultLines: [...(r.resultLines || [String(r.result)]), ...lines], notes: [...(r.notes || []), 'Akar kompleks dihitung numerik (Durand–Kerner)'] };
+}
+
 module.exports = {
   name: 'aljabar',
   description: 'Persamaan polinomial (akar real/kompleks) hingga derajat 8 dan sistem linear hingga 3 variabel',
   keywords: ['selesaikan', 'persamaan', 'persamaan linear', 'persamaan kuadrat', 'sistem persamaan', 'system of equations', 'simultaneous equations', 'system', 'diskriminan', 'aljabar', 'tentukan nilai'],
   patterns: [{ re: /\b(?:system\s+of\s+equations|simultaneous\s+equations|system)\b/i, w: 14 }, { re: /^(?=[^=]*=[^=]*$)(?=.*\b[xyz]\b)(?:\s|[\d.+\-*/^()=xyz]|\b(?:sin|cos|tan|ln|log|exp|sqrt|abs)\b)+$/i, w: 12 },
     { re: /^(?=.*=)(?=.*[xyz])[\dxyz+\-*/^().\s=×÷]+$/i, w: 8 },
+    { re: /^(?!.*(?:->|→|\blim))(?:[^=]*[xyz][^=]*(?:<=|>=|<|>|≤|≥)|[^=]*(?:<=|>=|<|>|≤|≥)[^=]*[xyz]\b)|^\s*\|[^|]*[xyz][^|]*\|\s*=/i, w: 14 },
     { re: /=.*[;,&].*=|=.*\bdan\b.*=/i, w: 3 },
     { re: /\b(?:selesaikan|carilah?|tentukan)\b.*=/i, w: 6 },
   ],
   formulas: { linear: 'ax + b = 0 → x = −b/a', kuadrat: 'x = (−b ± √(b²−4ac)) / 2a', diskriminan: 'D = b² − 4ac', cramer: 'x = Dx/D, y = Dy/D' },
   note: 'Persamaan linear, kuadrat, dan sistem',
   solve(input, ctx) {
+    const relation = String(input).replace(/^\s*(?:selesaikan|tentukan|solve|cari)\s+(?:pertidaksamaan\s+|persamaan\s+)?/i, '').replace(/≥/g, '>=').replace(/≤/g, '<=').trim();
+    const absolute = relation.match(/^\|([^|<>=]+)\|\s*=\s*([+-]?\d+(?:\.\d+)?)$/);
+    if (absolute) {
+      const [, inner, value] = absolute, c = Number(value), v = (inner.match(/[a-z]/i) || ['x'])[0];
+      const k = Extra.toCoefficients(inner, v);
+      if (k.length !== 2) throw new ZError('Nilai mutlak baru didukung untuk bentuk linear |ax+b| = c');
+      const roots = c < 0 ? [] : [...new Set([(c - k[0]) / k[1], (-c - k[0]) / k[1]])].sort((a, b) => a - b);
+      return { formula: '|u| = c → u = c atau u = −c (c ≥ 0)', subst: relation, steps: c < 0 ? ['Nilai mutlak tidak pernah negatif'] : [`${inner} = ${c} atau ${inner} = ${-c}`], result: roots.length ? roots[0] : 'tidak ada solusi', resultLines: roots.length ? roots.map((r) => `${v} = ${Extra.show(r)}`) : ['tidak ada solusi'] };
+    }
+    const ineq = /->|→|\b(?:lim|limit)\b/i.test(relation) ? null : relation.match(/^([^<>=|]+)(<=|>=|<|>)([^<>=|]+)$/);
+    if (ineq) {
+      const [, L, op, R] = ineq, v = ((L + R).match(/\b[xyz]\b|[xyz](?![a-z])/i) || ['x'])[0];
+      const k = Extra.toCoefficients(`(${L})-(${R})`, v);
+      if (k.length > 5) throw new ZError('Pertidaksamaan baru didukung sampai derajat 4');
+      const answer = Extra.inequality(k, op, v);
+      return { formula: 'Cari akar, lalu uji tanda tiap interval', subst: relation, steps: [`Titik kritis: ${answer.roots.map(Extra.show).join(', ') || 'tidak ada'}`, answer.text], result: answer.text, resultLines: [answer.text] };
+    }
     const withoutCommand = input.replace(/^\s*(?:selesaikan|tentukan|carilah?|hitung|solve|cari)\s+(?:nilai\s+)?(?:persamaan\s+(?:linear|kuadrat)?\s*)?/i, '').replace(/^persamaan\s+(?:linear|kuadrat)?\s*/i, '');
     const s = withoutCommand.replace(/^\s*(?:(?:sistem(?:\s+persamaan)?)|(?:system(?:\s+of\s+equations)?)|(?:simultaneous\s+equations))\s+(?=[\s\S]*=)/i, '');
     const eqs = s.split(/\s*(?:;|&|\bdan\b|,(?=[^()]*(?:=|$)))\s*/i).filter((x) => x.trim());
@@ -387,7 +420,8 @@ module.exports = {
     if (equations.length > 8) throw new ZError('Maksimal 8 persamaan dalam satu sistem');
     if (names.length === 1 && equations.length === 1) {
       const equation = parseCanonicalEquation(eqs[0]);
-      const r = single(functions[0], names[0], ctx, eqs[0], equation);
+      let r = single(functions[0], names[0], ctx, eqs[0], equation);
+      r = withComplexRoots(r, eqs[0], names[0]);
       return { ...r, formula: typeof r.formula === 'string' ? ctx.t(r.formula) : r.formula, steps: (r.steps || []).map(ctx.t), subst: r.subst && ctx.t(r.subst), substLabel: 'Bentuk baku', notes: [...(r.notes || []), `Persamaan: ${eqs[0].trim()}`] };
     }
     return system(equations, names, ctx);

@@ -171,10 +171,10 @@ function attachVerification(pl, run) {
           ? parsedRoots
           : (typeof value === 'number' && Number.isFinite(value) ? [value] : []);
         const complexMatch = String(value || '').match(/=\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+))\s*±\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+))\s*i\b/i);
-        const complexRoots = complexMatch ? [
+        const complexRoots = run.final.allRoots || (complexMatch ? [
           { re: Number(complexMatch[1]), im: Number(complexMatch[2]) },
           { re: Number(complexMatch[1]), im: -Number(complexMatch[2]) },
-        ] : [];
+        ] : []);
         let variable = 'x', isEquation = false;
         try {
           const equationAst = parser.parse(run.input, { functions: pl.functionNames() });

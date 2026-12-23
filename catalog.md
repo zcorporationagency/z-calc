@@ -1,13 +1,61 @@
-# Z-CALC 7.4.0 — Katalog Fitur Lengkap
+# Z-CALC 7.5.0 "Christmas update" — Katalog Fitur
 
-**Versi:** `7.4.0` · **Cakupan:** MATHEMATICS, SCIENCE, ELECTRONICS & WORKFLOW
+**Versi:** `7.5.0` (Christmas update) · **Cakupan:** MATHEMATICS, SCIENCE, ELECTRONICS & WORKFLOW
 **Integration tag:** `— layer 07 // connected`
 
-Katalog ini adalah referensi fitur lengkap Z-CALC 7.4.0. Isinya mencakup 22 modul solver, core engines, Expression Analyzer, language intelligence bilingual, Layer 07 adapters dan LLM integrations, batch CLI, penyimpanan/integritas, serta batas dan asumsi setiap domain. Nama modul merujuk pada file implementasi di `modules/`. Contoh input menunjukkan pola yang didukung, bukan jaminan bahwa semua variasi kalimat bebas dapat dipahami.
+Katalog ini adalah referensi fitur Z-CALC 7.5.0, dengan fokus pada yang baru di rilis ini. Isinya mencakup 22 modul solver, core engines, Expression Analyzer, language intelligence bilingual, Layer 07 adapters dan LLM integrations, batch CLI, penyimpanan/integritas, serta batas dan asumsi setiap domain. Nama modul merujuk pada file implementasi di `modules/`. Contoh input menunjukkan pola yang didukung, bukan jaminan bahwa semua variasi kalimat bebas dapat dipahami.
 
-> **Status versi:** `7.4.0` adalah kandidat rilis lokal. Package belum dipublikasikan dan belum diberi Git tag. Node.js 22.16.0 diuji langsung; Node.js 24.x/26.x menunggu CI pada repository source yang sinkron.
+> **Status versi:** `7.5.0` adalah kandidat rilis lokal. Package belum dipublikasikan dan belum diberi Git tag. Node.js 22.x diuji langsung; Node.js 24.x/26.x menunggu CI pada repository source yang sinkron.
 
 Dokumentasi struktur: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Referensi internal Expression Analyzer: [`docs/EXPRESSION-ANALYZER.md`](docs/EXPRESSION-ANALYZER.md).
+
+## Baru di 7.5.0 — Christmas update
+
+### Tema christmas
+
+Ketik `theme christmas` atau jalankan `node index.js --theme=christmas`.
+
+- Banner putih ke biru es dengan topi sinterklas di huruf Z.
+- Panel HASIL dan Calc Dashboard TUI memakai salju di ujung panel dan boneka salju.
+- Tersedia versi ASCII (`--ascii`). Boneka salju disembunyikan pada layar di bawah 60 kolom.
+- Dirancang untuk latar terminal gelap; di latar putih teks sulit terbaca.
+
+### Easter egg salju
+
+Ketik `salju` di mode interaktif. `Ctrl+C` untuk keluar. Easter egg `gua - dia` tetap ada.
+
+### Jawaban yang jujur
+
+| Input | Hasil 7.5.0 |
+|---|---|
+| `umur ayah 3 kali umur anak. jumlah umur mereka 48. berapa umur anak?` | 12 tahun |
+| `jumlah dua bilangan 20 dan selisihnya 4. berapa bilangan terbesar?` | 12 |
+| `jumlah 3 buku 15000. berapa harga 1 buku?` | Rp 5.000 |
+| `200+10%+10%` | 242 |
+| `integral -1 sampai 1 1/x` | Ditolak karena divergen |
+
+Soal cerita yang tidak dikenali ditolak, bukan ditebak sebagai data statistik.
+
+### Kemampuan matematika baru
+
+| Contoh input | Hasil / cakupan |
+|---|---|
+| `x^2>4`, `2x+1>7` | Pertidaksamaan polinomial sampai derajat 4 |
+| `\|x-2\|=5` | Nilai mutlak linear |
+| `x^4-1=0` | Akar real dan kompleks |
+| `jabarkan (x+1)^3` | `x^3 + 3x^2 + 3x + 1` |
+| `simplify (x^2-1)/(x-1)` | `x + 1`, dengan `x ≠ 1` |
+| `sin^2(30)` | 0,25 |
+| `log(8,2)` | 3 (basis di argumen kedua) |
+| `akar pangkat 3 dari -27` | -3 |
+| `eigen [[4,1],[2,3]]` | 5 dan 2 |
+| `bunga tunggal 1000000 5% 3 bulan` | Bunga Rp 12.500 (tarif per tahun) |
+| `harga 100000 diskon 20% 10%` | Rp 72.000 |
+| `1 m^2 ke cm^2` | 10.000 cm² |
+| `1010 biner ke desimal` | 10 |
+| `biseksi x^3-x-2 dari 1 sampai 2` | Akar hampiran |
+
+Sebagian kemampuan baru (misalnya pertidaksamaan dan `jabarkan`) belum punya verifikasi independen. Akar kompleks derajat 3 ke atas berstatus `PARTIAL`.
 
 ## Cara membaca katalog
 
@@ -98,9 +146,9 @@ Kode keluar: `0` seluruh soal berhasil; `1` sedikitnya satu soal gagal; `2` argu
 
 ---
 
-## Layer 07 // Connected — Integrasi Platform dan LLM (7.4.0)
+## Layer 07 // Connected — Integrasi Platform dan LLM (sejak 7.4.0)
 
-**Layer 07 // Connected** adalah lapisan integrasi host pada Z-CALC 7.4.0. Tujuannya menghubungkan satu calculation engine dengan beberapa kanal/platform. Layer ini bukan modul solver ke-23 dan tidak mengubah indeks 22 modul di atas.
+**Layer 07 // Connected** adalah lapisan integrasi host pada Z-CALC 7.5.0. Tujuannya menghubungkan satu calculation engine dengan beberapa kanal/platform. Layer ini bukan modul solver ke-23 dan tidak mengubah indeks 22 modul di atas.
 
 ### Peta adaptor platform
 
@@ -222,11 +270,11 @@ const result = await adapter.run(
 
 Layer 07 bukan server webhook atau bot yang berjalan sendiri. Aplikasi host tetap bertanggung jawab atas credential, autentikasi, verifikasi signature webhook, request/retry jaringan, rate limit lintas instance, dan pengiriman pesan ke provider. Default deduplikasi tetap process-local. Untuk idempotency lintas proses, bridge menerima `idempotencyStore` milik adopter dengan operasi atomik `claim`, `get`, `set`, dan `claimPending`; tidak ada Redis/database yang diwajibkan atau dipasang oleh Z-CALC. State kalkulator sendiri (variabel, `ans`, fungsi, dan preferensi sesi) tetap hidup pada instance engine sehingga host perlu session affinity/state strategy saat menjalankan beberapa proses. Jalankan `npm run test:package` untuk menguji subpath adapter dan LLM dari tarball lokal.
 
-Dokumentasi implementasi: [`docs/PLATFORM-INTEGRATION.md`](docs/PLATFORM-INTEGRATION.md), arsitektur: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), dan release checklist: [`docs/RELEASE-CANDIDATE-STATUS.md`](docs/RELEASE-CANDIDATE-STATUS.md).
+Dokumentasi implementasi: [`docs/PLATFORM-INTEGRATION.md`](docs/PLATFORM-INTEGRATION.md), arsitektur: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), dan release checklist: [`docs/history/RELEASE-CANDIDATE-STATUS.md`](docs/history/RELEASE-CANDIDATE-STATUS.md).
 
 ---
 
-## Fitur Lintas-Sistem 7.4.0
+## Fitur Lintas-Sistem
 
 Bagian ini melengkapi katalog 22 modul. Fitur di bawah bekerja lintas modul atau menyediakan jalur operasional untuk menggunakan solver.
 
@@ -262,7 +310,7 @@ Referensi: [`docs/LANGUAGE-INTELLIGENCE.md`](docs/LANGUAGE-INTELLIGENCE.md), [`d
 
 ### Layer 07 // Connected
 
-| Area | Fitur pada 7.4.0 | Tanggung jawab host |
+| Area | Fitur | Tanggung jawab host |
 |---|---|---|
 | Platform adapters | Telegram, Discord, WhatsApp Cloud API, dan web; normalisasi pesan, identitas tenant/conversation, session isolation, command handling, message bounds. | SDK platform, request HTTP, webhook endpoint, signature verification, credential, otorisasi, rate limit lintas instance. |
 | Batch webhook | `handleBatch()` untuk payload WhatsApp yang berisi beberapa pesan; batas jumlah pesan. | Kebijakan queue, retry jaringan, observabilitas, dan delivery provider. |
@@ -314,6 +362,7 @@ Kandidat lokal 7.4.0 telah diuji pada Node.js 22.16.0. Hasil yang tercatat pada 
 12 x 12
 1/3 + 1/6
 100 + 10%
+200+10%+10%
 ```
 
 **Batas:** pembagian dengan nol, akar real bilangan negatif, dan hasil non-finite ditolak. Mode angka memengaruhi interpretasi pemisah ribuan/desimal.
@@ -328,6 +377,9 @@ Kandidat lokal 7.4.0 telah diuji pada Node.js 22.16.0. Hasil yang tercatat pada 
 x^2-5x+6=0
 2x+y=5; x-y=1
 system x+y+z=6; x-y=2; z=1
+x^2>4
+|x-2|=5
+x^4-1=0
 ```
 
 **Batas:** sistem yang ditangani adalah sistem linear pada batas dimensi modul. Kata pembuka `system` atau `sistem persamaan` adalah instruksi, bukan variabel. Sistem nonlinier umum tidak termasuk solver ini.
@@ -460,6 +512,7 @@ lim x->inf (1+1/x)^x
 turunan implisit x^2+y^2=25
 Differentiate implicitly x^2+y^2=25
 ODE y''+y=0
+biseksi x^3-x-2 dari 1 sampai 2
 ode ivp y'=x+y x0=0 y0=1 x1=1 h=0.05
 ode ivp y''=-y x0=0 y0=0 dy0=1 x1=1.57 h=0.01
 ```
@@ -467,6 +520,7 @@ ode ivp y''=-y x0=0 y0=0 dy0=1 x1=1.57 h=0.01
 **Batas penting:**
 
 - Integral tentu membutuhkan dua batas eksplisit. Tidak ada batas yang ditebak.
+- Integral tentu yang divergen ditolak. Deteksinya numerik, berdasarkan titik nol penyebut.
 - Antiturunan simbolik hanya tersedia untuk pola yang didukung. Integrasi parsial/substitusi tambahan tidak membuat engine menjadi CAS universal; fallback numerik Simpson memberi aproksimasi, bukan bentuk antiturunan.
 - Limit tak hingga dan limit berbasis sampling adalah estimasi numerik pada titik sampel dan toleransi yang ditentukan.
 - Turunan implisit ditujukan untuk relasi dua variabel yang didukung; rumus `dy/dx` mensyaratkan `F_y ≠ 0` di titik yang dibahas.
@@ -484,6 +538,8 @@ Harga baju 200000 diskon 25%, berapa harga akhir?
 A shirt costs 200000 and has a 25% discount. What is the final price?
 ppn 11% 100000
 bunga majemuk 1000000 5% 2 tahun
+bunga tunggal 1000000 5% 3 bulan
+harga 100000 diskon 20% 10%
 ```
 
 **Batas:** modul ini menghitung berdasarkan rumus yang dinyatakan, bukan rekomendasi investasi/kredit. Metode bunga/cicilan aktual dapat berbeda dari model anuitas yang digunakan. Tarif harus disebutkan secara eksplisit.
@@ -498,6 +554,8 @@ bunga majemuk 1000000 5% 2 tahun
 5 kilometers to meters
 convert 32 F to C
 convert 1 cup to ml
+1 m^2 ke cm^2
+1010 biner ke desimal
 ```
 
 **Catatan cup:** `cup` tanpa qualifier dipetakan ke US customary cup = 236,5882365 ml. Metric cup 250 ml tidak boleh diasumsikan.
@@ -514,6 +572,7 @@ convert 1 cup to ml
 log 100
 ln(e)
 log basis 2 dari 8
+log(8,2)
 ```
 
 **Batas:** argumen logaritma harus positif dalam domain real. Basis harus valid dan bukan 1.
@@ -528,6 +587,7 @@ log basis 2 dari 8
 permutasi 5 2
 kombinasi 5 2
 gabungan himpunan {1,2,3} dan {2,3,4}
+gabungan {1,2} dan {2,3}
 beda setangkup himpunan {1,2,3} dan {2,3,4}
 tabel kebenaran p AND (q OR r)
 derajat simpul A pada graf A-B, A-C, B-C
@@ -543,7 +603,7 @@ diskrit barisan geometri a=2 r=3 n=5
 
 ## 14. `matriks` — Matriks
 
-**Cakupan:** operasi matriks, determinan, invers, transpose, perkalian, rank, eliminasi Gauss, RREF, penyelesaian sistem linear, dekomposisi LU dengan pivoting, serta eigenvalues/eigenvectors. Matriks simetris real memakai metode Jacobi; perintah `general` menyediakan eigen-decomposition numerik untuk matriks real persegi umum, termasuk pasangan eigen kompleks dan residual.
+**Cakupan:** operasi matriks, determinan, invers, transpose, perkalian, rank, eliminasi Gauss, RREF, penyelesaian sistem linear, dekomposisi LU dengan pivoting, serta eigenvalues/eigenvectors. Matriks simetris real memakai metode Jacobi; matriks non-simetris (atau perintah `general`) memakai eigen-decomposition numerik untuk matriks real persegi umum, termasuk pasangan eigen kompleks dan residual.
 
 **Contoh:**
 
@@ -552,6 +612,7 @@ matriks determinan [[1,2],[3,4]]
 matriks invers [[1,2],[3,4]]
 matriks rank [[1,2],[2,4]]
 matriks eigenvalues [[2,1],[1,2]]
+eigen [[4,1],[2,3]]
 matriks eigenvectors [[2,1],[1,2]]
 matriks eigenvalues general [[0,-1],[1,0]]
 matriks eigenvectors general [[0,-1],[1,0]]
@@ -571,6 +632,7 @@ matriks lu decomposition [[0,1],[1,1]]
 2^10
 √8
 akar pangkat 3 dari 27
+akar pangkat 3 dari -27
 ```
 
 **Batas:** akar real bilangan negatif dan overflow numerik ditolak kecuali tersedia representasi khusus yang sesuai.
@@ -598,6 +660,8 @@ probability of rolling 7 on a 6-sided die
 ```text
 Harga 4 buku 34000 rupiah. Berapa harga 8 buku?
 A car travels at 60 km/h for 2.5 hours
+umur ayah 3 kali umur anak. jumlah umur mereka 48. berapa umur anak?
+jumlah dua bilangan 20 dan selisihnya 4. berapa bilangan terbesar?
 Find the distance: a car travels 60 km/h for 2.5 hours
 ```
 
@@ -628,6 +692,8 @@ correlation 1,2,3 vs 2,4,6
 factor x^2+2x+1
 factor x²+2x+1
 expand (x+1)^2
+jabarkan (x+1)^3
+simplify (x^2-1)/(x-1)
 ```
 
 **Batas:** bukan Computer Algebra System universal. Verifier mengubah superskrip Unicode menjadi notasi pangkat untuk pemeriksaan bentuk yang dikenali; bentuk simbolik umum mungkin tidak mendapat verifikasi independen.
@@ -737,7 +803,7 @@ npm run quality:check
 npm run perf:audit
 ```
 
-`quality:check` memvalidasi corpus correctness regresi bawaan yang dipertahankan lintas rilis, syntax check, validasi dataset, quick benchmark, observasi performa/memori, dan metadata kandidat paket versi 7.4.0. Full test suite, golden/cross-check, audit, dan NPM consumer smoke juga dijalankan pada CI. `perf:audit` hanya mencatat observasi p50/p95 dan penggunaan memori; hasilnya bergantung pada mesin.
+`quality:check` memvalidasi corpus correctness regresi bawaan yang dipertahankan lintas rilis, syntax check, validasi dataset, quick benchmark, observasi performa/memori, dan metadata kandidat paket versi 7.5.0. Full test suite, golden/cross-check, audit, dan NPM consumer smoke juga dijalankan pada CI. `perf:audit` hanya mencatat observasi p50/p95 dan penggunaan memori; hasilnya bergantung pada mesin.
 
 ## Audit Keamanan dan Perbaikan 7.4.0
 
@@ -750,11 +816,11 @@ Audit adversarial 7.4.0 memperbaiki enam kelas masalah yang direproduksi dan dik
 5. **Symbol-key accessor hardening:** Symbol own keys dan getter berbahaya ditolak sebelum dieksekusi.
 6. **Scientific notation pada geometri:** parameter berlabel dan positional arguments menerima exponent tanpa merusak format angka lokal Indonesia/English.
 
-Hasil audit tercatat pada [`docs/Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md`](docs/Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md). Regression test harus dipertahankan; expected output tidak boleh diubah hanya untuk membuat benchmark lulus.
+Hasil audit tercatat pada [`docs/history/Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md`](docs/history/Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md). Regression test harus dipertahankan; expected output tidak boleh diubah hanya untuk membuat benchmark lulus.
 
 ## Peta Source Code dan Referensi Teknis
 
-- `modules/` — 22 domain solvers.
+- `modules/` — 22 domain solvers; keluarga soal cerita ada di `modules/soal-families/`.
 - `core/engines/` — numeric, polynomial, symbolic, calculus, matrix, graphing, probability, statistics, dan verifier engines.
 - `core/pipeline.js` / `core/router.js` — normalisasi, dispatch, eksekusi, dan hasil pipeline.
 - `utils/expression_analyzer.js` — AST Expression Analyzer internal (advisory/fail-open).
@@ -767,8 +833,9 @@ Hasil audit tercatat pada [`docs/Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md`](docs/Z-CALC
 - `bench/` — benchmark corpus kalkulasi dan NLP.
 - `test/` — unit, module, engine, integration, quality, security, stress, dan verification tests.
 - `tools/` — benchmark runner, full audit, syntax checker, package smoke, quality gate, performance audit, dan release checker.
+- `config/christmas.js` dan `terminal/easter-egg-salju.js` — tema christmas dan easter egg salju.
 - `docs/ARCHITECTURE.md` — arsitektur source dan package.
 - `docs/PLATFORM-INTEGRATION.md` — kontrak integrasi embedded.
 - `docs/BATCH-CLI.md` — kontrak batch CLI.
 - `docs/LANGUAGE-INTELLIGENCE.md` — katalog intent dan batas NLP.
-- `docs/Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md` — hasil audit dan regression bugfix.
+- `docs/history/Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md` — hasil audit dan regression bugfix.

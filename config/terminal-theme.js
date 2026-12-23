@@ -1,6 +1,7 @@
 'use strict';
 /** Konfigurasi tema (neon/mono/matrix/sunset), banner ASCII art, glyph, dan deteksi kemampuan terminal. */
 const os = require('os');
+const christmas = require('./christmas');
 
 const THEMES = {
   neon: {
@@ -18,6 +19,10 @@ const THEMES = {
   sunset: {
     label: 'SUNSET', grad: ['#FFD200', '#FF512F', '#DD2476'],
     p: { primary: '#FFB347', secondary: '#FF5E78', accent: '#FFD93D', purple: '#B44CFF', yellow: '#FFE66D', error: '#FF3355', text: '#FFE8D6', dim: '#B07A6A' },
+  },
+  christmas: {
+    label: 'CHRISTMAS', grad: ['#F4FAFF', '#A9D4F5'],
+    p: { primary: '#A9D4F5', secondary: '#A9D4F5', accent: '#7EE2A0', purple: '#7D8AA8', yellow: '#FFD166', error: '#E8394A', text: '#F4FAFF', dim: '#7D8AA8' },
   },
   halloween: {
     label: 'HALLOWEEN', grad: ['#FF7A00', '#7B2CFF', '#A6FF00'],
@@ -122,10 +127,12 @@ function createUI({ level = 3, unicode = true, theme = 'neon' } = {}) {
   };
   ui.banner = () => {
     const rows = unicode ? BANNER_U : BANNER_A, cols = ramp(ui.grad, rows.length); // gradient per-baris
+    if (ui.themeName === 'christmas') return christmas.banner(ui, rows, cols);
     return rows.map((r, i) => ui.paint(cols[i], r));
   };
   ui.sub = () => {
     const b = ui.g.rbox, t = `Z-CALC • ${ui.themeName}`, w = t.length + 6, ind = ' '.repeat(7);
+    if (ui.themeName === 'christmas') return ['', ind + ui.paint('dim', t), ''];
     return [
       ind + ui.paint('purple', b.tl + b.h.repeat(w) + b.tr),
       ind + ui.paint('purple', b.v) + '   ' + ui.gradText(t) + '   ' + ui.paint('purple', b.v),

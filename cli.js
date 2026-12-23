@@ -30,6 +30,7 @@ const { AIConfig } = require('./ai/config');
 const { AIBrain } = require('./ai/brain');
 const { runDoctor } = require('./ai/doctor');
 const easterEgg = require('./terminal/easter-egg');
+const snowEgg = require('./terminal/easter-egg-salju');
 const helpScreen = require('./terminal/help-screen');
 const { buildHelpLines } = require('./terminal/help-content');
 const { executeHashCommand } = require('./terminal/hash-command');
@@ -64,7 +65,7 @@ if (flag('--help') || flag('-h')) {
   calc-dashboard login          masuk ke dashboard sistem
   node index.js calc-dashboard tui  buka Interactive TUI Dashboard (TTY)
   setusn:"nama" / setpw         atur akun dashboard lokal
-  echo "2+3" | node index.js       batch dari stdin\n  node index.js -f soal.txt --format json -o hasil.json\n\nOpsi batch: --format txt|json|csv (default: txt), -langkah, -o hasil\n\nBahasa:\n  lang:id | lang:en | lang:info | lang:reset\n  --lang=id | --lang=en (hanya sesi ini)\n\nOpsi:\n  --fast  --no-anim  --debug  --no-blink  --ascii  --no-color  --theme=<nama>  -v  -h\n\nKetik "help" di dalam program untuk membuka pusat bantuan lengkap.\nDi pusat bantuan, gunakan panah/Page Up/Page Down untuk navigasi dan Ctrl+C untuk kembali ke prompt.\nEaster egg: ketik "gua - dia" pada mode interaktif; Ctrl+C untuk kembali.`);
+  echo "2+3" | node index.js       batch dari stdin\n  node index.js -f soal.txt --format json -o hasil.json\n\nOpsi batch: --format txt|json|csv (default: txt), -langkah, -o hasil\n\nBahasa:\n  lang:id | lang:en | lang:info | lang:reset\n  --lang=id | --lang=en (hanya sesi ini)\n\nOpsi:\n  --fast  --no-anim  --debug  --no-blink  --ascii  --no-color  --theme=<nama>  -v  -h\n\nKetik "help" di dalam program untuk membuka pusat bantuan lengkap.\nDi pusat bantuan, gunakan panah/Page Up/Page Down untuk navigasi dan Ctrl+C untuk kembali ke prompt.\nEaster egg: ketik "gua - dia" atau "salju" pada mode interaktif; Ctrl+C untuk kembali.`);
   process.exit(0);
 }
 
@@ -164,8 +165,8 @@ function banner() {
   return anim.banner().then(() => { out(ui.dim('  Ketik "help" untuk membuka pusat bantuan · "exit" untuk keluar\n')); });
 }
 
-async function runEasterEgg() {
-  return easterEgg.play({
+async function runEasterEgg(egg = easterEgg) {
+  return egg.play({
     stdin: process.stdin,
     stdout: process.stdout,
     readlineInterface: rl || null,
@@ -734,7 +735,7 @@ async function runFirstRunSetup() {
     const numberFormat = await ask('Format angka (id/en)', locale.get(), ['id', 'en']);
     const angle = await ask('Mode sudut (deg/rad)', pipeline.angleMode, ['deg', 'rad']);
     const currentTheme = ui.label || 'neon';
-    const selected = await ask('Tema (neon/matrix/sunset/mono/halloween)', currentTheme, ['neon', 'matrix', 'sunset', 'mono', 'halloween']);
+    const selected = await ask('Tema (neon/matrix/sunset/mono/halloween/christmas)', currentTheme, ['neon', 'matrix', 'sunset', 'mono', 'halloween', 'christmas']);
 
     pipeline.setLanguage(language, true);
     locale.set(numberFormat);
@@ -901,6 +902,7 @@ async function handle(raw, argvTokens) {
     return false;
   }
   if (easterEgg.isTrigger(line)) return runEasterEgg();
+  if (snowEgg.isTrigger(line)) return runEasterEgg(snowEgg);
   if (/^setusn\s*:/i.test(line) || /^setpw(?:\s*:|$)/i.test(line)) return handleDashboardAccountCommand(line);
   if (/^calc-dashboard(?:\s|$)/i.test(line)) return handleCalcDashboard(line);
   if (['exit', 'quit', 'keluar'].includes(low)) { rl.close(); return; }
@@ -1071,6 +1073,7 @@ async function main() {
       process.exit(ok ? 0 : 1);
     }
     if (easterEgg.isTrigger(oneShot)) { await runEasterEgg(); process.exit(0); }
+    if (snowEgg.isTrigger(oneShot)) { await runEasterEgg(snowEgg); process.exit(0); }
     if (/^solve\s+/i.test(oneShot) || /^(?:doctor|dokter|ai|aisetting|lang|hash|guardian|calc-dashboard|setusn|setpw|setup|first-run)(?::|\s|$)/i.test(oneShot)) { const ok = await handle(oneShot, oneShotArgs); process.exit(ok === 2 ? 2 : ok === false ? 1 : 0); }
     const input = guard.sanitize(oneShot, config.get().limits.inputLength + 1);
     if (input.length > config.get().limits.inputLength) {
@@ -1106,6 +1109,7 @@ async function main() {
       process.exit(error.exitCode || 2);
     }
     if (easterEgg.isTrigger(text.trim())) { await runEasterEgg(); process.exit(0); }
+    if (snowEgg.isTrigger(text.trim())) { await runEasterEgg(snowEgg); process.exit(0); }
     let r;
     try {
       r = batch.runBatch(text, pipeline, {

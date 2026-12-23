@@ -88,7 +88,9 @@ const isScalar = (v) => typeof v === 'number' || typeof v === 'bigint' || v inst
 // Do not let the default Indonesian profile swallow unmistakable English requests.
 // Short ambiguous expressions remain governed by the user's explicit language setting.
 function isClearlyEnglishRequest(input) {
-  return /\b(?:find|calculate|compute|convert|differentiate|integrate|solve|what\s+is)\b[\s\S]{0,48}\b(?:distance|speed|force|probability|discount|voltage|derivative|integral|limit|system|permutation|combination|mean|median|area|volume)\b/i.test(input)
+  return /\bwhat\s+is\s+-?\d+(?:\.\d+)?\s+(?:times|plus|minus|multiplied\s+by|divided\s+by)\s+-?\d/i.test(input)
+    || /^\s*(?:what\s+is\s+)?(?:half\s+of|double|(?:the\s+)?square\s+root\s+of|cube\s+root\s+of)\s+-?\d+(?:\.\d+)?\s*\??$/i.test(input)
+    || /\b(?:find|calculate|compute|convert|differentiate|integrate|solve|what\s+is)\b[\s\S]{0,48}\b(?:distance|speed|force|probability|discount|voltage|derivative|integral|limit|system|permutation|combination|mean|median|area|volume)\b/i.test(input)
     || /\bwhat\s+is\s+\d+(?:[.,]\d+)?\s*(?:%|percent(?:age)?)\s+of\b/i.test(input)
     || /\b(?:average|mean|median|sum)\s+(?:of|from)\b/i.test(input)
     || /\b(?:a\s+)?(?:car|vehicle|train|bus|truck|motorcycle|bike)\s+(?:travels?|drives?|moves?|rides?)\b/i.test(input)

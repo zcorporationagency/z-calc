@@ -15,7 +15,7 @@
   &nbsp;
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-26352E?style=flat-square&labelColor=101813&color=26352E" alt="Apache License 2.0"></a>
   &nbsp;
-  <img src="https://img.shields.io/badge/Candidate-7.4.0-174C3A?style=flat-square&labelColor=101813" alt="Z-CALC 7.4.0 release candidate">
+  <img src="https://img.shields.io/badge/Candidate-7.5.0-174C3A?style=flat-square&labelColor=101813" alt="Z-CALC 7.5.0 release candidate">
   <br>
   <img src="https://img.shields.io/badge/22-SOLVER%20MODULES-315B3D?style=flat-square&labelColor=101813" alt="22 solver modules">
   &nbsp;
@@ -125,25 +125,21 @@ Adapter dan integrasi menyediakan jalur masuk ke engine yang sama; keduanya buka
   </tr>
 </table>
 
-### Z-CALC 7.4.0 — RELEASE CANDIDATE
+### Z-CALC 7.5.0 — Christmas update
 
-Z-CALC 7.4.0 menyatukan 22 modul solver, engine matematika lanjut dan terapan, language intelligence bilingual, public API embedded, integrasi Layer 07, serta batch CLI dengan batas input yang eksplisit. Semua jalur menggunakan calculation core lokal yang sama.
+Z-CALC 7.5.0 berfokus pada **jawaban yang jujur**: soal yang tidak dikenali ditolak, bukan ditebak atau dialihkan ke modul yang keliru. Update ini juga membawa tema `christmas`, easter egg `salju`, perbaikan akurasi, dan perluasan fitur matematika.
 
-| Area | Fitur utama pada 7.4.0 |
+| Area | Pembaruan 7.5.0 |
 |---|---|
-| **Numerical & algebraic core** | Aritmetika eksak berbasis pecahan/BigInt pada jalur yang didukung, validasi finite value, polynomial engine, penyederhanaan simbolik yang menjaga domain, stable quadratic solving, serta verifier independen untuk kelas soal terdaftar. |
-| **Advanced mathematics** | Analisis polinomial dengan Sturm untuk isolasi akar; analisis numerik fungsi umum; matriks, LU, eigenpairs kompleks dan residual; pembuktian identitas trigonometri melalui rewrite rules; teori himpunan, logika, barisan, dan algoritma graf. |
-| **Applied mathematics** | Geometri 2D/3D, konversi satuan, tanggal/kalender, tabel fungsi, statistik, probabilitas, fisika, elektronika, keuangan, serta pemecahan soal terstruktur. |
-| **Expression Analyzer** | Membaca AST kanonis dan menyediakan metadata struktur ekspresi secara advisory/fail-open. Analyzer tidak menggantikan evaluator atau solver. |
-| **Language Intelligence** | Klasifikasi intent untuk 21 kategori, pola Indonesia/English, sinonim, koreksi typo konservatif, ambiguity handling, contextual intent, dan confidence heuristik. Empat topik sains/elektronika memiliki semantic slot handlers khusus. |
-| **Headless API** | `createZCalc()` untuk CommonJS/ESM, TypeScript declarations, session isolation, serta integrasi tanpa menyalakan CLI atau server. |
-| **Layer 07** | Adapter Telegram, Discord, WhatsApp Cloud API, web, native LLM tool bridge, Custom LLM Adapter SDK, callback milik host, deduplikasi lokal, dan optional adopter-owned atomic idempotency store. |
-| **Batch CLI** | File/stdin, TXT/JSON/CSV, batas 2 MiB, 10.000 soal, 4.096 karakter per soal, error recovery, atomic output, serta exit code `0/1/2`. |
-| **Integrity & operations** | Hash/HMAC, Integrity Guardian, Merkle Tree/Ed25519 pada fitur terkait, dashboard TUI, backup/restore lokal, regression, benchmark, dan release quality gates. |
+| **Problem routing** | Soal cerita umur-perbandingan, jumlah/selisih, dan harga satuan diarahkan dengan benar. Soal cerita yang tidak dipahami ditolak, bukan diperlakukan sebagai data statistik. |
+| **Calculation accuracy** | Persen berantai dihitung berurutan (`200+10%+10%` = `242`), diskon bertingkat diterapkan berurutan, dan integral tentu yang divergen ditolak. |
+| **Mathematics** | Pertidaksamaan polinomial, persamaan nilai mutlak linear, akar kompleks, ekspansi aljabar, penyederhanaan pecahan dengan domain, `sin^2(x)`, logaritma berbasis argumen kedua, akar pangkat ganjil negatif, bunga tunggal ringkas, konversi luas/basis bilangan, dan metode biseksi. |
+| **Matrix & language handling** | Verifikasi rank memakai toleransi pivot; `eigen` juga menghitung eigenvalue matriks non-simetris; beberapa frasa gabungan dan English dikenali pada mode default. |
+| **Terminal theme** | Tema `christmas` untuk startup, panel HASIL, dan Calc Dashboard TUI, termasuk dukungan ASCII. Easter egg `salju` menampilkan hujan salju dan boneka salju. |
 
-**Batas kemampuan:** dukungan bahasa bukan pemahaman kalimat bebas tanpa batas. Integral simbolik, pembuktian identitas trig, analisis fungsi nonpolinomial, eigen-decomposition umum, ODE, dan model fisika/elektronika tetap memiliki domain serta asumsi yang dijelaskan di [`catalog.md`](catalog.md). Hasil numerik aproksimatif tidak dipromosikan menjadi eksak.
+Perubahan perilaku yang perlu diperhatikan: `log(8,2)` sekarang berarti logaritma basis 2 dari 8. Sebagian fitur baru belum memiliki verifier independen; akar kompleks derajat 3 ke atas dapat berstatus `PARTIAL`. Detail cakupan dan batasnya tersedia di [`catalog.md`](catalog.md), sedangkan daftar perubahan lengkap ada di [`CHANGELOG.md`](CHANGELOG.md).
 
-**Status distribusi:** source/package candidate ini memakai metadata `7.4.0`. Source ZIP dan tarball dapat diuji secara lokal; publikasi npm, tag Git, GitHub Release, serta CI Node.js 24/26 pada repository rilis tetap merupakan langkah terpisah. Verifikasi runtime lokal yang tercatat dilakukan pada Node.js 22.16.0.
+**Status distribusi 7.5.0:** kandidat lokal yang disiapkan pada 23 Desember 2026. Belum ada Git tag, GitHub Release, atau publikasi npm. Validasi yang tercatat pada Node.js 22.x: `npm test` 110/110, pemeriksaan sintaks 266/266, golden 141/141, benchmark `--per-pattern 3` 3092/3092, dan package consumer smoke lulus. Audit penuh serta validasi Node.js 24/26 belum dijalankan.
 
 ## Daftar Isi
 
@@ -339,7 +335,7 @@ node index.js
 
 ### Menjalankan dari source ZIP
 
-Ekstrak arsip ke direktori kerja, masuk ke folder hasil ekstraksi, lalu jalankan `node index.js`. Arsip source tidak memuat `node_modules`, database pengguna, backup, atau kredensial. Untuk menerapkan arsip ke clone Git yang sudah ada, salin isi folder `z-calc/` ke root clone, jalankan `npm test`, lalu commit dan push seperti biasa. Lihat [`docs/Z-CALC-7.4.0-PHASE-7-RELEASE.md`](docs/Z-CALC-7.4.0-PHASE-7-RELEASE.md) untuk batas dan checklist kandidat rilis.
+Ekstrak arsip ke direktori kerja, masuk ke folder hasil ekstraksi, lalu jalankan `node index.js`. Arsip source tidak memuat `node_modules`, database pengguna, backup, atau kredensial. Untuk menerapkan arsip ke clone Git yang sudah ada, salin isi folder `z-calc/` ke root clone, jalankan `npm test`, lalu commit dan push seperti biasa. Untuk batas dan status kandidat rilis, lihat [`CHANGELOG.md`](CHANGELOG.md).
 
 ### Memperbarui dari versi lama
 
@@ -358,9 +354,9 @@ Tidak ada dependensi runtime pihak ketiga yang wajib dipasang untuk menjalankan 
 
 ## Public API Headless
 
-> **Public API 7.4.0:** API headless merupakan antarmuka paket yang didukung untuk CommonJS dan ESM. Integrasi platform dan LLM memakai subpath Layer 07 yang tercantum pada `package.json` exports.
+> **Public API 7.5.0:** API headless merupakan antarmuka paket yang didukung untuk CommonJS dan ESM. Integrasi platform dan LLM memakai subpath Layer 07 yang tercantum pada `package.json` exports.
 
-Paket Z-CALC 7.4.0 menyediakan public API CommonJS/ESM melalui root package. API berjalan di proses aplikasi host, tidak menyalakan CLI, tidak membuat HTTP server, tidak memuat AI Brain secara otomatis, dan tidak mewajibkan persistence ke disk.
+Paket Z-CALC 7.5.0 menyediakan public API CommonJS/ESM melalui root package. API berjalan di proses aplikasi host, tidak menyalakan CLI, tidak membuat HTTP server, tidak memuat AI Brain secara otomatis, dan tidak mewajibkan persistence ke disk.
 
 ```js
 const { createZCalc } = require('z-calc');
@@ -387,7 +383,7 @@ console.log(calc.execute('x + 1', { sessionId: 'chat:b' }).result.value); // 4
 
 `execute()` saat ini sinkron karena Pipeline inti juga sinkron. Memanggilnya dengan `await` tetap valid, tetapi tidak membuat kalkulasi berjalan non-blocking. Batas input, BigInt, kedalaman, dan jumlah sesi tetap berlaku. Timeout JavaScript biasa tidak dapat menghentikan operasi sinkron yang sedang memblokir event loop; preemption keras memerlukan worker thread atau child process pada host.
 
-Kontrak API dan batas arsitektur dijelaskan di [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) serta [`docs/Z-CALC-7.4.0-PHASE-5-INTEGRATION.md`](docs/Z-CALC-7.4.0-PHASE-5-INTEGRATION.md). Deklarasi tipe tersedia melalui `index.d.ts`.
+Kontrak API dan batas arsitektur dijelaskan di [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) serta [`docs/PLATFORM-INTEGRATION.md`](docs/PLATFORM-INTEGRATION.md). Deklarasi tipe tersedia melalui `index.d.ts`.
 
 ## Memilih Jalur Integrasi
 
@@ -412,7 +408,7 @@ Jalur 2 — Model AI (LLM)
 | **Contoh kasus** | Bot Telegram yang dapat menyelesaikan soal | LLM buatan sendiri yang memanggil Z-CALC untuk perhitungan |
 | **API utama** | `createAdapterBridge()`, `createTelegramAdapter()`, dan sejenisnya | `createLlmToolBridge()`, `createCustomLlmAdapter()` |
 
-> **Path integrasi 7.4.0:** gunakan `z-calc/layer7/adapters` untuk platform pesan dan `z-calc/layer7/integrations` untuk LLM. `ai/` tetap merupakan orkestrasi AI internal, bukan konektor LLM eksternal.
+> **Path integrasi 7.5.0:** gunakan `z-calc/layer7/adapters` untuk platform pesan dan `z-calc/layer7/integrations` untuk LLM. `ai/` tetap merupakan orkestrasi AI internal, bukan konektor LLM eksternal.
 
 > **Catatan penamaan:** `createCustomLlmAdapter` memakai kata "adapter", tetapi berada di `layer7/integrations`, terpisah dari `layer7/adapters` yang khusus untuk platform pesan.
 
@@ -502,16 +498,16 @@ const { results } = model.executeResponse(response, { sessionId: 'user-1:chat-1'
 - Hasil dan status verifikasi berasal dari Z-CALC dan tidak boleh digantikan oleh perkiraan model.
 - Pengujian saat ini memakai mock lokal. Koneksi langsung ke endpoint REST, server WebSocket, atau runtime model tertentu belum diuji.
 
-Panduan integrasi dan kontrak idempotency terkini tersedia di [`docs/Z-CALC-7.4.0-PHASE-5-INTEGRATION.md`](docs/Z-CALC-7.4.0-PHASE-5-INTEGRATION.md) dan [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Panduan integrasi dan kontrak idempotency terkini tersedia di [`docs/PLATFORM-INTEGRATION.md`](docs/PLATFORM-INTEGRATION.md) dan [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 <a id="layer-07-connected"></a>
 ## Adapter Platform — Layer 07 // Connected
 
 > `LAYER 07` — *no matter where you are, everyone is always connected.*
 
-> **— layer 07 // connected** adalah lapisan konektivitas Z-CALC 7.4.0. Lapisan ini menghubungkan calculation engine yang sama ke beberapa platform tanpa menjadikan setiap platform sebagai solver baru. Jumlah solver domain tetap **22 modul**.
+> **— layer 07 // connected** adalah lapisan konektivitas Z-CALC 7.5.0. Lapisan ini menghubungkan calculation engine yang sama ke beberapa platform tanpa menjadikan setiap platform sebagai solver baru. Jumlah solver domain tetap **22 modul**.
 
-Z-CALC 7.4.0 menyediakan bridge tanpa ketergantungan SDK platform untuk Telegram, Discord, WhatsApp Cloud API, dan web app. Adapter menormalisasi event masuk menjadi pesan standar lalu meneruskannya ke `createZCalc()` melalui `createAdapterBridge()`. Token, webhook HTTP, koneksi jaringan, verifikasi signature, SDK platform, dan kebijakan retry jaringan tetap dikelola aplikasi host.
+Z-CALC 7.5.0 menyediakan bridge tanpa ketergantungan SDK platform untuk Telegram, Discord, WhatsApp Cloud API, dan web app. Adapter menormalisasi event masuk menjadi pesan standar lalu meneruskannya ke `createZCalc()` melalui `createAdapterBridge()`. Token, webhook HTTP, koneksi jaringan, verifikasi signature, SDK platform, dan kebijakan retry jaringan tetap dikelola aplikasi host.
 
 ```js
 const { createZCalc } = require('z-calc');
@@ -597,11 +593,11 @@ const outcome = await privateModel.run(
 // outcome.toolResults dapat dipetakan dan dikirim host kembali ke model.
 ```
 
-Envelope request menyediakan schema tool netral dengan satu argumen `input`. `normalizeResponse` wajib mengembalikan array `{ id?, name, args }`; hanya tool Z-CALC yang cocok yang dijalankan. Opsi transport juga dapat dipakai tanpa `send`: host mengirim sendiri request dari `createRequest()` lalu memproses response melalui `executeResponse()`. Detail kontrak integrasi tersedia di [`docs/Z-CALC-7.4.0-PHASE-5-INTEGRATION.md`](docs/Z-CALC-7.4.0-PHASE-5-INTEGRATION.md).
+Envelope request menyediakan schema tool netral dengan satu argumen `input`. `normalizeResponse` wajib mengembalikan array `{ id?, name, args }`; hanya tool Z-CALC yang cocok yang dijalankan. Opsi transport juga dapat dipakai tanpa `send`: host mengirim sendiri request dari `createRequest()` lalu memproses response melalui `executeResponse()`. Detail kontrak integrasi tersedia di [`docs/PLATFORM-INTEGRATION.md`](docs/PLATFORM-INTEGRATION.md).
 
 **Batas integrasi:** SDK ini tidak membuka koneksi REST/WebSocket, tidak memanggil runtime lokal secara otomatis, tidak menyimpan API key, dan tidak melakukan siklus percakapan lanjutan secara otomatis. Seluruh transport, autentikasi, kredensial, retry, dan pengiriman hasil tool kembali ke model tetap dikelola host. Argumen kalkulasi dibatasi ke `input`, session ID hanya berasal dari host, dan jumlah eksekusi dibatasi melalui `maxToolCalls` (default 4).
 
-Panduan dan kontrak integrasi terkini: [`docs/Z-CALC-7.4.0-PHASE-5-INTEGRATION.md`](docs/Z-CALC-7.4.0-PHASE-5-INTEGRATION.md).
+Panduan dan kontrak integrasi terkini: [`docs/PLATFORM-INTEGRATION.md`](docs/PLATFORM-INTEGRATION.md).
 
 ## Menjalankan Z-CALC
 
@@ -626,7 +622,19 @@ Keluar menggunakan `Ctrl+C` atau perintah keluar yang tersedia di prompt.
 
 ### Tampilan Startup dan Tema
 
-Saat mode interaktif dibuka, Z-CALC menampilkan banner startup lalu prompt `π>`. Tema default adalah **NEON**; empat tema lain tersedia dan dapat dipilih, misalnya melalui `calc-dashboard set theme matrix`.
+Saat mode interaktif dibuka, Z-CALC menampilkan banner startup lalu prompt `π>`. Tema default adalah **NEON**; tema lain dapat dipilih melalui perintah tema di prompt atau dashboard.
+
+#### 🎄 New Theme: CHRISTMAS
+
+<p align="center">
+  <img src="./img/screenshots/45_startup_christmas.png" alt="New theme: tampilan startup Z-CALC tema CHRISTMAS dengan banner putih-biru es dan topi sinterklas" width="100%">
+</p>
+
+_**New theme · CHRISTMAS** (7.5.0): jalankan `node index.js --theme=christmas` atau ketik `theme christmas` di prompt._
+
+Tema ini menghadirkan banner putih-ke-biru es dengan topi sinterklas pada huruf Z. Panel `HASIL` dan Calc Dashboard TUI menampilkan salju di ujung panel serta boneka salju. Mode ASCII tersedia melalui `--ascii`; boneka salju otomatis disembunyikan pada terminal dengan lebar di bawah 60 kolom. Tema dirancang untuk latar terminal gelap sehingga kontras teks dapat berkurang pada latar putih.
+
+**Easter egg salju:** ketik `salju` pada mode interaktif untuk menampilkan hujan salju, boneka salju, dan kotak pesan. Tekan `Ctrl+C` untuk keluar. Easter egg `gua - dia` tetap tersedia.
 
 <p align="center">
   <img src="./img/screenshots/01_startup_neon.png" alt="Tampilan startup Z-CALC tema NEON, banner ASCII berwarna dengan prompt pi" width="100%">
@@ -682,7 +690,7 @@ printf '2+3\n4*5\n' | node index.js --format json
 cat soal.txt | node index.js --format csv -o hasil.csv
 ```
 
-**Batas dan exit code batch:** input file/stdin dibatasi `limits.maxFileBytes` (default 2 MiB), jumlah soal dibatasi `limits.maxBatchQuestions` (default 10.000), dan tiap soal dibatasi `limits.inputLength` (default 4.096 karakter). Soal yang terlalu panjang dilaporkan sebagai error per soal; pemrosesan soal berikutnya tetap berjalan. Input yang melampaui batas byte/jumlah soal ditolak sebelum solver dijalankan. Exit code: `0` semua berhasil, `1` satu atau lebih soal gagal, `2` argumen/input/output tidak valid atau melewati batas. Laporan file ditulis atomik dan input/output yang menunjuk file sama tetap ditolak. Detail kontrak: [`docs/Z-CALC-7.4.0-PHASE-6-BATCH-CLI.md`](docs/Z-CALC-7.4.0-PHASE-6-BATCH-CLI.md).
+**Batas dan exit code batch:** input file/stdin dibatasi `limits.maxFileBytes` (default 2 MiB), jumlah soal dibatasi `limits.maxBatchQuestions` (default 10.000), dan tiap soal dibatasi `limits.inputLength` (default 4.096 karakter). Soal yang terlalu panjang dilaporkan sebagai error per soal; pemrosesan soal berikutnya tetap berjalan. Input yang melampaui batas byte/jumlah soal ditolak sebelum solver dijalankan. Exit code: `0` semua berhasil, `1` satu atau lebih soal gagal, `2` argumen/input/output tidak valid atau melewati batas. Laporan file ditulis atomik dan input/output yang menunjuk file sama tetap ditolak. Detail kontrak: [`docs/BATCH-CLI.md`](docs/BATCH-CLI.md).
 
 Contoh berikut memakai file bawaan `bench/contoh/soal_matematika.txt` (hasilnya ditampilkan dalam dua bagian):
 
@@ -848,7 +856,7 @@ Setiap gambar berikut berasal dari eksekusi nyata modul terkait. Cakupan dan bat
 Operasi dasar, persen, pangkat, dan akar.
 
 <p align="center">
-  <img src="./img/screenshots/08_aritmatika_pangkat_akar.png" alt="Contoh hasil Modul aritmatika dan pangkat_akar pada Z-CALC 7.4.0" width="100%">
+  <img src="./img/screenshots/08_aritmatika_pangkat_akar.png" alt="Contoh hasil Modul aritmatika dan pangkat_akar pada Z-CALC" width="100%">
 </p>
 
 _Contoh hasil Modul `aritmatika` dan `pangkat_akar`._
@@ -858,7 +866,7 @@ _Contoh hasil Modul `aritmatika` dan `pangkat_akar`._
 Persamaan linear, kuadrat, dan sistem persamaan linear (SPLTV).
 
 <p align="center">
-  <img src="./img/screenshots/09_aljabar_sistem_persamaan.png" alt="Contoh hasil Modul aljabar pada Z-CALC 7.4.0" width="100%">
+  <img src="./img/screenshots/09_aljabar_sistem_persamaan.png" alt="Contoh hasil Modul aljabar pada Z-CALC" width="100%">
 </p>
 
 _Contoh hasil Modul `aljabar`._
@@ -868,7 +876,7 @@ _Contoh hasil Modul `aljabar`._
 Fungsi trigonometri dengan derajat sebagai default, serta berbagai basis logaritma.
 
 <p align="center">
-  <img src="./img/screenshots/10_trigonometri_logaritma.png" alt="Contoh hasil Modul trigonometri dan logaritma pada Z-CALC 7.4.0" width="100%">
+  <img src="./img/screenshots/10_trigonometri_logaritma.png" alt="Contoh hasil Modul trigonometri dan logaritma pada Z-CALC" width="100%">
 </p>
 
 _Contoh hasil Modul `trigonometri` dan `logaritma`._
@@ -878,7 +886,7 @@ _Contoh hasil Modul `trigonometri` dan `logaritma`._
 Konversi basis, faktor prima, FPB/KPK, kombinasi, dan permutasi.
 
 <p align="center">
-  <img src="./img/screenshots/11_bilangan_diskrit.png" alt="Contoh hasil Modul bilangan dan matematika_diskrit pada Z-CALC 7.4.0" width="100%">
+  <img src="./img/screenshots/11_bilangan_diskrit.png" alt="Contoh hasil Modul bilangan dan matematika_diskrit pada Z-CALC" width="100%">
 </p>
 
 _Contoh hasil Modul `bilangan` dan `matematika_diskrit`._
@@ -888,7 +896,7 @@ _Contoh hasil Modul `bilangan` dan `matematika_diskrit`._
 Luas, keliling, volume, dan luas permukaan.
 
 <p align="center">
-  <img src="./img/screenshots/12_geometri_2d_3d.png" alt="Contoh hasil Modul geometri_2d dan geometri_3d pada Z-CALC 7.4.0" width="100%">
+  <img src="./img/screenshots/12_geometri_2d_3d.png" alt="Contoh hasil Modul geometri_2d dan geometri_3d pada Z-CALC" width="100%">
 </p>
 
 _Contoh hasil Modul `geometri_2d` dan `geometri_3d`._
@@ -898,7 +906,7 @@ _Contoh hasil Modul `geometri_2d` dan `geometri_3d`._
 Operasi matriks serta ukuran pemusatan dan penyebaran data.
 
 <p align="center">
-  <img src="./img/screenshots/13_matriks_statistik.png" alt="Contoh hasil Modul matriks dan statistik pada Z-CALC 7.4.0" width="100%">
+  <img src="./img/screenshots/13_matriks_statistik.png" alt="Contoh hasil Modul matriks dan statistik pada Z-CALC" width="100%">
 </p>
 
 _Contoh hasil Modul `matriks` dan `statistik`._
@@ -908,7 +916,7 @@ _Contoh hasil Modul `matriks` dan `statistik`._
 Peluang dan nilai harapan, serta penyederhanaan dan ekspansi simbolik.
 
 <p align="center">
-  <img src="./img/screenshots/14_probabilitas_symbolic.png" alt="Contoh hasil Modul probabilitas dan symbolic pada Z-CALC 7.4.0" width="100%">
+  <img src="./img/screenshots/14_probabilitas_symbolic.png" alt="Contoh hasil Modul probabilitas dan symbolic pada Z-CALC" width="100%">
 </p>
 
 _Contoh hasil Modul `probabilitas` dan `symbolic`._
@@ -918,7 +926,7 @@ _Contoh hasil Modul `probabilitas` dan `symbolic`._
 Definisi fungsi, evaluasi, dan tabel nilai pada interval tertentu.
 
 <p align="center">
-  <img src="./img/screenshots/15_fungsi_dan_tabel.png" alt="Contoh hasil Fungsi pengguna dan modul tabel pada Z-CALC 7.4.0" width="100%">
+  <img src="./img/screenshots/15_fungsi_dan_tabel.png" alt="Contoh hasil Fungsi pengguna dan modul tabel pada Z-CALC" width="100%">
 </p>
 
 _Contoh hasil Fungsi pengguna dan modul `tabel`._
@@ -928,7 +936,7 @@ _Contoh hasil Fungsi pengguna dan modul `tabel`._
 Turunan implisit, integral, limit, dan ODE terpilih.
 
 <p align="center">
-  <img src="./img/screenshots/16_kalkulus_lengkap.png" alt="Contoh hasil Modul kalkulus pada Z-CALC 7.4.0" width="100%">
+  <img src="./img/screenshots/16_kalkulus_lengkap.png" alt="Contoh hasil Modul kalkulus pada Z-CALC" width="100%">
 </p>
 
 _Contoh hasil Modul `kalkulus`._
@@ -938,7 +946,7 @@ _Contoh hasil Modul `kalkulus`._
 Plot Cartesian ASCII untuk `x^2`.
 
 <p align="center">
-  <img src="./img/screenshots/17_graphing_ascii_plot.png" alt="Contoh hasil Modul graphing pada Z-CALC 7.4.0" width="100%">
+  <img src="./img/screenshots/17_graphing_ascii_plot.png" alt="Contoh hasil Modul graphing pada Z-CALC" width="100%">
 </p>
 
 _Contoh hasil Modul `graphing`._
@@ -948,7 +956,7 @@ _Contoh hasil Modul `graphing`._
 Kecepatan, gaya, dan gerak proyektil.
 
 <p align="center">
-  <img src="./img/screenshots/18_fisika.png" alt="Contoh hasil Modul fisika pada Z-CALC 7.4.0" width="100%">
+  <img src="./img/screenshots/18_fisika.png" alt="Contoh hasil Modul fisika pada Z-CALC" width="100%">
 </p>
 
 _Contoh hasil Modul `fisika`._
@@ -958,7 +966,7 @@ _Contoh hasil Modul `fisika`._
 Hukum Ohm, daya listrik, dan pembagi tegangan.
 
 <p align="center">
-  <img src="./img/screenshots/19_elektronika.png" alt="Contoh hasil Modul elektronika pada Z-CALC 7.4.0" width="100%">
+  <img src="./img/screenshots/19_elektronika.png" alt="Contoh hasil Modul elektronika pada Z-CALC" width="100%">
 </p>
 
 _Contoh hasil Modul `elektronika`._
@@ -968,7 +976,7 @@ _Contoh hasil Modul `elektronika`._
 Diskon dan PPN, konversi satuan, serta perhitungan tanggal.
 
 <p align="center">
-  <img src="./img/screenshots/20_keuangan_konversi_tanggal.png" alt="Contoh hasil Modul keuangan, konversi, dan tanggal pada Z-CALC 7.4.0" width="100%">
+  <img src="./img/screenshots/20_keuangan_konversi_tanggal.png" alt="Contoh hasil Modul keuangan, konversi, dan tanggal pada Z-CALC" width="100%">
 </p>
 
 _Contoh hasil Modul `keuangan`, `konversi`, dan `tanggal`._
@@ -978,7 +986,7 @@ _Contoh hasil Modul `keuangan`, `konversi`, dan `tanggal`._
 Soal cerita terstruktur dalam Bahasa Indonesia dan English.
 
 <p align="center">
-  <img src="./img/screenshots/21_soal_cerita_en_id.png" alt="Contoh hasil Modul soal pada Z-CALC 7.4.0" width="100%">
+  <img src="./img/screenshots/21_soal_cerita_en_id.png" alt="Contoh hasil Modul soal pada Z-CALC" width="100%">
 </p>
 
 _Contoh hasil Modul `soal`._
@@ -1240,7 +1248,7 @@ Dokumentasi: [`docs/calc-dashboard.md`](docs/calc-dashboard.md).
 
 #### Interactive TUI Dashboard
 
-Z-CALC 7.4.0 menyertakan Calc Dashboard TUI interaktif berbasis ANSI dan API terminal Node.js tanpa dependensi runtime pihak ketiga. TUI merupakan mode tambahan; CLI dashboard dan prompt kalkulator tetap tersedia.
+Z-CALC 7.5.0 menyertakan Calc Dashboard TUI interaktif berbasis ANSI dan API terminal Node.js tanpa dependensi runtime pihak ketiga. TUI merupakan mode tambahan; CLI dashboard dan prompt kalkulator tetap tersedia.
 
 Akun operator dashboard harus disiapkan melalui `setusn` dan `setpw`. Setelah itu, jalankan perintah dari shell, bukan dari prompt REPL yang sedang aktif:
 
@@ -1384,7 +1392,7 @@ _Keluaran `run.experience` untuk `what is 15% of 80` dengan hasil 12 dan status 
 
 Hasil pipeline memperoleh objek tambahan `run.experience` yang memuat delapan tahap: Problem Recognition, Variable Detection, Formula Selection, Unit Normalization, Calculation Process, Result Verification, Final Answer, dan Explanation. Mode batch `--langkah` memakai struktur tahap yang sama. Field public API `run.final` dan `run.reasoning` tetap dipertahankan agar consumer dapat memakai hasil dan penjelasan secara konsisten. Status formula kandidat dan hasil yang belum diverifikasi tidak dinaikkan secara otomatis menjadi selesai/terverifikasi.
 
-Laporan implementasi: [`docs/Z-CALC-7.4.0-PHASE-4-NLP-REPORT.md`](docs/Z-CALC-7.4.0-PHASE-4-NLP-REPORT.md). Rincian pengalaman kalkulasi dan batas jejak satuan/verifikasi: [`docs/Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md`](docs/Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md).
+Referensi language routing dan data bahasa: [`docs/language-routing.md`](docs/language-routing.md) dan [`docs/language-data.md`](docs/language-data.md). Batas arsitektur dan alur pipeline dijelaskan di [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 #### Quality gate rilis
 
@@ -1394,7 +1402,7 @@ Untuk menjalankan seluruh gerbang kualitas rilis, jalankan:
 npm run quality:check
 ```
 
-Gerbang ini menjalankan regression corpus baseline, pemeriksaan sintaks, validasi dataset, quick benchmark, observasi performa/memori, serta `release:check` untuk metadata paket kandidat versi yang tercantum pada manifest (`7.4.0`). Suite lengkap dan package consumer smoke dijalankan sebagai langkah CI tersendiri. `npm run perf:audit` dapat dijalankan secara terpisah untuk mengamati p50/p95 tanpa ambang waktu lintas perangkat. Perintah ini tidak membuat commit, tag, atau push. Kompatibilitas terminal Android/Termux dan desktop tetap harus diuji langsung pada perangkat target.
+Gerbang ini menjalankan regression corpus baseline, pemeriksaan sintaks, validasi dataset, quick benchmark, observasi performa/memori, serta `release:check` untuk metadata paket kandidat versi yang tercantum pada manifest (`7.5.0`). Suite lengkap dan package consumer smoke dijalankan sebagai langkah CI tersendiri. `npm run perf:audit` dapat dijalankan secara terpisah untuk mengamati p50/p95 tanpa ambang waktu lintas perangkat. Perintah ini tidak membuat commit, tag, atau push. Kompatibilitas terminal Android/Termux dan desktop tetap harus diuji langsung pada perangkat target.
 
 ## Penyimpanan dan Backup
 
@@ -1443,13 +1451,13 @@ npm run release:check
 npm run test:package
 ```
 
-Untuk memvalidasi seluruh komponen kandidat rilis 7.4.0, gunakan gerbang kumulatif berikut:
+Untuk memvalidasi seluruh komponen kandidat rilis 7.5.0, gunakan gerbang kumulatif berikut:
 
 ```bash
 npm run quality:check
 ```
 
-`npm run quality:check` menjalankan regression corpus baseline, pemeriksaan sintaks, validasi dataset, quick benchmark, observasi performa/memori, dan pemeriksaan paket kandidat versi yang tercantum di `package.json` (7.4.0). Jalankan `npm test` untuk seluruh suite otomatis dan `npm run test:package` untuk menginstal tarball NPM lokal lalu menguji CommonJS, ESM, adapter, LLM bridge, serta CLI. CI menjalankan seluruh langkah tersebut secara terpisah. Jalankan `npm run perf:audit` untuk observasi performa terpisah. Angka p50/p95 bergantung pada perangkat dan bukan jaminan performa universal.
+`npm run quality:check` menjalankan regression corpus baseline, pemeriksaan sintaks, validasi dataset, quick benchmark, observasi performa/memori, dan pemeriksaan paket kandidat versi yang tercantum di `package.json` (7.5.0). Jalankan `npm test` untuk seluruh suite otomatis dan `npm run test:package` untuk menginstal tarball NPM lokal lalu menguji CommonJS, ESM, adapter, LLM bridge, serta CLI. CI menjalankan seluruh langkah tersebut secara terpisah. Jalankan `npm run perf:audit` untuk observasi performa terpisah. Angka p50/p95 bergantung pada perangkat dan bukan jaminan performa universal.
 
 Menjalankan evaluasi English atau dataset tertentu:
 
@@ -1505,7 +1513,7 @@ Jangan memperbarui expected result secara otomatis tanpa memeriksa kebenaran has
 
 ## Struktur Proyek
 
-Pohon ringkas berikut menunjukkan komponen aktif pada source Z-CALC 7.4.0. Direktori arsip dokumentasi lama tidak dicantumkan pada README; katalog dan laporan yang relevan untuk kandidat ini ditunjukkan secara eksplisit.
+Pohon ringkas berikut menunjukkan komponen aktif pada source Z-CALC 7.5.0. Direktori arsip dokumentasi lama tidak dicantumkan pada README; katalog dan laporan yang relevan untuk kandidat ini ditunjukkan secara eksplisit.
 
 ```text
 z-calc/
@@ -1520,7 +1528,7 @@ z-calc/
 │                                # calculus, symbolic, probability, statistics
 ├── dashboard/
 │   └── tui/                     # dashboard terminal interaktif
-├── docs/                        # arsitektur dan dokumentasi 7.4.0
+├── docs/                        # arsitektur dan dokumentasi 7.5.0
 ├── img/
 │   └── screenshots/             # contoh terminal dan solver
 ├── integrity/                   # Integrity Guardian
@@ -1536,11 +1544,11 @@ z-calc/
 ├── test/                        # unit, module, engine, integration, QA suites
 ├── tools/                       # benchmark, audit, syntax, quality, release
 ├── utils/                       # helpers, validation, Expression Analyzer
-├── catalog.md                   # katalog fitur lengkap 7.4.0
+├── catalog.md                   # katalog fitur 7.5.0
 ├── cli.js                       # CLI/TUI dan npm binary
 ├── index.js                     # source entry wrapper
 ├── index.d.ts                   # TypeScript public API declarations
-├── package.json                 # versi dan package exports 7.4.0
+├── package.json                 # versi dan package exports 7.5.0
 ├── package-lock.json
 ├── README.md
 ├── CHANGELOG.md
@@ -1550,21 +1558,23 @@ z-calc/
 
 ## Dokumentasi
 
-### Referensi aktif 7.4.0
+### Referensi aktif 7.5.0
 
 | Dokumen | Isi |
 |---|---|
-| [`catalog.md`](catalog.md) | Katalog lengkap 22 solver, engine bersama, NLP, Layer 07, batch CLI, batas kemampuan, dan audit hardening 7.4.0. |
+| [`catalog.md`](catalog.md) | Katalog 22 solver dan fitur baru 7.5.0, engine bersama, NLP, Layer 07, batch CLI, batas kemampuan, dan audit hardening 7.4.0 |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Entry points, pipeline, solver discovery, Expression Analyzer, layer boundary, storage, package contract, dan aturan perubahan source. |
 | [`docs/EXPRESSION-ANALYZER.md`](docs/EXPRESSION-ANALYZER.md) | Kontrak internal AST analyzer, metadata, batas input, dan penggunaan pipeline. |
-| [`docs/Z-CALC-7.4.0-PHASE-0-1-REPORT.md`](docs/Z-CALC-7.4.0-PHASE-0-1-REPORT.md) | Baseline repository dan perbaikan bug kritis. |
-| [`docs/Z-CALC-7.4.0-PHASE-2-REPORT.md`](docs/Z-CALC-7.4.0-PHASE-2-REPORT.md) | Verifier independen dan mathematical reliability. |
-| [`docs/Z-CALC-7.4.0-PHASE-3B-REPORT.md`](docs/Z-CALC-7.4.0-PHASE-3B-REPORT.md) | Advanced mathematics: matriks, kalkulus, trigonometri, graphing, dan matematika diskrit. |
-| [`docs/Z-CALC-7.4.0-PHASE-4-NLP-REPORT.md`](docs/Z-CALC-7.4.0-PHASE-4-NLP-REPORT.md) | Intent bilingual, synonym/typo handling, ambiguity, contextual intent, dan benchmark NLP. |
-| [`docs/Z-CALC-7.4.0-PHASE-5-INTEGRATION.md`](docs/Z-CALC-7.4.0-PHASE-5-INTEGRATION.md) | Public API embedded, adapter/bridge, LLM integration, adopter idempotency store, dan batas host. |
-| [`docs/Z-CALC-7.4.0-PHASE-6-BATCH-CLI.md`](docs/Z-CALC-7.4.0-PHASE-6-BATCH-CLI.md) | Input file/stdin, resource bounds, TXT/JSON/CSV, per-item recovery, exit codes, dan atomic output. |
+| [`docs/history/Z-CALC-7.4.0-PHASE-0-1-REPORT.md`](docs/history/Z-CALC-7.4.0-PHASE-0-1-REPORT.md) | Baseline repository dan perbaikan bug kritis. |
+| [`docs/history/Z-CALC-7.4.0-PHASE-2-REPORT.md`](docs/history/Z-CALC-7.4.0-PHASE-2-REPORT.md) | Verifier independen dan mathematical reliability. |
+| [`docs/history/Z-CALC-7.4.0-PHASE-3B-REPORT.md`](docs/history/Z-CALC-7.4.0-PHASE-3B-REPORT.md) | Advanced mathematics: matriks, kalkulus, trigonometri, graphing, dan matematika diskrit. |
+| [`docs/history/Z-CALC-7.4.0-PHASE-4-NLP-REPORT.md`](docs/history/Z-CALC-7.4.0-PHASE-4-NLP-REPORT.md) | Intent bilingual, synonym/typo handling, ambiguity, contextual intent, dan benchmark NLP. |
+| [`docs/PLATFORM-INTEGRATION.md`](docs/PLATFORM-INTEGRATION.md) | Kontrak adapter platform, callback host, session isolation, deduplikasi, dan delivery retry. |
+| [`docs/Z-CALC-7.4.0-PHASE-5-INTEGRATION.md`](docs/Z-CALC-7.4.0-PHASE-5-INTEGRATION.md) | Catatan historis Phase 5: public API embedded, adapter/bridge, LLM integration, dan batas host. |
+| [`docs/BATCH-CLI.md`](docs/BATCH-CLI.md) | Panduan batch CLI: file/stdin, resource bounds, TXT/JSON/CSV, recovery per soal, dan exit code. |
+| [`docs/Z-CALC-7.4.0-PHASE-6-BATCH-CLI.md`](docs/Z-CALC-7.4.0-PHASE-6-BATCH-CLI.md) | Catatan historis Phase 6 sebelum dokumentasi batch CLI disatukan. |
 | [`docs/Z-CALC-7.4.0-PHASE-7-RELEASE.md`](docs/Z-CALC-7.4.0-PHASE-7-RELEASE.md) | Release engineering, version checks, CI matrix, artefak, dan batas publikasi resmi. |
-| [`docs/Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md`](docs/Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md) | Enam bug yang ditemukan audit, regression tests, hasil validasi, dan batas lingkungan. |
+| [`docs/history/Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md`](docs/history/Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md) | Enam bug yang ditemukan audit, regression tests, hasil validasi, dan batas lingkungan. |
 | [`docs/calc-dashboard.md`](docs/calc-dashboard.md) | Dashboard CLI/TUI, autentikasi operator, kontrol, metrik, backup, dan restore. |
 | [`docs/language-data.md`](docs/language-data.md) | Struktur dataset bahasa, synonym, typo variants, intent schemas, serta panduan kontribusi. |
 | [`docs/language-routing.md`](docs/language-routing.md) | Router bahasa dan normalisasi input. |
@@ -1576,9 +1586,20 @@ z-calc/
 
 ### Catatan distribusi
 
-README dan katalog menjelaskan perilaku kandidat 7.4.0. Dokumen arsip internal yang mungkin masih tersimpan dalam `docs/` bukan panduan perilaku aktif. Untuk penggunaan, integrasi, dan batas sistem, gunakan referensi 7.4.0 pada tabel di atas.
+README dan katalog menjelaskan perilaku kandidat 7.5.0. Dokumen berlabel 7.4.0 pada daftar di atas merupakan catatan fondasi dan riwayat pengembangan; gunakan `catalog.md`, `CHANGELOG.md`, dan dokumentasi aktif untuk perilaku versi 7.5.0.
 
 ## Catatan Perubahan
+
+### Z-CALC 7.5.0 — Christmas update
+
+- Menambahkan tema `christmas` untuk banner startup, panel `HASIL`, dan Calc Dashboard TUI, dengan mode ASCII serta penyesuaian boneka salju untuk lebar terminal.
+- Menambahkan easter egg `salju`; easter egg `gua - dia` tetap tersedia.
+- Memperbaiki routing soal cerita umur-perbandingan, jumlah/selisih, dan harga satuan. Soal yang tidak dikenali kini ditolak alih-alih ditebak sebagai statistik.
+- Memperbaiki perhitungan persen berantai dan diskon bertingkat, serta menolak integral tentu yang divergen.
+- Menambahkan/menyempurnakan pertidaksamaan, persamaan nilai mutlak linear, akar kompleks, ekspansi dan penyederhanaan aljabar, `sin^2(x)`, logaritma basis eksplisit, akar pangkat ganjil negatif, bunga tunggal ringkas, konversi luas/basis bilangan, dan metode biseksi.
+- Memperbaiki toleransi verifikasi rank dan perhitungan eigenvalue untuk matriks non-simetris.
+- Mengubah arti `log(8,2)` menjadi logaritma basis 2 dari 8.
+- Menghapus file penerus `core/answer_verifier.js`, `core/explainer.js`, dan `core/problem_solver.js`; memindahkan laporan fase ke `docs/history/`; serta memecah `modules/soal.js` ke `modules/soal-families/`.
 
 ### Engine matematika dan verifier
 
@@ -1605,25 +1626,6 @@ README dan katalog menjelaskan perilaku kandidat 7.4.0. Dokumen arsip internal y
 - Menambahkan optional adopter-owned atomic idempotency store; default tetap process-local dan tidak mewajibkan service eksternal.
 - Memperkuat batch CLI dengan file/stdin, batas 2 MiB/10.000 soal/4.096 karakter, TXT/JSON/CSV, recovery per soal, atomic output, dan exit code konsisten.
 
-### Audit hardening pada source 7.4.0
-
-- Mempertahankan scientific notation pada konversi dan parsing geometri.
-- Menjaga case-sensitive SI prefix mega/milli.
-- Menyamakan verifier usia untuk anniversary kelahiran 29 Februari dengan kebijakan kalender solver.
-- Memvalidasi opsi `session.execute()` sebelum object spread dan menolak accessor/Symbol keys berbahaya.
-- Menambahkan regression coverage untuk seluruh temuan audit tersebut.
-
-### Status validasi kandidat
-
-- Full test suite: 108/108.
-- Golden regression: 141/141.
-- Syntax checks: 255/255.
-- Full math corpus: 16.128/16.128.
-- Full verifier corpus: 16.269 record diproses tanpa PARTIAL/FAILED/UNEXPECTED-ERROR/fatal.
-- Runtime dependency audit: 0 vulnerability pada pemeriksaan yang dijalankan.
-- Validasi runtime langsung dilakukan pada Node.js 22.16.0; Node.js 24/26 tetap memerlukan hasil CI pada repository rilis.
-- Kandidat lokal belum otomatis berarti tag Git, GitHub Release, atau publikasi npm sudah dilakukan.
-
 ## Dukungan
 
 Dukungan melalui donasi membantu menyediakan waktu dan sumber daya untuk pemeliharaan serta pengembangan Z-CALC.
@@ -1642,13 +1644,14 @@ Terima kasih telah menggunakan, membagikan, atau mendukung Z-CALC. Donasi bersif
 
 ## Easter Egg Terminal
 
-Pada mode terminal interaktif, masukkan perintah berikut:
+Pada mode terminal interaktif, tersedia dua perintah easter egg:
 
 ```text
 gua - dia
+salju
 ```
 
-Perintah tersebut membuka layar terminal rahasia. Tekan `Ctrl+C` untuk menghentikan animasi dan kembali ke prompt. Pada mode non-TTY seperti pipe atau CI, program menggunakan fallback statis.
+`gua - dia` membuka layar terminal rahasia. `salju` menampilkan hujan salju, boneka salju, dan kotak pesan. Tekan `Ctrl+C` untuk menghentikan animasi dan kembali ke prompt. Pada mode non-TTY seperti pipe atau CI, program menggunakan fallback statis.
 
 ## Lisensi
 
@@ -1657,7 +1660,7 @@ Z-CALC menggunakan **Apache License 2.0 (Apache-2.0)**. Lihat file [`LICENSE`](L
 ---
 
 <p align="center">
-  <strong>Z-CALC · 7.4.0 Release Candidate</strong><br>
+  <strong>Z-CALC · 7.5.0 Release Candidate</strong><br>
   ADVANCED & APPLIED MATHEMATICS · LANGUAGE INTELLIGENCE · LAYER 07<br>
   Math • Science • Electronics Solver · Local-First · Bahasa Indonesia / English
 </p>

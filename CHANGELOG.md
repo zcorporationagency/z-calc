@@ -1,5 +1,30 @@
 # Changelog
 
+## 7.5.0 — Christmas update
+
+> Status: kandidat lokal, disiapkan 23 Desember 2026. Belum ada Git tag, GitHub Release, atau npm publication. Tema rilis: **jawaban yang jujur** (kalau tidak paham, bilang tidak paham).
+
+### Baru untuk Natal
+- Tema `christmas` (`theme christmas` atau `--theme=christmas`): banner putih ke biru es dengan topi sinterklas, panel HASIL dan Calc Dashboard TUI dengan salju dan boneka salju, serta versi ASCII. Boneka salju disembunyikan pada layar di bawah 60 kolom.
+- Easter egg `salju`: hujan salju, boneka salju, dan kotak pesan. `Ctrl+C` untuk keluar.
+
+### Perbaikan jawaban salah
+- Soal cerita umur perbandingan, jumlah & selisih, dan harga satuan tidak lagi jatuh ke modul statistik; soal yang tidak dipahami ditolak.
+- `200+10%+10%` = 242. Integral tentu yang divergen ditolak. Diskon bertingkat dihitung berurutan.
+- Verifikasi rank memakai toleransi pivot. `eigen` menghitung eigenvalue, juga untuk matriks non-simetris.
+- `gabungan {..} dan {..}` dan beberapa frasa Inggris jalan di mode default.
+
+### Fitur matematika
+- Pertidaksamaan, `|ax+b|=c`, akar kompleks, `jabarkan`, pencoretan pecahan aljabar, `sin^2(x)`, `log(x,basis)`, akar pangkat ganjil negatif, bunga tunggal ringkas, konversi `m^2`/basis bilangan, dan `biseksi`.
+
+### Perubahan perilaku
+- `log(8,2)` sekarang berarti log basis 2 dari 8 (dulu ditolak).
+- File penerus `core/answer_verifier.js`, `core/explainer.js`, `core/problem_solver.js` dihapus.
+- `img/` tidak lagi ikut paket npm; laporan fase dipindah ke `docs/history/`; `modules/soal.js` dipecah ke `modules/soal-families/`.
+
+### Validasi
+- Node.js 22.x: `npm test` 110/110, cek sintaks 266/266, golden 141/141, benchmark `--per-pattern 3` 3092/3092, package consumer smoke lulus. `npm run audit` penuh dan Node.js 24/26 belum dijalankan.
+
 ## 7.4.0 — Stable
 
 > Status: kandidat rilis 7.4.0 yang siap dipublikasikan. Belum ada Git tag, GitHub Release, atau npm publication; ubah badge/label "Candidate" di `README.md` saat tag dibuat.
@@ -16,7 +41,7 @@
 - Module loading: built-in modules now fail fast with a clear error when any fails to load (override with `ZCALC_ALLOW_PARTIAL_MODULES=1`); custom module folders still skip broken modules with a warning.
 - `release-check` reports a single clear failure when run outside a Git checkout (for example from a ZIP) instead of three confusing Git errors.
 - Finance: `bunga sederhana` is accepted as a synonym for `bunga tunggal`, and both plus `simple interest` are recognised by finance intent detection.
-- Add regression coverage for each confirmed bug. Full details and complete validation results: `docs/Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md`.
+- Add regression coverage for each confirmed bug. Full details and complete validation results: `docs/history/Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md`.
 
 
 ### Release engineering preparation

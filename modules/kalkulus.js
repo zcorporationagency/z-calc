@@ -1,6 +1,7 @@
 'use strict';
 /** Kalkulus memakai satu engine simbolik kanonis: core/engines/calculus + core/engines/symbolic. */
 const { ZError } = require('../utils/guard');
+const Numerics = require('../core/engines/advanced_numerics');
 const fmt = require('../utils/format');
 const Parser = require('../core/expr-parser');
 const AST = require('../core/ast');
@@ -189,6 +190,49 @@ function derivative(input, ctx) {
   return { ...common, result: ctx.t(`${label} = ${expr}`) };
 }
 
+/** Penyebut (dan pangkat negatif) yang bisa bernilai nol = calon titik singular. */
+function denominators(node, found = []) {
+  if (!node || typeof node !== 'object') return found;
+  if (node.type === 'BinaryExpression') {
+    if (node.operator === '/') found.push(node.right);
+    if (node.operator === '^' && (node.right.type === 'UnaryExpression' || node.right.value < 0)) found.push(node.left);
+  }
+  if (node.type === 'FunctionCall' && node.name === 'tan') found.push({ type: 'FunctionCall', name: 'cos', args: node.args });
+  for (const child of [node.left, node.right, node.argument, ...(node.args || [])]) denominators(child, found);
+  return found;
+}
+/** Tolak integral tentu yang melewati singularitas tak terintegralkan (|f| tumbuh secepat 1/h atau lebih). */
+function assertConvergent(ast, variable, a, b) {
+  if (![a, b].every(Number.isFinite) || a === b) return;
+  const at = (node, x) => { try { return Evaluator.evaluate(node, { variables: { [variable]: x }, angle: 'rad' }); } catch { return NaN; } };
+  const lo = Math.min(a, b), hi = Math.max(a, b), steps = 4000, width = (hi - lo) / steps;
+  for (const den of denominators(ast)) {
+    const g = (x) => at(den, x), roots = [];
+    for (let i = 0; i <= steps; i++) {
+      const x = lo + i * width, y = g(x), next = i < steps ? g(x + width) : NaN;
+      if (Math.abs(y) < 1e-12) roots.push(x);
+      else if (y * next < 0) {
+        let l = x, r = x + width;
+        for (let k = 0; k < 80; k++) { const m = (l + r) / 2; if (g(l) * g(m) <= 0) r = m; else l = m; }
+        roots.push((l + r) / 2);
+      } else if (i > 0 && i < steps && Math.abs(y) <= Math.abs(g(x - width)) && Math.abs(y) <= Math.abs(next)) {
+        let l = x - width, r = x + width;
+        for (let k = 0; k < 100; k++) { const p = l + (r - l) / 3, q = r - (r - l) / 3; if (Math.abs(g(p)) < Math.abs(g(q))) r = q; else l = p; }
+        if (Math.abs(g((l + r) / 2)) < 1e-10) roots.push((l + r) / 2);
+      }
+    }
+    for (const c of roots) {
+      for (const side of [-1, 1]) {
+        const near = (h) => (c + side * h < lo || c + side * h > hi ? NaN : Math.abs(at(ast, c + side * h)) * h);
+        const far = near(1e-3), close = near(1e-6);
+        if (Number.isFinite(far) && Number.isFinite(close) && close > 1e-4 && close >= far * 0.5) {
+          throw new ZError(`Integral divergen: integran tak terbatas di ${variable} = ${fmt.num(Math.abs(c) < 1e-12 ? 0 : +c.toPrecision(6))}`, 'Integral ini tidak punya nilai finite, jadi tidak saya hitung');
+        }
+      }
+    }
+  }
+}
+
 function integral(input, ctx) {
   let source = String(input || '').toLowerCase(), bounds = null, hint = null;
   const explicitlyDefinite = /\b(?:integral|integrasi)\s+tentu\b/i.test(source);
@@ -209,6 +253,7 @@ function integral(input, ctx) {
 
   const ast = parseExpression(source);
   const variable = pickVar(ast, hint);
+  if (bounds) assertConvergent(ast, variable, bounds[0], bounds[1]);
   let antiderivative;
   try { antiderivative = Engine.integrate(ast, variable); }
   catch (error) {
@@ -250,11 +295,17 @@ function integral(input, ctx) {
 module.exports = {
   name: 'kalkulus',
   description: 'Turunan orde-n, integral tak tentu/tentu, dan limit melalui satu engine simbolik kanonis',
-  keywords: ['turunan', 'derivatif', 'diferensial', 'integral', 'integrasi', 'antiturunan', 'derivative', 'differentiate', 'implicit derivative', 'turunan implisit', 'kalkulus', 'limit', 'lim', 'ode', 'initial value problem', 'ivp', 'persamaan diferensial'],
-  patterns: [{ re: /\b(?:turunan|derivatif|diferensial|integral|integrasi|antiturunan|differentiate|derivative|implicit\s+derivative|limit|lim)\b/i, w: 10 }, { re: /d\s*\/\s*d[a-z]/i, w: 10 }, { re: /∫/, w: 10 }, { re: /\bd[xyt]\s*$/i, w: 4 }, { re: /\by\s*''\s*[+-=]/i, w: 12 }, { re: /\b(?:ode|persamaan\s+diferensial)\b/i, w: 12 }],
+  keywords: ['biseksi', 'bisection', 'turunan', 'derivatif', 'diferensial', 'integral', 'integrasi', 'antiturunan', 'derivative', 'differentiate', 'implicit derivative', 'turunan implisit', 'kalkulus', 'limit', 'lim', 'ode', 'initial value problem', 'ivp', 'persamaan diferensial'],
+  patterns: [{ re: /^\s*(?:biseksi|bisection)\b/i, w: 14 }, { re: /\b(?:turunan|derivatif|diferensial|integral|integrasi|antiturunan|differentiate|derivative|implicit\s+derivative|limit|lim)\b/i, w: 10 }, { re: /d\s*\/\s*d[a-z]/i, w: 10 }, { re: /∫/, w: 10 }, { re: /\bd[xyt]\s*$/i, w: 4 }, { re: /\by\s*''\s*[+-=]/i, w: 12 }, { re: /\b(?:ode|persamaan\s+diferensial)\b/i, w: 12 }],
   formulas: { pangkat: 'd/dx xⁿ = n·xⁿ⁻¹', sin: 'd/dx sin x = cos x', exp: 'd/dx eˣ = eˣ', ln: 'd/dx ln x = 1/x', int_pangkat: '∫ xⁿ dx = xⁿ⁺¹/(n+1) + C', int_1x: '∫ 1/x dx = ln|x| + C' },
   note: 'Kalkulus simbolik menggunakan engine kanonis core/engines/calculus.js',
   solve(input, ctx) {
+    const bis = input.match(/^\s*(?:biseksi|bisection)\s+(.+?)\s+(?:dari\s+|from\s+)?(-?\d+(?:\.\d+)?)\s+(?:sampai|hingga|to)\s+(-?\d+(?:\.\d+)?)\s*$/i);
+    if (bis) {
+      const found = Numerics.bisection(bis[1].replace(/=\s*0\s*$/, ''), Number(bis[2]), Number(bis[3]));
+      const root = typeof found === 'number' ? found : found.root;
+      return { formula: ['Metode biseksi: belah interval yang berganti tanda'], subst: `f(x) = ${bis[1]} pada [${bis[2]}, ${bis[3]}]`, steps: [`Akar hampiran = ${fmt.num(+root.toPrecision(10))}`], result: +root.toPrecision(10), label: 'x', notes: ['Hasil numerik (hampiran)'] };
+    }
     if (/\b(?:ode|persamaan\s+diferensial|differential\s+equation)\b|\by\s*''\s*[+-=]/i.test(input)) return solveOde(input, ctx);
     if (/\b(?:limit|lim)\b/i.test(input)) {
       const text = String(input);

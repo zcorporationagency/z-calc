@@ -6,6 +6,7 @@
 const locale = require('../utils/locale');
 const fmt = require('../utils/format');
 const { mix } = require('../config/theme');
+const christmas = require('../config/christmas');
 const english = require('../language/output.en');
 const calculationExperience = require('../reasoning/calculation_experience');
 
@@ -78,12 +79,32 @@ class Animator {
   /** Kotak neon ╔═╗ ║ ╚═╝ dengan judul. */
   async box(title, lines, color = 'secondary', titleColor = 'primary', lineColor = 'accent') {
     const { ui } = this, b = ui.g.box;
-    const inner = Math.max(30, fmt.vlen(title) + 4, ...lines.map((l) => fmt.vlen(l)));
+    const columns = this.out.columns || 80;
+    const widest = Math.max(30, fmt.vlen(title) + 4, ...lines.map((l) => fmt.vlen(l)));
+    const festive = ui.themeName === 'christmas' && title !== 'ERROR';
+    if (festive && columns >= christmas.MIN_DECOR_WIDTH) {
+      const inner = Math.max(widest, Math.min(54, columns - 8), fmt.vlen(title) + 16);
+      if (inner + 6 <= columns) return this.snowBox(title, lines, inner);
+    }
+    const inner = widest;
     const W = inner + 2, ind = '  ';
     const top = b.tl + b.h.repeat(2) + ' ' + ui.bold(ui.paint(titleColor, title)) + ui.fg(color) + ' ' + b.h.repeat(W - fmt.vlen(title) - 4) + b.tr;
     await this.line(ind + (ui.level ? ui.fg(color) + top + '\x1b[0m' : top));
     for (const l of lines) await this.line(ind + ui.paint(color, b.v) + ' ' + ui.paint(lineColor, fmt.padEnd(l, inner)) + ' ' + ui.paint(color, b.v));
     await this.line(ind + ui.paint(color, b.bl + b.h.repeat(W) + b.br));
+  }
+
+  /** Panel HASIL tema christmas: boneka salju di tepi atas, salju di kedua sudut bawah. */
+  async snowBox(title, lines, inner) {
+    const { ui } = this, b = ui.g.box, W = inner + 2, ind = '  ';
+    const man = christmas.snowman(ui.unicode).map((parts) => christmas.paintParts(ui, parts));
+    const edge = christmas.snowEdge(ui.unicode), ice = (t) => ui.paint('primary', t);
+    const lead = W - 7 - 3; // posisi boneka salju di dalam tepi atas
+    for (const row of man.slice(0, 3)) await this.line(ind + ' '.repeat(lead + 1) + row);
+    const head = ice(b.tl + b.h.repeat(2)) + ' ' + ui.bold(ui.paint('text', title)) + ' ' + ice(b.h.repeat(lead - fmt.vlen(title) - 4));
+    await this.line(ind + head + man[3] + ice(b.h.repeat(3) + b.tr));
+    for (const l of lines) await this.line(ind + ice(b.v) + ' ' + ui.paint('text', fmt.padEnd(l, inner)) + ' ' + ice(b.v));
+    await this.line(ind + ui.paint(christmas.SNOW, edge.left) + ice(b.h.repeat(W + 2 - 6)) + ui.paint(christmas.SNOW, edge.right));
   }
 
   /** Mainkan seluruh proses perumusan dari hasil execute(). */

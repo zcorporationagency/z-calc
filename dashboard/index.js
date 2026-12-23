@@ -258,7 +258,7 @@ class CalcDashboard {
     this.out('  calc-dashboard set ai.model <model-id>');
     this.out('  calc-dashboard set ai.max_tokens <64-16000>');
     this.out('  calc-dashboard set ai.timeout <1000-300000>');
-    this.out('  calc-dashboard set theme <neon|matrix|sunset|mono|halloween>');
+    this.out('  calc-dashboard set theme <neon|matrix|sunset|mono|halloween|christmas>');
     this.out('  calc-dashboard set metrics on|off');
     this.out('  calc-dashboard set guardian.interval <2-3600>');
   }
@@ -322,7 +322,7 @@ class CalcDashboard {
       return `Guardian watch interval: ${interval} detik`;
     }
     if (k === 'theme') {
-      if (!this.setTheme(v)) throw new Error('Tema tersedia: neon, matrix, sunset, mono, halloween.');
+      if (!this.setTheme(v)) throw new Error('Tema tersedia: neon, matrix, sunset, mono, halloween, christmas.');
       this.storage.settings.set('theme', v);
       this.audit.add('setting.theme', { status: v });
       return `Tema dashboard: ${v}`;

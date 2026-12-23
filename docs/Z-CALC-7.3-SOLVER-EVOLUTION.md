@@ -1,6 +1,6 @@
 # Z-CALC 7.3.0 — Solver Evolution Audit (Phase 5)
 
-Status: **Phase 5 implementation checkpoint.** The historical measurements below were recorded before the final release metadata update. The current stable source/package is `7.3.0`; see [`Z-CALC-7.3.0-RELEASE.md`](Z-CALC-7.3.0-RELEASE.md) and [`Z-CALC-7.3.0-BUG-AUDIT.md`](Z-CALC-7.3.0-BUG-AUDIT.md) for the final release and independent audit status.
+Status: **Phase 5 implementation checkpoint.** The historical measurements below were recorded before the final release metadata update. The current stable source/package is `7.3.0`; see [`Z-CALC-7.3.0-RELEASE.md`](history/Z-CALC-7.3.0-RELEASE.md) and [`Z-CALC-7.3.0-BUG-AUDIT.md`](history/Z-CALC-7.3.0-BUG-AUDIT.md) for the final release and independent audit status.
 
 ## 1. Audit scope and method
 
@@ -96,7 +96,7 @@ The solver layer remains local-first. Domain-specific verification still depends
 - `npm run check:syntax`: **237/237** JavaScript files passed.
 - `npm run dataset:check`: schema and dataset consistency passed (16,128 questions, 1,515 patterns).
 - `npm run test:package`: consumer install and CommonJS/ESM/CLI checks passed; the tarball contained **182 files**, including both Layer 07 subpaths and no root-level legacy directories.
-- At this Phase 5 checkpoint, `quality:check` and `release:check` were run while the development manifest still declared `7.2.0`. These are historical phase results, not the final 7.3.0 release gates. The final package metadata, test suite, and release checks are recorded in [`Z-CALC-7.3.0-RELEASE.md`](Z-CALC-7.3.0-RELEASE.md).
+- At this Phase 5 checkpoint, `quality:check` and `release:check` were run while the development manifest still declared `7.2.0`. These are historical phase results, not the final 7.3.0 release gates. The final package metadata, test suite, and release checks are recorded in [`Z-CALC-7.3.0-RELEASE.md`](history/Z-CALC-7.3.0-RELEASE.md).
 - At the Phase 5 checkpoint, screenshot captures had not yet been added. The later README visual update now includes real CLI, solver, KCL verification, and Calc Dashboard TUI captures; see [`img/README.md`](../img/README.md) for provenance and placements.
 
 ## 7. Re-run checks

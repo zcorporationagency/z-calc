@@ -56,7 +56,7 @@ const nodeMin = /^>=\s*(\d+)(?:\.(\d+))?(?:\.(\d+))?$/.exec(nodeRange);
 check(Boolean(nodeMin && Number(nodeMin[1]) >= 22), 'Minimum runtime package harus berupa range >=22 atau lebih tinggi.');
 check(fs.existsSync(path.join(root, 'LICENSE')), 'LICENSE tidak ditemukan.');
 check(pkg.license === 'Apache-2.0', `package.json license harus Apache-2.0 sesuai LICENSE (ditemukan ${pkg.license}).`);
-check(pkg.version === '7.4.0', `Kandidat rilis ini harus menggunakan versi 7.4.0 (ditemukan ${pkg.version}).`);
+check(pkg.version === '7.5.0', `Kandidat rilis ini harus menggunakan versi 7.5.0 (ditemukan ${pkg.version}).`);
 check(pkg.files && pkg.files.includes('layer7/'), 'package.files harus menyertakan layer7/.');
 check(pkg.files && pkg.files.includes('NOTICE'), 'package.files harus menyertakan NOTICE.');
 const layer7Exports = { adapters: './layer7/adapters', integrations: './layer7/integrations' };

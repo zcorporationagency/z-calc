@@ -1,4 +1,4 @@
-> **Release note:** this file is a historical implementation checkpoint. The documented work has since been consolidated into the Z-CALC 7.2.0 stable source/package. See [`Z-CALC-7.2.0-RELEASE.md`](Z-CALC-7.2.0-RELEASE.md) for current release scope.
+> **Release note:** this file is a historical implementation checkpoint. The documented work has since been consolidated into the Z-CALC 7.2.0 stable source/package. See [`Z-CALC-7.2.0-RELEASE.md`](history/Z-CALC-7.2.0-RELEASE.md) for current release scope.
 
 # Z-CALC 7.2 — Headless Public API Notes
 

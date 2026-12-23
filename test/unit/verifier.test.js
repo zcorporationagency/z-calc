@@ -1,6 +1,6 @@
 'use strict';
 const { assert, near } = require('../util');
-const verifier = require('../../core/answer_verifier');
+const verifier = require('../../core/engines/independent_verifier');
 module.exports = () => {
   assert.equal(verifier.verify({ kind: 'numeric', input: '2+2', answer: 4 }).status, 'VERIFIED');
   assert.equal(verifier.verify({ kind: 'numeric', input: '2+2', answer: 5 }).status, 'FAILED');

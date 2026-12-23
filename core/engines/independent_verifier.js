@@ -82,10 +82,11 @@ function referenceMatrixRank(input) {
   if (input.some(row => !Array.isArray(row) || row.length !== width || row.some(value => !finite(value)))) throw new Error('matriks referensi tidak valid');
   const matrix = input.map(row => row.slice());
   let rank = 0;
+  const tolerance = 1e-10 * Math.max(...matrix.map(row => Math.max(...row.map(Math.abs))));
   for (let column = 0; column < width && rank < matrix.length; column++) {
     let pivot = rank;
     for (let row = rank + 1; row < matrix.length; row++) if (Math.abs(matrix[row][column]) > Math.abs(matrix[pivot][column])) pivot = row;
-    if (matrix[pivot][column] === 0) continue;
+    if (Math.abs(matrix[pivot][column]) <= tolerance) continue;
     [matrix[rank], matrix[pivot]] = [matrix[pivot], matrix[rank]];
     const divisor = matrix[rank][column];
     for (let row = rank + 1; row < matrix.length; row++) {

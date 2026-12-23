@@ -29,6 +29,23 @@ module.exports = async () => {
   const ascii = egg.renderFrame(80, 24, 0, { unicode: false });
   assert.ok(ascii.includes('+') && ascii.includes('|') && ascii.includes('-'));
 
+  const snow = require('../../terminal/easter-egg-salju');
+  assert.equal(snow.isTrigger(' SALJU '), true);
+  assert.equal(snow.isTrigger('salju turun'), false);
+  const boxText = (frame) => frame.split('\n').filter((l) => l.includes('│')).map((l) => l.slice(l.indexOf('│') + 1, l.lastIndexOf('│')).trim()).join(' ').replace(/\s+/g, ' ');
+  for (const [width, height] of [[36, 24], [40, 30], [80, 24], [132, 40]]) {
+    const frame = snow.renderFrame(width, height, 3);
+    const lines = frame.split('\n');
+    assert.equal(lines.length, height);
+    assert.ok(lines.every((l) => [...l].length <= width));
+    assert.ok(boxText(frame).includes(snow.MAIN_MESSAGE), `pesan utuh ${width}x${height}`);
+    assert.ok(boxText(frame).includes(snow.SIGNATURE));
+  }
+  assert.ok(snow.renderFrame(80, 30, 0).includes('(•>•)'), 'boneka salju tampil bila muat');
+  assert.ok(!snow.renderFrame(36, 16, 0).includes('(•>•)'), 'layar kecil: boneka disembunyikan');
+  assert.equal(snow.renderFrame(80, 24, 5), snow.renderFrame(80, 24, 5));
+  assert.notEqual(snow.renderFrame(80, 24, 0), snow.renderFrame(80, 24, 1));
+
   class FakeStream extends EventEmitter {
     constructor(isTTY = true) { super(); this.isTTY = isTTY; this.columns = 80; this.rows = 24; this.destroyed = false; this.output = ''; }
     write(value) { this.output += String(value); return true; }

@@ -205,6 +205,9 @@ function symbolize(text) {
   s = s.replace(/\b(\d+(?:\.\d+)?)\s*(?:derajat|degrees?|deg)\b/gi, '$1°');
   s = s.replace(/(\d+(?:\.\d+)?)\s*°/g, '__rad($1*pi/180)');
   s = s.replace(/(\d+(?:\.\d+)?)\s*(?:rad|radians?)\b/gi, '__rad($1)');
+  s = s.replace(/\blog\s*\(\s*(-?\d+(?:\.\d+)?)\s*,\s+?(-?\d+(?:\.\d+)?)\s*\)|\blog\s*\(\s*(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)\s*\)/gi, (_, a, b, c, d) => `logb(${b ?? d}, ${a ?? c})`);
+  s = s.replace(/\b(sin|cos|tan)\s*\^\s*([2-9])\s*(\((?:[^()]|\([^()]*\))*\))/gi, '($1$3)^$2');
+  s = s.replace(/\bakar\s+pangkat\s+(\d+)\s+(?:dari\s+)?\(?\s*(-\d+(?:\.\d+)?)\s*\)?/gi, 'root($1,$2)');
   s = s.replace(PREFIX_FN, '$1 ').replace(PREFIX_LOG, 'log ');
   s = s.replace(/^persen\s+(\d+(?:\.\d+)?)\s+dari\s+(\d+(?:\.\d+)?)$/i, '($1/100*$2)');
   s = s.replace(/\|([^|]+)\|/g, 'abs($1)');
@@ -215,8 +218,10 @@ function symbolize(text) {
   if (list) s = `${list[1].toLowerCase()}(${list[2].trim().split(/\s*,\s*|\s+/).join(',')})`;
   s = P.normalize(s, { mulX: false, strip: true });
   // persen: 100 + 10% → 100 + 10% dari 100 ; 50% → 0.5
-  const pct = s.match(/^(.+?)\s*([+-])\s*(\d+(?:\.\d+)?)\s*%$/);
-  if (pct) s = `(${pct[1]}) ${pct[2]} (${pct[1]})*${pct[3]}/100`;
+  const chain = s.match(/^(.+?)((?:\s*[+-]\s*\d+(?:\.\d+)?\s*%){2,})$/);
+  const pct = chain ? null : s.match(/^(.+?)\s*([+-])\s*(\d+(?:\.\d+)?)\s*%$/);
+  if (chain) s = [...chain[2].matchAll(/([+-])\s*(\d+(?:\.\d+)?)/g)].reduce((acc, [, op, p]) => `(${acc})*(100${op}${p})/100`, chain[1]);
+  else if (pct) s = `(${pct[1]}) ${pct[2]} (${pct[1]})*${pct[3]}/100`;
   else s = s.replace(/(\d+(?:\.\d+)?)\s*%(?!\s*[\d(a-z])/gi, '($1/100)');
   return s.replace(/\s+/g, ' ').trim();
 }

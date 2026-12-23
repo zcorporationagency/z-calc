@@ -71,10 +71,21 @@ module.exports = {
   name: 'konversi',
   description: 'Konversi satuan: panjang, massa, waktu, sudut, luas, volume, kecepatan, data biner, suhu, energi, daya, tekanan, gaya, dan frekuensi',
   keywords: ['konversi', 'konversikan', 'ubah', 'convert'],
-  patterns: [{ re: /^\s*(?:konversi(?:kan)?\s+|ubah\s+|convert\s+)?[-\d.+*/^()πpi\s]*\d?\s*[a-zµ°][^\s]*(?:\s+[a-z]+)?\s+(?:ke|to|dalam|menjadi|->|→)\s+[a-zµ°]/i, w: 9 }],
+  patterns: [{ re: /\b(?:biner|binary|oktal|octal|desimal|decimal|heksa(?:desimal)?|hex(?:adecimal)?)\s+(?:ke|to)\s+(?:biner|binary|oktal|octal|desimal|decimal|heksa|hex)/i, w: 16 }, { re: /(?:km|cm|m)\s*(?:\^\s*[23]|[²³])\s+(?:ke|to)\s+/i, w: 12 }, { re: /^\s*(?:konversi(?:kan)?\s+|ubah\s+|convert\s+)?[-\d.+*/^()πpi\s]*\d?\s*[a-zµ°][^\s]*(?:\s+[a-z]+)?\s+(?:ke|to|dalam|menjadi|->|→)\s+[a-zµ°]/i, w: 9 }],
   formulas: { panjang: '1 km = 1000 m', massa: '1 kg = 1000 g', suhu: '°C = (°F − 32) × 5/9', sudut: 'rad = derajat × π/180', data: '1 KB = 1024 byte' },
   note: 'Konversi satuan',
   solve(input, ctx) {
+    const BASES = { biner: 2, binary: 2, oktal: 8, octal: 8, desimal: 10, decimal: 10, heksadesimal: 16, heksa: 16, hex: 16, hexadecimal: 16 };
+    const names = Object.keys(BASES).join('|');
+    const base = input.match(new RegExp(`^\\s*(?:konversi(?:kan)?\\s+|ubah\\s+|convert\\s+)?([0-9a-f]+)\\s+(${names})\\s+(?:ke|to|dalam|menjadi|->|→)\\s+(${names})\\s*[?.]*$`, 'i'));
+    if (base) {
+      const [, digits, from, to] = base, a = BASES[from.toLowerCase()], b = BASES[to.toLowerCase()];
+      if (digits.length > 1000 || [...digits.toLowerCase()].some((d) => !(parseInt(d, 36) < a))) throw new ZError(`\"${digits}\" bukan bilangan ${from} yang valid`);
+      const value = [...digits.toLowerCase()].reduce((sum, d) => sum * BigInt(a) + BigInt(parseInt(d, 36)), 0n);
+      const shown = value.toString(b).toUpperCase();
+      return { formula: `basis ${a} → basis ${b}`, subst: `${digits} (basis ${a})`, steps: [`Nilai desimal = ${value}`, `Basis ${b} = ${shown}`], result: shown, resultLines: [shown] };
+    }
+    input = input.replace(/(?<![a-z])(km|cm|m)\s*(?:\^\s*([23])|([²³]))/gi, (_, u, p, q) => `${u}${p || (q === '²' ? 2 : 3)}`);
     const m = input.match(/^\s*(?:konversi(?:kan)?|ubah|convert)?\s*(.+?)\s+(?:ke|to|dalam|menjadi|->|→)\s+(.+?)\s*$/i);
     if (!m) throw new ZError('Format konversi: <nilai> <satuan> ke <satuan>', 'Contoh: 5 km ke m');
     const left = m[1].replace(/(\d)([a-zA-Zµ°])(?![+-]?\d)/g, '$1 $2'); // jangan pisahkan eksponen ilmiah seperti 1e-320

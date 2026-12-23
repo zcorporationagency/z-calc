@@ -409,7 +409,7 @@ module.exports = {
   ],
   patterns: [
     { re: /\b(?:fpb|kpk|kombinasi|permutasi)\b/i, w: 7 },
-    { re: /\b(?:gabungan|irisan|selisih)\s+himpunan\b|\bbeda\s+setangkup\s+himpunan\b|\b(?:union|intersection|difference|symmetric\s+difference)\s+\{[^{}]*\}\s+(?:and|,|&)\s+\{/i, w: 18 },
+    { re: /\b(?:gabungan|irisan|selisih)\s+himpunan\b|\bbeda\s+setangkup\s+himpunan\b|\b(?:gabungan|irisan|selisih)\s+(?:dari\s+)?\{[^{}]*\}|\b(?:union|intersection|difference|symmetric\s+difference)\s+\{[^{}]*\}\s+(?:and|,|&)\s+\{/i, w: 18 },
     { re: /\b(?:tabel\s+kebenaran|logika\s+proposisional)\b/i, w: 18 },
     { re: /\b(?:derajat\s+simpul|lintasan\s+terpendek|graf\s+terhubung|graf\s+berarah|graf\s+berbobot|directed\s+graph|weighted\s+graph|dijkstra|shortest\s+path|urutan\s+topologis|topological\s+sort|minimum\s+spanning\s+tree)\b/i, w: 25 },
     { re: /\bdiskrit\s+barisan\s+(?:aritmetika|geometri)\b(?=.*\ba\s*=)(?=.*\bn\s*=)/i, w: 60 },

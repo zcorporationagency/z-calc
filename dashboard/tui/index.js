@@ -2,6 +2,7 @@
 
 const { MENU_ITEMS, buildModuleRows, getModuleState, getPageModel } = require('./pages');
 const { renderDashboardScreen } = require('./renderer');
+const { detectUnicode } = require('../../config/terminal-theme');
 const { createTerminalController } = require('./terminal');
 
 function getSelectableRows(model) {
@@ -45,6 +46,8 @@ async function runDashboardTui({ dashboard, username, stdin = process.stdin, std
       focus,
       model,
       color,
+      theme: dashboard && typeof dashboard.getTheme === 'function' ? dashboard.getTheme() : 'neon',
+      unicode: !process.argv.includes('--ascii') && detectUnicode(),
     });
     stdout.write(`\x1b[H\x1b[2J${screen}\x1b[J`);
   };

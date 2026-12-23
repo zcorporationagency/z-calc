@@ -26,7 +26,8 @@ module.exports = () => {
   assert.throws(() => run('luas selimut bola jari-jari 3'), /tidak punya rumus selimut/i);
 
   // Argumen berlebih/kurang tidak boleh diabaikan diam-diam.
-  assert.throws(() => run('log(8,2)'), /menerima 1 argumen/i);
+  assert.equal(text('log(8,2)'), '3'); // 7.5.0: log(x, basis)
+  assert.throws(() => run('log(8,2,2)'), /argumen/i);
   assert.throws(() => run('sqrt(4,9)'), /menerima 1 argumen/i);
   assert.throws(() => run('root(27)'), /menerima 2 argumen/i);
   assert.equal(text('logb(2,8)'), '3');

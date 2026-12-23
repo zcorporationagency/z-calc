@@ -127,8 +127,11 @@ function play(options = {}) {
   const unicode = options.unicode !== false;
   const intervalMs = Math.max(60, Math.min(500, Number(options.intervalMs) || 120));
 
+  const render = options.render || renderFrame;
+  const paint = options.colorize || colorize;
+
   if (!stdin.isTTY || !stdout.isTTY) {
-    const fallback = renderFrame(80, 16, 0, { unicode: false });
+    const fallback = render(80, options.fallbackRows || 16, 0, { unicode: false });
     writeSafe(stdout, `${fallback}\n\nEaster egg hanya dianimasikan pada terminal interaktif.\n`);
     return Promise.resolve({ animated: false, reason: 'non-tty' });
   }
@@ -151,7 +154,7 @@ function play(options = {}) {
       if (!active) return;
       const cols = Math.max(20, Number(stdout.columns) || 80);
       const rows = Math.max(8, Number(stdout.rows) || 24);
-      const content = colorize(renderFrame(cols, rows, frame++, { unicode }), color);
+      const content = paint(render(cols, rows, frame++, { unicode }), color);
       writeSafe(stdout, `\u001b[H\u001b[2J${content}\u001b[0m`);
     };
 

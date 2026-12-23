@@ -2,7 +2,7 @@
 const { assert } = require('../util');
 const { audit, expectedClarification, FATAL_STATUSES, exitCodeForCounts } = require('../../tools/audit');
 const { createPipeline } = require('../../core/pipeline');
-const verifier = require('../../core/answer_verifier');
+const verifier = require('../../core/engines/independent_verifier');
 const { ZError } = require('../../utils/guard');
 module.exports = () => {
   // Unit tests cover bounded audit execution; the complete corpus is run by

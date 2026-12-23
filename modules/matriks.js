@@ -125,17 +125,18 @@ module.exports = {
   name: 'matriks',
   description: 'Matriks: operasi aljabar, determinan, invers, rank, RREF, Gauss, LU, eigenvalue/eigenvector simetris dan eigen decomposition umum kompleks',
   keywords: ['matriks', 'determinan', 'det', 'transpose', 'invers', 'inverse', 'matrix', 'rank', 'eigenvalue', 'eigenvector', 'gauss', 'gauss-jordan', 'lu decomposition'],
-  patterns: [{ re: /\[\s*\[/, w: 8 }, { re: /\b(?:rank|eigenvalues?|eigenvectors?|eigendecomposition|rref|gaussian elimination|lu decomposition)\b/i, w: 12 }],
+  patterns: [{ re: /\[\s*\[/, w: 8 }, { re: /\b(?:rank|eigen|eigenvalues?|eigenvectors?|eigendecomposition|rref|gaussian elimination|lu decomposition)\b/i, w: 12 }],
   formulas: { det2: 'det = ad − bc', invers2: 'A⁻¹ = (1/det) [[d, −b], [−c, a]]', kali: 'cᵢⱼ = Σ aᵢₖ·bₖⱼ', transpose: '(Aᵀ)ᵢⱼ = Aⱼᵢ' },
   note: 'Aljabar matriks',
   solve(input, ctx) {
-    const advanced = input.match(/\b(rank|eigenvalues?|eigenvectors?|eigendecomposition|rref|gauss(?:ian)?(?:\s+elimination)?|lu(?:\s+decomposition)?|solve)\b/i);
+    const advanced = input.match(/\b(rank|eigenvalues?|eigenvectors?|eigendecomposition|eigen|rref|gauss(?:ian)?(?:\s+elimination)?|lu(?:\s+decomposition)?|solve)\b/i);
     const matrixLiteral = input.match(/\[\s*\[[\s\S]*?\]\s*\]/);
     if (advanced && matrixLiteral) {
       let A; try { A = JSON.parse(matrixLiteral[0]); } catch { throw new ZError('Format matriks salah'); }
       validateMatrix(A);
-      const op = advanced[1].toLowerCase().replace(/\s+.*/, ''); let value, steps = [];
-      const generalEigen = /\b(?:general|umum|complex|kompleks)\b/i.test(input);
+      let op = advanced[1].toLowerCase().replace(/\s+.*/, ''); if (op === 'eigen') op = 'eigenvalues'; let value, steps = [];
+      const asymmetric = op.startsWith('eigen') && A.some((r, i) => r.some((v, j) => A[j] && v !== A[j][i]));
+      const generalEigen = asymmetric || /\b(?:general|umum|complex|kompleks)\b/i.test(input);
       const complexText = item => { const re = Number(item.real.toPrecision(10)), im = Number(item.imaginary.toPrecision(10)); return im === 0 ? String(re) : `${re}${im < 0 ? ' − ' : ' + '}${Math.abs(im)}i`; };
       if (op === 'rank') { value = MatrixEngine.rank(A); steps.push(`Rank(A) = ${value}`); }
       else if (op === 'eigendecomposition') {

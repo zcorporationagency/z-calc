@@ -222,6 +222,13 @@ module.exports = {
     const tokens = low.replace(/\bd\d+\b/g, ' ').match(/[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?/gi) || [];
     const data = tokens.map(Number);
     if (!data.length) throw new ZError('Data angka tidak ditemukan', 'Contoh: mean 1,2,3,4  atau  rata-rata dari 5 10 15');
+    // "jumlah"/"terbesar" di dalam soal cerita bukan perintah statistik: lebih baik mengaku tidak paham.
+    if (!explicitDataList && /\bberapa(?:kah)?\b/.test(low) && keys.every((k) => ['jumlah', 'sum', 'total', 'max', 'min', 'maks'].includes(k))) {
+      const allowed = /^(?:berapa(?:kah)?|jumlah(?:kan)?|total|dari|dan|angka|bilangan|berikut|ini|nilai|terbesar|terkecil|maksimum|minimum|max|min|sum|hitung(?:lah)?|tentukan|cari|adalah|semua|yang|paling|besar|kecil|of|the)$/;
+      if ((low.match(/\p{L}+/gu) || []).some((w) => !allowed.test(w))) {
+        throw new ZError('Saya belum paham soal cerita ini, jadi tidak saya tebak', 'Tulis hitungannya langsung, atau untuk data tulis: jumlah data 3 5 7');
+      }
+    }
     const sample = /\b(sampel|sample)\b/.test(low);
     if (tokens.some(lossyToken)) {
       // Ada data yang berubah bila dibaca sebagai Number (mis. 9007199254740993): hitung dengan pecahan BigInt eksak.
