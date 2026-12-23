@@ -15,7 +15,7 @@
   &nbsp;
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-26352E?style=flat-square&labelColor=101813&color=26352E" alt="Apache License 2.0"></a>
   &nbsp;
-  <img src="https://img.shields.io/badge/release-7.5.0-174C3A?style=flat-square&labelColor=101813" alt="Z-CALC 7.5.0 release candidate">
+  <img src="https://img.shields.io/badge/Release-7.5.0-174C3A?style=flat-square&labelColor=101813" alt="Z-CALC 7.5.0 release candidate">
   <br>
   <img src="https://img.shields.io/badge/22-SOLVER%20MODULES-315B3D?style=flat-square&labelColor=101813" alt="22 solver modules">
   &nbsp;
