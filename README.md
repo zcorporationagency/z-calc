@@ -139,7 +139,6 @@ Z-CALC 7.5.0 berfokus pada **jawaban yang jujur**: soal yang tidak dikenali dito
 
 Perubahan perilaku yang perlu diperhatikan: `log(8,2)` sekarang berarti logaritma basis 2 dari 8. Sebagian fitur baru belum memiliki verifier independen; akar kompleks derajat 3 ke atas dapat berstatus `PARTIAL`. Detail cakupan dan batasnya tersedia di [`catalog.md`](catalog.md), sedangkan daftar perubahan lengkap ada di [`CHANGELOG.md`](CHANGELOG.md).
 
-**Status distribusi 7.5.0:** kandidat lokal yang disiapkan pada 23 Desember 2026. Belum ada Git tag, GitHub Release, atau publikasi npm. Validasi yang tercatat pada Node.js 22.x: `npm test` 110/110, pemeriksaan sintaks 266/266, golden 141/141, benchmark `--per-pattern 3` 3092/3092, dan package consumer smoke lulus. Audit penuh serta validasi Node.js 24/26 belum dijalankan.
 
 ## Daftar Isi
 
