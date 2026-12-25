@@ -9,7 +9,7 @@ const { NUM } = require('./soal-families/shared');
 
 // Urutan menentukan prioritas: keluarga yang paling spesifik dicoba lebih dulu.
 const FAMILIES = [
-  'umur-diskon', 'gerak-lurus', 'pythagoras-proporsi:first', 'dasar', 'trigonometri', 'belanja', 'sekolah', 'kalimat-bebas', 'pythagoras-proporsi:rest',
+  'umur-diskon', 'aritmatika-berurutan', 'gerak-lurus', 'pythagoras-proporsi:first', 'dasar', 'trigonometri', 'belanja', 'sekolah', 'kalimat-bebas', 'pythagoras-proporsi:rest',
 ].flatMap((entry) => {
   const [name, part] = entry.split(':');
   const list = require(`./soal-families/${name}`);

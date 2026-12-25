@@ -1,6 +1,6 @@
 # Z-CALC Architecture Guide
 
-Panduan ini menjelaskan batas tanggung jawab source tree Z-CALC 7.4.0. Dokumen mengikuti implementasi dan `package.json` saat ini; catatan fase dan release lama tetap menjadi arsip historis.
+Panduan ini menjelaskan batas tanggung jawab source tree Z-CALC 7.6.0. Dokumen mengikuti implementasi dan `package.json` saat ini; catatan fase dan release lama tetap menjadi arsip historis.
 
 ## 1. Prinsip arsitektur
 

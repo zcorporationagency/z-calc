@@ -4,7 +4,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const intent = require('../reasoning/intent');
-const datasetPath = path.join(__dirname, '..', 'bench', 'nlp', 'nlp_intent_phase4.json');
+const datasetArg = process.argv.find((arg) => arg.startsWith('--dataset='));
+const datasetIndex = process.argv.indexOf('--dataset');
+const datasetName = datasetArg ? datasetArg.slice('--dataset='.length) : datasetIndex >= 0 ? process.argv[datasetIndex + 1] : 'test';
+if (!['dev', 'test'].includes(datasetName)) throw new Error('Gunakan --dataset dev atau --dataset test.');
+const datasetPath = path.join(__dirname, '..', 'bench', 'nlp', datasetName, `nlp_intent_${datasetName}.json`);
 const dataset = JSON.parse(fs.readFileSync(datasetPath, 'utf8'));
 
 function expectedCandidateSet(values) { return [...values].sort().join('|'); }
@@ -45,8 +49,9 @@ for (const item of dataset.typos || []) {
 
 const total = dataset.cases.length;
 const accuracy = total ? correct / total : 0;
-console.log(`NLP PHASE 4 BENCHMARK v${dataset.version}`);
+console.log(`NLP ${datasetName.toUpperCase()} BENCHMARK v${dataset.version}`);
 console.log(`Intent classification: ${correct}/${total} (${(accuracy * 100).toFixed(1)}%)`);
+console.log(`Dataset: ${path.relative(path.join(__dirname, '..'), datasetPath)}`);
 console.log(`Ambiguity detection: ${ambiguousCorrect}/${dataset.ambiguous.length}`);
 console.log(`Unknown rejection: ${unknownCorrect}/${dataset.unknown.length}`);
 console.log(`Typo recovery: ${typoCorrect}/${(dataset.typos || []).length}`);

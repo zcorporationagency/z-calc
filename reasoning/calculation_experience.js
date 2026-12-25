@@ -45,7 +45,7 @@ function build(run) {
   const topic = nlp.topic || intent.topic || null;
   const problemItems = [`Domain: ${domain}`];
   if (topic) problemItems.push(`Topic: ${topic}`);
-  if (source.understood) problemItems.push(`Interpreted input: ${source.understood}`);
+  if (source.understood) problemItems.push(`Interpreted input: ${source.original || source.understood}`);
   const expressionAnalysis = final.expressionAnalysis || source.expressionAnalysis;
   if (expressionAnalysis) {
     problemItems.push(`Expression structure: ${expressionAnalysis.summary || expressionAnalysis.kind || 'analyzed'}`);

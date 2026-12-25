@@ -4,9 +4,9 @@ Dokumen ini menjelaskan fitur AI pada Z-CALC 6.2.0. AI merupakan lapisan opsiona
 
 ## 1. Prinsip kerja
 
-**Local First, AI When Needed.** Setiap input lebih dahulu masuk ke pipeline lokal. Jika pipeline berhasil, hasil langsung diberikan oleh engine Z-CALC dan AI tidak dipanggil. Jika input berupa bahasa alami yang belum dipahami, AI Brain dapat membantu memahami maksud dan mengorkestrasi tool lokal. Hasil terjemahan diproses sekali oleh engine lokal, lalu objek hasil yang sama ditampilkan tanpa kalkulasi ulang. Input yang jelas-jelas tidak valid, kosong, atau terlalu panjang tidak otomatis dikirim ke AI.
+**Local First, AI When Needed.** Setiap input lebih dahulu masuk ke pipeline lokal. Jika pipeline berhasil, hasil langsung diberikan oleh engine Z-CALC dan AI tidak dipanggil. Jika input berupa bahasa alami yang belum dipahami setelah klarifikasi lokal tidak berlaku, AI Brain dapat membantu memahami maksud dan mengorkestrasi tool lokal—hanya bila pengguna sudah mengaktifkannya secara eksplisit. Hasil terjemahan diproses sekali oleh engine lokal, lalu objek hasil yang sama ditampilkan tanpa kalkulasi ulang. Input yang jelas-jelas tidak valid, kosong, atau terlalu panjang tidak otomatis dikirim ke AI.
 
-AI Brain bukan mesin hitung dan tidak menyusun penjelasan hasil. Ia bertugas sebagai:
+AI Brain bukan mesin hitung dan tidak menyusun penjelasan hasil. AI fallback nonaktif secara default dan hanya berjalan setelah pengguna menjalankan `ai on`; konfigurasi lama yang pernah menyimpan `enabled=true` dimigrasikan menjadi nonaktif agar provider tidak dipanggil tanpa pilihan ulang. Ia bertugas sebagai:
 
 - **Language Bridge:** menerjemahkan permintaan bahasa alami menjadi input matematika yang jelas.
 - **Central Orchestrator:** menentukan tool lokal yang diperlukan dan mengatur beberapa pemanggilan tool secara berurutan.
@@ -115,7 +115,8 @@ Jangan membagikan terminal/sesi saat mengetik key. Jangan pernah menaruh key dal
 | `ai models` | Melihat provider dan model aktif |
 | `ai logs` | Melihat 10 entri log terbaru |
 | `ai logs clear` | Menghapus log AI |
-| `ai on` / `ai off` | Mengaktifkan/menonaktifkan AI fallback |
+| `ai on` / `ai off` | Mengaktifkan/menonaktifkan AI fallback (nonaktif secara default) |
+| `failures status|on|off|list|clear` | Mengelola contoh input gagal lokal; perekaman teks nonaktif secara default dan hanya di perangkat ini |
 
 Contoh konfigurasi OpenRouter:
 
@@ -163,7 +164,10 @@ Log AI nonaktif secara default. Saat diaktifkan, logger hanya menyimpan metadata
 ## 10. Offline dan fallback
 
 - Input yang dipahami engine tetap berjalan lokal tanpa API.
-- Jika AI dinonaktifkan atau API key belum tersedia, Z-CALC menampilkan error lokal beserta petunjuk pengaturan.
+- AI dinonaktifkan secara default. Jika AI belum diaktifkan atau API key belum tersedia, Z-CALC mempertahankan jalur lokal dan menampilkan petunjuk pengaturan; tidak ada provider yang dipanggil diam-diam.
+- Input ambigu, angka Indonesia seperti `1.000`/`2.500`, slot wajib yang hilang, nilai bertentangan, dan satuan yang tidak cocok ditangani lebih dahulu dengan pertanyaan klarifikasi lokal. Jawaban pengguna tidak digunakan sebagai angka sampai dikirim secara eksplisit.
+- Hasil dari jalur fallback AI hanya diterima bila solver lokal menyertakan status verifikasi `VERIFIED` atau `CALCULATION_OK`; hasil tanpa status verifikasi yang diizinkan ditolak.
+- Input multi-baris juga mencoba pipeline lokal terlebih dahulu; AI hanya menjadi fallback setelah kegagalan lokal dan opt-in pengguna.
 - Jika provider timeout, menolak request, atau gagal, Z-CALC melaporkan kegagalan AI; engine tidak mengarang hasil pengganti.
 - Menjalankan AI membutuhkan internet, API key valid, kuota provider, dan model yang mendukung tool calling.
 
@@ -190,3 +194,25 @@ Jangan menaruh API key di repository. Gunakan penyimpanan key terpisah, batasi p
 - Nama tool ke provider memakai `_` (`calculator_solve`); internal tetap `calculator.solve`.
 - Jika provider menolak parameter `tools`, AI Brain otomatis memakai mode teks (JSON di dalam balasan) untuk model tersebut. Tool tetap hanya yang terdaftar di Tool Registry.
 - **Peran AI = penerjemah.** Prompt melarang AI menghitung/menjelaskan; teks akhirnya dibuang. Output ke pengguna: input terjemahan + hasil/langkah/verifikasi dari engine lokal, atau satu pertanyaan klarifikasi.
+
+
+## 12. Klarifikasi lokal dan pencatatan kegagalan
+
+Klarifikasi deterministik lokal mendahului fallback AI. Contoh:
+
+- `1.000 + 2` meminta pilihan `ribuan` atau `desimal`; setelah pilihan diterima, input dihitung ulang.
+- Soal dengan slot wajib yang belum diisi meminta satu slot pada satu waktu, misalnya massa untuk energi kinetik.
+- Nilai bertentangan, satuan yang tidak cocok, atau intent ganda meminta pengguna mengirim ulang soal lengkap yang sudah diperbaiki.
+- `batal` membatalkan klarifikasi lokal yang sedang menunggu jawaban. Klarifikasi kedaluwarsa setelah dua menit.
+
+Pencatatan kalimat gagal sepenuhnya opsional dan nonaktif secara default:
+
+```text
+failures status
+failures on
+failures list
+failures off
+failures clear
+```
+
+Saat diaktifkan, maksimal 200 contoh disimpan pada perangkat ini dalam `language/failures.jsonl` dengan permission direktori/file privat. Input dibatasi, pola kredensial dan alamat email disamarkan, dan catatan tidak diunggah atau dikirim ke provider. Gunakan `failures off` untuk menghentikan perekaman dan `failures clear` untuk menghapus catatan. Karena contoh dapat memuat konteks pribadi, aktifkan hanya bila memang diperlukan.

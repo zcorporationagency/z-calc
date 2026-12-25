@@ -95,7 +95,7 @@ function numericSolve(F, v, text) {
   return {
     formula: 'f(x) = 0 dicari numerik: isolasi perubahan tanda dan kandidat titik singgung, lalu perhalus akar',
     steps: [`Selang pencarian: [${lo}, ${hi}]${trig ? ' (sudut dalam derajat, satu putaran)' : ''}`, `Ditemukan ${roots.length} kandidat akar real`, 'Pencarian numerik adalah pembangkit kandidat dan tidak menjamin kelengkapan untuk fungsi umum'],
-    result: roots[0], resultLines: roots.map((r, i) => `${v}${roots.length > 1 ? sub(i) : ''} = ${n(r)}`), label: v,
+    result: roots[0], solutionValues: roots, resultLines: roots.map((r, i) => `${v}${roots.length > 1 ? sub(i) : ''} = ${n(r)}`), label: v,
     notes: trig ? ['Fungsi trigonometri berulang tiap 360°; hanya kandidat dalam 0°–360° yang ditampilkan'] : undefined,
   };
 }
@@ -168,6 +168,7 @@ function formatRootResult(v, roots, steps, extras = {}) {
     formula: 'Polinomial dianalisis dari koefisien eksak; akar dibuktikan dengan rumus tertutup atau isolasi Sturm',
     steps,
     result: cleanRoots.length ? cleanRoots[0] : 'tidak ada akar real',
+    solutionValues: cleanRoots,
     resultLines: cleanRoots.map((root, index) => `${v}${cleanRoots.length > 1 ? sub(index) : ''} = ${n(root)}`),
     label: v,
     ...extras,
@@ -179,10 +180,10 @@ function solvePolynomialEquation(equation, variable) {
   if (!coefficients) return null;
   const degree = coefficients.length - 1;
   if (degree < 0) {
-    return { formula: 'Identitas polinomial', steps: ['Kedua ruas identik sebagai polinomial; setiap nilai real memenuhi persamaan'], result: 'tak hingga solusi', resultLines: [], notes: ['Domain real penuh untuk bentuk polinomial yang didukung'] };
+    return { formula: 'Identitas polinomial', steps: ['Kedua ruas identik sebagai polinomial; setiap nilai real memenuhi persamaan'], result: 'tak hingga solusi', resultLines: ['tak hingga solusi (semua bilangan real memenuhi)'], notes: ['Domain real penuh untuk bentuk polinomial yang didukung'] };
   }
   if (degree === 0) {
-    return { formula: 'Persamaan konstanta', steps: [`Selisih kedua ruas adalah konstanta ${coefficients[0].n}/${coefficients[0].d} yang tidak nol`], result: 'tidak ada solusi', resultLines: [] };
+    return { formula: 'Persamaan konstanta', steps: [`Selisih kedua ruas adalah konstanta ${coefficients[0].n}/${coefficients[0].d} yang tidak nol`], result: 'tidak ada solusi', resultLines: ['tidak ada solusi'] };
   }
   if (degree >= 3) {
     const proof = PolynomialProof.analyzePolynomialEquation(equation, variable);
@@ -231,7 +232,11 @@ function solvePolynomialEquation(equation, variable) {
   }
   const real = -b / (2 * a), imaginary = Math.sqrt(Math.abs(normalizedDiscriminant)) / (2 * Math.abs(a));
   if (![real, imaginary].every(Number.isFinite)) throw new ZError('Akar kompleks berada di luar rentang Number');
-  return { formula: 'x = (−b ± √D) / 2a', steps: [`Diskriminan rasional eksak D < 0`, 'Persamaan tidak memiliki akar real; dua akar kompleks berupa pasangan konjugat', `${variable} = ${n(real)} ± ${n(imaginary)}i`], result: `${variable} = ${n(real)} ± ${n(imaginary)}i` };
+  const realPart = Math.abs(real) < 1e-12 ? 0 : real;
+  const imaginaryPart = Math.abs(imaginary - 1) < 1e-12 ? '' : n(imaginary);
+  const rootsText = realPart === 0 ? `${variable} = ±${imaginaryPart}i` : `${variable} = ${n(realPart)} ± ${imaginaryPart}i`;
+  const solutionValues = [{ re: realPart, im: imaginary }, { re: realPart, im: -imaginary }];
+  return { formula: 'x = (−b ± √D) / 2a', steps: [`Diskriminan rasional eksak D < 0`, 'Persamaan tidak memiliki akar real; dua akar kompleks berupa pasangan konjugat', rootsText], result: rootsText, solutionValues, allRoots: solutionValues };
 }
 
 function single(f, v, ctx, text = '', equation = null) {
@@ -331,7 +336,7 @@ function system(equations, names, ctx) {
       formula: ctx.t('Eliminasi Gauss-Jordan dan pemeriksaan rank matriks augmented'),
       subst: `${forms.length} persamaan, ${variableCount} variabel (${names.join(', ')})`,
       steps: [...steps, `rank(A) = ${pivotColumns.length}; rank([A|b]) lebih besar`, 'Sistem inkonsisten sehingga tidak mempunyai solusi'],
-      result: 'tidak ada solusi', resultLines: [],
+      result: 'tidak ada solusi', resultLines: ['tidak ada solusi'],
       notes: ['Klasifikasi konsistensi berdasarkan eliminasi matriks augmented'],
     };
   }
@@ -340,7 +345,7 @@ function system(equations, names, ctx) {
       formula: ctx.t('Eliminasi Gauss-Jordan dan pemeriksaan rank matriks'),
       subst: `${forms.length} persamaan, ${variableCount} variabel (${names.join(', ')})`,
       steps: [...steps, `rank(A) = ${pivotColumns.length} < ${variableCount}`, 'Sistem konsisten tetapi memiliki variabel bebas'],
-      result: 'tak hingga solusi', resultLines: [`Variabel bebas: ${names.filter((_, index) => !pivotColumns.includes(index)).join(', ')}`],
+      result: 'tak hingga solusi', resultLines: ['tak hingga solusi', `Variabel bebas: ${names.filter((_, index) => !pivotColumns.includes(index)).join(', ')}`],
       notes: ['Solusi parametrik tidak dituliskan otomatis; klasifikasi jumlah solusi sudah ditentukan dari rank matriks'],
     };
   }
@@ -369,7 +374,9 @@ function withComplexRoots(r, source, v) {
   if (!complex.length) return r;
   const part = (re, im) => { const i = Extra.show(Math.abs(im)); const coef = i === '1' ? 'i' : `${i}i`; return Math.abs(re) < 1e-10 ? `${im < 0 ? '−' : ''}${coef}` : `${Extra.show(re)} ${im < 0 ? '−' : '+'} ${coef}`; };
   const lines = complex.map(([re, im]) => `${v} = ${part(re, im)}`);
-  return { ...r, allRoots: all.map(([re, im]) => ({ re, im: Math.abs(im) <= 1e-5 ? 0 : im })), resultLines: [...(r.resultLines || [String(r.result)]), ...lines], notes: [...(r.notes || []), 'Akar kompleks dihitung numerik (Durand–Kerner)'] };
+  const complexRoots = all.map(([re, im]) => ({ re, im: Math.abs(im) <= 1e-5 ? 0 : im }));
+  const solutionValues = [...(r.solutionValues || []), ...complexRoots.filter(root => Math.abs(root.im) > 1e-5)];
+  return { ...r, allRoots: complexRoots, solutionValues, resultLines: [...(r.resultLines || [String(r.result)]), ...lines], notes: [...(r.notes || []), 'Akar kompleks dihitung numerik (Durand–Kerner)'] };
 }
 
 module.exports = {

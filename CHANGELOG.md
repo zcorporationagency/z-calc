@@ -1,5 +1,63 @@
 # Changelog
 
+## Unreleased
+
+- Persamaan dan sistem persamaan tanpa solusi atau bersolusi tak hingga kini menampilkan keterangannya; sebelumnya hasil CLI/batch kosong.
+- `x = x` diperlakukan sebagai persamaan bila `x` belum ada; sapaan pendek seperti `apa kabar` dijawab "belum paham".
+- Persamaan konstanta tanpa solusi berstatus `NOT_APPLICABLE`; keterangan terkait diterjemahkan pada `lang:en`.
+- `docs/push-to-github.md` ditulis ulang untuk pembuat proyek turunan, termasuk kewajiban lisensi Apache-2.0.
+- Menambahkan regression test `test/unit/empty-equation-output.test.js`.
+- Memperbarui `docs/ARCHITECTURE.md`, `docs/push-to-github.md`, dan catatan arsip `docs/RELEASE-CHECKLIST.md`.
+
+## 7.6.0 — Stable (2026-12-24)
+
+Z-CALC 7.6.0 consolidates the P0–P8 development program while preserving the local-first architecture, the 22 domain solvers, CommonJS/ESM public API, bilingual Indonesian/English interface, and zero runtime dependencies.
+
+### Reliability and terminal output (P0–P3)
+- Added terminal-width-aware wrapping for result boxes while preserving ANSI styling across wrapped lines.
+- Added compact display for very large integers and explicit `--full` / `--full-output` output modes; machine-readable batch JSON/CSV values remain untruncated.
+- Reduced default explanation verbosity while retaining an explicit detailed-steps option; fixed language consistency and success-marker handling for partial/unverified results.
+- Corrected API root completeness, numeric precision handling, unit duplication, and piped command processing for `mode rad`, `mode deg`, `help`, and `keluar`.
+- Added shared numeric tolerance policy, reusable range checks, root residual checks, equation-system verification, and matrix residual verification.
+
+### NLP and local domain coverage (P4–P6)
+- Added validated schemas for finance, arithmetic, geometry, statistics, dates, and conversions, wired to intent routing and module execution.
+- Added NLP diagnostic trace via `--debug-nlp`, including normalization, intent candidates, schema, slot extraction, and solver/verifier outcome.
+- Expanded local solvers and routing for compound finance, multi-number GCD/LCM, word problems, physics, electronics, geometry, statistics, dates, conversions, and probability.
+- Expanded bilingual intent phrases, synonyms, typo variants, spoken Indonesian number aliases, and separated development/held-out NLP datasets.
+- Added a reproducible local solve-rate corpus. On the same 25-case corpus, the P5 source snapshot produced 21/25 (84.0%) correct-and-verified local solves, the pre-stabilization P7 snapshot 24/25 (96.0%), and the final source 25/25 (100%). This is a bounded regression corpus, not a claim of universal language coverage.
+
+### Clarification and optional AI (P7)
+- Added deterministic clarification for ambiguous numeric separators, missing required values, conflicting values, invalid units, and ambiguous intents.
+- Made AI Brain opt-in by default. Local calculation is attempted first; AI fallback requires explicit enablement and configured provider credentials.
+- Added opt-in local failure logging with bounded storage, basic redaction, and private file permissions.
+- AI tool results are not presented as verified calculations unless the local verifier accepts the result status.
+
+### Release and quality (P8)
+- Updated package metadata, lockfile, README, catalog, and release checks to stable version 7.6.0.
+- Added `npm run bench:local-solve` and included it in CI, release workflow, and the local quality gate.
+- Fixed multi-item purchase stories where the single-item pattern preempted the multi-item solver; the two-item Rp-prefixed regression now returns Rp30,000 with VERIFIED status.
+- Kept runtime dependencies at zero; Node.js >=22 remains the minimum runtime.
+
+### Pre-release input fixes
+- Two numbers without an operator (`2 3`, `1.2.3`, `1 000 000`) are rejected instead of silently multiplied; `1,000,000 + 1` now returns `1000001`.
+- **Behavior change:** `n!!` is the double factorial (`5!!` = 15, `3!!` = 3); write `(5!)!` for a repeated factorial.
+- **Behavior change:** `rata-rata 2,5` asks for clarification; `minus 5 tambah 2` is -3 instead of a follow-up.
+- Decimal commas work in `r=1,5` and unit-suffixed values (`1,5 km`); `exit` works during first-run setup.
+- Removed 24 duplicate reports from `docs/` (kept in `docs/history/`).
+- Space- or semicolon-separated decimal commas in statistics commands (`median 1,5 2,5 3,5`) are read as decimals.
+- Shopping sentences containing "total" are no longer answered by summing every number; repeated coin tosses are no longer read as favorable/total.
+- `P(5,2)`/`nPr(5,2)` work; `constructor` no longer produces an internal parser error.
+
+### Validation scope
+- Local verification executed on Node.js 22.16.0. The single-process `npm test` suite passed **122/122** with exit code 0; the eight test groups also passed individually. CI remains configured for Node.js 22.x, 24.x, and 26.x; 24.x/26.x were not directly executed in this environment.
+- Additional checks: syntax **286/286**, smoke **77/77**, golden **141/141**, all-pattern benchmark **1,485/1,485**, release correctness **8/8**, cross-route **72/72**, NLP DEV **42/42**, NLP TEST **84/84**, and local solve **25/25** correct+verified.
+- Dataset validation: **16,128** examples / **1,515** patterns. Full verification audit: **16,269** inputs comprising **16,148 VERIFIED**, **70 EXPECTED-ERROR**, **45 CALCULATION_OK**, and **6 NOT_APPLICABLE**, with no fatal statuses.
+- Performance audit: **16/16** scenarios VERIFIED. Package consumer smoke passed for **233** package files with no runtime user-data leaks.
+- The seven constituent steps of `tools/quality-check.js` were each validated; the standalone Git-based `release:check` exited successfully. The composite wrapper did not print its final summary before the container command budget expired, so no wrapper-level exit code is claimed.
+- No GitHub Release, npm publication, remote push, or public version tag is created by this local release preparation.
+
+
 ## 7.5.0 — Christmas update
 
 > Status: kandidat lokal, disiapkan 23 Desember 2026. Belum ada Git tag, GitHub Release, atau npm publication. Tema rilis: **jawaban yang jujur** (kalau tidak paham, bilang tidak paham).

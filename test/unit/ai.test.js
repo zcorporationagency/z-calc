@@ -22,7 +22,9 @@ module.exports = function run() {
     assert.strictEqual(config.get('maxToolCalls'), 3);
     assert.strictEqual(config.get('logEnabled'), false);
     assert.strictEqual(config.get('provider'), 'openrouter');
-    assert.strictEqual(config.get('enabled'), true);
+    assert.strictEqual(config.get('enabled'), false);
+    const disabledBrain = new AIBrain({ config, pipeline: { registry: [], execute: () => ({ input: '2+2', final: { result: 4, verification: { status: 'VERIFIED' } }, path: 'canonical' }) }, storage, dataDir: dir });
+    assert.equal(config.get('enabled'), false, 'AI must be opt-in by default');
     config.set('provider', 'nvidia');
     assert.strictEqual(config.get('endpoint'), 'https://integrate.api.nvidia.com/v1/chat/completions');
     config.set('timeoutMs', 60000);
@@ -58,18 +60,23 @@ module.exports = function run() {
     const controller = new ToolController(registry, { maxCalls: 1 });
     const metricEvents = [];
     let trackedBrain = null;
-    return controller.execute('safe.echo', '{"value":"ok"}').then(value => {
+    return assert.rejects(() => disabledBrain.ask('2+2'), /dinonaktifkan/i).then(() => {
+      config.set('enabled', true); // Explicit opt-in for the provider behavior tests below.
+      return controller.execute('safe.echo', '{"value":"ok"}');
+    }).then(value => {
       assert.strictEqual(value, 'ok');
       return assert.rejects(() => controller.execute('unsafe.shell', '{}'), /tidak diizinkan|Batas/);
     }).then(() => {
-      const brain = new AIBrain({ config, pipeline: { registry: [{ name: 'aritmatika', file: 'aritmatika.js', description: 'Aritmatika' }], execute: () => ({ input: '2+2', final: { result: 4, origin: 'hitungan engine' }, path: 'canonical' }) }, storage, dataDir: dir, metrics: { recordLanguageEvent: event => metricEvents.push(event) } });
+      const brain = new AIBrain({ config, pipeline: { registry: [{ name: 'aritmatika', file: 'aritmatika.js', description: 'Aritmatika' }], execute: () => ({ input: '2+2', final: { result: 4, origin: 'hitungan engine', verification: { status: 'VERIFIED' } }, path: 'canonical' }) }, storage, dataDir: dir, metrics: { recordLanguageEvent: event => metricEvents.push(event) } });
       assert.deepStrictEqual(brain.registry.list().map(x => x.name), ['calculator.solve']);
       return brain.registry.get('calculator.solve').execute({ input: '2+2' });
     }).then(result => {
       assert.strictEqual(result.ok, true);
       assert.strictEqual(result.result, 4);
       assert.ok(result.run && result.run.final.result === 4, 'AI tool should return the local run for one-pass rendering');
-      trackedBrain = new AIBrain({ config, pipeline: { registry: [], execute: () => ({ input: '2+2', final: { result: 4 }, path: 'canonical' }) }, storage, dataDir: dir, metrics: { recordLanguageEvent: event => metricEvents.push(event) } });
+      const unverifiedBrain = new AIBrain({ config, pipeline: { registry: [], execute: () => ({ input: '2+2', final: { result: 4 }, path: 'canonical' }) }, storage, dataDir: dir });
+      assert.throws(() => unverifiedBrain.registry.get('calculator.solve').execute({ input: '2+2' }), /tidak lolos verifikasi/);
+      trackedBrain = new AIBrain({ config, pipeline: { registry: [], execute: () => ({ input: '2+2', final: { result: 4, verification: { status: 'VERIFIED' } }, path: 'canonical' }) }, storage, dataDir: dir, metrics: { recordLanguageEvent: event => metricEvents.push(event) } });
       let turn = 0;
       trackedBrain.provider.chat = async () => {
         turn++;
@@ -101,7 +108,7 @@ module.exports = function run() {
         assert.ok(metricEvents.some(event => event.outcome === 'provider_unavailable'));
       });
     }).then(() => {
-      const brain = new AIBrain({ config, pipeline: { registry: [], execute: () => ({ input: '2+2', final: { result: 4 }, path: 'canonical' }) }, storage, dataDir: dir });
+      const brain = new AIBrain({ config, pipeline: { registry: [], execute: () => ({ input: '2+2', final: { result: 4, verification: { status: 'VERIFIED' } }, path: 'canonical' }) }, storage, dataDir: dir });
       brain.provider.chat = async () => ({ role: 'assistant', content: 'Hasilnya 4.' });
       return assert.rejects(() => brain.ask('berapa dua tambah dua?'), /tidak memanggil engine/).then(() => {
         brain.provider.chat = async () => ({ role: 'assistant', content: 'Maksudmu bunga per tahun atau per bulan?' });

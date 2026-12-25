@@ -21,6 +21,7 @@ const bahasa = require('./bahasa');
 const languageRouters = require('../language/router');
 const locale = require('../utils/locale');
 const soal = require('../modules/soal');
+const finance = require('../modules/keuangan');
 const units = require('./units');
 const exactForm = require('./exact');
 const fnTools = require('./functions');
@@ -78,9 +79,11 @@ function intentClarificationError(detected, language = 'id') {
   const labelsEn = { matrix: 'Matrices', calculus: 'Calculus', statistics: 'Statistics', probability: 'Probability', graphing: 'Function graphing', symbolic: 'Symbolic mathematics', geometry: 'Geometry', conversion: 'Unit conversion', trigonometry: 'Trigonometry', discreteMath: 'Discrete mathematics', dateTime: 'Date and time', tables: 'Tables', physics: 'Physics', electronics: 'Electronics', finance: 'Financial mathematics', numberTheory: 'Number theory', powersRoots: 'Powers and roots', logarithm: 'Logarithms', algebra: 'Algebra', wordProblem: 'Word problems', arithmetic: 'Arithmetic' };
   const labels = (detected.candidates || []).map((candidate) => (language === 'en' ? labelsEn : labelsId)[candidate.intent] || candidate.label || candidate.topic || candidate.intent).filter(Boolean);
   const choices = [...new Set(labels)].join(language === 'en' ? ' or ' : ' atau ');
-  return language === 'en'
-    ? new ZError(`Your request appears to combine more than one calculation area: ${choices}. Which one should I handle first?`, 'Separate the calculations into distinct requests, or specify the intended topic.')
-    : new ZError(`Permintaan ini memuat lebih dari satu jenis perhitungan: ${choices}. Mana yang ingin dikerjakan terlebih dahulu?`, 'Pisahkan perhitungannya menjadi permintaan terpisah atau sebutkan topik yang dimaksud.');
+  const error = language === 'en'
+    ? new ZError(`Your request appears to combine more than one calculation area: ${choices}. Which one should I handle first?`, 'Resend only the calculation you want to solve first, with its values.')
+    : new ZError(`Permintaan ini memuat lebih dari satu jenis perhitungan: ${choices}. Mana yang ingin dikerjakan terlebih dahulu?`, 'Kirim ulang hanya perhitungan yang ingin dikerjakan terlebih dahulu, beserta nilainya.');
+  error.clarification = { kind: 'ambiguous_intent', candidates: (detected.candidates || []).map((candidate) => candidate.intent) };
+  return error;
 }
 
 const MEAN_LIST = /^(?:mean|avg|average)\s+-?\d+(?:\.\d+)?(?:\s+-?\d+(?:\.\d+)?)+$/i; // "mean 2 4 6 8" = rata-rata, bukan perkalian implisit
@@ -247,6 +250,7 @@ class Pipeline {
       const internalToolExecution = Boolean(this._forceSolve);
       try {
         const run = this._execute(raw);
+        if (run && typeof run === 'object') run.language = activeLanguage;
         if (!internalToolExecution && this.metrics) { try { this.metrics.recordLanguageEvent({ outcome: 'local_resolved' }); } catch { /* Telemetry must never break a calculation. */ } }
         return run;
       } catch (error) {
@@ -269,10 +273,12 @@ class Pipeline {
     if (activeRouter.id === 'id') {
       const ambiguousNumber = findAmbiguousIndonesianNumber(original);
       if (ambiguousNumber) {
-        throw new ZError(
+        const error = new ZError(
           `Format angka "${ambiguousNumber}" ambigu: titik dapat berarti desimal atau pemisah ribuan.`,
-          `Untuk desimal gunakan koma (mis. 1,003); untuk ribuan gunakan konteks mata uang/satuan yang jelas (mis. Rp ${ambiguousNumber}) atau tulis pecahan eksplisit (1003/1000).`,
+          `Pilih ribuan atau desimal. Untuk desimal gunakan koma (mis. 1,003); untuk ribuan gunakan nilai seperti 1003.`,
         );
+        error.clarification = { kind: 'number_format', token: ambiguousNumber };
+        throw error;
       }
     }
     // Parsing follows the input language. `utils/locale` is only a display preference.
@@ -280,8 +286,16 @@ class Pipeline {
     const nlpAnalysis = naturalLanguage.analyze(original, { language: activeRouter.id });
     if (nlpAnalysis && nlpAnalysis.status === 'needs_clarification') {
       const message = naturalLanguage.clarificationMessage(nlpAnalysis);
-      const hint = 'Jangan menebak nilai. Berikan nilai yang hilang atau jelaskan nilai mana yang benar bila satu variabel muncul lebih dari sekali.';
-      throw new ZError(message, hint);
+      const hint = 'Jangan menebak nilai. Berikan nilai yang hilang atau kirim ulang soal lengkap dengan nilai yang sudah diperbaiki.';
+      const error = new ZError(message, hint);
+      if (nlpAnalysis.missing && nlpAnalysis.missing.length) {
+        error.clarification = { kind: 'missing_data', domain: nlpAnalysis.domain, topic: nlpAnalysis.topic, missing: nlpAnalysis.missing, clarifications: nlpAnalysis.schema && nlpAnalysis.schema.clarifications || {} };
+      } else if (nlpAnalysis.ambiguous && nlpAnalysis.ambiguous.length) {
+        error.clarification = { kind: 'conflicting_values', slot: nlpAnalysis.ambiguous[0].name, values: nlpAnalysis.ambiguous[0].values };
+      } else if (nlpAnalysis.invalidUnits && nlpAnalysis.invalidUnits.length) {
+        error.clarification = { kind: 'invalid_unit', slot: nlpAnalysis.invalidUnits[0].name, expected: nlpAnalysis.invalidUnits[0].expected };
+      }
+      throw error;
     }
     if (!nlpAnalysis) {
       const broadIntent = intent.detect(original, { language: activeRouter.id });
@@ -303,7 +317,10 @@ class Pipeline {
     if (nlpAnalysis && run && run.final) {
       run.nlp = {
         domain: nlpAnalysis.domain, topic: nlpAnalysis.topic,
-        confidence: nlpAnalysis.confidence, variables: nlpAnalysis.variables,
+        confidence: nlpAnalysis.confidence, confidenceScore: nlpAnalysis.confidenceScore,
+        confidenceLevel: nlpAnalysis.confidenceLevel, confidenceType: nlpAnalysis.confidenceType,
+        confidenceFactors: nlpAnalysis.confidenceFactors,
+        variables: nlpAnalysis.variables, schema: nlpAnalysis.schema,
         missing: nlpAnalysis.missing, ambiguous: nlpAnalysis.ambiguous,
         matchType: nlpAnalysis.matchType || 'exact', corrections: nlpAnalysis.corrections || [],
       };
@@ -350,7 +367,7 @@ class Pipeline {
     const line = follow || read(normalized);
     if (!line) throw new ZError('Input kosong');
     // soal cerita yang dikenali tidak boleh dipotong pada kata "lalu"/"terus"
-    const story = !follow && soal.families.some((f) => f.re.exec(line));
+    const story = !follow && (soal.families.some((f) => f.re.exec(line)) || finance.isSequentialInput(line));
     const parts = story ? [line] : bahasa.splitChain(line);
     let run;
     if (parts.length > 1) {
@@ -525,7 +542,11 @@ class Pipeline {
 
     // 1) assignment: x = 12
     const assign = line.match(/^(?:let\s+)?([a-zA-Z_][\w]*)\s*(?::=|=)\s*(.+)$/i);
-    if (assign && !this._forceSolve && !/^(?:[<>]=?|==)/.test(assign[2])) {
+    // `x = x` atau `x = x + 1` saat x belum ada adalah persamaan, bukan assignment.
+    const selfEquation = assign
+      && !Object.prototype.hasOwnProperty.call(this.evalContext().variables || {}, assign[1].toLowerCase())
+      && new RegExp(`(?<![A-Za-z_])${assign[1]}(?![A-Za-z_0-9])`, 'i').test(assign[2]);
+    if (assign && !selfEquation && !this._forceSolve && !/^(?:[<>]=?|==)/.test(assign[2])) {
       const name = assign[1].toLowerCase();
       if (this.reservedNames().has(name) || this.fnStore.has(name)) throw new ZError(`Nama variabel "${name}" dicadangkan oleh konstanta atau fungsi`);
       const ast = parser.parse(prep.symbolize(assign[2]), { functions: this.functionNames() });
@@ -557,6 +578,10 @@ class Pipeline {
       if (hasModuleCandidate) return this._module(line, detected, null, expressionAnalysis);
       const naturalWords = line.match(/\p{L}{3,}/gu) || [];
       const explicitOperator = /[+*/^=<>]/.test(line) || /\b(?:ditambah|dikurangi|dikali|dibagi)\b/i.test(line);
+      // Sapaan atau kalimat pendek tanpa angka/operator bukan ekspresi variabel.
+      if (naturalWords.length >= 2 && naturalWords.length < 5 && !explicitOperator && /^[\p{L}\s?!.,']+$/u.test(line)) {
+        throw new ZError('Saya belum paham input ini', 'Tulis hitungan dengan angka atau operator, atau ketik "contoh"');
+      }
       if (naturalWords.length >= 5 && !explicitOperator) {
         const quantitiesFound = quantities.scan(line);
         const hint = quantitiesFound.length

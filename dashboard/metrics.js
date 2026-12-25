@@ -71,7 +71,7 @@ function normalizeMetrics(value) {
 
 function classifyLanguageReason(error, input = '') {
   const message = String(error && error.message || error || '').slice(0, 1000);
-  if (/lebih dari satu maksud|maksud.{0,30}ambigu|multiple intents|ambiguous intent/i.test(message)) return 'ambiguous_input';
+  if (/lebih dari satu maksud|maksud.{0,30}ambigu|multiple intents|ambiguous intent|format angka.{0,40}ambigu|number format.{0,40}ambiguous/i.test(message)) return 'ambiguous_input';
   if (/dimensi.{0,100}(?:membutuhkan|membutuhkan|slot)|satuan.{0,80}(?:tidak sesuai|tidak cocok|tidak dikenal)|unit mismatch|invalid unit/i.test(message)) return 'unit_mismatch';
   if (/informasi yang belum diberikan|slot wajib|data.{0,40}(?:kurang|belum)|belum (?:diberikan|diketahui|lengkap)|missing required|provide the missing/i.test(message)) return 'missing_data';
   if (/memiliki beberapa nilai|nilai yang berbeda|bertentangan|conflict/i.test(message)) return 'conflicting_values';

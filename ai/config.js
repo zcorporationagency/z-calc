@@ -4,7 +4,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const DEFAULTS = Object.freeze({
-  enabled: true,
+  enabled: false,
   provider: 'openrouter',
   endpoint: 'https://openrouter.ai/api/v1/chat/completions',
   model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
@@ -66,7 +66,7 @@ class AIConfig {
     // Instalasi lama dapat menyimpan seluruh default 4.4.1 ketika satu setting
     // diubah. Migrasikan hanya nilai yang sama persis dengan default lama agar
     // pemakaian token/logging lama tidak terus aktif tanpa disadari.
-    if (this.storage.settings.get('aiConfigVersion', 0) >= 1) return;
+    if (this.storage.settings.get('aiConfigVersion', 0) >= 2) return;
     const saved = this.storage.settings.get('ai', {}) || {};
     if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
       const next = { ...saved };
@@ -81,9 +81,12 @@ class AIConfig {
       for (const [key, [oldValue, newValue]] of Object.entries(legacyDefaults)) {
         if (next[key] === oldValue) { next[key] = newValue; changed = true; }
       }
+      // AI fallback sekarang opt-in eksplisit. Migrasi instalasi lama yang pernah
+      // menyimpan enabled=true agar tidak mengirim prompt ke provider tanpa pilihan ulang.
+      if (next.enabled === true) { next.enabled = false; changed = true; }
       if (changed) this.storage.settings.set('ai', next);
     }
-    this.storage.settings.set('aiConfigVersion', 1);
+    this.storage.settings.set('aiConfigVersion', 2);
   }
   all() { return { ...DEFAULTS, ...(this.storage.settings.get('ai', {}) || {}) }; }
   get(key) { return this.all()[key]; }

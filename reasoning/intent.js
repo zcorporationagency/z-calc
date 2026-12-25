@@ -5,10 +5,6 @@ const nlpData = require('../language/data');
 function escapeRegExp(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
-const TYPING_VARIANT_PATTERNS = Object.freeze(Object.fromEntries(['id', 'en'].map((language) => {
-  const keys = Object.keys(nlpData.getTypingVariants(language)).sort((a, b) => b.length - a.length);
-  return [language, new RegExp(`(^|[^\\p{L}\\p{N}_])(${keys.map(escapeRegExp).join('|')})(?=$|[^\\p{L}\\p{N}_])`, 'giu')];
-})));
 
 function phraseSource(phrase) {
   return phrase.split(/\s+/).map(escapeRegExp).join('\\s+');
@@ -49,6 +45,7 @@ const moduleTopics = Object.freeze(Object.entries(moduleDefinitions).map(([key, 
   domain: definition.domain,
   module: definition.module,
   label: definition.label,
+  schema: nlpData.getModuleSchemaForIntent(key),
   phrases: Object.freeze([...definition.phrases.id, ...definition.phrases.en]),
   phraseLanguages: Object.freeze({ id: definition.phrases.id, en: definition.phrases.en }),
   re: buildPhrasePattern([...definition.phrases.id, ...definition.phrases.en]),
@@ -101,17 +98,14 @@ const RULE_SPECIFIC_CUES = {
 };
 
 function normalizeForDetectionDetails(input, language) {
-  let text = String(input ?? '').normalize('NFKC');
+  const source = String(input ?? '').normalize('NFKC');
   const languages = language === 'id' || language === 'en' ? [language] : ['id', 'en'];
+  let text = source;
   const corrections = [];
   for (const code of languages) {
-    const variants = nlpData.getTypingVariants(code);
-    const pattern = TYPING_VARIANT_PATTERNS[code];
-    text = text.replace(pattern, (_match, prefix, token) => {
-      const canonical = variants[token.toLowerCase()];
-      if (canonical && token.toLowerCase() !== canonical) corrections.push({ from: token, to: canonical });
-      return prefix + (canonical || token);
-    });
+    const normalized = nlpData.normalizeTypingVariantsDetails(text, code);
+    text = normalized.text;
+    corrections.push(...normalized.corrections);
   }
   const localeCode = language === 'en' ? 'en-US' : 'id-ID';
   return { text: text.toLocaleLowerCase(localeCode), corrections };
@@ -194,7 +188,7 @@ function collectModuleMatches(text, allowFuzzy = true) {
     if (match) {
       const phrase = match[1];
       found.push({
-        intent: item.intent, domain: item.domain, topic: item.topic, module: item.module,
+        intent: item.intent, domain: item.domain, topic: item.topic, module: item.module, schema: item.schema,
         label: item.label, phrase, matchType: 'exact', language: languageForPhrase(phrase, item),
         score: candidateScore(phrase, 'exact'), corrections: [],
       });
@@ -203,7 +197,7 @@ function collectModuleMatches(text, allowFuzzy = true) {
     if (allowFuzzy) {
       const fuzzy = fuzzyPhraseMatch(text, item.phrases);
       if (fuzzy) found.push({
-        intent: item.intent, domain: item.domain, topic: item.topic, module: item.module,
+        intent: item.intent, domain: item.domain, topic: item.topic, module: item.module, schema: item.schema,
         label: item.label, phrase: fuzzy.phrase, matchType: 'fuzzy', language: languageForPhrase(fuzzy.phrase, item),
         score: candidateScore(fuzzy.phrase, 'fuzzy'), corrections: [fuzzy.correction],
       });
@@ -228,6 +222,10 @@ function makeCandidate(item) {
     ...(item.language ? { language: item.language } : {}),
     score: item.score,
     confidence: item.score / 100,
+    ...(item.schema ? { schema: Object.freeze({
+      domain: item.schema.domain, intentKey: item.schema.intentKey,
+      module: item.schema.module, operations: Object.freeze(Object.keys(item.schema.operations)),
+    }) } : {}),
     corrections: Object.freeze(item.corrections || []),
   });
 }
@@ -242,9 +240,10 @@ function resultFromCandidate(item, extra = {}) {
     confidence: item.score / 100,
     confidenceScore: item.score,
     confidenceLevel: confidenceLevel(item.score),
-    confidenceType: 'heuristic-not-calibrated',
+    confidenceType: 'heuristic-score-not-probability',
     matchType: item.matchType || 'exact',
     signals: item.phrase ? [item.phrase] : [],
+    ...(item.schema ? { schema: { domain: item.schema.domain, intentKey: item.schema.intentKey, module: item.schema.module, operations: Object.keys(item.schema.operations) } } : {}),
     candidates: [makeCandidate(item)],
     ...(item.language ? { language: item.language } : {}),
     ...(item.corrections?.length ? { corrections: item.corrections } : {}),
@@ -286,7 +285,7 @@ function detectCore(input, options = {}, detectionDetails = null) {
   const raw = String(input || '').trim();
   if (!raw) return {
     intent: 'empty', domain: null, topic: null, confidence: 1, confidenceScore: 100,
-    confidenceLevel: 'high', confidenceType: 'heuristic-not-calibrated', signals: [], candidates: [],
+    confidenceLevel: 'high', confidenceType: 'heuristic-score-not-probability', signals: [], candidates: [],
   };
   const text = detectionDetails ? detectionDetails.text : normalizeForDetection(raw, options.language);
 
@@ -298,14 +297,14 @@ function detectCore(input, options = {}, detectionDetails = null) {
     if (contextual) return {
       intent: contextual.intent, domain: contextual.domain, topic: contextual.topic,
       confidence: contextual.score / 100, confidenceScore: contextual.score,
-      confidenceLevel: confidenceLevel(contextual.score), confidenceType: 'heuristic-not-calibrated',
+      confidenceLevel: confidenceLevel(contextual.score), confidenceType: 'heuristic-score-not-probability',
       signals: [contextual.phrase], candidates: candidates.map(makeCandidate),
       contextApplied: true, needsClarification: false,
       ...(contextual.corrections.length ? { corrections: contextual.corrections } : {}),
     };
     return {
       intent: 'ambiguous', domain: null, topic: null, confidence: 0.5, confidenceScore: 50,
-      confidenceLevel: 'low', confidenceType: 'heuristic-not-calibrated',
+      confidenceLevel: 'low', confidenceType: 'heuristic-score-not-probability',
       signals: matchedTopics.map((item) => item.phrase),
       candidates: candidates.map(makeCandidate),
       needsClarification: true, reason: 'multiple-explicit-topics',
@@ -318,7 +317,7 @@ function detectCore(input, options = {}, detectionDetails = null) {
     return {
       intent: item.intent, domain: item.domain, topic: item.topic,
       confidence: score / 100, confidenceScore: score, confidenceLevel: confidenceLevel(score),
-      confidenceType: 'heuristic-not-calibrated', signals: [item.phrase], matchType: item.matchType || 'exact',
+      confidenceType: 'heuristic-score-not-probability', signals: [item.phrase], matchType: item.matchType || 'exact',
       candidates: [candidate],
       ...(item.corrections?.length ? { corrections: item.corrections } : {}),
     };
@@ -342,7 +341,7 @@ function detectCore(input, options = {}, detectionDetails = null) {
     if (second && (top.score - second.score) <= 9) {
       return {
         intent: 'ambiguous', domain: null, topic: null, confidence: 0.5,
-        confidenceScore: 50, confidenceLevel: 'low', confidenceType: 'heuristic-not-calibrated',
+        confidenceScore: 50, confidenceLevel: 'low', confidenceType: 'heuristic-score-not-probability',
         signals: [top.phrase, second.phrase], candidates: moduleMatches.map(makeCandidate),
         needsClarification: true, reason: 'competing-module-intents',
         margin: top.score - second.score,
@@ -376,48 +375,78 @@ function detectCore(input, options = {}, detectionDetails = null) {
     return {
       intent: winner.name, domain: winner.domain, topic: null, confidence: score / 100,
       confidenceScore: score, confidenceLevel: confidenceLevel(score),
-      confidenceType: 'heuristic-not-calibrated', signals: [winner.phrase], candidates,
+      confidenceType: 'heuristic-score-not-probability', signals: [winner.phrase], candidates,
       margin: ruleMatches.length > 1 ? score - Math.round(ruleMatches[1].score) : score,
       ...(ruleMatches.length > 1 ? { competingSignals: ruleMatches.slice(1).map((candidate) => candidate.name) } : {}),
     };
   }
   if (/^[a-z_]\w*\s*(?::=|=)\s*.+$/i.test(raw)) return {
     intent: 'assignment', domain: null, topic: null, confidence: 1, confidenceScore: 100,
-    confidenceLevel: 'high', confidenceType: 'heuristic-not-calibrated', signals: ['assignment operator'], candidates: [],
+    confidenceLevel: 'high', confidenceType: 'heuristic-score-not-probability', signals: ['assignment operator'], candidates: [],
   };
   if (/[=<>]/.test(raw)) return {
     intent: 'equation', domain: null, topic: null, confidence: 0.8, confidenceScore: 80,
-    confidenceLevel: 'medium', confidenceType: 'heuristic-not-calibrated', signals: ['comparison/equality operator'], candidates: [],
+    confidenceLevel: 'medium', confidenceType: 'heuristic-score-not-probability', signals: ['comparison/equality operator'], candidates: [],
   };
   const arithmeticCue = /\d|[+*\/%^()]|\b(?:tambah(?:kan)?|kurang(?:i)?|kali(?:kan)?|bagi|pangkat|akar|jumlahkan|hitung|calculate|compute|plus|minus|times|divided? by|square root|evaluate)\b/i.test(raw);
   if (arithmeticCue) return {
     intent: 'arithmetic', domain: null, topic: null, confidence: 0.7, confidenceScore: 70,
-    confidenceLevel: 'low', confidenceType: 'heuristic-not-calibrated',
+    confidenceLevel: 'low', confidenceType: 'heuristic-score-not-probability',
     signals: ['numeric expression or arithmetic action cue'], candidates: [],
   };
   return {
     intent: 'unknown', domain: null, topic: null, confidence: 0.2, confidenceScore: 20,
-    confidenceLevel: 'low', confidenceType: 'heuristic-not-calibrated',
+    confidenceLevel: 'low', confidenceType: 'heuristic-score-not-probability',
     signals: [], candidates: [], needsClarification: true, reason: 'no-supported-intent',
   };
 }
 
+function buildDebugTrace(input, language, details, result) {
+  const candidates = (result.candidates || []).map((candidate) => ({
+    intent: candidate.intent, topic: candidate.topic || null, domain: candidate.domain || null,
+    score: candidate.score ?? null, matchType: candidate.matchType || null,
+    matchedPhrase: candidate.matchedPhrase || null,
+  }));
+  const moduleSchema = result.topic ? nlpData.getModuleSchemaForIntent(result.topic) : null;
+  const specialistSchema = result.domain && result.topic ? nlpData.getDomainSchema(result.domain, result.topic) : null;
+  return Object.freeze({
+    version: '1.0.0',
+    stages: Object.freeze([
+      Object.freeze({ stage: 'input', status: input ? 'received' : 'empty', characterCount: String(input ?? '').length }),
+      Object.freeze({ stage: 'normalization', status: 'completed', language: language === 'en' ? 'en' : 'id', normalizedText: details.text, corrections: Object.freeze(details.corrections.map((item) => Object.freeze({ ...item }))) }),
+      Object.freeze({ stage: 'catalogue_matching', status: candidates.length ? 'matched' : 'no_match', candidates: Object.freeze(candidates) }),
+      Object.freeze({ stage: 'routing', status: result.intent === 'ambiguous' ? 'ambiguous' : result.intent === 'unknown' ? 'unresolved' : 'resolved', intent: result.intent, topic: result.topic || null, confidenceScore: result.confidenceScore ?? null, confidenceType: result.confidenceType || null, reason: result.reason || null }),
+      Object.freeze({ stage: 'domain_schema', status: moduleSchema || specialistSchema ? 'loaded' : 'not_applicable', ...(moduleSchema ? { schemaType: 'module-domain', domain: moduleSchema.domain, module: moduleSchema.module, operations: Object.freeze(Object.keys(moduleSchema.operations)) } : specialistSchema ? { schemaType: 'semantic-tool', domain: result.domain, requiredSlots: specialistSchema.requiredSlots, optionalSlots: specialistSchema.optionalSlots } : {}) }),
+    ]),
+  });
+}
+
 function detect(input, options = {}) {
   const details = normalizeForDetectionDetails(input, options.language);
-  const result = detectCore(input, options, details);
+  let result = detectCore(input, options, details);
   const typingCorrections = details.corrections;
-  if (!typingCorrections.length) return result;
-  const corrections = mergeCorrections(typingCorrections, result.corrections);
-  const candidates = Array.isArray(result.candidates)
-    ? result.candidates.map((candidate) => ({
-      ...candidate,
-      corrections: mergeCorrections(typingCorrections, candidate.corrections),
-    }))
-    : result.candidates;
-  return { ...result, corrections, ...(candidates ? { candidates } : {}) };
+  if (typingCorrections.length) {
+    const corrections = mergeCorrections(typingCorrections, result.corrections);
+    const candidates = Array.isArray(result.candidates)
+      ? result.candidates.map((candidate) => ({
+        ...candidate,
+        corrections: mergeCorrections(typingCorrections, candidate.corrections),
+      }))
+      : result.candidates;
+    result = { ...result, corrections, ...(candidates ? { candidates } : {}) };
+  }
+  if (options.trace === true || options.debug === true) {
+    result = { ...result, debugTrace: buildDebugTrace(input, options.language, details, result) };
+  }
+  return result;
+}
+
+function detectWithTrace(input, options = {}) {
+  const result = detect(input, { ...options, trace: true });
+  return Object.freeze({ result, trace: result.debugTrace });
 }
 
 module.exports = Object.freeze({
-  detect, rules, topics, moduleTopics, matchTopic, matchTopics,
+  detect, detectWithTrace, rules, topics, moduleTopics, matchTopic, matchTopics,
   normalizeForDetection, normalizeForDetectionDetails, editDistanceAtMostOne,
 });

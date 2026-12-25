@@ -42,11 +42,11 @@ function solve(input) {
   let value, formula, subst, unit, verification, steps, ohmInconsistent = false;
   let scopedNotes = [], resultLines = null;
 
-  if (isBareSeriesExpression(input) || /\b(?:resistor|hambatan)\s+(?:seri|series)\b/.test(s)) {
+  if (isBareSeriesExpression(input) || /\b(?:resistor|hambatan)\b.*\b(?:seri|series)\b/.test(s)) {
     const vals = parseResistorList(input);
     if (vals.length < 2 || vals.length > 100 || vals.some(x => !(x > 0))) throw new ZError('Rangkaian seri membutuhkan 2–100 nilai resistor positif');
     value = vals.reduce((a, b) => a + b, 0); formula = 'Rₜ = R₁ + R₂ + … + Rₙ'; subst = vals.map(fmt).join(' + '); unit = 'Ω'; verification = vals.map(fmt).join('+'); steps = [`Hambatan total seri = jumlah seluruh resistor`, `Rₜ = ${fmt(value)} Ω`];
-  } else if (/\b(?:resistor|hambatan)\s+(?:paralel|parallel)\b/.test(s)) {
+  } else if (/\b(?:resistor|hambatan)\b.*\b(?:paralel|parallel)\b/.test(s)) {
     const vals = parseResistorList(input);
     if (vals.length < 2 || vals.length > 100 || vals.some(x => !(x > 0))) throw new ZError('Rangkaian paralel membutuhkan 2–100 resistor positif');
     const minR = Math.min(...vals);
@@ -137,7 +137,16 @@ function solve(input) {
     subst = `1 / (2 × π × √(${fmt(l)} × ${fmt(c)}))`; unit = 'Hz'; verification = `1/(2*pi*sqrt(${fmt(l)}*${fmt(c)}))`;
     steps = [`Frekuensi resonansi ideal = 1 ÷ (2π√(L×C))`, `f₀ = ${fmt(value)} Hz`];
   } else if (/\b(?:daya listrik|daya|power)\b/.test(s)) {
-    const v = get(input, 'voltage', false), i = get(input, 'current', false), r = get(input, 'resistance', false);
+    let v = get(input, 'voltage', false), i = get(input, 'current', false); const r = get(input, 'resistance', false);
+    if ((!v || !i) && /^\s*daya\b/i.test(s)) {
+      const pair = input.match(/(\d+(?:[.,]\d+)?)\s*(kV|mV|V)\b[\s\S]*?(\d+(?:[.,]\d+)?)\s*(mA|uA|µA|A)\b/i);
+      if (pair) {
+        const voltage = Q.parseNumber(pair[1]) * VU[pair[2]];
+        const current = Q.parseNumber(pair[3]) * IU[pair[4]];
+        if (!v) v = { value: voltage };
+        if (!i) i = { value: current };
+      }
+    }
     if (v && i) { value = v.value * i.value; formula = 'P = V × I'; subst = `${fmt(v.value)} × ${fmt(i.value)}`; verification = `${fmt(v.value)}*${fmt(i.value)}`; }
     else if (i && r && r.value > 0) { value = i.value * i.value * r.value; formula = 'P = I² × R'; subst = `${fmt(i.value)}² × ${fmt(r.value)}`; verification = `${fmt(i.value)}^2*${fmt(r.value)}`; }
     else if (v && r && r.value > 0) { value = v.value * v.value / r.value; formula = 'P = V² / R'; subst = `${fmt(v.value)}² / ${fmt(r.value)}`; verification = `${fmt(v.value)}^2/${fmt(r.value)}`; }
@@ -179,7 +188,7 @@ module.exports = {
   name: 'elektronika', priority: 11,
   description: 'Elektronika ideal: hukum Ohm, KCL/KVL, daya, resistor dan 2–10 kapasitor seri/paralel, pembagi tegangan, RC, reaktansi, dan impedansi RLC',
   keywords: ['elektronika', 'kcl', 'kvl', 'hukum kirchhoff arus', 'hukum kirchhoff tegangan', 'hukum ohm', 'resistor seri', 'resistor paralel', 'kapasitor seri', 'kapasitor paralel', 'pembagi tegangan', 'daya listrik', 'energi kapasitor', 'konstanta waktu rc', 'resistor led', 'reaktansi induktif', 'reaktansi kapasitif', 'impedansi rlc'],
-  patterns: [{ re: /^\s*elektronika\b/i, w: 50 }, { re: /^\s*(?:hitung|cari)\s+(?:arus|tegangan|hambatan|daya listrik|muatan|energi kapasitor|konstanta waktu rc)\b(?=.*\w+\s*=)/i, w: 38 }, { re: /^(?=.*\b(?:tegangan|vin)\b)(?=.*\b(?:pembagi|divider)\b)(?=.*\br1\s*=)(?=.*\br2\s*=)/i, w: 42 }, { re: /^(?=.*\bvin\s*=)(?=.*\br1\s*=)(?=.*\br2\s*=)/i, w: 38 }],
+  patterns: [{ re: /^\s*elektronika\b/i, w: 50 }, { re: /^\s*(?:hitung|cari)\s+(?:arus|tegangan|hambatan|daya listrik|muatan|energi kapasitor|konstanta waktu rc)\b(?=.*\w+\s*=)/i, w: 38 }, { re: /^(?=.*\b(?:tegangan|vin)\b)(?=.*\b(?:pembagi|divider)\b)(?=.*\br1\s*=)(?=.*\br2\s*=)/i, w: 42 }, { re: /^(?=.*\bvin\s*=)(?=.*\br1\s*=)(?=.*\br2\s*=)/i, w: 38 }, { re: /^\s*arus\b(?=.*\btegangan\s*(?:=\s*)?\d)(?=.*\bhambatan\s*(?:=\s*)?\d)/i, w: 46 }, { re: /^\s*resistor\b.*\bparalel\b/i, w: 46 }, { re: /^\s*daya\b.*\d\s*(?:kV|mV|V)\b.*\d\s*(?:mA|uA|µA|A)\b/i, w: 46 }],
   formulas: { kcl: 'ΣI_masuk = ΣI_keluar', kvl: 'ΣV_loop = 0', ohm: 'V = I·R', daya: 'P = V·I = I²R = V²/R', seri: 'Rₜ = R₁ + R₂ + …', paralel: '1/Rₜ = 1/R₁ + 1/R₂ + …', kapasitor_seri: '1/Cₜ = 1/C₁ + 1/C₂', kapasitor_paralel: 'Cₜ = C₁ + C₂', pembagi_tegangan: 'Vout = Vin·R₂/(R₁+R₂)', muatan: 'Q = I·t', energi_kapasitor: 'E = ½CV²', konstanta_rc: 'τ = R·C', reaktansi_induktif: 'Xₗ = 2πfL', reaktansi_kapasitif: 'X꜀ = 1/(2πfC)', impedansi_rlc: 'Z = √(R² + (Xₗ − X꜀)²)' },
   note: 'Modul elektronika; model ideal dengan satuan SI.',
   solve(input) { try { return solve(input); } catch (error) { if (error && error.isZ) throw error; throw new ZError(error.message); } },

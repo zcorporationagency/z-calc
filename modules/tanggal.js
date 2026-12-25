@@ -9,7 +9,7 @@ const DATE = `(?:\\d{4}-\\d{1,2}-\\d{1,2}|\\d{1,2}/\\d{1,2}/\\d{4}|\\d{1,2}\\s+(
 const UNIT = '(hari|minggu|bulan|tahun)';
 const RE = {
   weekday: new RegExp(`^(?:hari\\s+apa|hari)\\s+(?:tanggal\\s+)?(${DATE})$`, 'i'),
-  diff: new RegExp(`^(?:selisih|jarak|hari\\s+(?:dari|antara))\\s+(${DATE})\\s+(?:dan\\s+|sampai\\s+|hingga\\s+|ke\\s+|s/d\\s+|-\\s*)?(${DATE})$`, 'i'),
+  diff: new RegExp(`^(?:selisih(?:\\s+hari)?|jarak|hari\\s+(?:dari|antara))\\s+(${DATE})\\s+(?:dan\\s+|sampai\\s+|hingga\\s+|ke\\s+|s/d\\s+|-\\s*)?(${DATE})$`, 'i'),
   add: new RegExp(`^(${DATE})\\s*([+-])\\s*(\\d+)\\s*${UNIT}$`, 'i'),
   rel: new RegExp(`^(\\d+)\\s*${UNIT}\\s+(setelah|sebelum|lagi\\s+dari|dari)\\s+(${DATE})$`, 'i'),
   age: new RegExp(`^umur\\s+(?:dari\\s+|lahir\\s+)*(${DATE})$`, 'i'),

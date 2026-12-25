@@ -8,23 +8,99 @@ const fmt = require('../utils/format');
 const { mix } = require('../config/theme');
 const christmas = require('../config/christmas');
 const english = require('../language/output.en');
-const calculationExperience = require('../reasoning/calculation_experience');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const EXPERIENCE_TITLES = Object.freeze({
+  id: {
+    'Problem Recognition': 'Pengenalan Masalah',
+    'Variable Detection': 'Deteksi Variabel',
+    'Formula Selection': 'Pemilihan Rumus',
+    'Unit Normalization': 'Normalisasi Satuan',
+    'Calculation Process': 'Proses Perhitungan',
+    'Result Verification': 'Verifikasi Hasil',
+    'Final Answer': 'Jawaban Akhir',
+    'Explanation': 'Penjelasan',
+  },
+  en: {
+    'Problem Recognition': 'Problem Recognition',
+    'Variable Detection': 'Variable Detection',
+    'Formula Selection': 'Formula Selection',
+    'Unit Normalization': 'Unit Normalization',
+    'Calculation Process': 'Calculation Process',
+    'Result Verification': 'Result Verification',
+    'Final Answer': 'Final Answer',
+    'Explanation': 'Explanation',
+  },
+});
+
+const INDONESIAN_OUTPUT = Object.freeze([
+  ['Interpretation Match', 'Kecocokan Interpretasi'],
+  ['Interpretation', 'Interpretasi'],
+  ['Formula note', 'Catatan rumus'],
+  ['Formula', 'Rumus'],
+  ['Steps', 'Langkah'],
+  ['Units', 'Satuan'],
+  ['Verification detail', 'Detail verifikasi'],
+  ['Problem', 'Masalah'],
+  ['Answer', 'Jawaban'],
+  ['Domain: mathematics', 'Domain: matematika'],
+  ['Domain: equation', 'Domain: persamaan'],
+  ['Domain: arithmetic', 'Domain: aritmatika'],
+  ['Domain: physics', 'Domain: fisika'],
+  ['Domain: electronics', 'Domain: elektronika'],
+  ['Expression structure analysis:', 'Analisis struktur ekspresi:'],
+  ['Expression structure:', 'Struktur ekspresi:'],
+  ['Structure:', 'Struktur:'],
+  ['variables:', 'variabel:'],
+  ['function:', 'fungsi:'],
+  ['Domain: science', 'Domain: sains'],
+  ['Reason for formula selection:', 'Alasan pemilihan rumus:'],
+  ['Verification status:', 'Status verifikasi:'],
+  ['Given:', 'Diketahui:'],
+  ['Rounding:', 'Pembulatan:'],
+  ['Origin:', 'Asal info:'],
+  ['Final result:', 'Hasil akhir:'],
+  ['Interpreted input:', 'Input yang dipahami:'],
+  ['Asked:', 'Ditanyakan:'],
+  ['No structured variable extraction was provided by this solver path.', 'Jalur solver ini tidak menyediakan ekstraksi variabel terstruktur.'],
+  ['Not applicable: no physical unit was used or exposed for this calculation.', 'Tidak berlaku: perhitungan ini tidak menggunakan atau menampilkan satuan fisik.'],
+  ['The calculation did not expose a verification record; no verification pass is claimed.', 'Perhitungan tidak menyediakan catatan verifikasi; tidak ada klaim bahwa verifikasi telah dilakukan.'],
+  ['Calculation representation:', 'Representasi perhitungan:'],
+  ['Output unit:', 'Satuan keluaran:'],
+  ['Detected input', 'Input terdeteksi'],
+  ['Method:', 'Metode:'],
+  ['Reason:', 'Alasan:'],
+  ['Tolerance:', 'Toleransi:'],
+  ['Residual:', 'Residual:'],
+  ['The values above are the input labels and substitution exposed by this solver path; conversion factors are not inferred by this report.', 'Nilai di atas adalah label input dan substitusi yang disediakan jalur solver ini; laporan ini tidak menyimpulkan faktor konversi.'],
+  ['Status:', 'Status:'],
+]);
+
+function normalizeDisplayLine(value) {
+  return fmt.stripAnsi(String(value ?? '')).replace(/\s+/g, ' ').trim();
+}
+
 class Animator {
-  /** ui = objek dari theme.createUI · opts = { anim, fast, debug } */
-  constructor(ui, opts) { this.ui = ui; this.o = opts; this.out = process.stdout; this.language = 'id'; }
-  text(value) { return this.language === 'en' ? english.translate(value) : String(value ?? ''); }
+  /** ui = objek dari theme.createUI · opts = { anim, fast, debug, steps, fullOutput } */
+  constructor(ui, opts = {}) { this.ui = ui; this.o = opts; this.out = process.stdout; this.language = 'id'; }
+  text(value) {
+    let result = String(value ?? '');
+    if (this.language === 'en') result = english.translate(result);
+    else for (const [from, to] of INDONESIAN_OUTPUT) result = result.replaceAll(from, to);
+    return fmt.compactLongIntegers(result, { full: this.o.fullOutput === true, language: this.language });
+  }
 
   get anim() { return this.o.anim; }
   delay() { return !this.anim ? 0 : this.o.fast ? 20 : 60 + Math.floor(Math.random() * 61); }
   write(s) { this.out.write(s); }
   async wait(ms) { if (this.anim && ms > 0) await sleep(ms); }
 
-  /** Satu baris; check=true → ✓ hijau muncul sesaat setelah teks. */
+  /** Satu baris; centang hanya untuk baris berisi data yang memang ditandai lengkap. */
   async line(text = '', { check = false } = {}) {
     const { ui } = this;
+    const plain = fmt.stripAnsi(String(text));
+    if (!plain.trim() || /\b(?:PARTIAL|UNCHECKED|UNAVAILABLE|FAILED)\b/i.test(plain)) check = false;
     const tick = ' ' + ui.paint('accent', ui.g.check);
     if (check && this.anim) {
       this.write(text);
@@ -59,101 +135,151 @@ class Animator {
   }
 
   /** Baris berlabel (ikon + label + isi); isi multi-baris diratakan di bawah label. */
-  async emit(iconKey, label, color, lines) {
+  async emit(iconKey, label, color, lines, { check = true } = {}) {
     const { ui } = this;
-    const arr = [].concat(lines || []).filter((x) => x !== null && x !== undefined && x !== '');
+    const arr = [].concat(lines || []).filter((x) => x !== null && x !== undefined && x !== '').map((x) => this.text(x));
     if (!arr.length) return;
     label = this.text(label);
     const prefix = `${ui.paint(color, ui.g.icons[iconKey])} ${ui.bold(ui.paint(color, label + ':'))} `;
     const pad = ' '.repeat(fmt.vlen(prefix));
-    for (let i = 0; i < arr.length; i++) await this.line((i ? pad : prefix) + ui.paint('text', locale.localize(this.text(arr[i]))), { check: true });
+    for (let i = 0; i < arr.length; i++) await this.line((i ? pad : prefix) + ui.paint('text', locale.localize(arr[i])), { check });
   }
 
-  /** Teks hasil akhir sebuah solve(). */
+  /** Ringkas integer sangat panjang untuk terminal; nilai internal/API tidak disentuh. */
   resultLines(s) {
-    if (s.resultLines) return s.resultLines;
-    const v = typeof s.result === 'number' ? fmt.num(s.result, { digits: 12, thousands: true }) : String(s.result);
-    return [(s.label ? s.label + ' = ' : '') + v + (s.unit ? ' ' + s.unit : '')];
+    if (s.resultLines) return s.resultLines.map((line) => this.text(line));
+    const value = typeof s.result === 'number' ? fmt.num(s.result, { digits: 12, thousands: true }) : String(s.result);
+    return [this.text((s.label ? s.label + ' = ' : '') + value + (s.unit ? ' ' + s.unit : ''))];
   }
 
-  /** Kotak neon ╔═╗ ║ ╚═╝ dengan judul. */
+  /** Kotak neon ╔═╗ ║ ╚═╝ dengan lebar yang mengikuti terminal. */
   async box(title, lines, color = 'secondary', titleColor = 'primary', lineColor = 'accent') {
     const { ui } = this, b = ui.g.box;
-    const columns = this.out.columns || 80;
-    const widest = Math.max(30, fmt.vlen(title) + 4, ...lines.map((l) => fmt.vlen(l)));
+    const columns = Math.max(20, Number(this.out.columns) || 80);
+    const maxInner = Math.max(12, columns - 6);
+    const wrappedTitle = fmt.wrapAnsi(this.text(title), Math.max(8, maxInner - 3));
+    const titleText = wrappedTitle.join(' ');
+    const wrappedLines = [].concat(lines || []).flatMap((line) => fmt.wrapAnsi(this.text(line), maxInner));
+    const widest = Math.max(fmt.vlen(titleText) + 4, ...wrappedLines.map((line) => fmt.vlen(line)), 0);
+    const inner = Math.min(maxInner, Math.max(Math.min(30, maxInner), widest));
     const festive = ui.themeName === 'christmas' && title !== 'ERROR';
     if (festive && columns >= christmas.MIN_DECOR_WIDTH) {
-      const inner = Math.max(widest, Math.min(54, columns - 8), fmt.vlen(title) + 16);
-      if (inner + 6 <= columns) return this.snowBox(title, lines, inner);
+      const snowInner = Math.min(inner, Math.max(20, columns - 8));
+      if (snowInner + 6 <= columns) return this.snowBox(titleText, wrappedLines.flatMap((line) => fmt.wrapAnsi(line, snowInner)), snowInner);
     }
-    const inner = widest;
     const W = inner + 2, ind = '  ';
-    const top = b.tl + b.h.repeat(2) + ' ' + ui.bold(ui.paint(titleColor, title)) + ui.fg(color) + ' ' + b.h.repeat(W - fmt.vlen(title) - 4) + b.tr;
+    const titleWidth = fmt.vlen(titleText);
+    const top = b.tl + b.h.repeat(2) + ' ' + ui.bold(ui.paint(titleColor, titleText)) + ui.fg(color) + ' ' + b.h.repeat(Math.max(1, W - titleWidth - 4)) + b.tr;
     await this.line(ind + (ui.level ? ui.fg(color) + top + '\x1b[0m' : top));
-    for (const l of lines) await this.line(ind + ui.paint(color, b.v) + ' ' + ui.paint(lineColor, fmt.padEnd(l, inner)) + ' ' + ui.paint(color, b.v));
+    for (const line of wrappedLines.flatMap((value) => fmt.wrapAnsi(value, inner))) {
+      await this.line(ind + ui.paint(color, b.v) + ' ' + ui.paint(lineColor, fmt.padEnd(line, inner)) + ' ' + ui.paint(color, b.v));
+    }
     await this.line(ind + ui.paint(color, b.bl + b.h.repeat(W) + b.br));
   }
 
-  /** Panel HASIL tema christmas: boneka salju di tepi atas, salju di kedua sudut bawah. */
+  /** Panel HASIL tema christmas dengan lebar terminal yang sama seperti kotak biasa. */
   async snowBox(title, lines, inner) {
-    const { ui } = this, b = ui.g.box, W = inner + 2, ind = '  ';
+    const { ui } = this, b = ui.g.box, columns = Math.max(20, Number(this.out.columns) || 80);
+    const safeInner = Math.max(12, Math.min(Math.floor(inner || columns - 6), columns - 6));
+    const wrapped = [].concat(lines || []).flatMap((line) => fmt.wrapAnsi(line, safeInner));
+    const W = safeInner + 2, ind = '  ';
     const man = christmas.snowman(ui.unicode).map((parts) => christmas.paintParts(ui, parts));
-    const edge = christmas.snowEdge(ui.unicode), ice = (t) => ui.paint('primary', t);
-    const lead = W - 7 - 3; // posisi boneka salju di dalam tepi atas
+    const edge = christmas.snowEdge(ui.unicode), ice = (value) => ui.paint('primary', value);
+    const lead = Math.max(1, W - 10);
     for (const row of man.slice(0, 3)) await this.line(ind + ' '.repeat(lead + 1) + row);
-    const head = ice(b.tl + b.h.repeat(2)) + ' ' + ui.bold(ui.paint('text', title)) + ' ' + ice(b.h.repeat(lead - fmt.vlen(title) - 4));
+    const plainTitle = fmt.wrapAnsi(this.text(title), Math.max(8, safeInner - 3)).join(' ');
+    const titleWidth = fmt.vlen(plainTitle);
+    const headerFill = Math.max(1, lead - titleWidth - 4);
+    const head = ice(b.tl + b.h.repeat(2)) + ' ' + ui.bold(ui.paint('text', plainTitle)) + ' ' + ice(b.h.repeat(headerFill));
     await this.line(ind + head + man[3] + ice(b.h.repeat(3) + b.tr));
-    for (const l of lines) await this.line(ind + ice(b.v) + ' ' + ui.paint('text', fmt.padEnd(l, inner)) + ' ' + ice(b.v));
-    await this.line(ind + ui.paint(christmas.SNOW, edge.left) + ice(b.h.repeat(W + 2 - 6)) + ui.paint(christmas.SNOW, edge.right));
+    for (const line of wrapped.flatMap((value) => fmt.wrapAnsi(value, safeInner))) {
+      await this.line(ind + ice(b.v) + ' ' + ui.paint('text', fmt.padEnd(line, safeInner)) + ' ' + ice(b.v));
+    }
+    await this.line(ind + ui.paint(christmas.SNOW, edge.left) + ice(b.h.repeat(Math.max(1, W - 4))) + ui.paint(christmas.SNOW, edge.right));
   }
 
-  /** Mainkan seluruh proses perumusan dari hasil execute(). */
-  async play(run, { debug = true } = {}) {
-    const { ui } = this, segs = run.segments;
-    if (debug) await this.line(`${ui.paint('secondary', ui.g.icons.module)} ${ui.paint('text', this.text('Modul terpilih:'))} ${ui.paint('primary', run.chain.join(` ${ui.g.arrow} `))}`);
-    if (run.experience && segs.length <= 1) {
+  /** Mainkan proses perumusan; detail delapan tahap hanya ditampilkan saat diminta. */
+  async play(run, { debug = true, steps = this.o.steps === true } = {}) {
+    const { ui } = this, segs = run.segments || [];
+    const final = run.final || {};
+    const lines = this.resultLines(final).slice();
+    const answerKeys = new Set(lines.map(normalizeDisplayLine).filter(Boolean));
+    const seen = new Set();
+    const uniqueDetails = (items) => [].concat(items || []).filter((item) => {
+      const display = this.text(item);
+      const key = normalizeDisplayLine(display);
+      if (!key || seen.has(key) || answerKeys.has(key)) return false;
+      if ([...answerKeys].some((answer) => answer.length > 12 && key.includes(answer))) return false;
+      seen.add(key);
+      return true;
+    });
+
+    if (debug) await this.line(`${ui.paint('secondary', ui.g.icons.module)} ${ui.paint('text', this.text('Modul terpilih:'))} ${ui.paint('primary', (run.chain || []).join(` ${ui.g.arrow} `))}`);
+    if (!steps && segs.length <= 1) {
+      // Keep the default response compact while retaining a useful formula
+      // summary for solvers that expose one unambiguous executed formula.
+      const formulas = Array.isArray(final.formula)
+        ? final.formula
+        : (typeof final.formula === 'string' ? [final.formula] : []);
+      const conciseFormulas = formulas.filter((formula) => {
+        const key = normalizeDisplayLine(this.text(formula));
+        return key && !answerKeys.has(key) && !/^Evaluasi ekspresi dengan parser kanonis$/i.test(formula);
+      });
+      if (conciseFormulas.length === 1) {
+        await this.emit('formula', 'Formula', 'primary', conciseFormulas, { check: false });
+      }
+    }
+    if (steps && run.experience && segs.length <= 1) {
       const interpretation = run.experience.interpretation || { status: 'UNCHECKED', reason: 'Kecocokan makna input belum diperiksa secara independen.' };
-      await this.line(ui.paint('secondary', `Interpretation Match [${String(interpretation.status || 'UNCHECKED').toUpperCase()}]`));
-      await this.emit('info', 'Interpretation', 'purple', [interpretation.reason]);
+      const interpretationStatus = String(interpretation.status || 'UNCHECKED').toUpperCase();
+      await this.line(ui.paint('secondary', `${this.text('Interpretation Match')} [${interpretationStatus}]`));
+      await this.emit('info', 'Interpretation', 'purple', [interpretation.reason], { check: interpretationStatus === 'CONFIRMED' });
       for (const [index, section] of run.experience.sections.entries()) {
-        await this.line(ui.paint('secondary', `${String(index + 1).padStart(2, '0')}. ${this.text(section.title)} [${String(section.status).toUpperCase()}]`));
+        const status = String(section.status || 'unavailable').toUpperCase();
+        const sectionTitle = EXPERIENCE_TITLES[this.language]?.[section.title] || this.text(section.title);
+        await this.line(ui.paint('secondary', `${String(index + 1).padStart(2, '0')}. ${sectionTitle} [${status}]`));
+        // Jawaban akhir sudah ditampilkan sekali pada kotak hasil; jangan ulangi di panel tahap.
+        if (section.id === 'final-answer') continue;
+        const items = uniqueDetails(section.items || []);
+        const check = ['COMPLETE', 'VERIFIED'].includes(status);
         if (section.id === 'formula-selection') {
-          await this.emit('formula', 'Formula', 'primary', section.items.filter((item) => !/^Reason:/.test(item) && !/^Candidate/.test(item)));
-          await this.emit('info', 'Formula note', 'purple', section.items.filter((item) => /^Reason:|^Candidate/.test(item)));
+          await this.emit('formula', 'Formula', 'primary', items.filter((item) => !/^Reason:|^Candidate/i.test(item)), { check });
+          await this.emit('info', 'Formula note', 'purple', items.filter((item) => /^Reason:|^Candidate/i.test(item)), { check: false });
         } else if (section.id === 'calculation-process') {
-          await this.emit('steps', 'Steps', 'yellow', section.items);
+          await this.emit('steps', 'Steps', 'yellow', items, { check });
         } else if (section.id === 'unit-normalization') {
-          await this.emit('info', 'Units', 'purple', section.items);
-        } else if (section.id === 'final-answer') {
-          await this.emit('info', 'Answer detail', 'accent', section.items);
+          await this.emit('info', 'Units', 'purple', items, { check });
+        } else if (section.id === 'result-verification') {
+          await this.emit('info', 'Verification detail', 'purple', items, { check: status === 'VERIFIED' });
         } else {
-          await this.emit('info', 'Detail', index === 5 ? 'accent' : 'purple', section.items);
+          const label = section.id === 'final-answer' ? 'Answer' : section.id === 'problem-recognition' ? 'Problem' : 'Detail';
+          await this.emit('info', label, index === 5 ? 'accent' : 'purple', items, { check });
         }
       }
-    } else {
+    } else if (steps) {
       for (let i = 0; i < segs.length; i++) {
-        const s = segs[i].solved;
+        const solved = segs[i].solved || {};
         if (segs.length > 1) await this.line(ui.dim(`── ${this.text('Tahap')} ${i + 1}/${segs.length}: ${segs[i].input}`));
-        await this.pick(s.chain || run.chain || []);
-        await this.emit('formula', 'Rumus', 'primary', s.formula);
-        await this.emit('subst', s.substLabel || 'Substitusi', 'secondary', s.subst);
-        await this.emit('steps', 'Langkah', 'yellow', s.steps);
-        await this.emit('info', 'Catatan', 'purple', s.notes);
-        if (i < segs.length - 1) await this.line(`${ui.paint('accent', ui.g.arrow)} ${ui.paint('text', this.text('hasil sementara:'))} ${ui.bold(ui.paint('accent', locale.localize(this.resultLines(s).join(' | '))))}`);
+        await this.pick(solved.chain || run.chain || []);
+        await this.emit('formula', 'Rumus', 'primary', solved.formula);
+        await this.emit('subst', solved.substLabel || 'Substitusi', 'secondary', solved.subst);
+        await this.emit('steps', 'Langkah', 'yellow', uniqueDetails(solved.steps || []));
+        await this.emit('info', 'Catatan', 'purple', uniqueDetails(solved.notes || []));
+        if (i < segs.length - 1) await this.line(`${ui.paint('accent', ui.g.arrow)} ${ui.paint('text', this.text('hasil sementara:'))} ${ui.bold(ui.paint('accent', locale.localize(this.resultLines(solved).join(' | '))))}`);
       }
     }
-    const f = run.final, lines = this.resultLines(f).slice();
-    if (typeof f.result === 'number' && !f.resultLines) {
-      const fr = fmt.frac(f.result, 100);
-      if (fr) lines.push(ui.dim(`${ui.g.approx} ${fr}`));
+    if (typeof final.result === 'number' && !final.resultLines) {
+      const fraction = fmt.frac(final.result, 100);
+      if (fraction) lines.push(ui.dim(`${ui.g.approx} ${fraction}`));
     }
-    if (f.verification) {
-      const v = f.verification, color = v.status === 'VERIFIED' ? 'accent' : v.status === 'FAILED' ? 'error' : 'yellow';
-      lines.push(ui.paint(color, `${this.text('Verifikasi')}: ${v.status} — ${this.text(v.reason)}`));
+    if (final.verification) {
+      const verification = final.verification;
+      const color = verification.status === 'VERIFIED' ? 'accent' : verification.status === 'FAILED' ? 'error' : 'yellow';
+      lines.push(ui.paint(color, `${this.text('Verifikasi')}: ${verification.status} — ${this.text(verification.reason)}`));
     }
     if (debug && run.path) lines.push(`${this.text('Jalur')}: ${run.path}`);
-    if (run.sources && run.sources.length) lines.push(...run.sources.map(source => `Sumber: ${source.source}/${source.id}`));
-    await this.box(this.text('HASIL'), lines.map((l) => locale.localize(this.text(l))));
+    if (run.sources && run.sources.length) lines.push(...run.sources.map(source => `${this.text('Sumber')}: ${source.source}/${source.id}`));
+    await this.box(this.text('HASIL'), lines.map((line) => locale.localize(this.text(line))));
   }
 
   /** Kotak error merah neon — tidak pernah crash, selalu kembali ke prompt. */

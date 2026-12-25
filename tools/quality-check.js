@@ -29,6 +29,7 @@ const steps = [
   ['JavaScript syntax check', [node, ['tools/check-syntax.js']]],
   ['Dataset schema validation', [node, ['tools/bench.js', '--validate']]],
   ['Quick benchmark sample', [node, ['tools/bench.js', '--per-pattern', '1']]],
+  ['Local solve-rate benchmark', [node, ['tools/local-solve-benchmark.js']]],
   ['Runtime performance and memory observation', [node, ['tools/performance-audit.js', '--iterations', '5', '--warmup', '1']]],
   ['Stable package and release safety gate', [node, ['tools/release-check.js']]],
 ];

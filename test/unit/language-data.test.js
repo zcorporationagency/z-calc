@@ -5,13 +5,13 @@ const intent = require('../../reasoning/intent');
 
 module.exports = () => {
   const versions = data.versions();
-  assert.equal(versions.typingVariantsId, '1.3.0');
-  assert.equal(versions.typingVariantsEn, '1.3.0');
-  assert.equal(versions.synonymsId, '1.2.0');
-  assert.equal(versions.synonymsEn, '1.2.0');
-  assert.equal(versions.intentPatterns, '1.1.0');
+  assert.equal(versions.typingVariantsId, '1.4.0');
+  assert.equal(versions.typingVariantsEn, '1.4.0');
+  assert.equal(versions.synonymsId, '1.3.0');
+  assert.equal(versions.synonymsEn, '1.3.0');
+  assert.equal(versions.intentPatterns, '1.2.0');
   assert.equal(versions.domainSchemas, '1.1.0');
-  assert.equal(versions.moduleIntents, '1.0.0');
+  assert.equal(versions.moduleIntents, '1.2.0');
 
   assert.equal(data.normalizeTypingVariants('BRP kalo dgn yg 60km/jam'), 'berapa kalau dengan yang 60km/jam');
   assert.equal(data.normalizeTypingVariants('abrp _brp brp2 2brp'), 'abrp _brp brp2 2brp');
@@ -24,6 +24,22 @@ module.exports = () => {
   assert.equal(data.normalizeTypingVariants('matrx integrl trigonomtry probabilty enery', 'en'), 'matrix integral trigonometry probability energy');
   assert.equal(data.normalizeTypingVariants('tidak bukan tanpa kecuali 12 + 7 - 3 * 2', 'id'), 'tidak bukan tanpa kecuali 12 + 7 - 3 * 2');
   assert.equal(data.normalizeTypingVariants('not without except 12 + 7 - 3 * 2', 'en'), 'not without except 12 + 7 - 3 * 2');
+  assert.equal(versions.spokenNumbersId, '1.0.0');
+  assert.equal(Object.keys(data.getTypingVariants('id')).length, 218);
+  assert.equal(Object.keys(data.getTypingVariants('en')).length, 277);
+  assert.equal(data.normalizeSpokenNumbers('goceng + ceban + gopek'), '5000 + 10000 + 500');
+  assert.ok(Object.isFrozen(data.getSpokenNumberAliases()));
+  for (const language of ['id', 'en']) {
+    for (const phrases of Object.values(data.getSynonyms(language))) assert.ok(phrases.length >= 20 && phrases.length <= 30);
+  }
+  for (const definition of Object.values(data.getIntentPatterns())) {
+    assert.ok(definition.phrases.id.length >= 20 && definition.phrases.id.length <= 30);
+    assert.ok(definition.phrases.en.length >= 20 && definition.phrases.en.length <= 30);
+  }
+  for (const definition of Object.values(data.getModuleIntents())) {
+    assert.ok(definition.phrases.id.length >= 20 && definition.phrases.id.length <= 30);
+    assert.ok(definition.phrases.en.length >= 20 && definition.phrases.en.length <= 30);
+  }
   assert.ok(Object.isFrozen(data.getTypingVariants('id')));
   assert.ok(Object.isFrozen(data.getSynonyms('id').projectileMotion));
   assert.ok(Object.isFrozen(data.getSynonyms('en').projectileMotion));
@@ -50,9 +66,13 @@ module.exports = () => {
   assert.throws(() => data.validateFile(data.FILES.typingVariantsId, {
     version: '1.0.0', language: 'id', variants: { brp: 'berapa', 'bad key': 'valid' },
   }), /token sumber tidak valid/i);
-  assert.throws(() => data.validateFile(data.FILES.synonymsId, {
-    version: '1.0.0', language: 'id', groups: { a: ['istilah sama'], b: ['istilah sama'] },
-  }), /sinonim duplikat/i);
+  const duplicateSynonyms = {
+    version: '1.0.0', language: 'id', groups: {
+      a: ['istilah sama', ...Array.from({ length: 19 }, (_, i) => `frasa alfa ${i}`)],
+      b: ['istilah sama', ...Array.from({ length: 19 }, (_, i) => `frasa beta ${i}`)],
+    },
+  };
+  assert.throws(() => data.validateFile(data.FILES.synonymsId, duplicateSynonyms), /sinonim duplikat/i);
   assert.throws(() => data.validateFile(data.FILES.intentPatterns, {
     version: '1.0.0', intents: { sample: {
       domain: 'physics', topic: 'sample', intent: 'physics',

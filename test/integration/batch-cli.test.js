@@ -95,6 +95,14 @@ module.exports = () => {
     assert.equal(jsonPayload.results[1].status, 'error');
     assert.equal(jsonPayload.results[2].result, '9');
 
+    // Long factorial outputs are compact in TXT batch mode and expandable with --full.
+    const compactFactorial = run([], root, dataDir, '100!\n');
+    assert.equal(compactFactorial.status, 0, compactFactorial.stderr);
+    assert.match(compactFactorial.stdout, /93326215443944…000000000000 \(158 digit\)/);
+    const fullFactorial = run(['--full'], root, dataDir, '100!\n');
+    assert.equal(fullFactorial.status, 0, fullFactorial.stderr);
+    assert.match(fullFactorial.stdout, /93326215443944152681699238856266700490715968264381621468592963895217599993/);
+
     // CSV is a clean machine-readable stream and can also be saved atomically.
     const csvOutput = path.join(root, 'result.csv');
     const csvBatch = run(['-f', single, '--format', 'csv', '-o', csvOutput], root, dataDir);

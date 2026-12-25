@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "domain": "statistics",
+  "intentKey": "statistics",
+  "module": "statistik",
+  "operations": {
+    "descriptiveStatistics": {
+      "requiredSlots": ["dataset"],
+      "optionalSlots": ["populationMode"],
+      "slotDimensions": {"dataset": "dataset", "populationMode": "count"},
+      "clarifications": {"dataset": "Data apa saja yang akan dianalisis?"}
+    },
+    "linearRegression": {
+      "requiredSlots": ["xValues", "yValues"],
+      "optionalSlots": [],
+      "slotDimensions": {"xValues": "dataset", "yValues": "dataset"},
+      "clarifications": {"xValues": "Berikan daftar nilai X.", "yValues": "Berikan daftar nilai Y dengan jumlah yang sama."}
+    }
+  }
+}

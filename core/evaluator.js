@@ -7,6 +7,7 @@ const P = require('./parser');
 const router = require('./router');
 const fmt = require('../utils/format');
 const modulo = require('../utils/modulo');
+const finance = require('../modules/keuangan');
 const { ZError, finite } = require('../utils/guard');
 
 const clean = (v) => {
@@ -191,7 +192,7 @@ function execute(raw, ctx) {
   const segments = [];
   try {
     // soal cerita yang dikenali utuh tidak dipotong pada kata "lalu"/"terus"
-    const story = (ctx.registry.find((m) => m.file === 'soal.js') || {}).families?.some((f) => f.re.exec(raw));
+    const story = (ctx.registry.find((m) => m.file === 'soal.js') || {}).families?.some((f) => f.re.exec(raw)) || finance.isSequentialInput(raw);
     (story ? [raw] : router.splitSegments(raw)).forEach((part, i) => {
       const text = router.relative(part, i);
       const r = router.route(text, ctx.registry);

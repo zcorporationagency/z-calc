@@ -1,5 +1,7 @@
 # Z-CALC README screenshot assets
 
+> Catatan 7.6.0: sebagian besar gambar diambil pada Z-CALC 7.3.0, jadi tampilan dan nomor versi di gambar bisa berbeda dari rilis sekarang.
+
 Folder ini berisi 48 screenshot terminal untuk README Z-CALC 7.3.0. Gambar berasal dari eksekusi nyata (bukan mockup fitur) pada Node.js v18.20.4. Karena CLI `index.js` mensyaratkan Node.js >= 22, screenshot CLI `--help` merekam pesan penolakan runtime yang asli, sedangkan banner dan lima tema startup diambil langsung dari `config/theme.js` tanpa mengubah kode proyek.
 
 | File | Letak di README | Fitur | Perintah / sumber capture |

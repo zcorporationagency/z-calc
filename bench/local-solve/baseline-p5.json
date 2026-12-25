@@ -1,0 +1,21 @@
+{
+  "baseline": "P5 source archive",
+  "packageVersion": "7.5.0",
+  "measuredOn": "2026-12-24",
+  "dataset": "regressions.json",
+  "total": 25,
+  "solved": 22,
+  "responseRate": 0.88,
+  "verified": 22,
+  "verifiedRate": 0.88,
+  "correct": 21,
+  "solveRate": 0.84,
+  "correctRate": 0.84,
+  "unresolved": [
+    "spoken-goceng-ceban",
+    "spoken-gopek-goceng",
+    "spoken-multipliers",
+    "word-problem-multiple-purchases-rp-prefix"
+  ],
+  "method": "The same 25-case corpus was run against the P5 ZIP source snapshot through the headless local public API; no AI provider or network access was configured. Local solve rate counts only expected-value/unit matches with accepted verification statuses."
+}

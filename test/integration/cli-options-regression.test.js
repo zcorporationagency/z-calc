@@ -50,6 +50,16 @@ module.exports = () => {
     const txt = run(['--angka=id'], dataDir, 'pajak 10% dari 500000\n');
     assert.match(txt.stdout, /50\.000/);
 
+    // NLP debug output is opt-in, structured, and kept on stderr so stdout remains usable.
+    const traced = run(['--debug-nlp'], dataDir, 'luas lingkaran r=7');
+    assert.equal(traced.status, 0, traced.stderr);
+    assert.match(traced.stderr, /Z-CALC NLP TRACE/);
+    assert.match(traced.stderr, /catalogue_matching/);
+    assert.match(traced.stderr, /slot_extraction/);
+    assert.match(traced.stderr, /solver_execution/);
+    assert.match(traced.stderr, /geometri_2d/);
+    assert.doesNotMatch(traced.stdout, /Z-CALC NLP TRACE/);
+
     // "bunga sederhana" is a synonym of "bunga tunggal".
     const { createZCalc } = require('../../lib');
     const z = createZCalc();

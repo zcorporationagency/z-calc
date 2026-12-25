@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "domain": "date",
+  "intentKey": "dateTime",
+  "module": "tanggal",
+  "operations": {
+    "dateDifference": {
+      "requiredSlots": ["startDate", "endDate"],
+      "optionalSlots": [],
+      "slotDimensions": {"startDate": "date", "endDate": "date"},
+      "clarifications": {"startDate": "Apa tanggal awalnya?", "endDate": "Apa tanggal akhirnya?"}
+    },
+    "age": {
+      "requiredSlots": ["birthDate"],
+      "optionalSlots": ["referenceDate"],
+      "slotDimensions": {"birthDate": "date", "referenceDate": "date"},
+      "clarifications": {"birthDate": "Apa tanggal lahirnya?"}
+    }
+  }
+}

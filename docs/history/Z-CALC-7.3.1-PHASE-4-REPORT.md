@@ -28,7 +28,7 @@ Menghubungkan Expression Analyzer dengan pipeline, hasil solver yang relevan, da
 | `reasoning/calculation_experience.js` | Menambahkan ringkasan struktur ekspresi pada bagian problem recognition, tanpa mengubah bentuk/schema bagian pengalaman. |
 | `test/unit/expression-analyzer-integration.test.js` | Tes jalur canonical, solver aljabar, reasoning, metadata selektif, dan fail-open. |
 | `docs/EXPRESSION-ANALYZER.md` | Memperbarui batasan dan kontrak integrasi Fase 4. |
-| `docs/Z-CALC-7.3.1-PHASE-4-REPORT.md` | Laporan fase ini. |
+| `docs/history/Z-CALC-7.3.1-PHASE-4-REPORT.md` | Laporan fase ini. |
 
 ## 4. Contoh perilaku
 

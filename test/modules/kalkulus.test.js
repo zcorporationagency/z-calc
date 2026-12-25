@@ -1,5 +1,6 @@
 'use strict';const {assert}=require('../util');const R=require('../../core/router'),E=require('../../core/evaluator');module.exports=()=>{const c=E.createContext({registry:R.loadModules()});const r=E.execute('turunan x^2 + 3x',c).final;assert.ok(String(r.result).includes('2x + 3'));
   assert.ok(String(E.execute('turunan e^x',c).final.result).includes('exp(x)'));
+  assert.equal(String(E.execute('turunan sin(x)*x',c).final.result), 'f′(x) = x·cos(x) + sin(x)', 'product rule output should use compact readable notation');
   assert.ok(String(E.execute('integral 1/x',c).final.result).includes('ln(abs(x))'));
   assert.ok(String(E.execute('integral 2/(2x+1)',c).final.result).includes('ln(abs'));
   assert.ok(String(E.execute('integral tan(x)',c).final.result).includes('ln(abs(cos(x)))'));

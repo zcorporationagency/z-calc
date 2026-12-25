@@ -1,0 +1,18 @@
+{
+  "baseline": "P7 source archive before P8 stabilization fix",
+  "packageVersion": "7.5.0",
+  "measuredOn": "2026-12-24",
+  "dataset": "regressions.json",
+  "total": 25,
+  "solved": 25,
+  "responseRate": 1.0,
+  "verified": 25,
+  "verifiedRate": 1.0,
+  "correct": 24,
+  "solveRate": 0.96,
+  "correctRate": 0.96,
+  "unresolved": [
+    "word-problem-multiple-purchases-rp-prefix"
+  ],
+  "method": "The same 25-case corpus was run against the P7 ZIP source snapshot before P8 hardening through the headless local public API; no AI provider or network access was configured."
+}

@@ -46,6 +46,8 @@ function tokenize(input, options = {}) {
   const starts = (t) => ['number','constant','identifier','function'].includes(t.type) || (t.type === 'punctuation' && t.value === '(') || (t.type === 'punctuation' && t.value === '[');
   for (let j = 0; j < tokens.length; j++) {
     const a = tokens[j], b = tokens[j + 1]; out.push(a);
+    // "2 3", "1.2.3", "1 000 000" bukan perkalian implisit: tolak, jangan diam-diam dikalikan.
+    if (b && a.type === 'number' && b.type === 'number') throw new ZError(`Dua angka berurutan tanpa operator: "${text.slice(a.start, b.end)}"`, 'Tulis operatornya (misalnya 2*3). Ribuan: 1.000.000 atau 1000000; desimal: 1,5 atau 1.5');
     if (b && a.type !== 'eof' && ends(a) && starts(b)) {
       const fnCall = a.type === 'function' || (a.type === 'identifier' && options.functions && options.functions.has(a.value));
       if (!fnCall || b.value !== '(') out.push({ type: 'operator', value: '*', start: a.end, end: b.start, implicit: true });

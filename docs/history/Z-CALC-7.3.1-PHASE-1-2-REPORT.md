@@ -176,7 +176,7 @@ Nama yang sama tidak otomatis berarti implementasi yang sama. Semua path di bawa
 | `core/problem_solver.js` | Memformat ulang sebagai compatibility shim dengan komentar sumber canonical | Tidak ada |
 | `core/intent.js` | Memformat ulang sebagai compatibility shim dengan komentar sumber canonical | Tidak ada |
 | `README.md` | Memperjelas peran root `index.js` vs `cli.js` | Tidak ada |
-| `docs/Z-CALC-7.3.1-PHASE-1-2-REPORT.md` | Menambahkan laporan ini | Dokumentasi saja |
+| `docs/history/Z-CALC-7.3.1-PHASE-1-2-REPORT.md` | Menambahkan laporan ini | Dokumentasi saja |
 
 ### Sengaja tidak dihapus
 

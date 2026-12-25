@@ -93,7 +93,7 @@ Contoh klasifikasi lain yang diuji:
 | `utils/expression_analyzer.js` | Baru; implementasi Expression Analyzer |
 | `test/unit/expression-analyzer.test.js` | Baru; tes unit analyzer |
 | `docs/EXPRESSION-ANALYZER.md` | Baru; kontrak dan batas fitur |
-| `docs/Z-CALC-7.3.1-PHASE-3-REPORT.md` | Baru; laporan fase |
+| `docs/history/Z-CALC-7.3.1-PHASE-3-REPORT.md` | Baru; laporan fase |
 
 Tidak ada file solver, entry point, aset gambar, dataset, package export, atau pipeline yang diubah pada Fase 3. `index.js` root tetap tidak berubah.
 

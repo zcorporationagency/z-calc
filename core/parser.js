@@ -106,6 +106,8 @@ function parse(tokens, opt = {}) {
       if (t.t === 'op' && (t.v === '*' || t.v === '/')) { i++; n = bin(t.v, n, unary()); }
       else if ((t.t === 'op' && t.v === '%') && startsPrimary(peek(1))) { i++; n = bin('%', n, unary()); }
       else if (t.t === 'id' && t.v.toLowerCase() === 'mod') { i++; n = bin('%', n, unary()); }
+      // "2 3" / "1.2.3" bukan perkalian implisit: tolak, jangan diam-diam dikalikan.
+      else if (t.t === 'num' && tokens[i - 1].t === 'num') throw new ZError('Dua angka berurutan tanpa operator', 'Tulis operatornya (misalnya 2*3). Ribuan: 1.000.000 atau 1000000; desimal: 1,5 atau 1.5');
       else if (startsPrimary(t)) n = bin('*', n, unary()); // perkalian implisit: 5(3), 2pi, (a)(b)
       else break;
     }

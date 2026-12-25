@@ -1,0 +1,23 @@
+{
+  "version": "1.0.0",
+  "language": "id",
+  "aliases": {
+    "goceng": 5000,
+    "ceban": 10000,
+    "gopek": 500,
+    "seceng": 1000,
+    "gocap": 50000,
+    "dua goceng": 10000,
+    "tiga goceng": 15000,
+    "lima goceng": 25000,
+    "dua ceban": 20000,
+    "tiga ceban": 30000,
+    "setengah juta": 500000,
+    "satu setengah juta": 1500000,
+    "satu juta setengah": 1500000,
+    "satu goceng": 5000,
+    "satu ceban": 10000,
+    "satu gopek": 500,
+    "dua gopek": 1000
+  }
+}

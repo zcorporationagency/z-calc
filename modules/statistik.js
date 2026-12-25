@@ -219,7 +219,11 @@ module.exports = {
     }
     let keys = Object.keys(STATS).filter((k) => STATS[k].kw.test(low));
     if (/\b(statistik|ringkasan|semua|lengkap)\b/.test(low) || !keys.length) keys = ALL;
-    const tokens = low.replace(/\bd\d+\b/g, ' ').match(/[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?/gi) || [];
+    // "1,5 2,5 3,5" / "1,5; 2,5" = desimal koma. "1,2,3" dan "1, 2, 3" tetap daftar.
+    const groups = low.split(/[\s;]+/).filter((g) => /\d/.test(g));
+    const decimalComma = groups.length > 1 && groups.some((g) => /^-?\d+,\d+$/.test(g)) && groups.every((g) => /^-?\d+(?:,\d+)?$/.test(g));
+    const source = decimalComma ? low.replace(/(\d),(?=\d)/g, '$1.') : low;
+    const tokens = source.replace(/\bd\d+\b/g, ' ').match(/[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?/gi) || [];
     const data = tokens.map(Number);
     if (!data.length) throw new ZError('Data angka tidak ditemukan', 'Contoh: mean 1,2,3,4  atau  rata-rata dari 5 10 15');
     // "jumlah"/"terbesar" di dalam soal cerita bukan perintah statistik: lebih baik mengaku tidak paham.
@@ -228,6 +232,11 @@ module.exports = {
       if ((low.match(/\p{L}+/gu) || []).some((w) => !allowed.test(w))) {
         throw new ZError('Saya belum paham soal cerita ini, jadi tidak saya tebak', 'Tulis hitungannya langsung, atau untuk data tulis: jumlah data 3 5 7');
       }
+    }
+    // Kalimat belanja/operasi yang memuat "total"/"jumlah" bukan perintah menjumlahkan semua angka.
+    if (!explicitDataList && keys.every((k) => k === 'sum')
+      && /%|\b(?:harga|seharga|each|per|persen|percent|naik|turun|diskon|kali|dikali|times|dikurangi|dibagi|at)\b|\d\s+(?!(?:dan|serta|and)\b)\p{L}+\s+(?:rp\.?\s*)?\d/u.test(low)) {
+      throw new ZError('Saya belum paham soal cerita ini, jadi tidak saya tebak', 'Tulis hitungannya langsung (contoh: 3*5000 + 2*2000), atau untuk data tulis: jumlah data 3 5 7');
     }
     const sample = /\b(sampel|sample)\b/.test(low);
     if (tokens.some(lossyToken)) {

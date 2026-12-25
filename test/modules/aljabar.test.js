@@ -17,6 +17,7 @@ module.exports=()=>{
   const quartic=p.execute('x^4-5x^2+4=0').final;
   assert.equal(quartic.verification.status,'VERIFIED');
   assert.deepEqual(quartic.resultLines,['x₁ = -2','x₂ = -1','x₃ = 1','x₄ = 2']);
+  assert.equal(p.execute('x^2+1=0').final.result, 'x = ±i', 'pure imaginary quadratic roots should omit the coefficient 1');
   assert.equal(p.execute('x^2=0').final.result,0);
   assert.equal(p.execute('x^2=0').final.verification.status,'VERIFIED');
   assert.equal(p.execute('2x+3=7').final.result,2);

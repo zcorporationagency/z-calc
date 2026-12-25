@@ -1,7 +1,7 @@
 {
   "name": "z-calc",
-  "version": "7.5.0",
-  "description": "Z-CALC 7.5.0 — expanded local-first math/science engine with advanced/applied mathematics, bilingual language intelligence, embedded Layer 07 integrations, and bounded batch CLI (Node.js >= 22, no runtime dependencies)",
+  "version": "7.6.0",
+  "description": "Z-CALC 7.6.0 — stable local-first math/science engine with bilingual NLP, verified domain solvers, smart clarification, and optional AI fallback (Node.js >= 22, no runtime dependencies)",
   "main": "lib/index.js",
   "files": [
     "index.js",
@@ -58,7 +58,10 @@
     "perf:audit": "node tools/performance-audit.js",
     "quality:check": "node tools/quality-check.js",
     "test:package": "node tools/package-smoke.js",
-    "bench:nlp": "node tools/nlp-benchmark.js"
+    "bench:nlp": "node tools/nlp-benchmark.js --dataset test",
+    "bench:nlp:dev": "node tools/nlp-benchmark.js --dataset dev",
+    "bench:nlp:test": "node tools/nlp-benchmark.js --dataset test",
+    "bench:local-solve": "node tools/local-solve-benchmark.js"
   },
   "engines": {
     "node": ">=22"

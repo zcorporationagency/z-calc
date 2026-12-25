@@ -69,3 +69,41 @@ const LINEAR_MOTION_SLOTS = {
 FAMILIES.push(LINEAR_MOTION_SLOTS);
 
 module.exports = FAMILIES;
+
+function linearSpeedSlots(text) {
+  if (!/\b(?:berapa(?:kah)?\s+(?:kecepatan|kelajuan)|kecepatan(?:nya)?|kelajuan(?:nya)?)\b/i.test(text)) return null;
+  const found = quantities.scan(text);
+  const distances = found.filter((item) => item.dimension === 'length');
+  const times = found.filter((item) => item.dimension === 'time');
+  if (!distances.length || !times.length) return null;
+  return { distances, times };
+}
+const LINEAR_SPEED_SLOTS = {
+  id: 'gerak-lurus-speed-from-distance-time',
+  re: { exec(text) { return linearSpeedSlots(text) ? [text] : null; } },
+  run(_match, text) {
+    const slots = linearSpeedSlots(text);
+    if (!slots || slots.distances.length !== 1 || slots.times.length !== 1) {
+      throw new ZError('Soal kecepatan membutuhkan tepat satu nilai jarak dan satu nilai waktu', 'Pastikan hanya ada satu jarak dan satu durasi yang dimaksud.');
+    }
+    const distance = slots.distances[0], time = slots.times[0];
+    const distanceFactors = { m: 1, km: 1000, cm: 0.01, mm: 0.001, dm: 0.1, ft: 0.3048, in: 0.0254, inches: 0.0254, mile: 1609.344, mi: 1609.344 };
+    const timeFactor = TIME_TO_SECONDS[time.unit];
+    const distanceFactor = distanceFactors[distance.unit];
+    if (!distanceFactor || !timeFactor || time.value <= 0) throw new ZError('Satuan jarak atau waktu tidak didukung untuk menghitung kecepatan');
+    const metersPerSecond = distance.value * distanceFactor / (time.value * timeFactor);
+    const useKmHour = distance.unit === 'km' || distance.unit === 'mile' || distance.unit === 'mi';
+    const result = useKmHour ? metersPerSecond * 3.6 : metersPerSecond;
+    const unit = useKmHour ? 'km/jam' : 'm/s';
+    const rounded = Number(result.toPrecision(12));
+    return out({
+      formula: ['v = s / t'],
+      subst: `${show(distance.value)} ${distance.unit} ÷ ${show(time.value)} ${time.unit}`,
+      steps: [`Jarak = ${show(distance.value)} ${distance.unit}`, `Waktu = ${show(time.value)} ${time.unit}`, `Kecepatan = ${show(rounded)} ${unit}`],
+      result: rounded, unit,
+      verification: { kind: 'word-problem', context: { operation: 'travel-speed', givens: { distance: useKmHour ? distance.value * distanceFactor / 1000 : distance.value * distanceFactor, time: useKmHour ? time.value * timeFactor / 3600 : time.value * timeFactor } } },
+      interpretationFit: { status: 'CONFIRMED', reason: 'Intent kecepatan cocok; satu slot jarak dan satu slot waktu diisi dari satuan eksplisit.' },
+    });
+  },
+};
+FAMILIES.push(LINEAR_SPEED_SLOTS);

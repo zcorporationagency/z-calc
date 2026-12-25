@@ -75,6 +75,7 @@ function looksLikeNextField(text) {
   // supaya satuan salah seperti "m" tidak disangka bagian dari "m percepatan=".
   const labels = [
     'kalor jenis', 'perubahan suhu', 'delta suhu', 'kenaikan suhu',
+    'massa', 'percepatan', 'kecepatan', 'kelajuan', 'jarak', 'waktu', 'hambatan', 'tegangan', 'arus', 'daya',
     'perubahan kecepatan', 'delta kecepatan', 'percepatan gravitasi',
     'jari-jari', 'massa jenis', 'energi potensial', 'energi kinetik',
     'tegangan masuk', 'resistor atas', 'resistor bawah', 'tegangan led',
@@ -94,7 +95,8 @@ function looksLikeNextField(text) {
   ].map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   const oneWord = '[\\p{L}_][\\p{L}\\p{N}_]*';
   const twoWords = `(?:${labels.join('|')})`;
-  return new RegExp(`^(?:${twoWords}|${oneWord})\\s*(?:=|:)`, 'iu').test(rest);
+  if (new RegExp(`^(?:${twoWords}|${oneWord})\\s*(?:=|:)`, 'iu').test(rest)) return true;
+  return new RegExp(`^(?:${twoWords})\\s+${numberPattern()}`, 'iu').test(rest);
 }
 
 /**

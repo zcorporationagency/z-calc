@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "intents": {
     "projectileMotion": {
       "domain": "physics",
@@ -13,14 +13,45 @@
           "gerak proyektil",
           "gerak peluru",
           "lintasan proyektil",
-          "lintasan parabola"
+          "lintasan parabola",
+          "gerak benda yang dilontarkan",
+          "analisis gerak peluru dua dimensi",
+          "jangkauan horizontal proyektil",
+          "waktu tempuh gerak parabola",
+          "komponen kecepatan awal peluncuran",
+          "lintasan benda di bawah gravitasi",
+          "gerak benda setelah dilempar",
+          "perhitungan jangkauan peluru",
+          "sudut peluncuran proyektil",
+          "tinggi maksimum gerak proyektil",
+          "waktu terbang benda terlempar",
+          "analisis lintasan benda melengkung",
+          "jarak mendatar benda terlontar",
+          "gerak parabola dengan sudut elevasi",
+          "perhitungan gerak benda yang ditembakkan",
+          "jangkauan benda yang ditendang"
         ],
         "en": [
           "projectile motion",
           "projectile",
           "projectile trajectory",
           "projectile range",
-          "motion of a projectile"
+          "motion of a projectile",
+          "motion of a launched projectile",
+          "two dimensional projectile analysis",
+          "horizontal projectile range calculation",
+          "flight time of a projectile",
+          "initial launch velocity components",
+          "trajectory under gravitational acceleration",
+          "motion of a thrown body",
+          "projectile maximum height calculation",
+          "launch angle of a moving projectile",
+          "time of flight for a launched object",
+          "curved path of a launched body",
+          "horizontal distance traveled by a projectile",
+          "parabolic path under gravity",
+          "projectile motion with an elevation angle",
+          "range of a kicked ball"
         ]
       }
     },
@@ -34,12 +65,47 @@
       "phrases": {
         "id": [
           "energi kinetik",
-          "energi gerak"
+          "energi gerak",
+          "perhitungan energi kinetik translasi",
+          "energi yang dimiliki benda bergerak",
+          "menghitung energi dari massa dan laju",
+          "besar energi gerak suatu objek",
+          "energi gerak akibat kecepatan",
+          "nilai energi kinetik sebuah massa",
+          "jumlah energi translasi benda",
+          "perhitungan energi karena pergerakan",
+          "energi benda yang sedang melaju",
+          "hubungan massa kecepatan dan energi",
+          "menghitung energi gerak suatu benda",
+          "besaran energi kinetik objek",
+          "energi akibat gerakan suatu massa",
+          "rumus energi translasi",
+          "nilai energi benda karena bergerak",
+          "analisis energi gerak pada benda",
+          "perhitungan energi dari kelajuan",
+          "energi mekanik bagian kinetik"
         ],
         "en": [
           "kinetic energy",
           "energy of motion",
-          "motion energy"
+          "motion energy",
+          "translational kinetic energy calculation",
+          "energy possessed by a moving object",
+          "calculate energy from mass and speed",
+          "amount of motion energy in an object",
+          "energy due to an objects velocity",
+          "kinetic energy value for a mass",
+          "translational energy of a body",
+          "energy calculation from movement",
+          "energy of an object in motion",
+          "relationship between mass speed and energy",
+          "calculate the motion energy of a body",
+          "kinetic energy quantity of an object",
+          "energy due to movement of a mass",
+          "translational energy formula",
+          "energy an object has while traveling",
+          "motion energy analysis for a body",
+          "energy calculation using speed"
         ]
       }
     },
@@ -54,13 +120,46 @@
         "id": [
           "kcl",
           "hukum kirchhoff arus",
-          "aturan arus kirchhoff"
+          "aturan arus kirchhoff",
+          "persamaan keseimbangan arus simpul",
+          "konservasi arus pada titik cabang",
+          "jumlah aljabar arus di node",
+          "arus masuk dan keluar suatu simpul",
+          "hukum kekekalan arus listrik",
+          "aturan simpul rangkaian listrik",
+          "analisis arus pada percabangan rangkaian",
+          "total arus di titik sambungan",
+          "perhitungan arus masuk dan arus keluar",
+          "persamaan kirchhoff untuk arus listrik",
+          "keseimbangan arus dalam jaringan",
+          "hukum arus pada titik percabangan",
+          "arus yang menuju dan meninggalkan node",
+          "jumlah arus pada sambungan listrik",
+          "kaidah konservasi arus rangkaian",
+          "relasi arus pada sebuah simpul",
+          "analisis node berdasarkan arus"
         ],
         "en": [
           "kirchhoff current law",
           "kirchhoff's current law",
           "kirchhoff current rule",
-          "current balance at a junction"
+          "current balance at a junction",
+          "node current balance equation",
+          "current conservation at a branching point",
+          "algebraic sum of current at a node",
+          "current entering and leaving a junction",
+          "electric current conservation law",
+          "circuit node rule",
+          "current analysis at a circuit branch",
+          "total current at a connection point",
+          "calculation of incoming and outgoing current",
+          "Kirchhoff equation for electric current",
+          "current balance in a network",
+          "current law at a branching junction",
+          "current flowing toward and away from a node",
+          "sum of current at an electrical connection",
+          "circuit current conservation rule",
+          "current relation at a node"
         ]
       }
     },
@@ -75,13 +174,46 @@
         "id": [
           "kvl",
           "hukum kirchhoff tegangan",
-          "aturan tegangan kirchhoff"
+          "aturan tegangan kirchhoff",
+          "persamaan keseimbangan tegangan loop",
+          "konservasi tegangan pada lintasan tertutup",
+          "jumlah aljabar tegangan dalam loop",
+          "tegangan sumber dan jatuh tegangan satu putaran",
+          "hukum kekekalan tegangan rangkaian",
+          "aturan loop rangkaian listrik",
+          "analisis tegangan pada lintasan tertutup",
+          "total tegangan dalam satu putaran rangkaian",
+          "perhitungan jumlah tegangan satu loop",
+          "persamaan kirchhoff untuk tegangan",
+          "keseimbangan beda potensial dalam loop",
+          "hukum tegangan pada rangkaian tertutup",
+          "jumlah kenaikan dan penurunan tegangan",
+          "kaidah tegangan sepanjang lintasan",
+          "analisis loop berdasarkan tegangan",
+          "relasi tegangan dalam satu loop",
+          "aturan jumlah beda potensial"
         ],
         "en": [
           "kirchhoff voltage law",
           "kirchhoff's voltage law",
           "kirchhoff loop law",
-          "voltage balance in a loop"
+          "voltage balance in a loop",
+          "loop voltage balance equation",
+          "voltage conservation around a closed path",
+          "algebraic sum of voltage in a loop",
+          "source and drop voltage around one loop",
+          "electric circuit voltage conservation law",
+          "electrical circuit loop rule",
+          "voltage analysis around a closed path",
+          "total voltage in one circuit loop",
+          "calculation of voltage sum in a loop",
+          "Kirchhoff equation for voltage",
+          "potential difference balance in a loop",
+          "voltage law for a closed circuit",
+          "sum of voltage rises and drops",
+          "voltage rule along a circuit path",
+          "loop analysis based on voltage",
+          "voltage relation around one loop"
         ]
       }
     }

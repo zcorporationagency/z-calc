@@ -41,7 +41,7 @@ module.exports = {
     'permutasi', 'kombinasi', 'normal-pdf', 'normal-quantile', 'poisson', 'poisson-cdf', 'normal', 'expected value',
     'nilai harapan', 'harapan', 'varians probabilitas', 'bersyarat', 'independen'
   ],
-  patterns: [{ re: /\b(?:peluang|probabilitas|probability|dice|die|binomial|distribusi normal|kombinasi|permutasi|bersyarat|independen|harapan|ekspektasi)\b/i, w: 8 }],
+  patterns: [{ re: /\b(?:peluang|probabilitas|probability|dice|die|binomial|distribusi normal|kombinasi|permutasi|bersyarat|independen|harapan|ekspektasi)\b/i, w: 8 }, { re: /^\s*peluang\s+\d+\s+koin\b/i, w: 46 }],
   formulas: {
     peluang: 'P(A) = n(A) / n(S)',
     kombinasi: 'C(n,k) = n! / (k!(n-k)!)',
@@ -55,6 +55,14 @@ module.exports = {
   solve(input) {
     const low = String(input).toLowerCase();
     const a = numbers(input);
+
+    const coinAll = low.match(/^\s*peluang\s+(\d+)\s+koin\s+(?:muncul|menunjukkan|hasil)\s+angka\s+semua\s*[?.!]*$/i);
+    if (coinAll) {
+      const coins = Number(coinAll[1]);
+      if (!Number.isSafeInteger(coins) || coins < 1 || coins > 1024) throw new ZError('Jumlah koin harus integer antara 1 dan 1024');
+      const value = Math.pow(0.5, coins);
+      return output('P(semua angka) = (1/2)^n', `n=${coins} koin`, [`Setiap koin memiliki peluang angka 1/2`, `P(semua angka) = (1/2)^${coins} = ${value}`], value, { kind: 'probability', context: { operation: 'coin-all-heads', coins } });
+    }
 
     const dice = low.match(/\b(?:probability\s+of\s+)?(?:rolling|roll)\s+(\d+)\s+(?:on|with)\s+(?:a\s+)?(\d+)[- ]sided\s+(?:die|dice)\b/);
     if (dice) {
@@ -149,6 +157,10 @@ module.exports = {
       return output('P(A)=jumlah kejadian yang diinginkan/jumlah seluruh kejadian', `${counts.favorable}/${counts.total}`, [`P(A) = ${value}`], value, { kind: 'probability', context: { operation: 'simple', favorable: counts.favorable, total: counts.total } });
     }
 
+    // "3 kepala dari 5 lemparan koin" adalah percobaan berulang, bukan 3/5.
+    if (a.length === 2 && /\b(?:lemparan|pelemparan|lempar|dilempar|toss(?:es|ed)?|flips?|flipped)\b/.test(low)) {
+      throw new ZError('Soal lemparan berulang belum dipahami, jadi tidak saya tebak', 'Untuk tepat k sukses dari n percobaan tulis: binomial n k p (contoh: binomial 5 3 0.5)');
+    }
     if (a.length === 2) {
       const value = Probability.probability(a[0], a[1]);
       return output('P(A)=kejadian menguntungkan/seluruh kejadian', `${a[0]}/${a[1]}`, [`P(A) = ${value}`], value, { kind: 'probability', context: { operation: 'simple', favorable: a[0], total: a[1] } });

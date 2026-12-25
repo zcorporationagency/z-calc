@@ -1,0 +1,32 @@
+{
+  "version": "1.0.0",
+  "domain": "geometry",
+  "intentKey": "geometry",
+  "module": "geometri_2d",
+  "operations": {
+    "circleArea": {
+      "requiredSlots": ["radius"],
+      "optionalSlots": [],
+      "slotDimensions": {"radius": "length"},
+      "clarifications": {"radius": "Berapa jari-jari lingkarannya?"}
+    },
+    "triangleArea": {
+      "requiredSlots": ["base", "height"],
+      "optionalSlots": [],
+      "slotDimensions": {"base": "length", "height": "length"},
+      "clarifications": {"base": "Berapa panjang alas segitiga?", "height": "Berapa tinggi segitiga?"}
+    },
+    "rectangleArea": {
+      "requiredSlots": ["length", "width"],
+      "optionalSlots": [],
+      "slotDimensions": {"length": "length", "width": "length"},
+      "clarifications": {"length": "Berapa panjang persegi panjang?", "width": "Berapa lebarnya?"}
+    },
+    "cubeVolume": {
+      "requiredSlots": ["side"],
+      "optionalSlots": [],
+      "slotDimensions": {"side": "length"},
+      "clarifications": {"side": "Berapa panjang sisi kubus?"}
+    }
+  }
+}

@@ -23,13 +23,106 @@ function cw(cp) {
 const vlen = (s) => { let n = 0; for (const ch of stripAnsi(s)) n += cw(ch.codePointAt(0)); return n; };
 const padEnd = (s, n) => s + ' '.repeat(Math.max(0, n - vlen(s)));
 
+/** Ringkas integer digit panjang pada lapisan tampilan, tanpa mengubah data hasil/API. */
+function compactLongIntegers(value, { full = false, language = 'id', minDigits = 40 } = {}) {
+  const text = String(value ?? '');
+  if (full) return text;
+  const threshold = Math.max(1, Math.floor(Number(minDigits) || 40));
+  const pattern = new RegExp(`(^|[^\\p{L}\\p{N}_])([+-]?\\d{${threshold},})(?=$|[^\\p{L}\\p{N}_])`, 'gu');
+  return text.replace(pattern, (_match, prefix, digits) => {
+    const sign = digits.startsWith('-') ? '-' : digits.startsWith('+') ? '+' : '';
+    const body = sign ? digits.slice(1) : digits;
+    const digitLabel = language === 'en' ? (body.length === 1 ? 'digit' : 'digits') : 'digit';
+    return `${prefix}${sign}${body.slice(0, 14)}…${body.slice(-12)} (${body.length} ${digitLabel})`;
+  });
+}
+
 function wrap(text, width) {
   const out = []; let cur = '';
-  for (const w of String(text).split(/\s+/)) {
-    if (cur && vlen(cur) + 1 + vlen(w) > width) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w;
+  const limit = Math.max(1, Math.floor(Number(width) || 1));
+  for (const rawWord of String(text).split(/\s+/)) {
+    if (!rawWord) continue;
+    // Do not leave an unbroken token (e.g. a large integer) wider than the box.
+    let word = '';
+    for (const ch of rawWord) {
+      if (word && vlen(word) + cw(ch.codePointAt(0)) > limit) {
+        if (cur) { out.push(cur); cur = ''; }
+        out.push(word); word = ch;
+      } else word += ch;
+    }
+    if (!word) continue;
+    if (cur && vlen(cur) + 1 + vlen(word) > limit) { out.push(cur); cur = word; }
+    else cur = cur ? cur + ' ' + word : word;
   }
   if (cur) out.push(cur);
   return out;
+}
+
+/** Word-wrap ANSI-colored text without counting escape sequences as terminal cells.
+ * Active SGR styles are reopened after a wrap so color is retained on every row.
+ */
+function wrapAnsi(text, width) {
+  const limit = Math.max(1, Math.floor(Number(width) || 1));
+  const input = String(text ?? '');
+  const tokens = input.match(/\x1b\[[0-9;?]*[A-Za-z]|\s+|[^\s\x1b]+|\x1b./gu) || [];
+  const lines = [];
+  let line = '', lineWidth = 0, activeSgr = [];
+  const stylePrefix = () => activeSgr.join('');
+  const pushLine = () => {
+    if (line) lines.push(line + (activeSgr.length ? '\x1b[0m' : ''));
+    line = stylePrefix();
+    lineWidth = 0;
+  };
+  const appendWord = (wordTokens, wordWidth) => {
+    if (!wordTokens.length) return;
+    const space = lineWidth > 0 ? 1 : 0;
+    if (lineWidth && lineWidth + space + wordWidth > limit) pushLine();
+    if (lineWidth) { line += ' '; lineWidth++; }
+    let pending = '';
+    let pendingWidth = 0;
+    for (const token of wordTokens) {
+      if (token.ansi) {
+        line += token.value;
+        if (/^\x1b\[[0-9;]*m$/.test(token.value)) {
+          const params = token.value.slice(2, -1).split(';').map(value => value === '' ? 0 : Number(value));
+          if (params.includes(0)) activeSgr = [];
+          if (params.some(value => value !== 0)) activeSgr.push(token.value);
+        }
+        continue;
+      }
+      if (lineWidth >= limit && pendingWidth === 0) pushLine();
+      const cellWidth = cw(token.value.codePointAt(0));
+      if (lineWidth + pendingWidth + cellWidth > limit && pendingWidth > 0) {
+        line += pending;
+        lineWidth += pendingWidth;
+        pushLine();
+        pending = ''; pendingWidth = 0;
+      }
+      pending += token.value;
+      pendingWidth += cellWidth;
+    }
+    line += pending;
+    lineWidth += pendingWidth;
+  };
+  let wordTokens = [], wordWidth = 0;
+  const flushWord = () => { appendWord(wordTokens, wordWidth); wordTokens = []; wordWidth = 0; };
+  for (const token of tokens) {
+    if (token.startsWith('\x1b')) {
+      wordTokens.push({ ansi: true, value: token });
+      continue;
+    }
+    if (/^\s+$/u.test(token)) {
+      flushWord();
+      continue;
+    }
+    for (const ch of token) {
+      wordTokens.push({ ansi: false, value: ch });
+      wordWidth += cw(ch.codePointAt(0));
+    }
+  }
+  flushWord();
+  if (line) lines.push(line);
+  return lines;
 }
 
 /** Format angka. digits = angka signifikan, thousands = pemisah ribuan. */
@@ -90,4 +183,4 @@ function toAscii(s) {
   return r.replace(/[^\x00-\x7F]/g, '?'); // eslint-disable-line no-control-regex
 }
 
-module.exports = { num, frac, sup, toAscii, stripAnsi, vlen, padEnd, wrap, setUnicode, isUnicode };
+module.exports = { num, frac, sup, toAscii, stripAnsi, vlen, padEnd, wrap, wrapAnsi, compactLongIntegers, setUnicode, isUnicode };

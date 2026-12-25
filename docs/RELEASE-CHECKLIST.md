@@ -1,5 +1,7 @@
 # Z-CALC 7.4.0 — Release Engineering Record
 
+> **Arsip historis:** angka dan status di bawah hanya berlaku untuk kandidat 7.4.0. Untuk 7.6.0, lihat [`CHANGELOG.md`](../CHANGELOG.md).
+
 **Status:** local release candidate; not published or tagged.  
 **Prepared:** 21 December 2026.  
 **Source basis:** the current Z-CALC 7.4.0 release-candidate source archive.

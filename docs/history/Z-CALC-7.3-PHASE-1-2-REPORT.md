@@ -67,10 +67,10 @@ Package smoke test memverifikasi bahwa kedua subpath baru tersedia, dua path lam
 
 - `package.json` masih menyatakan versi `7.2.0`; version bump sengaja ditunda sampai proses release 7.3.0.
 - Hasil release-check menyatakan metadata paket 7.2.0 masih lolos pemeriksaan. Itu bukan klaim bahwa paket sudah dirilis sebagai 7.3.0.
-- Pada saat snapshot Fase 1–2 ini dibuat, Fase 3–7 belum dikerjakan. Seluruh fase tersebut kemudian diselesaikan; status akhir dan artefak rilis tercatat di [`Z-CALC-7.3.0-RELEASE.md`](Z-CALC-7.3.0-RELEASE.md), sedangkan aset screenshot README dicatat di [`../img/README.md`](../img/README.md).
+- Pada saat snapshot Fase 1–2 ini dibuat, Fase 3–7 belum dikerjakan. Seluruh fase tersebut kemudian diselesaikan; status akhir dan artefak rilis tercatat di [`Z-CALC-7.3.0-RELEASE.md`](Z-CALC-7.3.0-RELEASE.md), sedangkan aset screenshot README dicatat di [`../img/README.md`](../../img/README.md).
 - Pengujian provider/platform memakai test suite, parser, schema, mock/fixture, dan package consumer probes. Tidak ada klaim koneksi jaringan live ke Telegram, Discord, WhatsApp, OpenAI, Anthropic, atau Gemini.
 
 ## 4. Dokumen pendamping
 
 - [`Z-CALC-7.2.0-BASELINE.md`](Z-CALC-7.2.0-BASELINE.md) — hasil audit sebelum perubahan.
-- [`Z-CALC-7.3-LAYER-07-MIGRATION.md`](Z-CALC-7.3-LAYER-07-MIGRATION.md) — struktur, API, batasan keamanan, dan import baru Layer 07.
+- [`Z-CALC-7.3-LAYER-07-MIGRATION.md`](../Z-CALC-7.3-LAYER-07-MIGRATION.md) — struktur, API, batasan keamanan, dan import baru Layer 07.

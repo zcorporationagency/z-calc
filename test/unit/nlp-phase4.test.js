@@ -8,7 +8,7 @@ const intent = require('../../reasoning/intent');
 const { createPipeline } = require('../../core/pipeline');
 
 const dataset = JSON.parse(fs.readFileSync(
-  path.join(__dirname, '../../bench/nlp/nlp_intent_phase4.json'), 'utf8',
+  path.join(__dirname, '../../bench/nlp/dev/nlp_intent_dev.json'), 'utf8',
 ));
 
 function labelOf(result) { return result.topic || result.intent; }
@@ -16,7 +16,7 @@ function labelOf(result) { return result.topic || result.intent; }
 module.exports = () => {
   // The bilingual catalogue is strict, immutable, and points to real local modules.
   assert.equal(Object.keys(data.getModuleIntents()).length, 21);
-  assert.equal(data.versions().moduleIntents, '1.0.0');
+  assert.equal(data.versions().moduleIntents, '1.2.0');
   assert.ok(Object.isFrozen(data.getModuleIntents()));
   assert.throws(() => data.validateFile(data.FILES.moduleIntents, {
     version: '1.0.0', intents: {}, unexpected: true,
@@ -36,7 +36,7 @@ module.exports = () => {
   for (const item of dataset.cases) {
     const detected = intent.detect(item.input, { language: item.language });
     assert.equal(labelOf(detected), item.expected, `${item.id}: wrong intent`);
-    assert.equal(detected.confidenceType, 'heuristic-not-calibrated');
+    assert.equal(detected.confidenceType, 'heuristic-score-not-probability');
     assert.ok(detected.confidence >= 0 && detected.confidence <= 1);
   }
   assert.equal(dataset.ambiguous.length, 4);
@@ -65,7 +65,7 @@ module.exports = () => {
   assert.equal(fuzzy.topic, 'kineticEnergy');
   assert.equal(fuzzy.matchType, 'fuzzy');
   assert.deepEqual(fuzzy.corrections, [{ from: 'motoin', to: 'motion' }]);
-  assert.equal(fuzzy.confidenceType, 'heuristic-not-calibrated');
+  assert.equal(fuzzy.confidenceType, 'heuristic-score-not-probability');
   assert.ok(fuzzy.confidence <= 0.84);
   assert.equal(rawTypo, before, 'detection must not mutate the caller input');
   assert.equal(intent.normalizeForDetection('matrx integrl', 'en'), 'matrix integral');
@@ -92,7 +92,7 @@ module.exports = () => {
   const physics = intent.detect('fisika tekanan gaya=100 N luas=2 m2', { language: 'id' });
   assert.equal(physics.intent, 'physics');
   assert.equal(physics.candidates[0].intent, 'physics');
-  assert.ok(physics.confidenceType === 'heuristic-not-calibrated');
+  assert.ok(physics.confidenceType === 'heuristic-score-not-probability');
   assert.notEqual(physics.intent, 'ambiguous');
   assert.equal(intent.detect('cari luas', { language: 'id' }).intent, 'geometry');
 

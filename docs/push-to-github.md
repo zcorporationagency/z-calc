@@ -1,104 +1,77 @@
-# Terapkan Z-CALC 7.0 Bug Slasher dari Termux
+# Push proyek turunan Z-CALC ke GitHub
 
-> **Catatan historis:** panduan dan nama arsip pada dokumen ini khusus untuk penerapan rilis 7.0.0 Bug Slasher. Untuk source package 7.1.0, periksa konfigurasi workflow rilis saat ini dan lakukan tag/publikasi hanya setelah review serta persetujuan pemilik proyek.
+Panduan untuk siapa pun yang memakai, memodifikasi, atau membangun proyek di atas Z-CALC dan ingin mempublikasikannya di repository sendiri.
 
-Repository tujuan: `https://github.com/zcorporationagency/z-calc` (branch `main`). Dokumen ini sengaja berakhir pada tahap **validasi lokal**. Tidak ada commit atau push otomatis. Jangan commit sebelum seluruh hasil uji Anda periksa dan Anda memang siap.
+## 1. Kewajiban lisensi (Apache License 2.0)
 
-## 1. Siapkan Termux
+Z-CALC dibuat oleh **Zepardon Decode**: https://github.com/zcorporationagency/z-calc
 
-```bash
-pkg update && pkg upgrade -y
-pkg install -y git nodejs-lts unzip python
-termux-setup-storage
-node --version
-git --version
+Saat membagikan salinan atau turunan, termasuk lewat repository publik:
+
+1. **Sertakan file `LICENSE`** (Pasal 4a).
+2. **Tandai file yang kamu ubah** dengan keterangan yang jelas (Pasal 4b).
+3. **Pertahankan notice** copyright, paten, merek, dan atribusi yang relevan di source (Pasal 4c).
+4. **Bawa isi `NOTICE`** yang relevan: di file `NOTICE`, dokumentasi, atau tampilan aplikasi (Pasal 4d).
+5. **Jangan memakai nama Z-CALC seolah proyekmu rilis resmi** (Pasal 6). Menyebut asal proyek tetap diperbolehkan.
+
+Kamu boleh menambahkan copyright untuk perubahanmu sendiri. Ringkasan ini bukan nasihat hukum; yang berlaku adalah teks [`LICENSE`](../LICENSE).
+
+Contoh penanda di awal file yang diubah:
+
+```js
+// Modified by <nama kamu>, <tahun>: <ringkasan perubahan>.
+// Original work: Z-CALC, Copyright 2026 Zepardon Decode (Apache-2.0).
 ```
 
-Z-CALC membutuhkan Node.js **22 atau lebih baru**. Pastikan `node --version` menunjukkan `v22.x` atau lebih baru sebelum menjalankan pemeriksaan.
+Contoh bagian credit di README proyekmu:
 
-## 2. Masuk ke clone Git yang benar
-
-Jika belum memiliki clone:
-
-```bash
-cd ~
-git clone https://github.com/zcorporationagency/z-calc.git
-cd ~/z-calc
+```markdown
+## Credit
+Proyek ini dibangun di atas [Z-CALC](https://github.com/zcorporationagency/z-calc)
+oleh Zepardon Decode, di bawah Apache License 2.0. Lihat `LICENSE` dan `NOTICE`.
+Perubahan yang kami buat: <daftar singkat>.
 ```
 
-Jika clone sudah ada:
+## 2. Siapkan (contoh di Termux)
 
 ```bash
-cd ~/z-calc
-git status --short
+pkg install -y git nodejs-lts
+node --version   # wajib v22 atau lebih baru
 ```
 
-Periksa status sebelum sinkronisasi. Jika ada pekerjaan lokal yang belum disimpan, jangan menimpanya; buat salinan cadangan atau simpan perubahan sendiri terlebih dahulu. Setelah working tree aman, sinkronkan secara fast-forward:
+Buat repository **kosong** di GitHub (tanpa README atau lisensi otomatis).
+
+## 3. Periksa sebelum push
 
 ```bash
-git fetch origin
-git switch main
-git pull --ff-only origin main
-```
-
-Jangan gunakan `git reset --hard`, `git clean -fd`, atau `git push --force` untuk mengatasi konflik.
-
-## 3. Salin source ZIP 7.0
-
-Simpan `z-calc-7.0.0-bug-slasher.zip` ke folder **Download** Android. Arsip berisi source dan dokumentasi, tetapi tidak menyertakan `.git`, `node_modules`, database pribadi, backup, atau kredensial.
-
-```bash
-mkdir -p ~/zcalc-7.0.0-update
-unzip -o ~/storage/downloads/z-calc-7.0.0-bug-slasher.zip -d ~/zcalc-7.0.0-update
-
-# Salin source baru ke clone. Arsip tidak memiliki direktori .git.
-cp -a ~/zcalc-7.0.0-update/. ~/z-calc/
-cd ~/z-calc
-```
-
-Jika memakai arsip di lokasi selain `~/storage/downloads`, ubah nama/path ZIP pada perintah `unzip` sesuai lokasi sebenarnya.
-
-## 4. Validasi lokal — berhenti sebelum commit
-
-Pastikan versi proyek:
-
-```bash
-node -p "require('./package.json').version"
-# Harus menampilkan 7.0.0
-node --version
-```
-
-Jalankan pemeriksaan inti:
-
-```bash
+cd ~/proyek-kamu
+ls LICENSE NOTICE
 npm test
-npm run test:quality
-npm run test:stress
-npm run dataset:check
-npm run bench -- --file bug_slasher_7_0 --show 20
-npm run bench -- --file natural_language_regression_2026
-npm run bench:release
-npm run bench:cross
-npm run test:golden
-npm run audit
-npm run check:syntax
-npm run release:check
-git diff --check
 git status --short
 ```
 
-Semua pemeriksaan harus selesai tanpa error. Periksa kasus yang gagal satu per satu; jangan mengubah expected answer hanya untuk membuat benchmark berwarna hijau. Jalankan ulang soal yang biasa Anda gunakan di perangkat Termux, terutama soal kalkulus, sistem persamaan, keuangan, dan elektronika.
+Pastikan `.env`, API key, password, `storage/data/`, dan backup pribadi tidak ikut.
 
-### Pemeriksaan dataset Bug Slasher saja
+## 4. Push
+
+Proyek yang belum punya Git:
 
 ```bash
-node tools/bench.js --file bug_slasher_7_0 --show 30
+git init -b main
+git add -A
+git commit -m "Initial commit: proyek turunan Z-CALC"
+git remote add origin https://github.com/USERNAME/NAMA-REPO.git
+git push -u origin main
 ```
 
-File dataset dapat dibaca di `bench/dataset/bug_slasher_7_0.json`; regression test modul berada di `test/modules/bug-slasher.test.js`.
+Jika kamu meng-clone repository Z-CALC, ganti remote dulu agar push tidak mengarah ke repository asli:
 
-## 5. Tahap GitHub ditunda
+```bash
+git remote rename origin upstream
+git remote add origin https://github.com/USERNAME/NAMA-REPO.git
+git add -A
+git commit -m "Tambahkan perubahan turunan"
+git push -u origin main
+```
 
-Setelah validasi, biarkan perubahan berada di working tree dan tinjau `git diff` serta `git status`. **Jangan jalankan `git add`, `git commit`, `git tag`, atau `git push` sekarang.** Tahap publikasi dilakukan terpisah setelah Anda menyatakan siap dan seluruh pemeriksaan perangkat lokal sudah memuaskan.
-
-Jangan pernah memasukkan `.env`, API key, password, `storage/data/`, backup pribadi, atau file kredensial ke commit.
+Fork lewat tombol **Fork** di GitHub juga bisa. GitHub meminta Personal Access Token, bukan password akun, untuk push lewat HTTPS.

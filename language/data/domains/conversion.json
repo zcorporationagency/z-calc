@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "domain": "conversion",
+  "intentKey": "conversion",
+  "module": "konversi",
+  "operations": {
+    "unitConversion": {
+      "requiredSlots": ["value", "sourceUnit", "targetUnit"],
+      "optionalSlots": [],
+      "slotDimensions": {"value": "quantity", "sourceUnit": "unit", "targetUnit": "unit"},
+      "clarifications": {"value": "Berapa nilai yang akan dikonversi?", "sourceUnit": "Apa satuan asalnya?", "targetUnit": "Apa satuan tujuannya?"}
+    },
+    "temperatureConversion": {
+      "requiredSlots": ["value", "sourceUnit", "targetUnit"],
+      "optionalSlots": [],
+      "slotDimensions": {"value": "temperature", "sourceUnit": "unit", "targetUnit": "unit"},
+      "clarifications": {"value": "Berapa nilai suhunya?", "sourceUnit": "Apa satuan suhu asalnya?", "targetUnit": "Apa satuan suhu tujuan?"}
+    }
+  }
+}

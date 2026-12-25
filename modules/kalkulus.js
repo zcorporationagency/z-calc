@@ -34,8 +34,8 @@ function pickVar(ast, hint) {
   return names.has('x') || !names.size ? 'x' : [...names][0];
 }
 
-function display(ast, variable) {
-  let text = Symbolic.formatPolynomial(ast, variable) || Symbolic.print(ast);
+function display(ast, variable, readable = false) {
+  let text = Symbolic.formatPolynomial(ast, variable) || (readable ? Symbolic.formatReadable(ast) : Symbolic.print(ast));
   if (fmt.isUnicode()) text = text.replace(/\^(-?\d+)/g, (_match, exponent) => fmt.sup(exponent));
   return text;
 }
@@ -172,12 +172,12 @@ function derivative(input, ctx) {
   if (ast.type === 'Equation') return implicitDerivativeAst(ast, ctx);
   const variable = pickVar(ast, hint || (at && at.variable));
   const result = Engine.higherDerivative(ast, order, variable);
-  const expr = display(result.ast, variable);
+  const expr = display(result.ast, variable, true);
   const label = `f${'′'.repeat(order)}(${variable})`;
-  const steps = [`f(${variable}) = ${display(ast, variable)}`, `${label} = ${expr}`];
+  const steps = [`f(${variable}) = ${display(ast, variable, true)}`, `${label} = ${expr}`];
   const common = {
     formula: ['d/dx [xⁿ] = n·xⁿ⁻¹', '(f·g)′ = f′g + fg′', '(f/g)′ = (f′g − fg′)/g²'].map(ctx.t),
-    subst: `f(${variable}) = ${display(ast, variable)}`,
+    subst: `f(${variable}) = ${display(ast, variable, true)}`,
     substLabel: 'Fungsi',
     steps: steps.map(ctx.t),
     notes: ['Kalkulus simbolik menggunakan radian untuk fungsi trigonometri'],

@@ -1,10 +1,9 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "language": "id",
   "groups": {
     "projectileMotion": [
       "gerak parabola",
-      "parabola",
       "proyektil",
       "gerak peluru",
       "lintasan proyektil",
@@ -16,7 +15,15 @@
       "lintasan benda yang dilempar",
       "gerak parabola suatu benda",
       "jarak mendatar proyektil",
-      "jangkauan horizontal benda yang diluncurkan"
+      "jangkauan horizontal benda yang diluncurkan",
+      "gerak benda setelah diluncurkan",
+      "jarak jangkau benda terlempar",
+      "lintasan benda berkecepatan awal",
+      "analisis gerakan benda melengkung",
+      "gerak dua dimensi akibat gravitasi",
+      "jangkauan mendatar benda",
+      "waktu terbang proyektil",
+      "komponen horizontal gerak peluru"
     ],
     "kineticEnergy": [
       "energi kinetiknya",
@@ -26,7 +33,21 @@
       "energi kinetik suatu benda",
       "besar energi kinetik benda",
       "perhitungan energi kinetik",
-      "energi yang dimiliki benda karena bergerak"
+      "energi yang dimiliki benda karena bergerak",
+      "energi akibat kecepatan benda",
+      "besarnya energi gerak sebuah massa",
+      "energi translasi benda bergerak",
+      "perhitungan energi karena gerakan",
+      "nilai energi pada benda bermassa",
+      "energi yang timbul saat benda bergerak",
+      "hubungan massa dan kecepatan dengan energi",
+      "energi mekanik dari gerakan",
+      "energi kinetik translasi",
+      "jumlah energi gerak objek",
+      "menghitung energi benda yang melaju",
+      "energi suatu objek yang bergerak",
+      "besaran energi dari kecepatan",
+      "analisis energi gerak suatu objek"
     ],
     "kcl": [
       "hukum kirchhoff tentang arus",
@@ -36,7 +57,21 @@
       "kaidah arus kirchhoff",
       "konservasi arus pada simpul",
       "jumlah arus di percabangan",
-      "aturan jumlah arus masuk dan keluar"
+      "aturan jumlah arus masuk dan keluar",
+      "jumlah arus pada titik percabangan",
+      "arus total yang masuk ke sebuah node",
+      "arus total yang keluar dari node",
+      "konservasi muatan listrik pada simpul",
+      "aturan keseimbangan arus listrik",
+      "relasi arus masuk dengan arus keluar",
+      "persamaan arus pada node rangkaian",
+      "analisis arus pada titik sambungan",
+      "jumlah aljabar arus di simpul",
+      "aturan simpul pada rangkaian listrik",
+      "arus yang masuk sama dengan yang keluar",
+      "konservasi arus listrik",
+      "penerapan hukum arus simpul",
+      "persamaan kirchhoff untuk arus"
     ],
     "kvl": [
       "hukum kirchhoff tentang tegangan",
@@ -46,7 +81,21 @@
       "kaidah tegangan kirchhoff",
       "hukum jumlah tegangan dalam loop tertutup",
       "jumlah tegangan pada rangkaian tertutup",
-      "aturan jumlah tegangan dalam loop"
+      "aturan jumlah tegangan dalam loop",
+      "jumlah beda potensial dalam loop tertutup",
+      "tegangan total pada lintasan tertutup",
+      "konservasi tegangan dalam rangkaian",
+      "aturan tegangan pada rangkaian tertutup",
+      "jumlah kenaikan dan penurunan tegangan",
+      "keseimbangan beda potensial satu putaran",
+      "persamaan tegangan pada loop listrik",
+      "analisis tegangan di jalur tertutup",
+      "jumlah aljabar tegangan dalam rangkaian",
+      "kaidah loop untuk tegangan listrik",
+      "tegangan yang mengelilingi satu loop",
+      "penerapan hukum tegangan simpul tertutup",
+      "aturan jumlah tegangan sumber dan jatuh tegangan",
+      "persamaan kirchhoff untuk beda potensial"
     ]
   }
 }

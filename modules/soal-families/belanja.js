@@ -5,6 +5,17 @@ const { Fraction } = require('../../core/engines/fraction');
 const { NUM, n, gcd, PER, show, rp, out, fractionOut, word } = require('./shared');
 
 const FAMILIES = [];
+FAMILIES.push({
+  id: 'total-belanja-satuan-tunggal',
+  re: new RegExp(`\\b(?:membeli|membelikan)\\s+${NUM}(?!.*\\b(?:dan|serta)\\s+\\d+\\s+[\\p{L}-]+\\s+(?:seharga|dengan\\s+harga))\\s+[\\p{L}-]+\\s+(?:dengan\\s+)?harga\\s+${NUM}\\s*(?:rupiah|rp)?\\s+(?:per|tiap|masing-masing)\\s+[\\p{L}-]+.*\\b(?:total|jumlah|bayar|dibayar)\\b`, 'iu'),
+  run(m) {
+    const quantity = n(m[1]), unitPrice = n(m[2]);
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) throw new ZError('Jumlah barang harus berupa integer positif');
+    if (!Number.isFinite(unitPrice) || unitPrice < 0) throw new ZError('Harga per barang tidak boleh negatif');
+    const total = quantity * unitPrice;
+    return out({ formula: ['total = jumlah barang × harga per barang'], subst: `${show(quantity)} × ${rp(unitPrice)}`, steps: [`Jumlah barang = ${show(quantity)}`, `Harga per barang = ${rp(unitPrice)}`, `Total bayar = ${show(quantity)} × ${rp(unitPrice)} = ${rp(total)}`], result: total, unit: 'rupiah', verification: { kind: 'word-problem', context: { operation: 'purchase-total', givens: { quantity, unitPrice } } } });
+  },
+});
 // ---- keluarga soal tambahan: belanja, rasio, skala, persen, kerja bersama, bertemu, KPK/FPB cerita, debit ----
 FAMILIES.push(
   { // sisa uang setelah membeli (harga per satuan)

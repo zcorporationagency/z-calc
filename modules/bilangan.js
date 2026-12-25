@@ -21,6 +21,7 @@ const RE = {
   fib: /^(?:bilangan\s+)?fibonacci\s+(?:ke-?\s*)?(\d+)$|^fib\s+(\d+)$/i,
   fakt: /^faktorial\s+(\d+)$/i,
   faktor: /^faktor\s+(\d+)$/i,
+  multiDiscrete: /^(fpb|kpk)\s+([\d,\s]+(?:dan\s+[\d,\s]+)?)$/i,
 };
 
 function toBase(value, base) { return value.toString(base).toUpperCase(); }
@@ -44,17 +45,40 @@ function isPrime(n) {
   return true;
 }
 
-const test = (t) => RE.sisa.test(t) || RE.baseLong.test(t) || RE.baseShort.test(t) || RE.baseCmd.test(t) || RE.prima.test(t) || RE.faktorPrima.test(t) || RE.fib.test(t) || RE.fakt.test(t) || RE.faktor.test(t);
+function multiDiscreteMatch(text) {
+  const match = RE.multiDiscrete.exec(String(text).trim());
+  if (!match) return null;
+  // A comma immediately followed by a digit is ambiguous with Indonesian
+  // decimal notation (e.g. `1,5`), so require a space after list commas.
+  if (/\d,\d/.test(match[2])) return null;
+  const count = (match[2].match(/\d+/g) || []).length;
+  // Keep the legacy two-number syntax (e.g. `fpb 12 18`) on its original
+  // output contract; use this extension for 3+ values or explicit separators.
+  return count >= 3 || /,\s+|\bdan\b/i.test(match[2]) ? match : null;
+}
+const test = (t) => RE.sisa.test(t) || RE.baseLong.test(t) || RE.baseShort.test(t) || RE.baseCmd.test(t) || RE.prima.test(t) || RE.faktorPrima.test(t) || RE.fib.test(t) || RE.fakt.test(t) || RE.faktor.test(t) || Boolean(multiDiscreteMatch(t));
 
 module.exports = {
   name: 'bilangan',
-  description: 'Sisa pembagian, konversi basis (biner/oktal/heksadesimal), bilangan prima, faktor prima, fibonacci, faktorial',
+  description: 'Sisa pembagian, FPB/KPK multi-bilangan, konversi basis, bilangan prima, faktor prima, fibonacci, faktorial',
   keywords: [],
   patterns: [{ re: { test }, w: 40 }],
   formulas: { sisa: 'a = b × q + r, 0 ≤ r < |b|', basis: 'bagi berulang dengan basis, baca sisa dari bawah' },
   note: 'Teori bilangan',
   solve(input) {
     let m;
+    if ((m = multiDiscreteMatch(input))) {
+      const operation = m[1].toLowerCase();
+      const values = [...m[2].matchAll(/\d+/g)].map((item) => BigInt(item[0]));
+      if (values.length < 2 || values.length > 20) throw new ZError(`${operation.toUpperCase()} membutuhkan 2–20 bilangan bulat positif`);
+      if (values.some((value) => value <= 0n || value > BigInt(Number.MAX_SAFE_INTEGER))) throw new ZError('FPB/KPK hanya menerima integer positif yang aman');
+      const gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
+      const result = values.reduce((a, b) => operation === 'fpb' ? gcd(a, b) : a / gcd(a, b) * b);
+      N.assertBigIntSize(result);
+      const fn = operation === 'fpb' ? 'gcd' : 'lcm';
+      const args = values.map(String);
+      return { formula: [operation === 'fpb' ? 'FPB = faktor persekutuan terbesar seluruh bilangan' : 'KPK = kelipatan persekutuan terkecil seluruh bilangan'], subst: `${operation.toUpperCase()}(${args.join(', ')})`, steps: [`Bilangan: ${args.join(', ')}`, `${operation.toUpperCase()} = ${result}`], result, label: operation.toUpperCase(), resultLines: [`${operation.toUpperCase()}(${args.join(', ')}) = ${result}`], verificationSpec: { kind: 'numeric-substitution', input: `${fn}(${args.join(',')})` } };
+    }
     if ((m = RE.sisa.exec(input))) {
       const a = N.assertBigIntSize(BigInt(m[1])), b = N.assertBigIntSize(BigInt(m[2]));
       if (b === 0n) throw new ZError('Pembagi tidak boleh 0');

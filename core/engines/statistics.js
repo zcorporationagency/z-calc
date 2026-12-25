@@ -21,8 +21,35 @@ function mean(values) {
   const x = rawData(values);
   const scale = Math.max(...x.map(Math.abs));
   if (scale === 0) return 0;
-  const normalized = x.reduce((sum, value) => sum + value / scale, 0) / x.length;
-  return finite(normalized * scale, 'Rata-rata');
+
+  // Neumaier compensated summation keeps common exact integer sums exact
+  // (e.g. 2 + 4 + 9 = 15) without the avoidable rounding introduced by
+  // normalizing every operand before summing. Fall back to scaled values only
+  // when the unscaled accumulator overflows.
+  let sum = 0, correction = 0, overflowed = false;
+  for (const value of x) {
+    const next = sum + value;
+    if (!Number.isFinite(next)) { overflowed = true; break; }
+    correction += Math.abs(sum) >= Math.abs(value)
+      ? (sum - next) + value
+      : (value - next) + sum;
+    sum = next;
+  }
+  if (!overflowed) {
+    const total = sum + correction;
+    if (Number.isFinite(total)) return finite(total / x.length, 'Rata-rata');
+  }
+
+  let normalizedSum = 0, normalizedCorrection = 0;
+  for (const value of x) {
+    const operand = value / scale;
+    const next = normalizedSum + operand;
+    normalizedCorrection += Math.abs(normalizedSum) >= Math.abs(operand)
+      ? (normalizedSum - next) + operand
+      : (operand - next) + normalizedSum;
+    normalizedSum = next;
+  }
+  return finite(((normalizedSum + normalizedCorrection) / x.length) * scale, 'Rata-rata');
 }
 
 function median(values) {

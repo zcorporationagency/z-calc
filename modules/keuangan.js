@@ -18,6 +18,12 @@ const NUMBER_RANGE_DIGITS = 308; // batas lama (rentang Number); nilai uang di l
 const NUM = '((?:\\d{1,3}(?:\\.\\d{3})+|\\d+)(?:,\\d+|\\.\\d+)?)';
 const RP = '(?:rp\\.?\\s*|rupiah\\s+)?';
 const RATE = `${NUM}\\s*(?:%|persen)`;
+const AMOUNT = `${NUM}(?:\\s*(?:juta|jt|ribu|rb))?`;
+function decAmount(text, label) {
+  const suffix = String(text).trim().match(/^(.+?)\\s*(juta|jt|ribu|rb)$/i);
+  const multiplier = suffix && /^(?:juta|jt)$/i.test(suffix[2]) ? 1000000 : suffix ? 1000 : 1;
+  return dec(suffix ? suffix[1] : String(text).trim(), label).mul(multiplier);
+}
 const RE = {
   efektif: new RegExp(`^(?:bunga efektif|effective annual rate)\\s+${RATE}\\s+(?:majemuk|dikompaun|dikapitalisasi|compounded)\\s+per\\s+(?:bulan|month|kuartal|quarter|semester|half[- ]year|tahun|year)$`, 'i'),
   cicilan: new RegExp(`^(?:cicilan|angsuran)\\s+(?:kpr\\s+|kredit\\s+|pinjaman\\s+)*${RP}${NUM}\\s*(?:rupiah\\s+)?(?:dengan\\s+)?(?:bunga\\s+)?${RATE}\\s*(?:per\\s+tahun|/\\s*tahun|setahun)?\\s*(?:selama\\s+|tenor\\s+)?(\\d+)\\s*(tahun|bulan)$`, 'i'),
@@ -32,6 +38,10 @@ const RE = {
   // "harga barang 500000 dikenai ppn 11%, berapa total yang dibayar" / "... berapa pajaknya"
   hargaPajak: new RegExp(`^(?:(?:sebuah|suatu)\\s+)?(?:harga(?:\\s+[\\p{L}-]+){0,3}|barang\\s+seharga)\\s+${RP}${NUM}\\s+(?:yang\\s+)?(?:dikenai|dikenakan|kena|terkena|ditambah|plus|dengan)\\s+(?:ppn|pajak)\\s+${RATE}\\s*[,.]?\\s*(?:berapa(?:kah)?\\s+(.+?))?[?!. ]*$`, 'iu'),
   diskonPpn: new RegExp(`^(?:harga|price)\\s+${RP}${NUM}\\s+(?:diskon|discount)\\s+${RATE}\\s+(?:lalu|kemudian|dan|then|followed by|and)\\s+(?:dikenakan\\s+)?(?:ppn|pajak|vat|tax)\\s+${RATE}$`, 'i'),
+  diskonBertingkat: new RegExp(`^diskon\\s+${RATE}\\s*(?:\\+|dan)\\s*${RATE}\\s+dari\\s+${RP}${AMOUNT}[?!., ]*$`, 'i'),
+  perubahanBeruntun: new RegExp(`^${RP}${AMOUNT}\\s+(naik|turun)\\s+${RATE}\\s+(?:lalu|kemudian)\\s+(naik|turun)\\s+${RATE}[?!., ]*$`, 'i'),
+  ppnTermasuk: new RegExp(`^harga\\s+sudah\\s+termasuk\\s+(?:ppn|pajak)\\s+${RATE}\\s+${RP}${AMOUNT}\\s*,?\\s*berapa\\s+harga\\s+sebelum\\s+pajak[?!., ]*$`, 'i'),
+  dp: new RegExp(`^dp\\s+${RATE}\\s+dari\\s+${RP}${AMOUNT}\\s*,?\\s*(?:sisa(?:\\s+berapa)?|berapa\\s+sisa)[?!., ]*$`, 'i'),
 };
 
 /* ------------------------------------------------------------------ angka eksak */
@@ -123,13 +133,59 @@ function discountResult(price, rate) {
 
 module.exports = {
   name: 'keuangan',
-  description: 'Keuangan: cicilan anuitas, bunga tunggal/majemuk, bunga efektif, diskon, PPN/pajak (aritmetika desimal eksak)',
+  isSequentialInput(input) { return RE.perubahanBeruntun.test(String(input || '').trim()); },
+  description: 'Keuangan: cicilan, bunga, diskon bertingkat, perubahan harga berurutan, PPN termasuk, DP, dan pajak (aritmetika desimal eksak)',
   keywords: [],
   patterns: [{ re: { test: (t) => Object.values(RE).some((r) => r.test(t.trim())) }, w: 45 }],
   formulas: { efektif: 'i_eff = (1 + j/m)^m − 1', cicilan: 'PMT = P × i / (1 − (1 + i)^−n),  i = bunga tahunan / 12', majemuk: 'M = P × (1 + r)^t', tunggal: 'M = P × (1 + r × t)' },
   note: 'Keuangan',
   solve(input) {
     const t = input.trim(); let m;
+    if ((m = RE.diskonBertingkat.exec(t))) {
+      const rates = [nonNegative(dec(m[1], 'Diskon pertama'), 'Diskon pertama'), nonNegative(dec(m[2], 'Diskon kedua'), 'Diskon kedua')];
+      const price = nonNegative(decAmount(m[3], 'Harga'), 'Harga');
+      if (rates.some((rate) => rate.compare(100) > 0)) throw new ZError('Setiap diskon harus berada antara 0% dan 100%');
+      let remaining = money(price, 'Harga awal');
+      const steps = [`Harga awal = ${rp(remaining)}`];
+      const discounts = [];
+      for (const [index, rate] of rates.entries()) {
+        const cut = money(remaining.mul(pct(rate)), `Potongan diskon ${index + 1}`);
+        remaining = money(remaining.sub(cut), `Harga setelah diskon ${index + 1}`);
+        discounts.push(plain(rate));
+        steps.push(`Diskon ${plain(rate)}% = ${rp(cut)}`, `Harga setelah diskon ${index + 1} = ${rp(remaining)}`);
+      }
+      return { formula: ['Harga akhir = harga awal × (1 − d₁/100) × (1 − d₂/100)'], subst: `${show(price)} × (1 − ${discounts[0]}/100) × (1 − ${discounts[1]}/100)`, steps, result: asResult(remaining), unit: 'rupiah', notes: ['Diskon diterapkan berurutan; diskon kedua dihitung dari harga setelah diskon pertama, bukan dijumlahkan.'], verificationSpec: { kind: 'finance-exact', context: { operation: 'discount-tiered', price: plain(price), discountRates: discounts } } };
+    }
+    if ((m = RE.perubahanBeruntun.exec(t))) {
+      const price = nonNegative(decAmount(m[1], 'Harga awal'), 'Harga awal');
+      const actions = [{ direction: m[2].toLowerCase(), rate: nonNegative(dec(m[3], 'Persentase perubahan pertama'), 'Persentase perubahan pertama') }, { direction: m[4].toLowerCase(), rate: nonNegative(dec(m[5], 'Persentase perubahan kedua'), 'Persentase perubahan kedua') }];
+      if (actions.some((item) => item.rate.compare(100) > 0 && item.direction === 'turun')) throw new ZError('Penurunan harga tidak boleh melebihi 100%');
+      let current = money(price, 'Harga awal');
+      const steps = [`Harga awal = ${rp(current)}`];
+      for (const [index, action] of actions.entries()) {
+        const delta = money(current.mul(pct(action.rate)), `Perubahan harga ${index + 1}`);
+        current = money(action.direction === 'naik' ? current.add(delta) : current.sub(delta), `Harga setelah perubahan ${index + 1}`);
+        steps.push(`${action.direction === 'naik' ? 'Kenaikan' : 'Penurunan'} ${plain(action.rate)}% = ${rp(delta)}`, `Harga tahap ${index + 1} = ${rp(current)}`);
+      }
+      return { formula: ['Harga akhir = harga awal × faktor perubahan berurutan'], subst: `${show(price)} × (1 ${actions[0].direction === 'naik' ? '+' : '−'} ${plain(actions[0].rate)}/100) × (1 ${actions[1].direction === 'naik' ? '+' : '−'} ${plain(actions[1].rate)}/100)`, steps, result: asResult(current), unit: 'rupiah', notes: ['Setiap persentase diterapkan pada harga yang berlaku pada tahap tersebut.'], verificationSpec: { kind: 'finance-exact', context: { operation: 'price-change-sequence', price: plain(price), changes: actions.map((item) => ({ direction: item.direction, rate: plain(item.rate) })) } } };
+    }
+    if ((m = RE.ppnTermasuk.exec(t))) {
+      const rate = nonNegative(dec(m[1], 'Tarif PPN'), 'Tarif PPN');
+      const gross = nonNegative(decAmount(m[2], 'Harga termasuk PPN'), 'Harga termasuk PPN');
+      const divisor = Decimal.from(1).add(pct(rate));
+      if (divisor.compare(0) <= 0) throw new ZError('Tarif pajak menghasilkan pembagi tidak valid');
+      const net = money(gross.div(divisor, 12), 'Harga sebelum pajak');
+      const tax = money(gross.sub(net), 'PPN');
+      return { formula: ['Harga sebelum PPN = harga termasuk PPN ÷ (1 + tarif/100)'], subst: `${show(gross)} ÷ (1 + ${plain(rate)}/100)`, steps: [`Harga termasuk PPN = ${rp(gross)}`, `Harga sebelum PPN = ${rp(net)}`, `PPN yang terkandung = ${rp(tax)}`], result: asResult(net), unit: 'rupiah', verificationSpec: { kind: 'finance-exact', context: { operation: 'tax-inclusive', gross: plain(gross), taxRate: plain(rate) } } };
+    }
+    if ((m = RE.dp.exec(t))) {
+      const rate = nonNegative(dec(m[1], 'Persentase DP'), 'Persentase DP');
+      const total = money(nonNegative(decAmount(m[2], 'Total harga'), 'Total harga'), 'Total harga');
+      if (rate.compare(100) > 0) throw new ZError('DP harus berada antara 0% dan 100%');
+      const downPayment = money(total.mul(pct(rate)), 'Uang muka');
+      const remaining = money(total.sub(downPayment), 'Sisa pembayaran');
+      return { formula: ['DP = total × persentase DP', 'Sisa = total − DP'], subst: `${show(total)} × ${plain(rate)}%`, steps: [`Uang muka (${plain(rate)}%) = ${rp(downPayment)}`, `Sisa pembayaran = ${rp(total)} − ${rp(downPayment)} = ${rp(remaining)}`], result: asResult(remaining), unit: 'rupiah', notes: [`Besaran DP = ${rp(downPayment)}.`], verificationSpec: { kind: 'finance-exact', context: { operation: 'down-payment', total: plain(total), downPaymentRate: plain(rate) } } };
+    }
     if ((m = RE.efektif.exec(t))) {
       const nominalRate = nonNegative(dec(m[1], 'Bunga nominal'), 'Bunga nominal');
       const frequency = /\bper\s+(?:bulan|month)\b/i.test(t) ? 12 : /\bper\s+(?:kuartal|quarter)\b/i.test(t) ? 4 : /\bper\s+(?:semester|half[- ]year)\b/i.test(t) ? 2 : 1;

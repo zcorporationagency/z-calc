@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "language": "en",
   "groups": {
     "projectileMotion": [
@@ -13,7 +13,19 @@
       "trajectory of a projectile",
       "parabolic motion of a launched object",
       "horizontal range of a projectile",
-      "range of a launched object"
+      "range of a launched object",
+      "path of an object after launch",
+      "horizontal distance of a thrown object",
+      "trajectory at an initial velocity",
+      "curved motion under gravity",
+      "two dimensional motion of a launched body",
+      "horizontal reach of a launched object",
+      "flight duration of a projectile",
+      "horizontal component of projectile motion",
+      "maximum range of a launched body",
+      "motion path of a kicked ball",
+      "projectile travel distance",
+      "launched object flight path"
     ],
     "kineticEnergy": [
       "energy of motion",
@@ -23,7 +35,21 @@
       "kinetic energy of an object",
       "amount of kinetic energy",
       "calculate kinetic energy",
-      "energy an object possesses due to motion"
+      "energy an object possesses due to motion",
+      "energy arising from an objects speed",
+      "amount of motion energy for a mass",
+      "translational energy of a moving object",
+      "energy calculation due to movement",
+      "energy value of a massive object in motion",
+      "energy produced while an object moves",
+      "mass and velocity relationship to energy",
+      "mechanical energy from motion",
+      "translational kinetic energy",
+      "total motion energy of an object",
+      "calculate energy of a traveling object",
+      "energy of a moving physical body",
+      "energy quantity from velocity",
+      "motion energy analysis of an object"
     ],
     "kcl": [
       "kirchhoff current rule",
@@ -33,7 +59,21 @@
       "Kirchhoff's current law",
       "current conservation at a junction",
       "sum of currents entering and leaving a node",
-      "current balance at a circuit node"
+      "current balance at a circuit node",
+      "sum of current at a branching node",
+      "total current entering a node",
+      "total current leaving a node",
+      "charge conservation at a junction",
+      "electric current balance rule",
+      "relationship of incoming and outgoing current",
+      "current equation at a circuit node",
+      "current analysis at a connection",
+      "algebraic current sum at a node",
+      "electrical network node rule",
+      "current entering equals current leaving",
+      "conservation of electric current",
+      "application of the node current law",
+      "Kirchhoff current equation"
     ],
     "kvl": [
       "kirchhoff loop law",
@@ -43,7 +83,21 @@
       "Kirchhoff's voltage law",
       "algebraic sum of voltages around a closed loop",
       "voltage sum in a closed circuit loop",
-      "loop voltage law"
+      "loop voltage law",
+      "sum of potential differences in a closed loop",
+      "total voltage along a closed path",
+      "voltage conservation in a circuit",
+      "voltage rule for a closed circuit",
+      "sum of voltage rises and drops",
+      "potential balance around one loop",
+      "voltage equation in an electric loop",
+      "voltage analysis on a closed path",
+      "algebraic voltage sum in a circuit",
+      "loop rule for electric voltage",
+      "voltage around a single loop",
+      "application of the closed loop voltage law",
+      "source and drop voltage sum rule",
+      "Kirchhoff potential difference equation"
     ]
   }
 }

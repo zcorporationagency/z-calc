@@ -1,0 +1,32 @@
+{
+  "version": "1.0.0",
+  "domain": "finance",
+  "intentKey": "finance",
+  "module": "keuangan",
+  "operations": {
+    "discount": {
+      "requiredSlots": ["basePrice", "discountRate"],
+      "optionalSlots": ["additionalDiscountRates"],
+      "slotDimensions": {"basePrice": "currency", "discountRate": "percentage", "additionalDiscountRates": "percentage"},
+      "clarifications": {"basePrice": "Berapa harga awal sebelum diskon?", "discountRate": "Berapa persentase diskonnya?"}
+    },
+    "sequentialAdjustment": {
+      "requiredSlots": ["baseAmount", "firstRate", "secondRate"],
+      "optionalSlots": [],
+      "slotDimensions": {"baseAmount": "currency", "firstRate": "percentage", "secondRate": "percentage"},
+      "clarifications": {"baseAmount": "Berapa nilai awalnya?", "firstRate": "Berapa persentase perubahan pertama?", "secondRate": "Berapa persentase perubahan kedua?"}
+    },
+    "downPayment": {
+      "requiredSlots": ["purchasePrice", "downPaymentRate"],
+      "optionalSlots": ["paidAmount"],
+      "slotDimensions": {"purchasePrice": "currency", "downPaymentRate": "percentage", "paidAmount": "currency"},
+      "clarifications": {"purchasePrice": "Berapa harga pembeliannya?", "downPaymentRate": "Berapa persentase uang mukanya?"}
+    },
+    "taxInclusive": {
+      "requiredSlots": ["grossPrice", "taxRate"],
+      "optionalSlots": [],
+      "slotDimensions": {"grossPrice": "currency", "taxRate": "percentage"},
+      "clarifications": {"grossPrice": "Berapa harga yang sudah termasuk pajak?", "taxRate": "Berapa tarif pajaknya?"}
+    }
+  }
+}

@@ -75,7 +75,11 @@ function execute(resolution, input, options = {}) {
     ...result,
     matchType,
     corrections: candidate.corrections || [],
-    confidence: matchType === 'fuzzy' ? Math.min(result.confidence || 0.98, 0.84) : result.confidence,
+    ...(matchType === 'fuzzy' ? (() => {
+      const baseScore = Number.isFinite(result.confidenceScore) ? result.confidenceScore : 0;
+      const confidenceScore = Math.min(baseScore, 84);
+      return { confidenceScore, confidence: confidenceScore / 100, confidenceLevel: confidenceScore >= 85 ? 'high' : confidenceScore >= 60 ? 'medium' : 'low' };
+    })() : {}),
   };
 }
 

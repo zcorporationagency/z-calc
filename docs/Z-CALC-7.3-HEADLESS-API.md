@@ -78,3 +78,10 @@ calc.close();
 - Hasil, asumsi, unit, warnings, dan status verifikasi harus ditampilkan apa adanya oleh host. Jangan mengganti status verifier dengan klaim model bahasa.
 
 Lihat juga [`Z-CALC-7.3-LAYER-07-GUIDE.md`](Z-CALC-7.3-LAYER-07-GUIDE.md) untuk penggunaan instance engine yang sama pada adapters dan integrations.
+
+
+## 6. Structured equation results (Z-CALC 7.6.0)
+
+For equation-solving results, `result.kind` is `roots` and `result.value` contains the complete set of returned solutions rather than only the first displayed root. Real roots are JSON numbers; complex roots are objects shaped as `{ re, im }`. `result.formatted` remains the presentation string and should be used for human-readable output. The `unit` field is `null` when the formatted result already contains the unit text, preventing clients from appending the same unit twice (for example, a composite age such as `81 tahun 4 bulan 6 hari`).
+
+This result shape is intentionally separate from the pipeline's internal scalar answer register: API consumers should read the complete solution set from `result.value` and should not infer completeness from `result.formatted` alone. Always check `verification.status` and any completeness metadata for the scope actually proven by the solver.

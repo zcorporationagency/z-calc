@@ -17,7 +17,7 @@ module.exports = () => {
   assert.equal(bigPermutation, 202843204931727360000n);
   assert.equal(E.execute('kombinasi 1.000 2', c).final.result, 499500);
   assert.throws(() => E.execute('fpb 1,5 2', c), /integer|tepat dua/i);
-  assert.throws(() => E.execute('fpb 1 5 2', c), /tepat dua integer/i);
+  assert.equal(E.execute('fpb 1 5 2', c).final.result, 1n, 'FPB supports more than two integers');
 
   assert.equal(E.execute('gabungan himpunan {1,2,2,3} dan {3,4}', c).final.result, '{1, 2, 3, 4}');
   assert.equal(E.execute('irisan himpunan {1,2,3} dan {2,3,4}', c).final.result, '{2, 3}');

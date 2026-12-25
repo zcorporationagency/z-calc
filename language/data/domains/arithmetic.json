@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "domain": "arithmetic",
+  "intentKey": "arithmetic",
+  "module": "aritmatika",
+  "operations": {
+    "operationSequence": {
+      "requiredSlots": ["operands", "operations"],
+      "optionalSlots": [],
+      "slotDimensions": {"operands": "dataset", "operations": "count"},
+      "clarifications": {"operands": "Angka apa saja yang akan dihitung?", "operations": "Operasi apa yang harus dilakukan dan dalam urutan bagaimana?"}
+    },
+    "greatestCommonDivisor": {
+      "requiredSlots": ["values"],
+      "optionalSlots": [],
+      "slotDimensions": {"values": "dataset"},
+      "clarifications": {"values": "Berikan dua angka atau lebih untuk mencari FPB."}
+    },
+    "leastCommonMultiple": {
+      "requiredSlots": ["values"],
+      "optionalSlots": [],
+      "slotDimensions": {"values": "dataset"},
+      "clarifications": {"values": "Berikan dua angka atau lebih untuk mencari KPK."}
+    }
+  }
+}

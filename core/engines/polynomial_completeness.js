@@ -367,9 +367,19 @@ function analyzePolynomialEquation(ast, variable = 'x') {
     if (polynomialDegree < 3 || polynomialDegree > MAX_DEGREE) return null;
     const squareFree = squareFreePart(normalized);
     const isolated = isolateSquareFree(squareFree);
+    // Midpoint isolation is deliberately approximate. Recover an exact
+    // integer root only when evaluating that integer against the rational
+    // polynomial proves it is exactly zero; never snap based on proximity alone.
+    const exactIntegerRoots = isolated.roots.map((root, index) => {
+      const candidate = Math.round(root);
+      if (!Number.isSafeInteger(candidate)) return root;
+      if (!isZero(evaluatePolynomial(squareFree, rational(BigInt(candidate))))) return root;
+      isolated.intervals[index] = { lower: candidate, upper: candidate, exact: true };
+      return candidate;
+    });
     return {
       degree: polynomialDegree,
-      roots: isolated.roots,
+      roots: exactIntegerRoots,
       isolatingIntervals: isolated.intervals,
       method: 'exact-rational-sturm',
       scope: 'all-distinct-real-roots',

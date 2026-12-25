@@ -1,15 +1,43 @@
-# Z-CALC 7.5.0 "Christmas update" — Katalog Fitur
+# Z-CALC 7.6.0 — Katalog Fitur
 
-**Versi:** `7.5.0` (Christmas update) · **Cakupan:** MATHEMATICS, SCIENCE, ELECTRONICS & WORKFLOW
+**Versi:** `7.6.0` (Stable) · **Cakupan:** MATHEMATICS, SCIENCE, ELECTRONICS & WORKFLOW
 **Integration tag:** `— layer 07 // connected`
 
-Katalog ini adalah referensi fitur Z-CALC 7.5.0, dengan fokus pada yang baru di rilis ini. Isinya mencakup 22 modul solver, core engines, Expression Analyzer, language intelligence bilingual, Layer 07 adapters dan LLM integrations, batch CLI, penyimpanan/integritas, serta batas dan asumsi setiap domain. Nama modul merujuk pada file implementasi di `modules/`. Contoh input menunjukkan pola yang didukung, bukan jaminan bahwa semua variasi kalimat bebas dapat dipahami.
+Katalog ini adalah referensi fitur Z-CALC 7.6.0, termasuk peningkatan P0–P8 dan fitur dasar yang dipertahankan dari versi sebelumnya. Isinya mencakup 22 modul solver, core engines, Expression Analyzer, language intelligence bilingual, Layer 07 adapters dan LLM integrations, batch CLI, penyimpanan/integritas, serta batas dan asumsi setiap domain. Nama modul merujuk pada file implementasi di `modules/`. Contoh input menunjukkan pola yang didukung, bukan jaminan bahwa semua variasi kalimat bebas dapat dipahami.
 
-> **Status versi:** `7.5.0` adalah kandidat rilis lokal. Package belum dipublikasikan dan belum diberi Git tag. Node.js 22.x diuji langsung; Node.js 24.x/26.x menunggu CI pada repository source yang sinkron.
+> **Status versi:** `7.6.0` adalah stable source/package candidate yang disiapkan secara lokal pada 24 Desember 2026. Local Git release check telah dijalankan. Tidak ada GitHub Release, npm publication, remote push, atau public tag. Eksekusi langsung dilakukan pada Node.js 22.16.0; Node.js 24.x/26.x tetap dikonfigurasi di CI tetapi belum dijalankan langsung pada lingkungan ini.
 
 Dokumentasi struktur: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Referensi internal Expression Analyzer: [`docs/EXPRESSION-ANALYZER.md`](docs/EXPRESSION-ANALYZER.md).
 
-## Baru di 7.5.0 — Christmas update
+## Baru di 7.6.0 — Stable release
+
+### Reliability dan output
+- Result box mengikuti lebar terminal dan mempertahankan ANSI styling saat baris terbungkus.
+- Output angka sangat panjang diringkas secara default; `--full`/`--full-output` menampilkan nilai utuh. JSON/CSV batch tetap menyimpan angka lengkap.
+- Output langkah default lebih ringkas; langkah detail tetap tersedia sesuai permintaan. Status `PARTIAL`/belum terverifikasi tidak diberi indikator sukses.
+- API mengembalikan seluruh akar dan menerapkan perbaikan presisi numerik, unit, serta pipe command.
+- Verification Engine memakai kebijakan toleransi bersama, residual akar, pemeriksaan rentang, residual sistem persamaan, dan residual baris matriks.
+
+### NLP dan domain lokal
+- Schema keuangan, aritmatika, geometri, statistik, tanggal, dan konversi terhubung ke loader, intent routing, dan tahap eksekusi.
+- `--debug-nlp` menampilkan trace normalisasi, intent, schema, ekstraksi slot, solver, dan verifier pada `stderr`.
+- Solver lokal mencakup transaksi keuangan berurutan, FPB/KPK multi-bilangan, soal cerita, fisika, elektronika, dan penggunaan domain yang sudah ada.
+- Database bahasa Indonesia/Inggris diperluas dengan frasa, sinonim, variasi ketik, angka lisan, dan dataset DEV/TEST terpisah.
+- Klarifikasi lokal menangani angka ambigu, nilai wajib yang belum ada, satuan tidak valid, dan intent ganda tanpa menebak.
+- AI Brain default OFF dan hanya dapat menjadi fallback setelah jalur lokal gagal serta pengguna mengaktifkannya. Pencatatan gagal bersifat opt-in dan lokal.
+
+### Reproducible local solve benchmark
+
+Gunakan `npm run bench:local-solve` untuk menjalankan 25 prompt lokal yang mencakup domain utama dan angka lisan. Hasil pembanding yang diukur dengan corpus sama: snapshot P5 **21/25 (84%)**; snapshot P7 pra-stabilisasi **24/25 (96%)**; source final 7.6.0 **25/25 (100%)** correct+verified. Angka ini hanya berlaku untuk corpus tersebut.
+
+### Final release validation
+
+- `npm test`: **122/122** lulus dalam satu proses; syntax **286/286**; smoke **77/77**; golden **141/141**.
+- Full pattern benchmark **1.485/1.485**; cross-route **72/72**; release benchmark **8/8**; NLP DEV/TEST **42/42** dan **84/84**.
+- Full verification audit **16.269 input**: 16.148 VERIFIED, 70 EXPECTED-ERROR, 45 CALCULATION_OK, 6 NOT_APPLICABLE; tidak ada status fatal.
+- Performance audit **16/16 VERIFIED**; package consumer smoke **233 file**; paket npm tidak menyertakan data runtime pengguna.
+
+## Fitur dasar 7.5.0 — Christmas update
 
 ### Tema christmas
 
@@ -148,7 +176,7 @@ Kode keluar: `0` seluruh soal berhasil; `1` sedikitnya satu soal gagal; `2` argu
 
 ## Layer 07 // Connected — Integrasi Platform dan LLM (sejak 7.4.0)
 
-**Layer 07 // Connected** adalah lapisan integrasi host pada Z-CALC 7.5.0. Tujuannya menghubungkan satu calculation engine dengan beberapa kanal/platform. Layer ini bukan modul solver ke-23 dan tidak mengubah indeks 22 modul di atas.
+**Layer 07 // Connected** adalah lapisan integrasi host pada Z-CALC 7.6.0. Tujuannya menghubungkan satu calculation engine dengan beberapa kanal/platform. Layer ini bukan modul solver ke-23 dan tidak mengubah indeks 22 modul di atas.
 
 ### Peta adaptor platform
 
@@ -803,7 +831,7 @@ npm run quality:check
 npm run perf:audit
 ```
 
-`quality:check` memvalidasi corpus correctness regresi bawaan yang dipertahankan lintas rilis, syntax check, validasi dataset, quick benchmark, observasi performa/memori, dan metadata kandidat paket versi 7.5.0. Full test suite, golden/cross-check, audit, dan NPM consumer smoke juga dijalankan pada CI. `perf:audit` hanya mencatat observasi p50/p95 dan penggunaan memori; hasilnya bergantung pada mesin.
+`quality:check` memvalidasi corpus correctness regresi bawaan yang dipertahankan lintas rilis, syntax check, validasi dataset, quick benchmark, observasi performa/memori, dan metadata stable paket versi 7.6.0. Full test suite, golden/cross-check, audit, dan NPM consumer smoke juga dijalankan pada CI. `perf:audit` hanya mencatat observasi p50/p95 dan penggunaan memori; hasilnya bergantung pada mesin.
 
 ## Audit Keamanan dan Perbaikan 7.4.0
 

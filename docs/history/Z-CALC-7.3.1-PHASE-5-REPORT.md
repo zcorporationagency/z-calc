@@ -19,7 +19,7 @@ Tidak ada algoritma kalkulasi, solver, router, parser, public API, package expor
 | `docs/EXPRESSION-ANALYZER.md` | Memperjelas API internal, field hasil, klasifikasi, opsi batas, satuan, polynomial degree exactness, perilaku pipeline, dan batas khusus assignment. |
 | `README.md` | Menambahkan tautan ke Architecture Guide dan Expression Analyzer pada indeks dokumentasi. |
 | `CHANGELOG.md` | Menambahkan catatan `7.3.1 — In preparation (not released)` tanpa mengubah metadata package. |
-| `docs/Z-CALC-7.3.1-PHASE-5-REPORT.md` | Laporan ini. |
+| `docs/history/Z-CALC-7.3.1-PHASE-5-REPORT.md` | Laporan ini. |
 
 Dokumentasi historis versi 7.0–7.3.0 dipertahankan sebagai arsip. README badge, contoh release stabil, dan versi CLI tidak diubah karena package masih berstatus 7.3.0 hingga Fase 6.
 

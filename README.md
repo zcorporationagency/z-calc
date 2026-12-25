@@ -15,7 +15,7 @@
   &nbsp;
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-26352E?style=flat-square&labelColor=101813&color=26352E" alt="Apache License 2.0"></a>
   &nbsp;
-  <img src="https://img.shields.io/badge/Release-7.5.0-174C3A?style=flat-square&labelColor=101813" alt="Z-CALC 7.5.0 release candidate">
+  <img src="https://img.shields.io/badge/Release-7.6.0-174C3A?style=flat-square&labelColor=101813" alt="Z-CALC 7.6.0 stable local release">
   <br>
   <img src="https://img.shields.io/badge/22-SOLVER%20MODULES-315B3D?style=flat-square&labelColor=101813" alt="22 solver modules">
   &nbsp;
@@ -125,7 +125,27 @@ Adapter dan integrasi menyediakan jalur masuk ke engine yang sama; keduanya buka
   </tr>
 </table>
 
-### Z-CALC 7.5.0 — Christmas update
+### Z-CALC 7.6.0 — Stable
+
+Z-CALC 7.6.0 completes the P0–P8 upgrade: stronger calculation output and verification, broader bilingual NLP, expanded local domain coverage, contextual clarification, and opt-in AI fallback. The core remains **local-first** with 22 domain solver modules and no runtime dependencies.
+
+| Area | Pembaruan 7.6.0 |
+|---|---|
+| **Terminal & output** | Responsive result boxes, ANSI-safe wrapping, compact large-number output, explicit full output, concise default explanations, and truthful verification markers. |
+| **Mathematical Core & API** | Complete equation roots, tighter floating-point behavior, consistent units, and correct piped command handling. |
+| **Verification Engine** | Shared numerical tolerance policy, root residuals, range checks, and per-equation/per-row residual checks. |
+| **NLP Foundation** | Six additional domain schemas wired to parser routing, validated loader data, `--debug-nlp` trace, and evidence-based heuristic confidence. |
+| **Local domain solvers** | Finance sequences, multi-value GCD/LCM, word problems, geometry, statistics, dates, conversions, physics, electronics, and probability coverage. |
+| **Language database** | Bilingual phrases, synonyms, typing variants, spoken Indonesian number aliases, and separate DEV/TEST intent datasets. |
+| **Clarification & AI** | Explicit clarification for missing/ambiguous input; AI Brain defaults OFF and is only an optional fallback after the local path. Failure logging is opt-in and local. |
+
+**Local solve-rate regression:** a fixed corpus of 25 supported prompts measured 21/25 (84.0%) correct-and-verified local solves on the P5 source snapshot, 24/25 (96.0%) on the pre-stabilization P7 snapshot, and 25/25 (100%) on the final 7.6.0 source. The P8 release audit also fixed a multi-item purchase story that had been captured by the single-item solver. This is a bounded corpus result, not a guarantee for arbitrary free-form language. Reproduce it with `npm run bench:local-solve`.
+
+**Release validation:** single-process `npm test` **122/122**; syntax **286/286**; all-pattern benchmark **1,485/1,485**; cross-route **72/72**; NLP DEV/TEST **42/42** and **84/84**; local solve **25/25**; full verification audit **16,269 inputs, no fatal statuses**; package consumer smoke **233 files**.
+
+**Distribution status:** stable source/package candidate prepared locally on 24 December 2026. The local Git release check passes on this source snapshot; no GitHub Release, npm publication, remote push, or public tag has been created. Direct execution was performed on Node.js 22.16.0. CI remains configured for Node.js 22.x/24.x/26.x; Node.js 24.x and 26.x were not directly executed in this environment.
+
+### Z-CALC 7.5.0 — Previous release: Christmas update
 
 Z-CALC 7.5.0 berfokus pada **jawaban yang jujur**: soal yang tidak dikenali ditolak, bukan ditebak atau dialihkan ke modul yang keliru. Update ini juga membawa tema `christmas`, easter egg `salju`, perbaikan akurasi, dan perluasan fitur matematika.
 
@@ -139,6 +159,7 @@ Z-CALC 7.5.0 berfokus pada **jawaban yang jujur**: soal yang tidak dikenali dito
 
 Perubahan perilaku yang perlu diperhatikan: `log(8,2)` sekarang berarti logaritma basis 2 dari 8. Sebagian fitur baru belum memiliki verifier independen; akar kompleks derajat 3 ke atas dapat berstatus `PARTIAL`. Detail cakupan dan batasnya tersedia di [`catalog.md`](catalog.md), sedangkan daftar perubahan lengkap ada di [`CHANGELOG.md`](CHANGELOG.md).
 
+**Status distribusi 7.5.0:** kandidat lokal yang disiapkan pada 23 Desember 2026. Belum ada Git tag, GitHub Release, atau publikasi npm. Validasi yang tercatat pada Node.js 22.x: `npm test` 110/110, pemeriksaan sintaks 266/266, golden 141/141, benchmark `--per-pattern 3` 3092/3092, dan package consumer smoke lulus. Audit penuh serta validasi Node.js 24/26 belum dijalankan.
 
 ## Daftar Isi
 
@@ -353,9 +374,9 @@ Tidak ada dependensi runtime pihak ketiga yang wajib dipasang untuk menjalankan 
 
 ## Public API Headless
 
-> **Public API 7.5.0:** API headless merupakan antarmuka paket yang didukung untuk CommonJS dan ESM. Integrasi platform dan LLM memakai subpath Layer 07 yang tercantum pada `package.json` exports.
+> **Public API 7.6.0:** API headless merupakan antarmuka paket yang didukung untuk CommonJS dan ESM. Integrasi platform dan LLM memakai subpath Layer 07 yang tercantum pada `package.json` exports.
 
-Paket Z-CALC 7.5.0 menyediakan public API CommonJS/ESM melalui root package. API berjalan di proses aplikasi host, tidak menyalakan CLI, tidak membuat HTTP server, tidak memuat AI Brain secara otomatis, dan tidak mewajibkan persistence ke disk.
+Paket Z-CALC 7.6.0 menyediakan public API CommonJS/ESM melalui root package. API berjalan di proses aplikasi host, tidak menyalakan CLI, tidak membuat HTTP server, tidak memuat AI Brain secara otomatis, dan tidak mewajibkan persistence ke disk.
 
 ```js
 const { createZCalc } = require('z-calc');
@@ -382,6 +403,9 @@ console.log(calc.execute('x + 1', { sessionId: 'chat:b' }).result.value); // 4
 
 `execute()` saat ini sinkron karena Pipeline inti juga sinkron. Memanggilnya dengan `await` tetap valid, tetapi tidak membuat kalkulasi berjalan non-blocking. Batas input, BigInt, kedalaman, dan jumlah sesi tetap berlaku. Timeout JavaScript biasa tidak dapat menghentikan operasi sinkron yang sedang memblokir event loop; preemption keras memerlukan worker thread atau child process pada host.
 
+
+Untuk input persamaan, `result.kind` bernilai `roots` dan `result.value` berisi seluruh akar yang dikembalikan solver (angka real atau objek kompleks `{ re, im }`). Gunakan `result.formatted` untuk tampilan. Field `result.unit` dikosongkan ketika satuan sudah tercantum di teks hasil agar tidak terduplikasi oleh klien.
+
 Kontrak API dan batas arsitektur dijelaskan di [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) serta [`docs/PLATFORM-INTEGRATION.md`](docs/PLATFORM-INTEGRATION.md). Deklarasi tipe tersedia melalui `index.d.ts`.
 
 ## Memilih Jalur Integrasi
@@ -407,7 +431,7 @@ Jalur 2 — Model AI (LLM)
 | **Contoh kasus** | Bot Telegram yang dapat menyelesaikan soal | LLM buatan sendiri yang memanggil Z-CALC untuk perhitungan |
 | **API utama** | `createAdapterBridge()`, `createTelegramAdapter()`, dan sejenisnya | `createLlmToolBridge()`, `createCustomLlmAdapter()` |
 
-> **Path integrasi 7.5.0:** gunakan `z-calc/layer7/adapters` untuk platform pesan dan `z-calc/layer7/integrations` untuk LLM. `ai/` tetap merupakan orkestrasi AI internal, bukan konektor LLM eksternal.
+> **Path integrasi 7.6.0:** gunakan `z-calc/layer7/adapters` untuk platform pesan dan `z-calc/layer7/integrations` untuk LLM. `ai/` tetap merupakan orkestrasi AI internal, bukan konektor LLM eksternal.
 
 > **Catatan penamaan:** `createCustomLlmAdapter` memakai kata "adapter", tetapi berada di `layer7/integrations`, terpisah dari `layer7/adapters` yang khusus untuk platform pesan.
 
@@ -504,9 +528,9 @@ Panduan integrasi dan kontrak idempotency terkini tersedia di [`docs/PLATFORM-IN
 
 > `LAYER 07` — *no matter where you are, everyone is always connected.*
 
-> **— layer 07 // connected** adalah lapisan konektivitas Z-CALC 7.5.0. Lapisan ini menghubungkan calculation engine yang sama ke beberapa platform tanpa menjadikan setiap platform sebagai solver baru. Jumlah solver domain tetap **22 modul**.
+> **— layer 07 // connected** adalah lapisan konektivitas Z-CALC 7.6.0. Lapisan ini menghubungkan calculation engine yang sama ke beberapa platform tanpa menjadikan setiap platform sebagai solver baru. Jumlah solver domain tetap **22 modul**.
 
-Z-CALC 7.5.0 menyediakan bridge tanpa ketergantungan SDK platform untuk Telegram, Discord, WhatsApp Cloud API, dan web app. Adapter menormalisasi event masuk menjadi pesan standar lalu meneruskannya ke `createZCalc()` melalui `createAdapterBridge()`. Token, webhook HTTP, koneksi jaringan, verifikasi signature, SDK platform, dan kebijakan retry jaringan tetap dikelola aplikasi host.
+Z-CALC 7.6.0 menyediakan bridge tanpa ketergantungan SDK platform untuk Telegram, Discord, WhatsApp Cloud API, dan web app. Adapter menormalisasi event masuk menjadi pesan standar lalu meneruskannya ke `createZCalc()` melalui `createAdapterBridge()`. Token, webhook HTTP, koneksi jaringan, verifikasi signature, SDK platform, dan kebijakan retry jaringan tetap dikelola aplikasi host.
 
 ```js
 const { createZCalc } = require('z-calc');
@@ -715,7 +739,10 @@ echo "sin 30" | node index.js
 
 ```bash
 node index.js --help
+node index.js --debug-nlp "luas lingkaran r=7"
 ```
+
+`--debug-nlp` mencetak trace diagnostik terstruktur ke `stderr` (input, normalisasi, pencocokan katalog, keputusan routing, dan schema domain). Output kalkulasi tetap berada di `stdout`, sehingga aman dipakai bersama pipe atau redirect.
 
 Perintah ini membutuhkan Node.js 22 atau lebih baru; lihat contoh pesan penolakan runtime pada bagian [Persyaratan Sistem](#persyaratan-sistem).
 
@@ -1247,7 +1274,7 @@ Dokumentasi: [`docs/calc-dashboard.md`](docs/calc-dashboard.md).
 
 #### Interactive TUI Dashboard
 
-Z-CALC 7.5.0 menyertakan Calc Dashboard TUI interaktif berbasis ANSI dan API terminal Node.js tanpa dependensi runtime pihak ketiga. TUI merupakan mode tambahan; CLI dashboard dan prompt kalkulator tetap tersedia.
+Z-CALC 7.6.0 menyertakan Calc Dashboard TUI interaktif berbasis ANSI dan API terminal Node.js tanpa dependensi runtime pihak ketiga. TUI merupakan mode tambahan; CLI dashboard dan prompt kalkulator tetap tersedia.
 
 Akun operator dashboard harus disiapkan melalui `setusn` dan `setpw`. Setelah itu, jalankan perintah dari shell, bukan dari prompt REPL yang sedang aktif:
 
@@ -1376,6 +1403,7 @@ Peningkatan pada modul yang sudah ada mencakup:
 - **Fisika:** gerak proyektil ideal untuk jangkauan horizontal, waktu terbang, dan tinggi maksimum. Model mengasumsikan tanpa hambatan udara dan ketinggian awal/akhir sama; gravitasi default `9.80665 m/s²` bila tidak diberikan.
 - **Elektronika:** pemeriksaan residual KCL untuk total arus masuk/keluar dan KVL untuk tegangan sumber/total jatuh tegangan. Seri RLC melaporkan impedansi kompleks, magnitudo, serta sudut fase.
 - **Natural Language Intelligence 2.0:** pola deterministik Bahasa Indonesia dan English untuk gerak proyektil, energi kinetik, KCL, dan KVL. Variabel yang kurang, nilai yang bertentangan, serta satuan yang tidak didukung pada jalur terkait diminta untuk diperjelas/ditolak, bukan ditebak.
+- **NLP Foundation:** schema domain yang divalidasi untuk keuangan, aritmatika, geometri, statistika, tanggal, dan konversi; normalisasi typo disatukan pada loader data; intent membawa referensi schema ke tahap berikutnya. Confidence ekstraksi slot dihitung dari bukti slot dan dinyatakan sebagai skor heuristik, bukan probabilitas terkalibrasi. Trace dapat diperiksa dengan `--debug-nlp`.
 
 Ini bukan solver rangkaian multi-cabang, simulator SPICE, model proyektil dengan hambatan udara, atau pemahaman percakapan bebas. Detail cakupan, contoh, dan batas model: [`docs/physics-electronics.md`](docs/physics-electronics.md).
 
@@ -1401,7 +1429,7 @@ Untuk menjalankan seluruh gerbang kualitas rilis, jalankan:
 npm run quality:check
 ```
 
-Gerbang ini menjalankan regression corpus baseline, pemeriksaan sintaks, validasi dataset, quick benchmark, observasi performa/memori, serta `release:check` untuk metadata paket kandidat versi yang tercantum pada manifest (`7.5.0`). Suite lengkap dan package consumer smoke dijalankan sebagai langkah CI tersendiri. `npm run perf:audit` dapat dijalankan secara terpisah untuk mengamati p50/p95 tanpa ambang waktu lintas perangkat. Perintah ini tidak membuat commit, tag, atau push. Kompatibilitas terminal Android/Termux dan desktop tetap harus diuji langsung pada perangkat target.
+Gerbang ini menjalankan regression corpus baseline, pemeriksaan sintaks, validasi dataset, quick benchmark, observasi performa/memori, serta `release:check` untuk metadata paket stable versi yang tercantum pada manifest (`7.6.0`). Suite lengkap dan package consumer smoke dijalankan sebagai langkah CI tersendiri. `npm run perf:audit` dapat dijalankan secara terpisah untuk mengamati p50/p95 tanpa ambang waktu lintas perangkat. Perintah ini tidak membuat commit, tag, atau push. Kompatibilitas terminal Android/Termux dan desktop tetap harus diuji langsung pada perangkat target.
 
 ## Penyimpanan dan Backup
 
@@ -1450,13 +1478,13 @@ npm run release:check
 npm run test:package
 ```
 
-Untuk memvalidasi seluruh komponen kandidat rilis 7.5.0, gunakan gerbang kumulatif berikut:
+Untuk memvalidasi seluruh komponen stable release 7.6.0, gunakan gerbang kumulatif berikut:
 
 ```bash
 npm run quality:check
 ```
 
-`npm run quality:check` menjalankan regression corpus baseline, pemeriksaan sintaks, validasi dataset, quick benchmark, observasi performa/memori, dan pemeriksaan paket kandidat versi yang tercantum di `package.json` (7.5.0). Jalankan `npm test` untuk seluruh suite otomatis dan `npm run test:package` untuk menginstal tarball NPM lokal lalu menguji CommonJS, ESM, adapter, LLM bridge, serta CLI. CI menjalankan seluruh langkah tersebut secara terpisah. Jalankan `npm run perf:audit` untuk observasi performa terpisah. Angka p50/p95 bergantung pada perangkat dan bukan jaminan performa universal.
+`npm run quality:check` menjalankan regression corpus baseline, pemeriksaan sintaks, validasi dataset, quick benchmark, observasi performa/memori, dan pemeriksaan paket kandidat versi yang tercantum di `package.json` (7.6.0). Jalankan `npm test` untuk seluruh suite otomatis dan `npm run test:package` untuk menginstal tarball NPM lokal lalu menguji CommonJS, ESM, adapter, LLM bridge, serta CLI. CI menjalankan seluruh langkah tersebut secara terpisah. Jalankan `npm run perf:audit` untuk observasi performa terpisah. Angka p50/p95 bergantung pada perangkat dan bukan jaminan performa universal.
 
 Menjalankan evaluasi English atau dataset tertentu:
 
@@ -1464,6 +1492,7 @@ Menjalankan evaluasi English atau dataset tertentu:
 npm run bench -- --file english_natural_language
 npm run bench -- --file bug_slasher_7_0
 npm run bench -- --show 20
+npm run bench:local-solve
 ```
 
 Golden case baru dapat ditambahkan ke `test/golden/cases.txt`, kemudian diuji dengan:
@@ -1512,7 +1541,7 @@ Jangan memperbarui expected result secara otomatis tanpa memeriksa kebenaran has
 
 ## Struktur Proyek
 
-Pohon ringkas berikut menunjukkan komponen aktif pada source Z-CALC 7.5.0. Direktori arsip dokumentasi lama tidak dicantumkan pada README; katalog dan laporan yang relevan untuk kandidat ini ditunjukkan secara eksplisit.
+Pohon ringkas berikut menunjukkan komponen aktif pada source Z-CALC 7.6.0. Direktori arsip dokumentasi lama tidak dicantumkan pada README; katalog dan laporan yang relevan untuk kandidat ini ditunjukkan secara eksplisit.
 
 ```text
 z-calc/
@@ -1527,7 +1556,7 @@ z-calc/
 │                                # calculus, symbolic, probability, statistics
 ├── dashboard/
 │   └── tui/                     # dashboard terminal interaktif
-├── docs/                        # arsitektur dan dokumentasi 7.5.0
+├── docs/                        # arsitektur dan dokumentasi 7.6.0
 ├── img/
 │   └── screenshots/             # contoh terminal dan solver
 ├── integrity/                   # Integrity Guardian
@@ -1543,11 +1572,11 @@ z-calc/
 ├── test/                        # unit, module, engine, integration, QA suites
 ├── tools/                       # benchmark, audit, syntax, quality, release
 ├── utils/                       # helpers, validation, Expression Analyzer
-├── catalog.md                   # katalog fitur 7.5.0
+├── catalog.md                   # katalog fitur 7.6.0
 ├── cli.js                       # CLI/TUI dan npm binary
 ├── index.js                     # source entry wrapper
 ├── index.d.ts                   # TypeScript public API declarations
-├── package.json                 # versi dan package exports 7.5.0
+├── package.json                 # versi dan package exports 7.6.0
 ├── package-lock.json
 ├── README.md
 ├── CHANGELOG.md
@@ -1557,11 +1586,11 @@ z-calc/
 
 ## Dokumentasi
 
-### Referensi aktif 7.5.0
+### Referensi aktif 7.6.0
 
 | Dokumen | Isi |
 |---|---|
-| [`catalog.md`](catalog.md) | Katalog 22 solver dan fitur baru 7.5.0, engine bersama, NLP, Layer 07, batch CLI, batas kemampuan, dan audit hardening 7.4.0 |
+| [`catalog.md`](catalog.md) | Katalog 22 solver dan fitur baru 7.6.0, engine bersama, NLP, Layer 07, batch CLI, batas kemampuan, dan audit hardening 7.4.0 |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Entry points, pipeline, solver discovery, Expression Analyzer, layer boundary, storage, package contract, dan aturan perubahan source. |
 | [`docs/EXPRESSION-ANALYZER.md`](docs/EXPRESSION-ANALYZER.md) | Kontrak internal AST analyzer, metadata, batas input, dan penggunaan pipeline. |
 | [`docs/history/Z-CALC-7.4.0-PHASE-0-1-REPORT.md`](docs/history/Z-CALC-7.4.0-PHASE-0-1-REPORT.md) | Baseline repository dan perbaikan bug kritis. |
@@ -1585,9 +1614,13 @@ z-calc/
 
 ### Catatan distribusi
 
-README dan katalog menjelaskan perilaku kandidat 7.5.0. Dokumen berlabel 7.4.0 pada daftar di atas merupakan catatan fondasi dan riwayat pengembangan; gunakan `catalog.md`, `CHANGELOG.md`, dan dokumentasi aktif untuk perilaku versi 7.5.0.
+README dan katalog menjelaskan perilaku stable release 7.6.0. Dokumen berlabel 7.4.0 pada daftar di atas merupakan catatan fondasi dan riwayat pengembangan; gunakan `catalog.md`, `CHANGELOG.md`, dan dokumentasi aktif untuk perilaku versi 7.6.0.
 
 ## Catatan Perubahan
+
+### Z-CALC 7.6.0 — Stable
+
+Penyempurnaan output terminal, NLP dan solver lokal, klarifikasi input ambigu, serta AI Brain yang kini opt-in. Rincian ada di [`CHANGELOG.md`](CHANGELOG.md).
 
 ### Z-CALC 7.5.0 — Christmas update
 
@@ -1659,7 +1692,7 @@ Z-CALC menggunakan **Apache License 2.0 (Apache-2.0)**. Lihat file [`LICENSE`](L
 ---
 
 <p align="center">
-  <strong>Z-CALC · 7.5.0 Release Candidate</strong><br>
+  <strong>Z-CALC · 7.6.0 Stable</strong><br>
   ADVANCED & APPLIED MATHEMATICS · LANGUAGE INTELLIGENCE · LAYER 07<br>
   Math • Science • Electronics Solver · Local-First · Bahasa Indonesia / English
 </p>

@@ -56,7 +56,7 @@ const nodeMin = /^>=\s*(\d+)(?:\.(\d+))?(?:\.(\d+))?$/.exec(nodeRange);
 check(Boolean(nodeMin && Number(nodeMin[1]) >= 22), 'Minimum runtime package harus berupa range >=22 atau lebih tinggi.');
 check(fs.existsSync(path.join(root, 'LICENSE')), 'LICENSE tidak ditemukan.');
 check(pkg.license === 'Apache-2.0', `package.json license harus Apache-2.0 sesuai LICENSE (ditemukan ${pkg.license}).`);
-check(pkg.version === '7.5.0', `Kandidat rilis ini harus menggunakan versi 7.5.0 (ditemukan ${pkg.version}).`);
+check(pkg.version === '7.6.0', `Stable release ini harus menggunakan versi 7.6.0 (ditemukan ${pkg.version}).`);
 check(pkg.files && pkg.files.includes('layer7/'), 'package.files harus menyertakan layer7/.');
 check(pkg.files && pkg.files.includes('NOTICE'), 'package.files harus menyertakan NOTICE.');
 const layer7Exports = { adapters: './layer7/adapters', integrations: './layer7/integrations' };
@@ -70,8 +70,8 @@ for (const [label, target] of Object.entries(layer7Exports)) {
     }
   }
 }
-check(!Object.prototype.hasOwnProperty.call(pkg.exports || {}, './adapters'), 'Legacy export ./adapters tidak boleh dipertahankan pada 7.4.x.');
-check(!Object.prototype.hasOwnProperty.call(pkg.exports || {}, './integrations/llm'), 'Legacy export ./integrations/llm tidak boleh dipertahankan pada 7.4.x.');
+check(!Object.prototype.hasOwnProperty.call(pkg.exports || {}, './adapters'), 'Legacy export ./adapters tidak boleh dipertahankan.');
+check(!Object.prototype.hasOwnProperty.call(pkg.exports || {}, './integrations/llm'), 'Legacy export ./integrations/llm tidak boleh dipertahankan.');
 check(!fs.existsSync(path.join(root, 'adapters')) && !fs.existsSync(path.join(root, 'integrations')), 'Direktori legacy root adapters/ dan integrations/ harus dihapus.');
 check(lock.packages && lock.packages[''] && lock.packages[''].license === pkg.license, 'License pada package-lock tidak sama dengan package.json.');
 check(fs.existsSync(path.join(root, 'README.md')) && fs.readFileSync(path.join(root, 'README.md'), 'utf8').includes(pkg.version), 'README harus menyebut versi stable yang sedang dirilis.');
@@ -81,9 +81,20 @@ const testRunner = fs.readFileSync(path.join(root, 'test/run.js'), 'utf8');
 check(testRunner.includes('ZCALC_DATA_DIR = testDataDir') && testRunner.includes('mkdtempSync') && testRunner.includes('rmSync(testDataDir'), 'Test runner harus mengisolasi database CLI dalam direktori sementara dan membersihkannya.');
 for (const entry of pkg.files || []) check(fs.existsSync(path.join(root, entry)), `Entri package.files tidak ditemukan: ${entry}`);
 check(pkg.bin && pkg.bin['z-calc'] && fs.existsSync(path.join(root, pkg.bin['z-calc'])), 'Executable z-calc tidak ditemukan.');
+check(pkg.scripts && pkg.scripts['bench:local-solve'] === 'node tools/local-solve-benchmark.js', 'Script bench:local-solve harus tersedia untuk mengukur local solve rate.');
+check(fs.existsSync(path.join(root, 'bench/local-solve/regressions.json')), 'Dataset local solve benchmark tidak ditemukan.');
+check(fs.existsSync(path.join(root, 'bench/local-solve/baseline-p5.json')), 'Baseline local solve P5 tidak ditemukan.');
+check(fs.existsSync(path.join(root, 'bench/local-solve/baseline-p7.json')), 'Baseline local solve P7 pra-stabilisasi tidak ditemukan.');
+try {
+  const baseline = JSON.parse(fs.readFileSync(path.join(root, 'bench/local-solve/baseline-p5.json'), 'utf8'));
+  check(baseline.total === 25 && baseline.correct === 21 && baseline.solveRate === 0.84, 'Baseline P5 harus mencatat 21/25 correct+verified local solves.');
+  const p7Baseline = JSON.parse(fs.readFileSync(path.join(root, 'bench/local-solve/baseline-p7.json'), 'utf8'));
+  check(p7Baseline.total === 25 && p7Baseline.correct === 24 && p7Baseline.solveRate === 0.96, 'Baseline P7 pra-stabilisasi harus mencatat 24/25 correct+verified local solves.');
+} catch (error) { check(false, `Baseline local solve P5 tidak valid: ${error.message}`); }
 
 const ci = fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8');
 for (const version of ['22.x', '24.x', '26.x']) check(ci.includes(version), `CI matrix belum menguji Node.js ${version}.`);
+check(ci.includes('npm run bench:local-solve'), 'CI harus menjalankan local solve benchmark.');
 const release = fs.readFileSync(path.join(root, '.github/workflows/release.yml'), 'utf8');
 // GitHub Actions runners removed the Node 20 action runtime in September 2026.
 // Require the current Node 24-compatible action majors for both workflows.
@@ -96,6 +107,7 @@ check(release.includes('softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e9
 check(!release.includes('softprops/action-gh-release@v2'), 'Release workflow masih memakai softprops/action-gh-release@v2 (Node 20 runtime).');
 check(release.includes('needs: test'), 'Release job harus menunggu seluruh matrix test.');
 check(release.includes('npm test') && release.includes('npm run test:package'), 'Release workflow harus menjalankan full suite dan package consumer test.');
+check(release.includes('npm run bench:local-solve'), 'Release workflow harus menjalankan local solve benchmark.');
 check(release.includes('node: [22.x, 24.x, 26.x]'), 'Release workflow harus menjalankan matrix Node.js 22/24/26.');
 check(release.includes('git archive'), 'Source ZIP release harus dibuat dari Git archive, bukan working directory lokal.');
 check(release.includes('/storage/data/[^/]+'), 'Release workflow harus memeriksa file di dalam storage/data pada source archive.');
@@ -189,6 +201,9 @@ else {
 const dataset = spawnSync(process.execPath, [path.join(root, 'tools/bench.js'), '--file', 'natural_language_regression_2026'], { cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
 if (dataset.status !== 0) errors.push(`Release regression dataset gagal:\n${dataset.stdout}\n${dataset.stderr}`);
 else console.log(dataset.stdout.split('\n').filter((line) => /TOTAL\s+\d+\/\d+/.test(line)).join('\n') || 'Release regression dataset: PASS.');
+const localSolve = spawnSync(process.execPath, [path.join(root, 'tools/local-solve-benchmark.js')], { cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
+if (localSolve.status !== 0) errors.push(`Local solve benchmark gagal:\n${localSolve.stdout}\n${localSolve.stderr}`);
+else console.log(localSolve.stdout.split('\n').filter((line) => /Local solve rate \(correct \+ verified\):|RESULT:/.test(line)).join('\n'));
 const slasherDataset = spawnSync(process.execPath, [path.join(root, 'tools/bench.js'), '--file', 'bug_slasher_7_0'], { cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
 if (slasherDataset.status !== 0) errors.push(`Bug Slasher 7.0 regression dataset gagal:\n${slasherDataset.stdout}\n${slasherDataset.stderr}`);
 else console.log(slasherDataset.stdout.split('\n').filter((line) => /TOTAL\s+\d+\/\d+/.test(line)).join('\n') || 'Bug Slasher regression dataset: PASS.');

@@ -268,10 +268,23 @@ function runBatch(text, pipeline, opts = {}) {
       continue;
     }
     try {
+      const command = typeof opts.handleCommand === 'function'
+        ? opts.handleCommand(input, { pipeline, no })
+        : null;
+      if (command) {
+        const commandResult = typeof command === 'string' ? command : String(command.result ?? '');
+        const result = loc(commandResult);
+        const shownResult = fmt.compactLongIntegers(result, { full: opts.fullOutput === true, language: 'id' });
+        lines.push(`${label} => ${shownResult}`);
+        entries.push({ no, input, result, steps: [], command: true });
+        if (typeof command === 'object' && command.stop === true) break;
+        continue;
+      }
       const run = pipeline.execute(input);
       const result = loc(display(run));
+      const shownResult = fmt.compactLongIntegers(result, { full: opts.fullOutput === true, language: 'id' });
       const steps = opts.steps ? explainLines(run).map(loc) : [];
-      lines.push(`${label} => ${result}`, ...steps.map((step) => `      ${step}`));
+      lines.push(`${label} => ${shownResult}`, ...steps.map((step) => `      ${step}`));
       entries.push({ no, input, result, steps });
     } catch (error) {
       failed++;
@@ -284,7 +297,7 @@ function runBatch(text, pipeline, opts = {}) {
     }
   }
   const durationMs = Math.max(0, performance.now() - started);
-  const total = items.length;
+  const total = entries.length;
   return {
     lines, failed, total, entries,
     metrics: { durationMs, questionsPerSecond: durationMs > 0 ? total / (durationMs / 1000) : 0 },
@@ -292,11 +305,11 @@ function runBatch(text, pipeline, opts = {}) {
 }
 
 /** Isi file hasil TXT: soal lengkap (tidak dipotong), jawaban, dan langkah. */
-function formatReport(entries, { source = '' } = {}) {
+function formatReport(entries, { source = '', fullOutput = false } = {}) {
   const out = [`# Hasil Z-CALC${source ? ` — ${source}` : ''}`, ''];
   for (const e of entries) {
     out.push(`${e.no ? `${e.no}. ` : ''}${e.input}`);
-    out.push(e.error ? `   GALAT: ${e.error}` : `   Jawaban: ${e.result}`);
+    out.push(e.error ? `   GALAT: ${e.error}` : `   Jawaban: ${fmt.compactLongIntegers(e.result, { full: fullOutput, language: 'id' })}`);
     for (const s of e.steps || []) out.push(`   ${s}`);
     out.push('');
   }
@@ -337,11 +350,11 @@ function formatCsvReport(result) {
 }
 
 /** Format machine-readable TXT/JSON/CSV while keeping legacy TXT stdout intact. */
-function formatBatchOutput(result, format = 'txt', { source = '', report = false } = {}) {
+function formatBatchOutput(result, format = 'txt', { source = '', report = false, fullOutput = false } = {}) {
   const kind = String(format).toLowerCase();
   if (kind === 'json') return formatJsonReport(result, { source });
   if (kind === 'csv') return formatCsvReport(result);
-  if (kind === 'txt') return report ? formatReport(result.entries, { source }) : (result.lines || []).join('\n') + ((result.lines || []).length ? '\n' : '');
+  if (kind === 'txt') return report ? formatReport(result.entries, { source, fullOutput }) : (result.lines || []).join('\n') + ((result.lines || []).length ? '\n' : '');
   throw new TypeError(`Format batch tidak didukung: ${format}`);
 }
 

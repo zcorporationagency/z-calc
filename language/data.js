@@ -11,17 +11,28 @@ const path = require('path');
 const DATA_DIR = path.join(__dirname, 'data');
 const FILES = Object.freeze({
   typingVariantsId: 'typing_variants.id.json',
+  spokenNumbersId: 'spoken_numbers.id.json',
   typingVariantsEn: 'typing_variants.en.json',
   synonymsId: 'synonyms.id.json',
   synonymsEn: 'synonyms.en.json',
   intentPatterns: 'intent_patterns.json',
   domainSchemas: 'domain_schemas.json',
   moduleIntents: 'module_intents.json',
+  financeSchema: 'domains/finance.json',
+  arithmeticSchema: 'domains/arithmetic.json',
+  geometrySchema: 'domains/geometry.json',
+  statisticsSchema: 'domains/statistics.json',
+  dateSchema: 'domains/date.json',
+  conversionSchema: 'domains/conversion.json',
 });
-const ALLOWED_DOMAINS = new Set(['physics', 'electronics']);
+const ALLOWED_DOMAINS = new Set([
+  'physics', 'electronics', 'finance', 'arithmetic', 'geometry', 'statistics', 'date', 'conversion',
+]);
 const ALLOWED_DIMENSIONS = new Set([
-  'acceleration', 'angle', 'current', 'energy', 'force', 'length', 'mass',
-  'power', 'resistance', 'speed', 'time', 'voltage',
+  'acceleration', 'angle', 'area', 'count', 'currency', 'current', 'dataset', 'date',
+  'dimensionless', 'energy', 'force', 'frequency', 'length', 'mass', 'percentage',
+  'power', 'pressure', 'quantity', 'ratio', 'resistance', 'speed', 'temperature',
+  'time', 'unit', 'voltage', 'volume',
 ]);
 const LANGUAGE_CODES = new Set(['id', 'en']);
 const MODULE_INTENT_DOMAINS = new Set(['mathematics', 'science', 'engineering', 'general', 'applied']);
@@ -70,15 +81,39 @@ function validateTypingVariants(doc, expectedLanguage = 'id', file = FILES.typin
   if (doc.language !== expectedLanguage) fail(file, `language harus "${expectedLanguage}".`);
   assertRecord(file, doc.variants, 'variants');
   const entries = Object.entries(doc.variants);
-  if (entries.length === 0 || entries.length > 300) fail(file, 'variants harus berisi 1–300 entri.');
   for (const [from, to] of entries) {
     if (!/^[\p{L}][\p{L}\d-]*$/u.test(from) || from !== from.toLowerCase()) fail(file, `token sumber tidak valid: ${from}.`);
     if (typeof to !== 'string' || !/^[\p{L}][\p{L}\d-]*$/u.test(to) || to !== to.toLowerCase()) fail(file, `token kanonis tidak valid untuk ${from}.`);
     if (from === to) fail(file, `varian ${from} tidak boleh memetakan dirinya sendiri.`);
     if (Object.prototype.hasOwnProperty.call(doc.variants, to)) fail(file, `rantai normalisasi tidak diizinkan: ${from} -> ${to}.`);
   }
+  if (entries.length < 200 || entries.length > 300) fail(file, 'variants harus berisi 200–300 entri.');
   return doc;
 }
+function validateSpokenNumbers(doc) {
+  const file = FILES.spokenNumbersId;
+  assertRecord(file, doc, 'root');
+  assertKeys(file, doc, ['version', 'language', 'aliases']);
+  assertVersion(file, doc.version);
+  if (doc.language !== 'id') fail(file, 'language harus "id".');
+  assertRecord(file, doc.aliases, 'aliases');
+  const entries = Object.entries(doc.aliases);
+  if (entries.length === 0 || entries.length > 100) fail(file, 'aliases harus berisi 1–100 entri.');
+  const normalized = [];
+  for (const [phrase, value] of entries) {
+    if (typeof phrase !== 'string' || phrase !== phrase.trim() || phrase.length < 2 || phrase.length > 50
+      || !/^[\p{L}]+(?:\s+[\p{L}]+)*$/u.test(phrase) || phrase !== phrase.toLocaleLowerCase('id-ID')) {
+      fail(file, `alias angka lisan tidak valid: ${phrase}.`);
+    }
+    if (!Number.isSafeInteger(value) || value <= 0 || value > 1_000_000_000_000) {
+      fail(file, `nilai alias ${phrase} harus berupa integer positif yang aman dan maksimal 1 triliun.`);
+    }
+    normalized.push(phrase);
+  }
+  assertUnique(normalized, file, 'alias angka lisan');
+  return doc;
+}
+
 function validateSynonyms(doc, file = FILES.synonymsId, expectedLanguage = 'id') {
   assertRecord(file, doc, 'root');
   assertKeys(file, doc, ['version', 'language', 'groups']);
@@ -88,7 +123,7 @@ function validateSynonyms(doc, file = FILES.synonymsId, expectedLanguage = 'id')
   const aliases = [];
   for (const [intent, phrases] of Object.entries(doc.groups)) {
     if (!/^[A-Za-z][A-Za-z0-9]*$/.test(intent)) fail(file, `nama group tidak valid: ${intent}.`);
-    if (!Array.isArray(phrases) || phrases.length === 0 || phrases.length > 50) fail(file, `${intent} harus memiliki 1–50 sinonim.`);
+    if (!Array.isArray(phrases) || phrases.length < 20 || phrases.length > 30) fail(file, `${intent} harus memiliki 20–30 sinonim.`);
     for (const phrase of phrases) {
       assertPhrase(file, phrase, `sinonim ${intent}`);
       aliases.push(phrase);
@@ -120,7 +155,7 @@ function validateIntentPatterns(doc) {
     assertKeys(file, item.phrases, ['id', 'en'], ['id', 'en']);
     for (const language of LANGUAGE_CODES) {
       const phrases = item.phrases[language];
-      if (!Array.isArray(phrases) || phrases.length === 0 || phrases.length > 30) fail(file, `${key}.phrases.${language} harus memiliki 1–30 frasa.`);
+      if (!Array.isArray(phrases) || phrases.length < 20 || phrases.length > 30) fail(file, `${key}.phrases.${language} harus memiliki 20–30 frasa.`);
       for (const phrase of phrases) {
         assertPhrase(file, phrase, `frasa ${key}/${language}`);
         phrasesByLanguage[language].push(phrase);
@@ -152,7 +187,7 @@ function validateModuleIntents(doc) {
     assertKeys(file, item.phrases, ['id', 'en']);
     for (const language of LANGUAGE_CODES) {
       const phrases = item.phrases[language];
-      if (!Array.isArray(phrases) || phrases.length < 2 || phrases.length > 30) fail(file, `${key}.phrases.${language} harus memiliki 2–30 frasa.`);
+      if (!Array.isArray(phrases) || phrases.length < 20 || phrases.length > 30) fail(file, `${key}.phrases.${language} harus memiliki 20–30 frasa.`);
       for (const phrase of phrases) {
         assertPhrase(file, phrase, `frasa ${key}/${language}`);
         phrasesByLanguage[language].push(phrase);
@@ -203,14 +238,59 @@ function validateDomainSchemas(doc) {
   }
   return doc;
 }
+function validateModuleDomainSchema(doc, file, expectedDomain) {
+  assertRecord(file, doc, 'root');
+  assertKeys(file, doc, ['version', 'domain', 'intentKey', 'module', 'operations']);
+  assertVersion(file, doc.version);
+  if (doc.domain !== expectedDomain || !ALLOWED_DOMAINS.has(doc.domain)) fail(file, `domain harus "${expectedDomain}" yang didukung.`);
+  if (typeof doc.intentKey !== 'string' || !/^[A-Za-z][A-Za-z0-9]*$/.test(doc.intentKey)) fail(file, 'intentKey tidak valid.');
+  if (typeof doc.module !== 'string' || !/^[a-z][a-z0-9_]{1,40}$/.test(doc.module)) fail(file, 'module tidak valid.');
+  assertRecord(file, doc.operations, 'operations');
+  const operationEntries = Object.entries(doc.operations);
+  if (operationEntries.length === 0 || operationEntries.length > 50) fail(file, 'operations harus berisi 1–50 operasi.');
+  for (const [operation, schema] of operationEntries) {
+    if (!/^[A-Za-z][A-Za-z0-9]*$/.test(operation)) fail(file, `nama operasi tidak valid: ${operation}.`);
+    assertRecord(file, schema, `operations.${operation}`);
+    assertKeys(file, schema, ['requiredSlots', 'optionalSlots', 'slotDimensions', 'clarifications']);
+    for (const field of ['requiredSlots', 'optionalSlots']) {
+      if (!Array.isArray(schema[field]) || schema[field].length > 32) fail(file, `${operation}.${field} harus berupa array maksimal 32 slot.`);
+      for (const slot of schema[field]) if (typeof slot !== 'string' || !/^[A-Za-z][A-Za-z0-9]*$/.test(slot)) fail(file, `slot ${slot} tidak valid pada ${operation}.`);
+      assertUnique(schema[field], file, `${operation}.${field}`);
+    }
+    const allSlots = [...schema.requiredSlots, ...schema.optionalSlots];
+    assertUnique(allSlots, file, `${operation}.slots`);
+    if (allSlots.length === 0) fail(file, `operasi ${operation} harus mendefinisikan setidaknya satu slot.`);
+    assertRecord(file, schema.slotDimensions, `${operation}.slotDimensions`);
+    for (const [slot, dimension] of Object.entries(schema.slotDimensions)) {
+      if (!allSlots.includes(slot)) fail(file, `${operation}: dimensi merujuk slot tak terdaftar ${slot}.`);
+      if (!ALLOWED_DIMENSIONS.has(dimension)) fail(file, `${operation}: dimensi tidak dikenal untuk ${slot}: ${dimension}.`);
+    }
+    for (const slot of allSlots) if (!Object.hasOwn(schema.slotDimensions, slot)) fail(file, `${operation}: dimensi slot ${slot} belum ditentukan.`);
+    assertRecord(file, schema.clarifications, `${operation}.clarifications`);
+    for (const [slot, message] of Object.entries(schema.clarifications)) {
+      if (!schema.requiredSlots.includes(slot)) fail(file, `${operation}: klarifikasi hanya boleh merujuk slot wajib (${slot}).`);
+      if (typeof message !== 'string' || !message.trim() || message.length > 240) fail(file, `${operation}: klarifikasi ${slot} harus berupa teks 1–240 karakter.`);
+    }
+    for (const slot of schema.requiredSlots) if (!Object.hasOwn(schema.clarifications, slot)) fail(file, `${operation}: klarifikasi wajib belum tersedia untuk ${slot}.`);
+  }
+  return doc;
+}
+
 const VALIDATORS = Object.freeze({
   [FILES.typingVariantsId]: (doc) => validateTypingVariants(doc, 'id', FILES.typingVariantsId),
   [FILES.typingVariantsEn]: (doc) => validateTypingVariants(doc, 'en', FILES.typingVariantsEn),
+  [FILES.spokenNumbersId]: validateSpokenNumbers,
   [FILES.synonymsId]: (doc) => validateSynonyms(doc, FILES.synonymsId, 'id'),
   [FILES.synonymsEn]: (doc) => validateSynonyms(doc, FILES.synonymsEn, 'en'),
   [FILES.intentPatterns]: validateIntentPatterns,
   [FILES.domainSchemas]: validateDomainSchemas,
   [FILES.moduleIntents]: validateModuleIntents,
+  [FILES.financeSchema]: (doc) => validateModuleDomainSchema(doc, FILES.financeSchema, 'finance'),
+  [FILES.arithmeticSchema]: (doc) => validateModuleDomainSchema(doc, FILES.arithmeticSchema, 'arithmetic'),
+  [FILES.geometrySchema]: (doc) => validateModuleDomainSchema(doc, FILES.geometrySchema, 'geometry'),
+  [FILES.statisticsSchema]: (doc) => validateModuleDomainSchema(doc, FILES.statisticsSchema, 'statistics'),
+  [FILES.dateSchema]: (doc) => validateModuleDomainSchema(doc, FILES.dateSchema, 'date'),
+  [FILES.conversionSchema]: (doc) => validateModuleDomainSchema(doc, FILES.conversionSchema, 'conversion'),
 });
 function deepFreeze(value) {
   if (value && typeof value === 'object' && !Object.isFrozen(value)) {
@@ -264,6 +344,18 @@ function validateCrossReferences(data) {
       fail(FILES.domainSchemas, `intent ${topic} belum memiliki schema domain.`);
     }
   }
+  const expectedModuleSchemas = [
+    data.financeSchema, data.arithmeticSchema, data.geometrySchema,
+    data.statisticsSchema, data.dateSchema, data.conversionSchema,
+  ];
+  const coveredModules = new Set();
+  for (const schema of expectedModuleSchemas) {
+    const definition = data.moduleIntents.intents[schema.intentKey];
+    if (!definition) fail('domains', `schema ${schema.domain} merujuk intent modul yang tidak tersedia: ${schema.intentKey}.`);
+    if (definition.module !== schema.module) fail('domains', `schema ${schema.domain} mengarah ke modul ${schema.module}, tetapi intent menunjuk ${definition.module}.`);
+    if (coveredModules.has(schema.intentKey)) fail('domains', `intent modul ${schema.intentKey} memiliki lebih dari satu schema domain.`);
+    coveredModules.add(schema.intentKey);
+  }
 }
 validateCrossReferences(loadedData);
 const DATA = Object.freeze(loadedData);
@@ -275,17 +367,27 @@ const VARIANT_PATTERNS = Object.freeze({
   id: new RegExp(`(^|[^\\p{L}\\p{N}_])(${Object.keys(DATA.typingVariantsId.variants).sort((a, b) => b.length - a.length).map(escapeRegExp).join('|')})(?=$|[^\\p{L}\\p{N}_])`, 'giu'),
   en: new RegExp(`(^|[^\\p{L}\\p{N}_])(${Object.keys(DATA.typingVariantsEn.variants).sort((a, b) => b.length - a.length).map(escapeRegExp).join('|')})(?=$|[^\\p{L}\\p{N}_])`, 'giu'),
 });
-function normalizeTypingVariants(input, language = 'id') {
-  const text = String(input ?? '');
-  if (language !== 'id' && language !== 'en') return text;
+function normalizeTypingVariantsDetails(input, language = 'id') {
+  const source = String(input ?? '');
+  if (language !== 'id' && language !== 'en') return Object.freeze({ text: source, corrections: Object.freeze([]) });
   const variants = DATA[language === 'id' ? 'typingVariantsId' : 'typingVariantsEn'].variants;
-  return text.replace(VARIANT_PATTERNS[language], (_match, prefix, token) => prefix + variants[token.toLowerCase()]);
+  const corrections = [];
+  const text = source.replace(VARIANT_PATTERNS[language], (_match, prefix, token) => {
+    const canonical = variants[token.toLowerCase()];
+    if (canonical && token.toLowerCase() !== canonical) corrections.push(Object.freeze({ from: token, to: canonical }));
+    return prefix + (canonical || token);
+  });
+  return Object.freeze({ text, corrections: Object.freeze(corrections) });
+}
+function normalizeTypingVariants(input, language = 'id') {
+  return normalizeTypingVariantsDetails(input, language).text;
 }
 function validateFile(file, document) {
   const validator = VALIDATORS[file];
   if (!validator) throw new TypeError(`Loader data NLP tidak mengenal file ${file}.`);
   return validator(document);
 }
+function getSpokenNumberAliases() { return DATA.spokenNumbersId.aliases; }
 function getTypingVariants(language = 'id') {
   if (language === 'id') return DATA.typingVariantsId.variants;
   if (language === 'en') return DATA.typingVariantsEn.variants;
@@ -300,26 +402,55 @@ function getIntentPatterns() { return DATA.intentPatterns.intents; }
 function getModuleIntents() { return DATA.moduleIntents.intents; }
 function getDomainSchemas() { return DATA.domainSchemas.domains; }
 function getDomainSchema(domain, topic) { return DATA.domainSchemas.domains[domain]?.[topic] || null; }
+const MODULE_DOMAIN_SCHEMAS = deepFreeze({
+  finance: DATA.financeSchema, arithmetic: DATA.arithmeticSchema, geometry: DATA.geometrySchema,
+  statistics: DATA.statisticsSchema, date: DATA.dateSchema, conversion: DATA.conversionSchema,
+});
+const MODULE_SCHEMA_BY_INTENT = deepFreeze(Object.fromEntries(Object.values(MODULE_DOMAIN_SCHEMAS).map((schema) => [schema.intentKey, schema])));
+function getModuleDomainSchemas() { return MODULE_DOMAIN_SCHEMAS; }
+function getModuleDomainSchema(domain) { return MODULE_DOMAIN_SCHEMAS[domain] || null; }
+function getModuleSchemaForIntent(intentKey) { return MODULE_SCHEMA_BY_INTENT[intentKey] || null; }
+function getOperationSchema(domain, operation) { return MODULE_DOMAIN_SCHEMAS[domain]?.operations?.[operation] || null; }
 function versions() {
   return Object.freeze({
     typingVariantsId: DATA.typingVariantsId.version,
     typingVariantsEn: DATA.typingVariantsEn.version,
+    spokenNumbersId: DATA.spokenNumbersId.version,
     synonymsId: DATA.synonymsId.version,
     synonymsEn: DATA.synonymsEn.version,
     intentPatterns: DATA.intentPatterns.version,
     domainSchemas: DATA.domainSchemas.version,
     moduleIntents: DATA.moduleIntents.version,
+    financeSchema: DATA.financeSchema.version,
+    arithmeticSchema: DATA.arithmeticSchema.version,
+    geometrySchema: DATA.geometrySchema.version,
+    statisticsSchema: DATA.statisticsSchema.version,
+    dateSchema: DATA.dateSchema.version,
+    conversionSchema: DATA.conversionSchema.version,
   });
 }
 
 module.exports = Object.freeze({
   normalizeTypingVariants,
+  getSpokenNumberAliases,
+  normalizeTypingVariantsDetails,
+  normalizeSpokenNumbers(input) {
+    const source = String(input ?? '');
+    const aliases = DATA.spokenNumbersId.aliases;
+    const phrases = Object.keys(aliases).sort((a, b) => b.length - a.length);
+    const pattern = new RegExp(`(^|[^\\p{L}\\p{N}_])(${phrases.map((phrase) => phrase.split(/\s+/).map(escapeRegExp).join('\\s+')).join('|')})(?=$|[^\\p{L}\\p{N}_])`, 'giu');
+    return source.replace(pattern, (_match, prefix, phrase) => `${prefix}${aliases[phrase.toLocaleLowerCase('id-ID')]}`);
+  },
   getTypingVariants,
   getSynonyms,
   getIntentPatterns,
   getModuleIntents,
   getDomainSchemas,
   getDomainSchema,
+  getModuleDomainSchemas,
+  getModuleDomainSchema,
+  getModuleSchemaForIntent,
+  getOperationSchema,
   versions,
   validateFile,
   FILES,

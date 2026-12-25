@@ -66,6 +66,15 @@ module.exports = () => {
   assert.equal(executed, 3);
   assert.equal(batchResult.entries[1].errorCode, 'SIMULATED_FAILURE');
   assert.equal(batchResult.entries[2].result, '9', 'processing resumes after one question fails');
+  const longInteger = '9'.repeat(120);
+  const longBatch = runBatch('100!', { execute() { return { final: { result: longInteger } }; } });
+  assert.match(longBatch.lines[0], /…[0-9]{12} \(120 digit\)/, 'batch display should compact long integer output');
+  assert.equal(longBatch.entries[0].result, longInteger, 'structured batch result must retain every digit');
+  const longBatchFull = runBatch('100!', { execute() { return { final: { result: longInteger } }; } }, { fullOutput: true });
+  assert.ok(longBatchFull.lines[0].includes(longInteger), '--full should preserve long batch output');
+  assert.ok(formatBatchOutput(longBatch, 'json').includes(longInteger), 'JSON output must retain full machine-readable values');
+  assert.ok(formatBatchOutput(longBatch, 'txt', { report: true }).includes('…'), 'text report should compact long integers by default');
+  assert.ok(formatBatchOutput(longBatch, 'txt', { report: true, fullOutput: true }).includes(longInteger), 'full text report should preserve every digit');
   assert.ok(Number.isFinite(batchResult.metrics.durationMs));
   assert.ok(Number.isFinite(batchResult.metrics.questionsPerSecond));
 

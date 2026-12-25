@@ -1,0 +1,682 @@
+{
+  "version": "1.0.0",
+  "description": "Bilingual holdout prompts authored separately from the development cases. Prompts use distinct sentence contexts around reviewed intent concepts; they are not copied as complete phrases from catalogue files.",
+  "cases": [
+    {
+      "id": "id-arithmetic-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan hitung ekspresi bilangan untuk latihan ini.",
+      "expected": "arithmetic"
+    },
+    {
+      "id": "id-arithmetic-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami menghitung kombinasi operasi angka; tolong tentukan jenis perhitungannya.",
+      "expected": "arithmetic"
+    },
+    {
+      "id": "en-arithmetic-holdout-01",
+      "language": "en",
+      "input": "Please help me work through find the result of numeric operations for this exercise.",
+      "expected": "arithmetic"
+    },
+    {
+      "id": "en-arithmetic-holdout-02",
+      "language": "en",
+      "input": "I need assistance with calculate with whole numbers; identify the calculation area.",
+      "expected": "arithmetic"
+    },
+    {
+      "id": "id-numberTheory-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan analisis faktor bilangan untuk latihan ini.",
+      "expected": "numberTheory"
+    },
+    {
+      "id": "id-numberTheory-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami fpb dari kumpulan angka; tolong tentukan jenis perhitungannya.",
+      "expected": "numberTheory"
+    },
+    {
+      "id": "en-numberTheory-holdout-01",
+      "language": "en",
+      "input": "Please help me work through integer divisibility calculation for this exercise.",
+      "expected": "numberTheory"
+    },
+    {
+      "id": "en-numberTheory-holdout-02",
+      "language": "en",
+      "input": "I need assistance with find all prime factors; identify the calculation area.",
+      "expected": "numberTheory"
+    },
+    {
+      "id": "id-powersRoots-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan menentukan hasil perpangkatan untuk latihan ini.",
+      "expected": "powersRoots"
+    },
+    {
+      "id": "id-powersRoots-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami mencari nilai akar bilangan; tolong tentukan jenis perhitungannya.",
+      "expected": "powersRoots"
+    },
+    {
+      "id": "en-powersRoots-holdout-01",
+      "language": "en",
+      "input": "Please help me work through root and exponent calculation for this exercise.",
+      "expected": "powersRoots"
+    },
+    {
+      "id": "en-powersRoots-holdout-02",
+      "language": "en",
+      "input": "I need assistance with work out a fractional power; identify the calculation area.",
+      "expected": "powersRoots"
+    },
+    {
+      "id": "id-algebra-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan mencari solusi sistem linear untuk latihan ini.",
+      "expected": "algebra"
+    },
+    {
+      "id": "id-algebra-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami menentukan nilai variabel dari kondisi; tolong tentukan jenis perhitungannya.",
+      "expected": "algebra"
+    },
+    {
+      "id": "en-algebra-holdout-01",
+      "language": "en",
+      "input": "Please help me work through algebraic equation solving for this exercise.",
+      "expected": "algebra"
+    },
+    {
+      "id": "en-algebra-holdout-02",
+      "language": "en",
+      "input": "I need assistance with solve a quadratic expression equation; identify the calculation area.",
+      "expected": "algebra"
+    },
+    {
+      "id": "id-symbolic-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan operasi aljabar simbolik untuk latihan ini.",
+      "expected": "symbolic"
+    },
+    {
+      "id": "id-symbolic-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami substitusi nilai ke ekspresi; tolong tentukan jenis perhitungannya.",
+      "expected": "symbolic"
+    },
+    {
+      "id": "en-symbolic-holdout-01",
+      "language": "en",
+      "input": "Please help me work through algebraic expression transformation for this exercise.",
+      "expected": "symbolic"
+    },
+    {
+      "id": "en-symbolic-holdout-02",
+      "language": "en",
+      "input": "I need assistance with simplify like terms; identify the calculation area.",
+      "expected": "symbolic"
+    },
+    {
+      "id": "id-logarithm-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan menyelesaikan bentuk logaritma untuk latihan ini.",
+      "expected": "logarithm"
+    },
+    {
+      "id": "id-logarithm-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami menentukan eksponen melalui logaritma; tolong tentukan jenis perhitungannya.",
+      "expected": "logarithm"
+    },
+    {
+      "id": "en-logarithm-holdout-01",
+      "language": "en",
+      "input": "Please help me work through logarithm value calculation for this exercise.",
+      "expected": "logarithm"
+    },
+    {
+      "id": "en-logarithm-holdout-02",
+      "language": "en",
+      "input": "I need assistance with work out a log expression; identify the calculation area.",
+      "expected": "logarithm"
+    },
+    {
+      "id": "id-matrix-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan menyelesaikan persamaan matriks untuk latihan ini.",
+      "expected": "matrix"
+    },
+    {
+      "id": "id-matrix-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami mencari eigenvektor matriks; tolong tentukan jenis perhitungannya.",
+      "expected": "matrix"
+    },
+    {
+      "id": "en-matrix-holdout-01",
+      "language": "en",
+      "input": "Please help me work through solve a matrix equation for this exercise.",
+      "expected": "matrix"
+    },
+    {
+      "id": "en-matrix-holdout-02",
+      "language": "en",
+      "input": "I need assistance with find matrix eigenvectors; identify the calculation area.",
+      "expected": "matrix"
+    },
+    {
+      "id": "id-calculus-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan menghitung antiturunan fungsi untuk latihan ini.",
+      "expected": "calculus"
+    },
+    {
+      "id": "id-calculus-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami operasi diferensiasi fungsi; tolong tentukan jenis perhitungannya.",
+      "expected": "calculus"
+    },
+    {
+      "id": "en-calculus-holdout-01",
+      "language": "en",
+      "input": "Please help me work through work out an integral expression for this exercise.",
+      "expected": "calculus"
+    },
+    {
+      "id": "en-calculus-holdout-02",
+      "language": "en",
+      "input": "I need assistance with perform function differentiation; identify the calculation area.",
+      "expected": "calculus"
+    },
+    {
+      "id": "id-trigonometry-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan analisis hubungan sudut dan sisi untuk latihan ini.",
+      "expected": "trigonometry"
+    },
+    {
+      "id": "id-trigonometry-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami menyelesaikan persamaan trigonometri; tolong tentukan jenis perhitungannya.",
+      "expected": "trigonometry"
+    },
+    {
+      "id": "en-trigonometry-holdout-01",
+      "language": "en",
+      "input": "Please help me work through analyze angle and side relationships for this exercise.",
+      "expected": "trigonometry"
+    },
+    {
+      "id": "en-trigonometry-holdout-02",
+      "language": "en",
+      "input": "I need assistance with solve a trigonometric equation; identify the calculation area.",
+      "expected": "trigonometry"
+    },
+    {
+      "id": "id-graphing-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan plot fungsi pada koordinat kartesius untuk latihan ini.",
+      "expected": "graphing"
+    },
+    {
+      "id": "id-graphing-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami menganalisis pergeseran grafik; tolong tentukan jenis perhitungannya.",
+      "expected": "graphing"
+    },
+    {
+      "id": "en-graphing-holdout-01",
+      "language": "en",
+      "input": "Please help me work through create a function graph for this exercise.",
+      "expected": "graphing"
+    },
+    {
+      "id": "en-graphing-holdout-02",
+      "language": "en",
+      "input": "I need assistance with draw a polynomial curve; identify the calculation area.",
+      "expected": "graphing"
+    },
+    {
+      "id": "id-discreteMath-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan menganalisis struktur jaringan graf untuk latihan ini.",
+      "expected": "discreteMath"
+    },
+    {
+      "id": "id-discreteMath-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami menyelesaikan masalah kombinatorika; tolong tentukan jenis perhitungannya.",
+      "expected": "discreteMath"
+    },
+    {
+      "id": "en-discreteMath-holdout-01",
+      "language": "en",
+      "input": "Please help me work through analyze a graph network structure for this exercise.",
+      "expected": "discreteMath"
+    },
+    {
+      "id": "en-discreteMath-holdout-02",
+      "language": "en",
+      "input": "I need assistance with solve a combinatorics problem; identify the calculation area.",
+      "expected": "discreteMath"
+    },
+    {
+      "id": "id-geometry-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan luas permukaan tabung untuk latihan ini.",
+      "expected": "geometry"
+    },
+    {
+      "id": "id-geometry-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami mencari keliling segitiga; tolong tentukan jenis perhitungannya.",
+      "expected": "geometry"
+    },
+    {
+      "id": "en-geometry-holdout-01",
+      "language": "en",
+      "input": "Please help me work through find cylinder surface area for this exercise.",
+      "expected": "geometry"
+    },
+    {
+      "id": "en-geometry-holdout-02",
+      "language": "en",
+      "input": "I need assistance with find the perimeter of a triangle; identify the calculation area.",
+      "expected": "geometry"
+    },
+    {
+      "id": "id-conversion-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan perhitungan perubahan unit untuk latihan ini.",
+      "expected": "conversion"
+    },
+    {
+      "id": "id-conversion-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami konversi waktu dalam detik; tolong tentukan jenis perhitungannya.",
+      "expected": "conversion"
+    },
+    {
+      "id": "en-conversion-holdout-01",
+      "language": "en",
+      "input": "Please help me work through unit conversion calculation for this exercise.",
+      "expected": "conversion"
+    },
+    {
+      "id": "en-conversion-holdout-02",
+      "language": "en",
+      "input": "I need assistance with convert a time value into seconds; identify the calculation area.",
+      "expected": "conversion"
+    },
+    {
+      "id": "id-dateTime-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan mengolah tanggal kalender untuk latihan ini.",
+      "expected": "dateTime"
+    },
+    {
+      "id": "id-dateTime-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami menghitung rentang tanggal mulai dan akhir; tolong tentukan jenis perhitungannya.",
+      "expected": "dateTime"
+    },
+    {
+      "id": "en-dateTime-holdout-01",
+      "language": "en",
+      "input": "Please help me work through work with calendar dates for this exercise.",
+      "expected": "dateTime"
+    },
+    {
+      "id": "en-dateTime-holdout-02",
+      "language": "en",
+      "input": "I need assistance with calculate a start and end date range; identify the calculation area.",
+      "expected": "dateTime"
+    },
+    {
+      "id": "id-tables-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan tabel input nilai dan keluaran fungsi untuk latihan ini.",
+      "expected": "tables"
+    },
+    {
+      "id": "id-tables-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami menyusun tabel nilai matematika; tolong tentukan jenis perhitungannya.",
+      "expected": "tables"
+    },
+    {
+      "id": "en-tables-holdout-01",
+      "language": "en",
+      "input": "Please help me work through tabular function input and output values for this exercise.",
+      "expected": "tables"
+    },
+    {
+      "id": "en-tables-holdout-02",
+      "language": "en",
+      "input": "I need assistance with organize mathematical values in a table; identify the calculation area.",
+      "expected": "tables"
+    },
+    {
+      "id": "id-statistics-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan menghitung nilai tengah data terurut untuk latihan ini.",
+      "expected": "statistics"
+    },
+    {
+      "id": "id-statistics-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami menghitung standar deviasi populasi; tolong tentukan jenis perhitungannya.",
+      "expected": "statistics"
+    },
+    {
+      "id": "en-statistics-holdout-01",
+      "language": "en",
+      "input": "Please help me work through find the middle value of sorted data for this exercise.",
+      "expected": "statistics"
+    },
+    {
+      "id": "en-statistics-holdout-02",
+      "language": "en",
+      "input": "I need assistance with calculate population standard deviation; identify the calculation area.",
+      "expected": "statistics"
+    },
+    {
+      "id": "id-probability-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan perhitungan teori probabilitas untuk latihan ini.",
+      "expected": "probability"
+    },
+    {
+      "id": "id-probability-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami menghitung probabilitas beberapa percobaan; tolong tentukan jenis perhitungannya.",
+      "expected": "probability"
+    },
+    {
+      "id": "en-probability-holdout-01",
+      "language": "en",
+      "input": "Please help me work through probability theory calculation for this exercise.",
+      "expected": "probability"
+    },
+    {
+      "id": "en-probability-holdout-02",
+      "language": "en",
+      "input": "I need assistance with calculate probability over repeated trials; identify the calculation area.",
+      "expected": "probability"
+    },
+    {
+      "id": "id-physics-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan perhitungan besaran fisika dasar untuk latihan ini.",
+      "expected": "physics"
+    },
+    {
+      "id": "id-physics-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami menghitung daya mekanik; tolong tentukan jenis perhitungannya.",
+      "expected": "physics"
+    },
+    {
+      "id": "en-physics-holdout-01",
+      "language": "en",
+      "input": "Please help me work through basic physics quantity calculation for this exercise.",
+      "expected": "physics"
+    },
+    {
+      "id": "en-physics-holdout-02",
+      "language": "en",
+      "input": "I need assistance with calculate mechanical power; identify the calculation area.",
+      "expected": "physics"
+    },
+    {
+      "id": "id-electronics-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan menghitung kombinasi resistor seri untuk latihan ini.",
+      "expected": "electronics"
+    },
+    {
+      "id": "id-electronics-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami analisis rangkaian listrik sederhana; tolong tentukan jenis perhitungannya.",
+      "expected": "electronics"
+    },
+    {
+      "id": "en-electronics-holdout-01",
+      "language": "en",
+      "input": "Please help me work through calculate a series resistor network for this exercise.",
+      "expected": "electronics"
+    },
+    {
+      "id": "en-electronics-holdout-02",
+      "language": "en",
+      "input": "I need assistance with analyze a simple electric circuit; identify the calculation area.",
+      "expected": "electronics"
+    },
+    {
+      "id": "id-finance-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan analisis nilai uang dari waktu ke waktu untuk latihan ini.",
+      "expected": "finance"
+    },
+    {
+      "id": "id-finance-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami menentukan sisa pembayaran setelah dp; tolong tentukan jenis perhitungannya.",
+      "expected": "finance"
+    },
+    {
+      "id": "en-finance-holdout-01",
+      "language": "en",
+      "input": "Please help me work through analyze the time value of money for this exercise.",
+      "expected": "finance"
+    },
+    {
+      "id": "en-finance-holdout-02",
+      "language": "en",
+      "input": "I need assistance with determine the balance after a deposit; identify the calculation area.",
+      "expected": "finance"
+    },
+    {
+      "id": "id-wordProblem-holdout-01",
+      "language": "id",
+      "input": "Mohon bantu saya mengerjakan menyelesaikan pertanyaan berbasis situasi nyata untuk latihan ini.",
+      "expected": "wordProblem"
+    },
+    {
+      "id": "id-wordProblem-holdout-02",
+      "language": "id",
+      "input": "Saya ingin memahami menyelesaikan masalah matematika praktis; tolong tentukan jenis perhitungannya.",
+      "expected": "wordProblem"
+    },
+    {
+      "id": "en-wordProblem-holdout-01",
+      "language": "en",
+      "input": "Please help me work through solve a practical scenario using mathematics for this exercise.",
+      "expected": "wordProblem"
+    },
+    {
+      "id": "en-wordProblem-holdout-02",
+      "language": "en",
+      "input": "I need assistance with solve a practical mathematics problem; identify the calculation area.",
+      "expected": "wordProblem"
+    }
+  ],
+  "ambiguous": [
+    {
+      "id": "id-ambiguous-01",
+      "language": "id",
+      "input": "Tentukan integral tak tentu dan distribusi normal.",
+      "expectedCandidates": [
+        "calculus",
+        "probability"
+      ]
+    },
+    {
+      "id": "en-ambiguous-01",
+      "language": "en",
+      "input": "Calculate the indefinite integral and the normal distribution.",
+      "expectedCandidates": [
+        "calculus",
+        "probability"
+      ]
+    },
+    {
+      "id": "id-ambiguous-02",
+      "language": "id",
+      "input": "Tentukan luas lingkaran dan selesaikan persamaan kuadrat.",
+      "expectedCandidates": [
+        "geometry",
+        "algebra"
+      ]
+    },
+    {
+      "id": "en-ambiguous-02",
+      "language": "en",
+      "input": "Find the matrix determinant and the area of a triangle.",
+      "expectedCandidates": [
+        "matrix",
+        "geometry"
+      ]
+    }
+  ],
+  "unknown": [
+    {
+      "id": "id-unknown-01",
+      "language": "id",
+      "input": "Apa rekomendasi film untuk akhir pekan?"
+    },
+    {
+      "id": "en-unknown-01",
+      "language": "en",
+      "input": "What is the weather forecast for next weekend?"
+    },
+    {
+      "id": "id-unknown-02",
+      "language": "id",
+      "input": "Ceritakan sejarah kerajaan Majapahit."
+    },
+    {
+      "id": "en-unknown-02",
+      "language": "en",
+      "input": "Write a poem about the ocean."
+    },
+    {
+      "id": "id-unknown-03",
+      "language": "id",
+      "input": "Bagaimana cara merawat tanaman hias?"
+    },
+    {
+      "id": "en-unknown-03",
+      "language": "en",
+      "input": "Recommend a book about ancient history."
+    }
+  ],
+  "typos": [
+    {
+      "id": "id-typo-01",
+      "language": "id",
+      "input": "Tolong hitung luas lingkran jari-jari 7.",
+      "expected": "geometry",
+      "correction": {
+        "from": "lingkran",
+        "to": "lingkaran"
+      }
+    },
+    {
+      "id": "id-typo-02",
+      "language": "id",
+      "input": "Cari nilai logaritmaa basis 2.",
+      "expected": "logarithm",
+      "correction": {
+        "from": "logaritmaa",
+        "to": "logaritma"
+      }
+    },
+    {
+      "id": "id-typo-03",
+      "language": "id",
+      "input": "Bantu operasi trigonmetri sinus 30 derajat.",
+      "expected": "trigonometry",
+      "correction": {
+        "from": "trigonmetri",
+        "to": "trigonometri"
+      }
+    },
+    {
+      "id": "id-typo-04",
+      "language": "id",
+      "input": "Hitung konversii 5 kilometer ke meter.",
+      "expected": "conversion",
+      "correction": {
+        "from": "konversii",
+        "to": "konversi"
+      }
+    },
+    {
+      "id": "id-typo-05",
+      "language": "id",
+      "input": "Tentukan kecepatan dan percepatn benda.",
+      "expected": "physics",
+      "correction": {
+        "from": "percepatn",
+        "to": "percepatan"
+      }
+    },
+    {
+      "id": "en-typo-01",
+      "language": "en",
+      "input": "Calculate the deteminant of this matrix.",
+      "expected": "matrix",
+      "correction": {
+        "from": "deteminant",
+        "to": "determinant"
+      }
+    },
+    {
+      "id": "en-typo-02",
+      "language": "en",
+      "input": "Find the probablity of two events.",
+      "expected": "probability",
+      "correction": {
+        "from": "probablity",
+        "to": "probability"
+      }
+    },
+    {
+      "id": "en-typo-03",
+      "language": "en",
+      "input": "Evaluate this trigonmetry expression.",
+      "expected": "trigonometry",
+      "correction": {
+        "from": "trigonmetry",
+        "to": "trigonometry"
+      }
+    },
+    {
+      "id": "en-typo-04",
+      "language": "en",
+      "input": "Perform a unit convertion to meters.",
+      "expected": "conversion",
+      "correction": {
+        "from": "convertion",
+        "to": "conversion"
+      }
+    },
+    {
+      "id": "en-typo-05",
+      "language": "en",
+      "input": "Calculate the accelleration of the object.",
+      "expected": "physics",
+      "correction": {
+        "from": "accelleration",
+        "to": "acceleration"
+      }
+    }
+  ]
+}

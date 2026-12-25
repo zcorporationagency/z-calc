@@ -77,7 +77,7 @@ function uniqueMatches(matches) {
     seen.add(key); return true;
   });
 }
-const NEXT_FIELD = /^(?:and|with|of|at|for|over|in|on|to|from|by|is|are|object|body|block|benda|sebuah|a|the|moving|traveling|travelling|accelerating|acceleration|velocity|speed|angle|sudut|gravity|gravitasi|mass|massa|current|arus|voltage|tegangan|source|sumber|total|outgoing|incoming|leaving|entering|drops?|jatuh)\b/i;
+const NEXT_FIELD = /^(?:and|with|of|at|for|over|in|on|to|from|by|is|are|object|body|block|benda|sebuah|a|the|moving|traveling|travelling|accelerating|acceleration|velocity|speed|kecepatan|kelajuan|percepatan|jarak|waktu|hambatan|daya|angle|sudut|gravity|gravitasi|mass|massa|current|arus|voltage|tegangan|source|sumber|total|outgoing|incoming|leaving|entering|drops?|jatuh)\b/i;
 function rejectUnknownUnit(text, match) {
   if (match[2]) return;
   const tail = String(text).slice(match.index + match[0].length);
@@ -113,6 +113,32 @@ function describeMatch(match) {
 function describeVariable(result) {
   return result && result.value ? describeMatch(result.value) : null;
 }
+function evidenceConfidence({ requiredSlots, optionalSlots, variables, ambiguous, invalidUnits }) {
+  const requiredTotal = requiredSlots.length;
+  const optionalTotal = optionalSlots.length;
+  const satisfiedRequired = requiredSlots.filter((slot) => Boolean(variables[slot]?.value) && (variables[slot]?.matches?.length === 1)).length;
+  const satisfiedOptional = optionalSlots.filter((slot) => Boolean(variables[slot]?.value) && (variables[slot]?.matches?.length === 1)).length;
+  const requiredCoverage = requiredTotal ? satisfiedRequired / requiredTotal : 1;
+  const optionalCoverage = optionalTotal ? satisfiedOptional / optionalTotal : 0;
+  const coverageScore = requiredTotal
+    ? (requiredCoverage * (optionalTotal ? 90 : 100)) + (optionalCoverage * (optionalTotal ? 10 : 0))
+    : 100;
+  const ambiguityPenalty = ambiguous.length * 20;
+  const unitPenalty = invalidUnits.length * 30;
+  const confidenceScore = Math.max(0, Math.min(100, Math.round(coverageScore - ambiguityPenalty - unitPenalty)));
+  return {
+    confidenceScore,
+    confidence: confidenceScore / 100,
+    confidenceLevel: confidenceScore >= 85 ? 'high' : confidenceScore >= 60 ? 'medium' : 'low',
+    confidenceType: 'slot-evidence-score-not-probability',
+    confidenceFactors: {
+      requiredSlots: requiredTotal, satisfiedRequired,
+      optionalSlots: optionalTotal, satisfiedOptional,
+      ambiguousSlots: ambiguous.length, invalidUnits: invalidUnits.length,
+      ambiguityPenalty, unitPenalty,
+    },
+  };
+}
 function buildAnalysis({ domain, topic, label, variables, required, normalizedInput, formulaIntent, assumptions = [] }) {
   const schema = nlpData.getDomainSchema(domain, topic);
   const requiredSlots = schema ? schema.requiredSlots : (required || []);
@@ -146,15 +172,19 @@ function buildAnalysis({ domain, topic, label, variables, required, normalizedIn
   const selected = formulaSelector.select({ intent: formulaIntent, topic });
   const ready = missing.length === 0 && ambiguous.length === 0 && invalidUnits.length === 0;
   const variableValues = Object.fromEntries(Object.entries(variables).map(([name, item]) => [name, item.value ? describeVariable(item) : null]));
+  const confidenceEvidence = evidenceConfidence({
+    requiredSlots, optionalSlots: schema ? schema.optionalSlots : [],
+    variables, ambiguous, invalidUnits,
+  });
   return {
     status: ready ? 'ready' : 'needs_clarification', domain, topic, label,
-    confidence: ready ? 0.98 : 0.93,
+    ...confidenceEvidence,
     variables: variableValues,
     extracted: Object.fromEntries(Object.entries(variables).map(([name, item]) => [name, item.matches])),
     missing, ambiguous, invalidUnits, formula: selected,
     formulaReason: selected ? `Dipilih untuk topik ${label} berdasarkan domain dan variabel yang dikenali.` : null,
     assumptions, normalizedInput: ready ? normalizedInput(variableValues) : null,
-    schema: schema ? { requiredSlots: schema.requiredSlots, optionalSlots: schema.optionalSlots, slotDimensions: schema.slotDimensions } : null,
+    schema: schema ? { requiredSlots: schema.requiredSlots, optionalSlots: schema.optionalSlots, slotDimensions: schema.slotDimensions, clarifications: schema.clarifications || {} } : null,
   };
 }
 
@@ -295,4 +325,4 @@ toolRegistry.register('kcl', analyzeKcl);
 toolRegistry.register('kvl', analyzeKvl);
 toolRegistry.assertComplete();
 
-module.exports = { analyze, clarificationMessage, extractQuantity, normalizeUnit, normalizeNumber, dimensionForUnit, toolRegistry };
+module.exports = { analyze, clarificationMessage, extractQuantity, normalizeUnit, normalizeNumber, dimensionForUnit, evidenceConfidence, toolRegistry };

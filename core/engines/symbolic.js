@@ -231,6 +231,35 @@ function integrate(n,v='x'){
 }
 function substitute(n,values){if(n.type==='Variable'&&Object.prototype.hasOwnProperty.call(values,n.name)){const value=values[n.name];return value&&typeof value==='object'&&typeof value.type==='string'?value:num(value);}if(n.type==='BinaryExpression')return bin(n.operator,substitute(n.left,values),substitute(n.right,values));if(n.type==='UnaryExpression')return A.UnaryExpression(n.operator,substitute(n.argument,values));if(n.type==='FunctionCall')return fn(n.name,...n.args.map(x=>substitute(x,values)));return n;}
 function print(n){switch(n.type){case'NumberLiteral':return n.raw||String(n.value);case'Variable':return n.name;case'UnaryExpression':return n.operator+`(${print(n.argument)})`;case'BinaryExpression':return `(${print(n.left)} ${n.operator} ${print(n.right)})`;case'FunctionCall':return `${n.name}(${n.args.map(print).join(', ')})`;default:return '[expression]';}}
+
+function formatReadable(n) {
+ const precedence = { '+': 2, '-': 2, '*': 3, '/': 3, '^': 4 };
+ const flattenProduct = node => node.type === 'BinaryExpression' && node.operator === '*'
+  ? [...flattenProduct(node.left), ...flattenProduct(node.right)] : [node];
+ const rank = node => node.type === 'NumberLiteral' ? 0 : node.type === 'Variable' ? 1 : node.type === 'FunctionCall' ? 2 : 3;
+ const render = (node, parent = 0, side = '') => {
+  if (node.type === 'NumberLiteral') return node.raw || String(node.value);
+  if (node.type === 'Variable') return node.name;
+  if (node.type === 'FunctionCall') return `${node.name}(${node.args.map(arg => render(arg)).join(', ')})`;
+  if (node.type === 'UnaryExpression') {
+   const value = `${node.operator}${render(node.argument, 4)}`;
+   return 4 < parent ? `(${value})` : value;
+  }
+  if (node.type !== 'BinaryExpression') return print(node);
+  const op = node.operator, level = precedence[op] || 1;
+  let value;
+  if (op === '*') {
+   const factors = flattenProduct(node).sort((left, right) => rank(left) - rank(right));
+   value = factors.map(factor => render(factor, level)).join('·');
+  } else {
+   const left = render(node.left, level, 'left');
+   const right = render(node.right, level + (['-', '/', '^'].includes(op) ? 1 : 0), 'right');
+   value = `${left} ${op} ${right}`;
+  }
+  return level < parent ? `(${value})` : value;
+ };
+ return render(n);
+}
 function expand(n){
  if(n.type==='UnaryExpression')return A.UnaryExpression(n.operator,expand(n.argument));
  if(n.type==='FunctionCall')return fn(n.name,...n.args.map(expand));
@@ -311,4 +340,4 @@ function factorPolynomial(n,v='x'){
 }
 
 function parse(s){return P.parse(s);}
-module.exports={parse,simplify,derivative,integrate,substitute,expand,formatPolynomial,formatExpanded,factorPolynomial,print};
+module.exports={parse,simplify,derivative,integrate,substitute,expand,formatPolynomial,formatExpanded,formatReadable,factorPolynomial,print};

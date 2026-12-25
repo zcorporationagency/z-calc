@@ -12,7 +12,7 @@ const { OpenAICompatibleProvider, describeError, MAX_RESPONSE_BYTES } = require(
 const { DEFAULTS } = require('../../ai/config');
 const { runDoctor } = require('../../ai/doctor');
 
-const pipeline = { registry: [], execute: () => ({ input: 'x', final: { result: 5000000 * 1.12 ** 3, origin: 'engine' }, path: 'canonical', marker: 'single-run' }) };
+const pipeline = { registry: [], execute: () => ({ input: 'x', final: { result: 5000000 * 1.12 ** 3, origin: 'engine', verification: { status: 'VERIFIED' } }, path: 'canonical', marker: 'single-run' }) };
 
 /** Server palsu: mode 'strict-names' menolak nama tool bertitik, 'no-tools' menolak parameter tools sama sekali. */
 function fakeProvider(mode) {
@@ -46,6 +46,7 @@ async function scenario(mode, expectMode) {
   try {
     const storage = createStorage({ file: path.join(dir, 'db.json') });
     const config = new AIConfig(storage, dir);
+    config.set('enabled', true);
     config.set('endpoint', fake.url); config.setKey('test-api-key-12345');
     const brain = new AIBrain({ config, pipeline, storage, dataDir: dir });
     const res = await brain.ask('Modal 5 juta untung 12% per tahun, berapa setelah 3 tahun majemuk?');
@@ -145,7 +146,7 @@ module.exports = async function run() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zcalc-unsup-'));
   try {
     const storage = createStorage({ file: path.join(dir, 'db.json') });
-    const config = new AIConfig(storage, dir); config.setKey('test-api-key-12345');
+    const config = new AIConfig(storage, dir); config.set('enabled', true); config.setKey('test-api-key-12345');
     const brain = new AIBrain({ config, pipeline, storage, dataDir: dir });
     brain.provider.chat = async () => ({ role: 'assistant', content: 'TIDAK_DIDUKUNG: butuh pembuktian.' });
     const r = await brain.ask('Buktikan bahwa f(x) = A cos x + B sin x');
@@ -155,7 +156,7 @@ module.exports = async function run() {
   const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'zcalc-engerr-'));
   try {
     const storage = createStorage({ file: path.join(dir2, 'db.json') });
-    const config = new AIConfig(storage, dir2); config.setKey('test-api-key-12345');
+    const config = new AIConfig(storage, dir2); config.set('enabled', true); config.setKey('test-api-key-12345');
     const failing = { registry: [], execute: () => { throw new Error('Tidak ditemukan akar real pada selang [-100, 100]'); } };
     const brain = new AIBrain({ config, pipeline: failing, storage, dataDir: dir2 });
     let calls = 0;

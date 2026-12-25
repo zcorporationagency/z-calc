@@ -109,7 +109,11 @@ class AIBrain {
           // Simpan dan teruskan hasil run internal ke CLI. Hasil ringkas tetap
           // dikirim ke model, jadi objek run tidak menambah token provider.
           const run = this.pipeline.execute(input.trim());
-          return { ok: true, input: run.input, result: run.final && run.final.result, unit: run.final && run.final.unit, run };
+          const verificationStatus = run && run.final && run.final.verification && run.final.verification.status;
+          if (!['VERIFIED', 'CALCULATION_OK'].includes(verificationStatus)) {
+            throw new Error(`Hasil dari engine lokal tidak lolos verifikasi untuk fallback AI (status: ${verificationStatus || 'UNVERIFIED'}).`);
+          }
+          return { ok: true, input: run.input, result: run.final && run.final.result, unit: run.final && run.final.unit, verification: verificationStatus, run };
         } finally { this.pipeline._forceSolve = previous; }
       },
     });
@@ -207,6 +211,7 @@ class AIBrain {
   async ask(input, options = {}) {
     const started = Date.now();
     const c = this.config.all();
+    if (c.enabled !== true) throw new Error(options.language === 'en' ? 'AI Brain is disabled. Explicitly enable it with `ai on` before requesting AI fallback.' : 'AI Brain dinonaktifkan. Aktifkan secara eksplisit dengan `ai on` sebelum meminta fallback AI.');
     const fallbackReason = FALLBACK_REASONS.has(options.fallbackReason) ? options.fallbackReason : 'unknown_intent';
     if (this.metrics) { try { this.metrics.recordLanguageEvent({ outcome: 'ai_fallback', reason: fallbackReason }); } catch { /* Telemetry must never fail an AI request. */ } }
     const language = options.language === 'en' || options.language === 'id'

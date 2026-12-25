@@ -1,4 +1,5 @@
 'use strict';
+const { ZError } = require('../utils/guard');
 const nlpData = require('../language/data');
 /**
  * Pemahaman bahasa Indonesia sehari-hari (berbasis aturan, offline).
@@ -46,6 +47,7 @@ function runValue(tokens) {
 const ORD = { dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, delapan: 8, sembilan: 9, sepuluh: 10 };
 
 function numberWords(s) {
+  s = nlpData.normalizeSpokenNumbers(s);
   // pecahan kata: seperempat, dua pertiga, tiga per empat, setengah
   const ordRe = Object.keys(ORD).join('|');
   s = s.replace(new RegExp(`\\b(?:(${STARTER}|\\d+)\\s+)?per\\s?(${ordRe})\\b`, 'gi'), (m, a, b) => {
@@ -168,6 +170,22 @@ const SYMBOLIC = /=|\b(?:turunan|integral|limit|sederhanakan|faktorkan|ekspansi|
 function understand(raw, opts = {}) {
   let s = String(raw ?? '').replace(/[ ​\t]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!s || /\[/.test(s) || IS_DEFINITION.test(s)) return s;
+  // "median 1,5 2,5 3,5" = desimal koma; harus dikunci sebelum tanda baca dibersihkan.
+  // Hanya untuk perintah statistik tanpa operator. "1,2,3" dan "1, 2, 3" tetap daftar.
+  const list = s.match(/^((?:median|mean|modus|rata-?\s?rata|jumlah|min|max|sum|varians|simpangan\s+baku|standar\s+deviasi)\s+)((?:-?\d+(?:,\d+)?[\s;]+)+-?\d+(?:,\d+)?)$/i);
+  if (list && /\d,\d/.test(list[2])) {
+    s = list[1] + list[2].replace(/,/g, '.');
+    opts = { ...opts, thousands: false };
+  }
+  // Satu koma di perintah statistik bisa berarti desimal atau dua data: tanya, jangan tebak.
+  if (/^(?:median|mean|modus|rata-?\s?rata|jumlah|min|max|sum|varians|simpangan\s+baku|standar\s+deviasi)\s+-?\d+,\d+$/i.test(s)) {
+    throw new ZError('Koma di sini ambigu: desimal atau pemisah dua data?', 'Untuk dua data tulis "rata-rata 2, 5" (pakai spasi). Untuk desimal pakai titik: 2.5');
+  }
+  // "1,000,000" (dua kelompok koma atau lebih) pasti pemisah ribuan, hanya di hitungan murni.
+  if (pureMath(s) && !/[a-z]\s*\(/i.test(s)) s = s.replace(/(?<![\d.,])[1-9]\d{0,2}(?:,\d{3}){2,}(?![\d,])/g, (t) => t.replace(/,/g, ''));
+  // Desimal koma pada "r=1,5" atau angka bersatuan "1,5 km".
+  if (!/\d,\d+,\d/.test(s)) s = s.replace(/(=\s*-?\d+),(\d{1,2})(?![\d,])/g, '$1.$2')
+    .replace(/(?<![\d.,])(\d+),(\d{1,2})(?=\s*(?:km|cm|mm|m|kg|mg|g|ton|liter|ml|jam|menit|detik|celsius|fahrenheit|kelvin|c|f|k)\b)/gi, '$1.$2');
   s = spelling(s);
   s = stripFiller(s);
 
@@ -211,6 +229,8 @@ const HAS_OP = /\d\s*(?:[+\-*/^×÷:x]|\b(?:dikali\w*|kali|dibagi|bagi|ditambah|
 function followUp(text) {
   const s = spelling(String(text).trim()).replace(/^(?:(?:terus|lalu|kemudian|sekarang|kalau|coba|nah|habis itu|setelah itu)\s+)+/i, '').replace(/\s*[?.!]+$/, '');
   if (!CONTINUE.test(s) || /^-\d/.test(s)) return null;
+  // "minus 5 tambah 2" = hitungan baru dengan bilangan negatif; "minus 5" saja tetap lanjutan.
+  if (/^minus\s+\d+(?:[.,]\d+)?\s*(?:[+*/^-]|(?:di)?(?:tambah|kurang|kurangi|kali|bagi|pangkat)\b|plus\b)/i.test(s)) return null;
   const body = stripFiller(numberWords(s).replace(/^(?:hasil(?:nya)?(?:\s+tadi)?|yang\s+tadi|itu|tadi)\s+/i, ''));
   if (/^(?:akar|kuadrat|kubik|kali|bagi|tambah|kurang|pangkat)$/i.test(s)) return null; // kata tunggal tanpa konteks, bukan lanjutan
   if (/=/.test(body)) return null;

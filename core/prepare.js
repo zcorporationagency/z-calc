@@ -12,6 +12,7 @@
  *   prepare(raw)    = toCommand(clean(raw))
  */
 const P = require('./parser');
+const { ZError } = require('../utils/guard');
 
 const WRAP_PREFIX = /^(?:coba kerjakan|soal latihan|tolong bantu(?: saya)?|jawab pertanyaan berikut|jawablah pertanyaan berikut|kerjakan soal berikut|selesaikan soal berikut|pertanyaan|latihan|soal)\s*[:.]\s*/i;
 const INSTRUCTION = /^(?:tuliskan|jelaskan|berikan|tunjukkan|sertakan|uraikan|sebutkan)\b/i;
@@ -132,12 +133,12 @@ const NUMBER_WORDS = {
   nol: 0, satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, delapan: 8, sembilan: 9,
 };
 const SCALE_WORDS = new Set(['sepuluh', 'sebelas', 'belas', 'puluh', 'seratus', 'ratus', 'seribu', 'ribu', 'juta']);
-const isNumWord = (w) => w in NUMBER_WORDS || SCALE_WORDS.has(w);
+const isNumWord = (w) => Object.hasOwn(NUMBER_WORDS, w) || SCALE_WORDS.has(w);
 
 function parseIndonesianNumber(words) {
   let total = 0, group = 0, pend = 0;
   for (const w of words) {
-    if (w in NUMBER_WORDS) pend = NUMBER_WORDS[w];
+    if (Object.hasOwn(NUMBER_WORDS, w)) pend = NUMBER_WORDS[w];
     else if (w === 'sepuluh') group += 10;
     else if (w === 'sebelas') group += 11;
     else if (w === 'belas') { group += pend + 10; pend = 0; }
@@ -174,6 +175,15 @@ const PREFIX_LOG = /\blog(?=\d|\.\d)(?!(?:2|10)(?![\d.]))/gi; // log2 / log10 te
 function symbolize(text) {
   let s = neg(String(text));
   s = wordsToNumbers(s);
+  // n!! = faktorial ganda (5!! = 5×3×1), bukan (n!)!. Untuk yang itu tulis (5!)!.
+  s = s.replace(/(?<![\w.!])(\d+)\s*!!(?![!=])/g, (_, v) => {
+    const n = Number(v);
+    if (n > 300) throw new ZError('Faktorial ganda dibatasi sampai 300!!');
+    const factors = [];
+    for (let k = n; k > 1; k -= 2) factors.push(k);
+    return `(${factors.join('*') || '1'})`;
+  });
+  if (/\)\s*!!(?!=)/.test(s)) throw new ZError('Faktorial ganda hanya untuk angka bulat langsung, mis. 5!!', 'Untuk faktorial dua kali tulis ((3+2)!)!');
   if (/÷/.test(s)) s = s.replace(/(?<![\d.)^])(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)(?![\d.])/g, '($1/$2)').replace(/÷/g, '/');
   // 1.000.000 → 1000000 ; 1.234,56 → 1234.56.
   // Di dalam pemanggilan fungsi, koma adalah pemisah argumen dan titik
@@ -211,7 +221,7 @@ function symbolize(text) {
   s = s.replace(PREFIX_FN, '$1 ').replace(PREFIX_LOG, 'log ');
   s = s.replace(/^persen\s+(\d+(?:\.\d+)?)\s+dari\s+(\d+(?:\.\d+)?)$/i, '($1/100*$2)');
   s = s.replace(/\|([^|]+)\|/g, 'abs($1)');
-  s = s.replace(/\b(\d+)\s*n?c(?:r)\s*(\d+)\b/gi, 'comb($1,$2)').replace(/\bC\(\s*(\d+)\s*,\s*(\d+)\s*\)/g, 'comb($1,$2)');
+  s = s.replace(/\b(\d+)\s*n?c(?:r)\s*(\d+)\b/gi, 'comb($1,$2)').replace(/\bC\(\s*(\d+)\s*,\s*(\d+)\s*\)/g, 'comb($1,$2)').replace(/\b(?:nPr|P)\(\s*(\d+)\s*,\s*(\d+)\s*\)/g, 'perm($1,$2)');
   s = s.replace(/\b(\d+)\s*npr\s*(\d+)\b/gi, 'perm($1,$2)').replace(/\b(\d+)\s*permutasi\s*(\d+)\b/gi, 'perm($1,$2)');
   // daftar: min 3 5 2 / max 1,2,3 / sum 1 2 3 → fungsi(...)
   const list = s.match(/^(min|max|sum|gcd|lcm)\s+(-?\d+(?:\.\d+)?(?:\s*[,\s]\s*-?\d+(?:\.\d+)?)+)$/i);

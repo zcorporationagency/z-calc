@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "name": "Z-CALC local solve regression corpus",
+  "description": "Representative local-first calculation prompts covering P5 domains and P6 spoken-number normalization. Intended to measure successful, independently verified local solves without AI providers.",
+  "cases": [
+    {
+      "id": "finance-compound-discount",
+      "category": "finance",
+      "input": "diskon 50% + 20% dari 200000",
+      "expectedValue": 80000,
+      "unit": "rupiah"
+    },
+    {
+      "id": "finance-rise-fall",
+      "category": "finance",
+      "input": "500000 naik 10% lalu turun 10%",
+      "expectedValue": 495000,
+      "unit": "rupiah"
+    },
+    {
+      "id": "finance-inclusive-tax",
+      "category": "finance",
+      "input": "harga sudah termasuk ppn 11% 111000, berapa harga sebelum pajak",
+      "expectedValue": 100000,
+      "unit": "rupiah"
+    },
+    {
+      "id": "finance-down-payment",
+      "category": "finance",
+      "input": "dp 30% dari 5 juta, sisa berapa",
+      "expectedValue": 3500000,
+      "unit": "rupiah"
+    },
+    {
+      "id": "arithmetic-sequence",
+      "category": "arithmetic",
+      "input": "jumlahkan 5 dan 7 lalu kalikan 3",
+      "expectedValue": 36
+    },
+    {
+      "id": "number-theory-gcd",
+      "category": "number-theory",
+      "input": "fpb 12, 18, 24",
+      "expectedValue": 6
+    },
+    {
+      "id": "number-theory-lcm",
+      "category": "number-theory",
+      "input": "kpk 4, 6, dan 10",
+      "expectedValue": 60
+    },
+    {
+      "id": "word-problem-shopping",
+      "category": "word-problem",
+      "input": "andi membeli 3 buku harga 5000 per buku, berapa total bayar",
+      "expectedValue": 15000,
+      "unit": "rupiah"
+    },
+    {
+      "id": "word-problem-speed",
+      "category": "word-problem",
+      "input": "jarak 120 km waktu 90 menit, berapa kecepatan",
+      "expectedValue": 80,
+      "unit": "km/jam"
+    },
+    {
+      "id": "date-difference",
+      "category": "date",
+      "input": "selisih hari 1 januari 2026 sampai 23 desember 2026",
+      "expectedValue": 356,
+      "unit": "hari"
+    },
+    {
+      "id": "geometry-circle-area",
+      "category": "geometry",
+      "input": "luas lingkaran jari-jari 7",
+      "expectedValue": 153.93804002589985
+    },
+    {
+      "id": "statistics-mean",
+      "category": "statistics",
+      "input": "rata-rata data 2 4 9",
+      "expectedValue": 5
+    },
+    {
+      "id": "conversion-km-m",
+      "category": "conversion",
+      "input": "konversi 1 km ke meter",
+      "expectedValue": 1000,
+      "unit": "m"
+    },
+    {
+      "id": "electronics-current",
+      "category": "electronics",
+      "input": "arus jika tegangan 12 V dan hambatan 4 ohm",
+      "expectedValue": 3,
+      "unit": "A"
+    },
+    {
+      "id": "electronics-parallel-resistors",
+      "category": "electronics",
+      "input": "resistor 100 ohm dan 200 ohm paralel",
+      "expectedValue": 66.66666666666667,
+      "unit": "Ω"
+    },
+    {
+      "id": "electronics-power",
+      "category": "electronics",
+      "input": "daya 12 V 2 A",
+      "expectedValue": 24,
+      "unit": "W"
+    },
+    {
+      "id": "physics-force",
+      "category": "physics",
+      "input": "gaya massa 10 percepatan 2",
+      "expectedValue": 20,
+      "unit": "N"
+    },
+    {
+      "id": "physics-kinetic-energy",
+      "category": "physics",
+      "input": "energi kinetik massa 2 kecepatan 3",
+      "expectedValue": 9,
+      "unit": "J"
+    },
+    {
+      "id": "probability-two-coins",
+      "category": "probability",
+      "input": "peluang 2 koin muncul angka semua",
+      "expectedValue": 0.25
+    },
+    {
+      "id": "spoken-goceng-ceban",
+      "category": "spoken-numbers",
+      "input": "goceng + ceban",
+      "expectedValue": 15000
+    },
+    {
+      "id": "spoken-gopek-goceng",
+      "category": "spoken-numbers",
+      "input": "gopek + goceng",
+      "expectedValue": 5500
+    },
+    {
+      "id": "spoken-half-million",
+      "category": "spoken-numbers",
+      "input": "setengah juta + 500rb",
+      "expectedValue": 1000000
+    },
+    {
+      "id": "spoken-15jt",
+      "category": "spoken-numbers",
+      "input": "1,5jt + 500rb",
+      "expectedValue": 2000000
+    },
+    {
+      "id": "spoken-multipliers",
+      "category": "spoken-numbers",
+      "input": "dua goceng + satu ceban",
+      "expectedValue": 20000
+    },
+    {
+      "id": "word-problem-multiple-purchases-rp-prefix",
+      "category": "word-problem",
+      "input": "Rina membeli 3 buku dengan harga Rp8.000 per buku dan 2 pensil dengan harga Rp3.000 per pensil. Berapa total uang yang harus dibayar Rina?",
+      "expectedValue": 30000,
+      "unit": "rupiah"
+    }
+  ]
+}

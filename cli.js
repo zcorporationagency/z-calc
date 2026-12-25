@@ -21,6 +21,8 @@ const guard = require('./utils/guard');
 const fmt = require('./utils/format');
 const { createStorage } = require('./storage');
 const { createPipeline } = require('./core/pipeline');
+const intentNlp = require('./reasoning/intent');
+const naturalLanguageNlp = require('./reasoning/nlp');
 const config = require('./config');
 const examples = require('./core/examples');
 const batch = require('./core/batch');
@@ -28,6 +30,8 @@ const locale = require('./utils/locale');
 const expressionEvaluator = require('./core/expression-evaluator');
 const { AIConfig } = require('./ai/config');
 const { AIBrain } = require('./ai/brain');
+const { LanguageFailureLog } = require('./language/failure-log');
+const { createClarification, resolveClarification } = require('./core/clarification');
 const { runDoctor } = require('./ai/doctor');
 const easterEgg = require('./terminal/easter-egg');
 const snowEgg = require('./terminal/easter-egg-salju');
@@ -39,7 +43,7 @@ const Guardian = require('./integrity/guardian');
 
 const argv = process.argv.slice(2);
 const flag = (f) => argv.includes(f);
-const OPTION_FLAGS = new Set(['--fast', '--no-anim', '--debug', '--no-blink', '--no-debug', '--ascii', '--no-color', '--angka=id', '--angka=en', '--help', '-h', '--version', '-v']);
+const OPTION_FLAGS = new Set(['--fast', '--no-anim', '--debug', '--debug-nlp', '--no-blink', '--no-debug', '--ascii', '--no-color', '--full', '--full-output', '--angka=id', '--angka=en', '--help', '-h', '--version', '-v']);
 const fileIdx = argv.indexOf('-f');
 const batchFile = fileIdx >= 0 ? argv[fileIdx + 1] : null;
 const outIdx = argv.indexOf('-o');
@@ -65,7 +69,7 @@ if (flag('--help') || flag('-h')) {
   calc-dashboard login          masuk ke dashboard sistem
   node index.js calc-dashboard tui  buka Interactive TUI Dashboard (TTY)
   setusn:"nama" / setpw         atur akun dashboard lokal
-  echo "2+3" | node index.js       batch dari stdin\n  node index.js -f soal.txt --format json -o hasil.json\n\nOpsi batch: --format txt|json|csv (default: txt), -langkah, -o hasil\n\nBahasa:\n  lang:id | lang:en | lang:info | lang:reset\n  --lang=id | --lang=en (hanya sesi ini)\n\nOpsi:\n  --fast  --no-anim  --debug  --no-blink  --ascii  --no-color  --theme=<nama>  -v  -h\n\nKetik "help" di dalam program untuk membuka pusat bantuan lengkap.\nDi pusat bantuan, gunakan panah/Page Up/Page Down untuk navigasi dan Ctrl+C untuk kembali ke prompt.\nEaster egg: ketik "gua - dia" atau "salju" pada mode interaktif; Ctrl+C untuk kembali.`);
+  echo "2+3" | node index.js       batch dari stdin\n  node index.js -f soal.txt --format json -o hasil.json\n\nOpsi batch: --format txt|json|csv (default: txt), -langkah, -o hasil\n\nBahasa:\n  lang:id | lang:en | lang:info | lang:reset\n  --lang=id | --lang=en (hanya sesi ini)\n\nOpsi:\n  --fast  --no-anim  --debug  --debug-nlp  --no-blink  --ascii  --no-color  --full  --theme=<nama>  -v  -h\n  -langkah menampilkan detail delapan tahap; --full menampilkan seluruh digit angka panjang.\n\nKetik "help" di dalam program untuk membuka pusat bantuan lengkap.\nDi pusat bantuan, gunakan panah/Page Up/Page Down untuk navigasi dan Ctrl+C untuk kembali ke prompt.\nEaster egg: ketik "gua - dia" atau "salju" pada mode interaktif; Ctrl+C untuk kembali.`);
   process.exit(0);
 }
 
@@ -84,6 +88,7 @@ if (formatProvided && (formatIdx >= 0 && (!argv[formatIdx + 1] || argv[formatIdx
 
 const opts = {
   anim: !flag('--no-anim') && Boolean(process.stdout.isTTY), fast: flag('--fast'), debug: flag('--debug'), blink: !flag('--no-blink'),
+  steps: wantSteps, debugNlp: flag('--debug-nlp'), fullOutput: flag('--full') || flag('--full-output'),
 };
 const themeArg = (argv.find((a) => a.startsWith('--theme=')) || '').split('=')[1];
 const storage = createStorage();
@@ -110,6 +115,7 @@ const langArg = (argv.find((a) => a.startsWith('--lang=')) || '').split('=')[1];
 if (langArg) { try { pipeline.setLanguage(langArg, false); } catch (error) { process.stderr.write(`${error.message}\n`); process.exit(2); } }
 const aiConfig = new AIConfig(storage, config.get().runtime.dataDir);
 const aiBrain = new AIBrain({ config: aiConfig, pipeline, storage, dataDir: config.get().runtime.dataDir, metrics: dashboardMetrics });
+const languageFailureLog = new LanguageFailureLog(config.get().runtime.dataDir, storage.settings.get('languageFailureLogging', false) === true);
 const savedDisabledTools = storage.settings.get('calcDashboardDisabledTools', []);
 if (Array.isArray(savedDisabledTools)) for (const toolName of savedDisabledTools) {
   try { aiBrain.registry.setEnabled(aiBrain.registry.canonicalName(toolName), false); } catch { /* tool yang tidak lagi tersedia diabaikan */ }
@@ -143,6 +149,25 @@ function showHelp() {
     version: VERSION,
     onActiveChange: (stop) => { activeHelpStop = stop; },
   });
+}
+
+function handleBatchCommand(input, context = {}) {
+  const text = String(input || '').trim();
+  if (context.no !== null && context.no !== undefined) return null;
+  const mode = text.match(/^mode\s+(deg|rad|derajat|radian)$/i);
+  if (mode) {
+    const next = /^d/i.test(mode[1]) ? 'deg' : 'rad';
+    context.pipeline.setAngleMode(next);
+    return { result: `Mode sudut: ${next === 'deg' ? 'derajat (deg)' : 'radian (rad)'}.` };
+  }
+  if (/^(?:help|bantuan|\?)$/i.test(text)) {
+    const lines = buildHelpLines(context.pipeline.registry)
+      .map((line) => line && typeof line.text === 'string' ? line.text : '')
+      .filter((line) => line.length > 0);
+    return { result: lines.join('\n') };
+  }
+  if (/^(?:exit|quit|keluar)$/i.test(text)) return { result: 'Selesai.', stop: true };
+  return null;
 }
 
 function showModules() {
@@ -187,6 +212,7 @@ function printAIError(e) {
 }
 
 let pendingClarification = null; // { original, qa: [{q,a}], question, at } — menyambungkan jawaban pengguna ke pertanyaan AI
+let pendingLocalClarification = null; // Klarifikasi deterministik lokal; tidak memanggil AI
 
 /** AI hanya menerjemahkan; hasil & langkah selalu dari engine lokal. Melempar galat bila AI/provider gagal. */
 async function translateWithAI(prompt, original, qa = [], fallbackReason = 'unknown_intent') {
@@ -238,12 +264,11 @@ async function solveBlock(lines) {
     return false;
   }
   pendingClarification = null;
-  if (!aiConfig.get('enabled') || !aiConfig.getKey()) {
-    return anim.error({ title: aiText('Soal multi-baris butuh AI Brain', 'Multi-line problems require AI Brain'), hint: aiText('Aktifkan dengan "ai on" dan atur API key (aisetting key), atau tulis bagian hitungnya satu baris.', 'Enable it with "ai on" and configure an API key (aisetting key), or enter the calculation on one line.') }).then(() => false);
-  }
-  out(ui.dim(`  ${aiText(`${lines.length} baris terdeteksi sebagai satu soal. Meminta bantuan AI Brain…`, `${lines.length} lines detected as one problem. Asking AI Brain…`)}`));
-  try { return await translateWithAI(text, lines[0].slice(0, 120), [], 'parser_failure'); }
-  catch (aiError) { printAIError(aiError); return false; }
+  pendingLocalClarification = null;
+  out(ui.dim(`  ${aiText(`${lines.length} baris terdeteksi sebagai satu soal. Mencoba engine lokal terlebih dahulu…`, `${lines.length} lines detected as one problem. Trying the local engine first…`)}`));
+  // Multi-line input mengikuti jalur yang sama: local-first, lalu AI hanya jika
+  // pengguna sudah opt-in, menyediakan API key, dan parser lokal benar-benar gagal.
+  return calculate(text);
 }
 
 async function handleBlock(rawLines) {
@@ -252,7 +277,66 @@ async function handleBlock(rawLines) {
   for (const l of rawLines) await handle(l);
 }
 
+function writeNlpDebugTrace(line, language = pipeline.getLanguage(), run = null, failure = null) {
+  if (!opts.debugNlp) return;
+  try {
+    const { result, trace } = intentNlp.detectWithTrace(line, { language });
+    const extraction = naturalLanguageNlp.analyze(line, { language });
+    const stages = [...trace.stages];
+    if (extraction) {
+      stages.push({
+        stage: 'slot_extraction', status: extraction.status,
+        extracted: extraction.extracted, missing: extraction.missing,
+        ambiguous: extraction.ambiguous, invalidUnits: extraction.invalidUnits,
+        confidenceScore: extraction.confidenceScore, confidenceType: extraction.confidenceType,
+      });
+      stages.push({ stage: 'schema_validation', status: extraction.schema ? 'validated' : 'not_applicable', topic: extraction.topic });
+    } else if (result.schema) {
+      stages.push({ stage: 'slot_extraction', status: 'delegated_to_domain_module', module: result.schema.module, note: 'Ekstraksi slot khusus modul dijadwalkan pada implementasi domain P5.' });
+      stages.push({ stage: 'schema_validation', status: 'validated_at_load', module: result.schema.module });
+    } else {
+      stages.push({ stage: 'slot_extraction', status: 'not_applicable' });
+      stages.push({ stage: 'schema_validation', status: 'not_applicable' });
+    }
+    stages.push({
+      stage: 'solver_execution',
+      status: run ? 'completed' : failure ? 'failed' : 'not_run_in_preflight',
+      ...(run ? { path: run.path || null, modules: (run.segments || []).map((item) => item.module), verification: run.final?.verification?.status || null } : {}),
+      ...(failure ? { errorName: failure.name || 'Error' } : {}),
+    });
+    const completeTrace = { version: trace.version, stages };
+    process.stderr.write(`[Z-CALC NLP TRACE]\n${JSON.stringify(completeTrace, null, 2)}\n`);
+  } catch (error) {
+    process.stderr.write(`[Z-CALC NLP TRACE] gagal membuat trace: ${error.message}\n`);
+  }
+}
+
 async function calculate(line, opts2 = {}) {
+  if (pendingLocalClarification && !opts2.fromLocalClarification) {
+    const pending = pendingLocalClarification;
+    pendingLocalClarification = null;
+    if (Date.now() - pending.at > 120000) {
+      out(ui.dim(aiText('  Klarifikasi lokal kedaluwarsa; input diproses sebagai soal baru.', '  Local clarification expired; processing this as a new problem.')));
+    } else {
+      const resolved = resolveClarification(pending, line, pipeline.getLanguage());
+      if (resolved.status === 'cancelled') {
+        out(ui.dim(aiText('  Klarifikasi dibatalkan.', '  Clarification cancelled.')));
+        return false;
+      }
+      if (resolved.status === 'retry') {
+        pendingLocalClarification = pending;
+        out(ui.paint('yellow', resolved.question));
+        return false;
+      }
+      if (resolved.status !== 'resolved') {
+        pendingLocalClarification = pending;
+        out(ui.paint('yellow', aiText('  Jawaban tidak valid. Coba lagi atau ketik "batal".', '  Invalid reply. Try again or type "cancel".')));
+        return false;
+      }
+      out(ui.dim(aiText('  Melengkapi input berdasarkan jawaban…', '  Completing the input using your answer…')));
+      return calculate(resolved.input, { ...opts2, fromLocalClarification: true });
+    }
+  }
   if (pendingClarification && !opts2.viaAI) {
     const pend = pendingClarification; pendingClarification = null;
     if (Date.now() - pend.at < 120000 && aiConfig.get('enabled') && aiConfig.getKey()) {
@@ -284,11 +368,20 @@ async function calculate(line, opts2 = {}) {
       }
     } finally { pipeline._forceSolve = previousForceSolve; }
     lastRun = run;
-    anim.language = pipeline.getLanguage();
-    await anim.play(run, { debug: opts.debug });
+    if (opts.debugNlp) writeNlpDebugTrace(line, run.language || pipeline.getLanguage(), run);
+    anim.language = run.language || pipeline.getLanguage();
+    await anim.play(run, { debug: opts.debug, steps: wantSteps });
     return true;
   } catch (e) {
+    if (opts.debugNlp) writeNlpDebugTrace(line, pipeline.getLanguage(), null, e);
     anim.language = pipeline.getLanguage();
+    const localClarification = createClarification(e, pipeline.getLanguage());
+    if (localClarification && !opts2.viaAI) {
+      pendingLocalClarification = { ...localClarification, original: line, at: Date.now() };
+      out(ui.paint('primary', `  ${localClarification.question}`));
+      out(ui.dim(aiText('  Jawab pertanyaan di atas atau ketik "batal". Tidak ada nilai yang ditebak.', '  Answer the question above or type "cancel". No value will be guessed.')));
+      return true;
+    }
     const h = guard.humanize(e);
     const wordy = (line.match(/\p{L}{3,}/gu) || []).length >= 2;
     const errorText = String(e && e.message || '');
@@ -298,6 +391,8 @@ async function calculate(line, opts2 = {}) {
     // Kalimat panjang (>=3 kata) yang gagal diparse/dievaluasi sebagai ekspresi juga diserahkan ke AI untuk diterjemahkan.
     const sentence = (line.match(/\p{L}{3,}/gu) || []).length >= 3;
     const sentenceParseFail = sentence && /Karakter tidak dikenal|tidak dapat disederhanakan|belum didefinisikan|Token berlebih|Ekspresi belum lengkap|Kurung|Tanda "=" tidak valid/i.test(errorText);
+    const reason = classifyLanguageReason(e, line);
+    try { languageFailureLog.record({ input: line, reason, language: pipeline.getLanguage() }); } catch { /* logging opsional tidak boleh mengganggu kalkulasi */ }
     const eligibleForAI = wordy && (unrecognized || unresolvedNaturalLanguage || sentenceParseFail) && !opts2.viaAI;
     if (eligibleForAI && aiConfig.get('enabled')) {
       if (!aiConfig.getKey()) {
@@ -307,7 +402,7 @@ async function calculate(line, opts2 = {}) {
       }
       out(ui.dim(aiText('  Input belum dikenali secara lokal. Meminta bantuan AI Brain…', '  Input was not recognized locally. Asking AI Brain to translate it…')));
       try {
-        return await translateWithAI(line, line, [], classifyLanguageReason(e, line));
+        return await translateWithAI(line, line, [], reason);
       } catch (aiError) {
         printAIError(aiError);
         out(ui.dim(`  ${h.title}${h.hint ? ` — ${h.hint}` : ''}`));
@@ -341,8 +436,8 @@ function showAISettings() {
   out('  aisetting max_steps <1-20>  |  aisetting max_tool_calls <1-50>');
   out(`  aisetting logs on|off (${en ? 'metadata only' : 'metadata saja'})  |  aisetting on|off`);
   out(ui.dim(en
-    ? '\nQuick commands: doctor · ai status · ai test · ai logs · ai logs clear · ai models · ai on · ai off'
-    : '\nPerintah cepat: doctor · ai status · ai test · ai logs · ai logs clear · ai models · ai on · ai off'));
+    ? '\nQuick commands: doctor · ai status · ai test · ai logs · ai models · ai on · ai off · failures status|on|off|list|clear'
+    : '\nPerintah cepat: doctor · ai status · ai test · ai logs · ai models · ai on · ai off · failures status|on|off|list|clear'));
 }
 
 async function handleAISetting(line) {
@@ -605,6 +700,37 @@ async function handleAICommand(line) {
   return out(en ? 'Commands: ai status|test|doctor|models|logs [clear]|on|off' : 'Perintah: ai status|test|doctor|models|logs [clear]|on|off');
 }
 
+function handleFailureLogCommand(line) {
+  const en = pipeline.getLanguage() === 'en';
+  const action = (String(line).trim().split(/\s+/)[1] || 'status').toLowerCase();
+  if (action === 'on') {
+    languageFailureLog.setEnabled(true);
+    storage.settings.set('languageFailureLogging', true);
+    out(ui.paint('accent', en ? 'Local failed-input logging enabled. Up to 200 examples are stored on this device.' : 'Pencatatan input gagal lokal diaktifkan. Maksimal 200 contoh disimpan di perangkat ini.'));
+    out(ui.dim(en ? 'Examples may contain personal details. Use failures off to stop or failures clear to delete them.' : 'Contoh dapat berisi informasi pribadi. Gunakan failures off untuk berhenti atau failures clear untuk menghapusnya.'));
+    return true;
+  }
+  if (action === 'off') {
+    languageFailureLog.setEnabled(false);
+    storage.settings.set('languageFailureLogging', false);
+    return out(ui.paint('accent', en ? 'Local failed-input logging disabled. Existing entries were kept.' : 'Pencatatan input gagal lokal dinonaktifkan. Catatan lama tetap disimpan.'));
+  }
+  if (action === 'clear') {
+    languageFailureLog.clear();
+    return out(ui.paint('accent', en ? 'Local failed-input log cleared.' : 'Log input gagal lokal dihapus.'));
+  }
+  if (action === 'list') {
+    const rows = languageFailureLog.list(10);
+    if (!rows.length) return out(ui.dim(en ? 'No saved failed inputs.' : 'Belum ada input gagal yang tersimpan.'));
+    rows.forEach((row, index) => out(`${index + 1}. ${row.timestamp} · ${row.reason} · ${row.input}`));
+    return true;
+  }
+  if (action !== 'status') return out(en ? 'Usage: failures status|on|off|list|clear' : 'Pemakaian: failures status|on|off|list|clear');
+  out(`${en ? 'Local failure log' : 'Log kegagalan lokal'}: ${languageFailureLog.enabled ? (en ? 'ON' : 'AKTIF') : (en ? 'OFF' : 'NONAKTIF')}`);
+  out(ui.dim(en ? 'OFF by default. ON stores up to 200 input examples locally; no examples are uploaded.' : 'Nonaktif secara default. ON menyimpan maksimal 200 contoh input secara lokal; tidak ada contoh yang diunggah.'));
+  return true;
+}
+
 function handleLanguageCommand(line) {
   const match = String(line).trim().match(/^lang(?:(?::|\s+)([a-z-]+))?$/i);
   const value = match && match[1] ? match[1].toLowerCase() : '';
@@ -722,6 +848,7 @@ async function runFirstRunSetup() {
   const ask = async (label, fallback, allowed) => {
     for (;;) {
       const answer = (await askDashboardInput(`${label} [${fallback}]: `, false)).trim().toLowerCase();
+      if (/^(?:exit|quit|keluar)$/.test(answer)) { out('Setup dibatalkan. Sampai jumpa!'); process.exit(0); }
       if (!answer) return fallback;
       if (!allowed || allowed.includes(answer)) return answer;
       out(`Pilihan tidak valid. Gunakan: ${allowed.join(', ')}.`);
@@ -912,6 +1039,7 @@ async function handle(raw, argvTokens) {
   if (dr) return handleDoctor(Boolean(dr[1]));
   if (/^lang(?::|\s|$)/i.test(line)) return handleLanguageCommand(line);
   if (/^aisetting(?:\s|$)/i.test(line)) return handleAISetting(line);
+  if (/^failures(?:\s|$)/i.test(line)) return handleFailureLogCommand(line);
   if (/^ai(?:\s|$)/i.test(line)) return handleAICommand(line);
   if (low === 'help' || low === '?' || low === 'bantuan') return showHelp();
   if (low === 'modules' || low === 'modul') return showModules();
@@ -939,6 +1067,8 @@ async function handle(raw, argvTokens) {
         steps, localize: true,
         maxQuestions: config.get().limits.maxBatchQuestions,
         maxQuestionLength: config.get().limits.inputLength,
+        fullOutput: opts.fullOutput,
+        handleCommand: handleBatchCommand,
       });
     } catch (error) {
       await anim.error({ title: `Batch file ditolak: ${error.message}`, hint: 'Periksa file, batas ukuran input, dan jumlah soal sebelum mencoba kembali.' });
@@ -1074,7 +1204,7 @@ async function main() {
     }
     if (easterEgg.isTrigger(oneShot)) { await runEasterEgg(); process.exit(0); }
     if (snowEgg.isTrigger(oneShot)) { await runEasterEgg(snowEgg); process.exit(0); }
-    if (/^solve\s+/i.test(oneShot) || /^(?:doctor|dokter|ai|aisetting|lang|hash|guardian|calc-dashboard|setusn|setpw|setup|first-run)(?::|\s|$)/i.test(oneShot)) { const ok = await handle(oneShot, oneShotArgs); process.exit(ok === 2 ? 2 : ok === false ? 1 : 0); }
+    if (/^solve\s+/i.test(oneShot) || /^(?:doctor|dokter|ai|aisetting|failures|lang|hash|guardian|calc-dashboard|setusn|setpw|setup|first-run)(?::|\s|$)/i.test(oneShot)) { const ok = await handle(oneShot, oneShotArgs); process.exit(ok === 2 ? 2 : ok === false ? 1 : 0); }
     const input = guard.sanitize(oneShot, config.get().limits.inputLength + 1);
     if (input.length > config.get().limits.inputLength) {
       process.stderr.write(`Input melebihi batas ${config.get().limits.inputLength} karakter.\n`);
@@ -1110,12 +1240,19 @@ async function main() {
     }
     if (easterEgg.isTrigger(text.trim())) { await runEasterEgg(); process.exit(0); }
     if (snowEgg.isTrigger(text.trim())) { await runEasterEgg(snowEgg); process.exit(0); }
+    if (opts.debugNlp) {
+      for (const line of text.split(/\r?\n/).map((item) => item.trim()).filter(Boolean)) {
+        writeNlpDebugTrace(line, pipeline.getLanguage());
+      }
+    }
     let r;
     try {
       r = batch.runBatch(text, pipeline, {
         steps: wantSteps, localize: batchFormat === 'txt',
         maxQuestions: config.get().limits.maxBatchQuestions,
         maxQuestionLength: config.get().limits.inputLength,
+        fullOutput: opts.fullOutput,
+        handleCommand: handleBatchCommand,
       });
     } catch (error) {
       process.stderr.write(`[Z-CALC] Batch ditolak: ${error.message}\n`);
@@ -1123,9 +1260,9 @@ async function main() {
     }
     let stdout;
     try {
-      stdout = batch.formatBatchOutput(r, batchFormat, { source });
+      stdout = batch.formatBatchOutput(r, batchFormat, { source, fullOutput: opts.fullOutput });
       if (outFile) {
-        const fileContent = batch.formatBatchOutput(r, batchFormat, { source, report: batchFormat === 'txt' });
+        const fileContent = batch.formatBatchOutput(r, batchFormat, { source, report: batchFormat === 'txt', fullOutput: opts.fullOutput });
         batch.writeReportAtomic(outFile, fileContent);
       }
     } catch (error) {
@@ -1140,7 +1277,7 @@ async function main() {
 
   await banner();
   const tty = Boolean(process.stdin.isTTY && process.stdout.isTTY && typeof process.stdin.setRawMode === 'function');
-  const suggestions = ['help', 'bantuan', 'contoh', 'setup', 'lang', 'lang:id', 'lang:en', 'lang:info', 'lang:reset', 'mode deg', 'mode rad', 'variables', 'angka id', 'angka en', 'hapus ', 'fungsi', 'riwayat', 'modules', 'hash', 'hash text ', 'hash file ', 'hash verify ', 'hash algorithms', 'guardian', 'guardian init', 'guardian verify', 'guardian status', 'guardian baseline', 'guardian restore-manifest', 'guardian watch', 'setusn:', 'setpw', 'calc-dashboard', 'calc-dashboard login', 'calc-dashboard tui', 'calc-dashboard status', 'calc-dashboard settings', 'calc-dashboard security', 'calc-dashboard backup create', 'calc-dashboard data backup', 'calc-dashboard doctor --full', 'calc-dashboard watch', 'aisetting', 'doctor', 'ai doctor', 'ai status', 'ai test', 'ai models', 'ai logs', 'ai on', 'ai off', 'theme ', 'clear', 'exit', ...examples.flat()];
+  const suggestions = ['help', 'bantuan', 'contoh', 'setup', 'lang', 'lang:id', 'lang:en', 'lang:info', 'lang:reset', 'mode deg', 'mode rad', 'variables', 'angka id', 'angka en', 'hapus ', 'fungsi', 'riwayat', 'modules', 'hash', 'hash text ', 'hash file ', 'hash verify ', 'hash algorithms', 'guardian', 'guardian init', 'guardian verify', 'guardian status', 'guardian baseline', 'guardian restore-manifest', 'guardian watch', 'setusn:', 'setpw', 'calc-dashboard', 'calc-dashboard login', 'calc-dashboard tui', 'calc-dashboard status', 'calc-dashboard settings', 'calc-dashboard security', 'calc-dashboard backup create', 'calc-dashboard data backup', 'calc-dashboard doctor --full', 'calc-dashboard watch', 'aisetting', 'doctor', 'ai doctor', 'ai status', 'ai test', 'ai models', 'ai logs', 'ai on', 'ai off', 'failures', 'failures on', 'failures off', 'failures list', 'theme ', 'clear', 'exit', ...examples.flat()];
   const completer = (line) => { const hits = suggestions.filter(x => x.startsWith(line.toLowerCase())); return [hits.length ? hits : suggestions, line]; };
   rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: tty, historySize: 200, prompt: promptStr(), completer });
   if (tty && !storage.settings.get('firstRunComplete', false)) await runFirstRunSetup();
