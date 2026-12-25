@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://files.catbox.moe/as5vs6.png" alt="Z-CALC — Math, Science & Electronics Solver" width="100%">
+  <img src="https://files.catbox.moe/vx49uv.png" alt="Z-CALC — Math, Science & Electronics Solver" width="100%">
 </p>
 
 <h1 align="center">Z-CALC</h1>
