@@ -1,6 +1,6 @@
 # Z-CALC Architecture Guide
 
-Panduan ini menjelaskan batas tanggung jawab source tree Z-CALC 7.6.0. Dokumen mengikuti implementasi dan `package.json` saat ini; catatan fase dan release lama tetap menjadi arsip historis.
+Panduan ini menjelaskan batas tanggung jawab source tree Z-CALC 7.7.0. Dokumen mengikuti implementasi dan `package.json` saat ini; catatan fase dan release lama tetap menjadi arsip historis.
 
 ## 1. Prinsip arsitektur
 
@@ -97,6 +97,15 @@ Konsekuensinya:
 - `language/router.js` memilih **jalur bahasa**; implementasi bahasa berada di `language/`.
 
 Keduanya tidak boleh digabung berdasarkan kesamaan nama.
+
+### 4.3 Precision integrity dan numerik adaptif
+
+- `core/precision/` menampung jalur aritmetika rasional eksak, helper kestabilan numerik, dan aturan operasi floating-point.
+- `config/precision.js` menjadi sumber konfigurasi digit desimal, digit signifikan, toleransi, dan batas iterasi; setiap engine tetap wajib menjelaskan bila suatu parameter belum dipakai oleh semua jalur.
+- `core/engines/advanced_numerics.js` menyediakan adaptive Simpson, bisection, dan ODE solver. `core/engines/calculus.js` mempertahankan API Simpson lama dan menyediakan opsi `method: 'adaptive'` dengan diagnostik galat/konvergensi, serta turunan Richardson adaptif.
+- `modules/lib/quantities.js` mempertahankan nilai Number pada field `result`; pembulatan hanya untuk teks langkah default. Input dan solver fisika/elektronika masih menggunakan IEEE-754 Number, bukan Decimal end-to-end.
+
+Detail batas representasi, kontrak hasil, contoh API internal, dan pekerjaan akurasi lanjutan ada di [Precision Integrity & Adaptive Numerics](Z-CALC-7.7.0-PRECISION-INTEGRITY.md).
 
 ## 5. Expression Analyzer di dalam pipeline
 

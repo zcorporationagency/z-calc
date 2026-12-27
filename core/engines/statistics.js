@@ -1,4 +1,5 @@
 'use strict';
+const stable = require('../precision/stable');
 
 const { ZError } = require('../../utils/guard');
 const config = require('../../config');
@@ -74,25 +75,22 @@ function quantile(values, p) {
 function variance(values, sample = false) {
   const x = rawData(values);
   if (sample && x.length < 2) throw new ZError('Varians sampel memerlukan minimal dua data');
-  const scale = Math.max(...x.map(Math.abs));
+  const d = stable.deviations(x);
+  const scale = d.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
   if (scale === 0) return 0;
-  const normalizedMean = x.reduce((sum, value) => sum + value / scale, 0) / x.length;
-  const denominator = x.length - (sample ? 1 : 0);
-  const normalizedVariance = x.reduce((sum, value) => sum + (value / scale - normalizedMean) ** 2, 0) / denominator;
-  const result = normalizedVariance * scale * scale;
-  if (result === 0 && normalizedVariance !== 0) throw new ZError('Varians mengalami underflow di luar rentang Number');
+  const normalized = stable.sum(d.map((v) => (v / scale) ** 2)) / (x.length - (sample ? 1 : 0));
+  const result = normalized * scale * scale;
+  if (result === 0) throw new ZError('Varians mengalami underflow di luar rentang Number');
   return finite(result, 'Varians');
 }
 
 function covariance(a, b, sample = false) {
   const x = rawData(a), y = rawData(b);
   if (x.length !== y.length || x.length < (sample ? 2 : 1)) throw new ZError('Data kovarians harus sama panjang');
-  const sx = Math.max(...x.map(Math.abs)), sy = Math.max(...y.map(Math.abs));
+  const dx = stable.deviations(x), dy = stable.deviations(y);
+  const sx = dx.reduce((m, v) => Math.max(m, Math.abs(v)), 0), sy = dy.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
   if (sx === 0 || sy === 0) return 0;
-  const mx = x.reduce((sum, value) => sum + value / sx, 0) / x.length;
-  const my = y.reduce((sum, value) => sum + value / sy, 0) / y.length;
-  const denominator = x.length - (sample ? 1 : 0);
-  const normalized = x.reduce((sum, value, i) => sum + (value / sx - mx) * (y[i] / sy - my), 0) / denominator;
+  const normalized = stable.sum(dx.map((v, i) => (v / sx) * (dy[i] / sy))) / (x.length - (sample ? 1 : 0));
   return finite((normalized * sx) * sy, 'Kovarians');
 }
 
@@ -119,8 +117,9 @@ function oneSampleTTest(values, mu0 = 0, alternative = 'two-sided') {
   const standardError = Math.sqrt(variance(x, true) / x.length);
   if (standardError === 0) throw new ZError('Standard error nol; statistik t tidak terdefinisi');
   const t = finite((mean(x) - mu0) / standardError, 'Statistik t'), df = x.length - 1;
-  const cdf = require('./probability').studentTCdf(t, df);
-  const p = alternative === 'two-sided' ? 2 * Math.min(cdf, 1 - cdf) : alternative === 'less' ? cdf : 1 - cdf;
+  const { studentTCdf } = require('./probability');
+  // Ekor dihitung langsung lewat simetri, bukan 1 - CDF.
+  const p = alternative === 'two-sided' ? 2 * studentTCdf(-Math.abs(t), df) : studentTCdf(alternative === 'less' ? t : -t, df);
   return { t, df, pValue: Math.min(1, finite(p, 'p-value')), mean: mean(x), mu0, alternative };
 }
 
@@ -129,8 +128,8 @@ function oneSampleZTest(values, mu0 = 0, sigma, alternative = 'two-sided') {
   if (!Number.isFinite(mu0) || !Number.isFinite(sigma) || !(sigma > 0)) throw new ZError('Mu0 harus finite dan sigma populasi harus positif finite');
   if (!['two-sided', 'less', 'greater'].includes(alternative)) throw new ZError('Alternative harus two-sided, less, atau greater');
   const z = finite((mean(x) - mu0) / (sigma / Math.sqrt(x.length)), 'Statistik z');
-  const cdf = require('./probability').normalCdf(z);
-  const p = alternative === 'two-sided' ? 2 * Math.min(cdf, 1 - cdf) : alternative === 'less' ? cdf : 1 - cdf;
+  const { normalCdf, normalSurvival } = require('./probability');
+  const p = alternative === 'two-sided' ? 2 * normalCdf(-Math.abs(z)) : alternative === 'less' ? normalCdf(z) : normalSurvival(z);
   return { z, pValue: Math.min(1, finite(p, 'p-value')), mean: mean(x), mu0, sigma, alternative };
 }
 

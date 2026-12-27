@@ -9,7 +9,7 @@ const PolynomialCompleteness = require('./polynomial_completeness');
 const { ZError } = require('../../utils/guard');
 
 const DEFAULT_DOMAIN = Object.freeze({ min: -10, max: 10 });
-const DEFAULT_ROOT_TOLERANCE = 1e-9;
+const DEFAULT_ROOT_TOLERANCE = require('../precision/precision_policy').POLICY.root.tolerance;
 
 function validateDomain(domain = DEFAULT_DOMAIN) {
   if (!domain || !Number.isFinite(domain.min) || !Number.isFinite(domain.max) || !(domain.max > domain.min) || !Number.isFinite(domain.max - domain.min)) {

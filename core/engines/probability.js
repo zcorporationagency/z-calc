@@ -139,19 +139,39 @@ function normalPdf(x, mu = 0, sigma = 1) {
   return finite(result, 'PDF normal');
 }
 
-function erf(value) {
-  finite(value, 'Argumen erf');
-  const sign = value < 0 ? -1 : 1;
+// exp(-x²) dengan x dipecah agar pembulatan x*x tidak diperbesar di ekor jauh.
+function expNegSquare(x) {
+  const high = Math.fround(x);
+  return Math.exp(-high * high) * Math.exp(-(x - high) * (x + high));
+}
+
+/** erfc stabil: deret bersuku positif untuk |x| kecil, pecahan berlanjut untuk ekor. */
+function erfc(value) {
+  finite(value, 'Argumen erfc');
   const x = Math.abs(value);
-  const t = 1 / (1 + 0.3275911 * x);
-  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
-  return sign * y;
+  let tail;
+  if (x < 1.5) {
+    let term = x, sum = x;
+    for (let n = 1; n < 100 && term > sum * 1e-17; n++) { term *= 2 * x * x / (2 * n + 1); sum += term; }
+    tail = 1 - 2 / Math.sqrt(Math.PI) * expNegSquare(x) * sum;
+  } else {
+    let fraction = x;
+    for (let n = 120; n >= 1; n--) fraction = x + (n / 2) / fraction;
+    tail = expNegSquare(x) / (Math.sqrt(Math.PI) * fraction);
+  }
+  return value < 0 ? 2 - tail : tail;
 }
 
 function normalCdf(x, mu = 0, sigma = 1) {
   finite(x, 'x'); finite(mu, 'mu'); finite(sigma, 'sigma');
   if (!(sigma > 0)) throw new ZError('Simpangan baku harus positif');
-  return finite(0.5 * (1 + erf((x - mu) / (sigma * Math.SQRT2))), 'CDF normal');
+  const z = (x - mu) / sigma;
+  return finite(0.5 * erfc(-z / Math.SQRT2), 'CDF normal');
+}
+
+/** P(X > x), dihitung langsung (bukan 1 - CDF). */
+function normalSurvival(x, mu = 0, sigma = 1) {
+  return normalCdf(-x, -mu, sigma);
 }
 
 function logGamma(z) {
@@ -229,4 +249,4 @@ function independent(a, b) {
   return a * b;
 }
 
-module.exports = { permutations, combinations, probability, conditional, independent, binomialPmf, binomialCdf, poissonPmf, poissonCdf, normalPdf, normalCdf, normalQuantile, regularizedBeta, studentTCdf, expected, variance };
+module.exports = { permutations, combinations, probability, conditional, independent, binomialPmf, binomialCdf, poissonPmf, poissonCdf, normalPdf, normalCdf, normalSurvival, normalQuantile, regularizedBeta, studentTCdf, expected, variance };

@@ -5,6 +5,7 @@ const M = require('./engines/matrix');
 const modulo = require('../utils/modulo');
 const AST = require('./ast');
 const { ZError } = require('../utils/guard');
+const { clean: tidy, trigZero } = require('./precision/ops');
 const isDecimal = value => value instanceof N.Decimal;
 const toNumber = value => isDecimal(value) ? value.toNumber() : Number(value);
 const MAX_SAFE_BIGINT = BigInt(Number.MAX_SAFE_INTEGER);
@@ -178,11 +179,15 @@ function isRadianArg(node) {
   AST.walk(node, (n) => { if ((n.type === 'Variable' && ['pi', 'tau'].includes(n.name.toLowerCase())) || (n.type === 'FunctionCall' && n.name === '__rad')) rad = true; });
   return rad;
 }
-const tidy = (v) => (typeof v !== 'number' || !Number.isFinite(v) ? v : Math.abs(v) < 1e-12 ? 0 : parseFloat(v.toPrecision(12)));
 function evaluate(ast, context = {}, depth = 0) {
   const max = config.get().limits.recursionDepth;
   if (depth > max) throw new ZError(`Evaluasi melewati kedalaman ${max}`);
   const ev = (n) => evaluate(n, context, depth + 1);
+  if (depth === 0) {
+    // lazy require: exact.js bergantung pada AST/pecahan, dipakai hanya di akar pohon
+    const rational = require('./precision/rational').tryRational(ast);
+    if (rational !== undefined) return rational;
+  }
   let v;
   switch (ast.type) {
     case 'NumberLiteral': {
@@ -268,11 +273,13 @@ function evaluate(ast, context = {}, depth = 0) {
       if(!fn)throw new ZError(`Fungsi "${ast.name}" tidak tersedia`);
       if (!userFn) assertArity(ast.name, args.length);
       const deg = context.angle === 'deg';
-      if (TRIG_IN.has(ast.name) && deg && ast.args[0] && !isRadianArg(ast.args[0])) args[0] = toNumber(args[0]) * Math.PI / 180;
+      const trigInput = TRIG_IN.has(ast.name) ? toNumber(args[0]) : undefined;
+      const trigRadians = TRIG_IN.has(ast.name) && (isRadianArg(ast.args[0]) || !deg);
+      if (TRIG_IN.has(ast.name) && deg && ast.args[0] && !isRadianArg(ast.args[0])) args[0] = trigInput * Math.PI / 180;
       if (decimalOps.has(ast.name))v=fn(...args);
       else if(!userFn&&Object.prototype.hasOwnProperty.call(EXACT_FUNCTIONS,ast.name)&&args.some(exceedsNumber))v=EXACT_FUNCTIONS[ast.name](...args.map(arg=>typeof arg==='number'&&!Number.isSafeInteger(arg)&&Number.isFinite(arg)?N.Decimal.from(arg):arg));
       else if(['fact','comb','perm','gcd','lcm'].includes(ast.name))v=fn(...args);else if(['det','rank','transpose','inv','inverse','rref','gauss','gaussian','lu','solve','eigenvalues','eigenvectors'].includes(ast.name))v=fn(args.map(value => Array.isArray(value) ? value : toNumber(value)));else if(['sum','mean','avg'].includes(ast.name))v=fn(...args);else v=fn(...args.map(toNumber));
-      if (TRIG_IN.has(ast.name)) v = tidy(v);
+      if (TRIG_IN.has(ast.name)) v = trigZero(ast.name, tidy(v), trigInput, trigRadians);
       if (TRIG_OUT.has(ast.name)) v = tidy(deg ? v * 180 / Math.PI : v);
       break;
     }

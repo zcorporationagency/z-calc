@@ -1,6 +1,12 @@
 'use strict';
 /** Lightweight presentation localization. It does not touch calculation values or verification data. */
 const PHRASES = [
+  ['Operasi aljabar matriks', 'Matrix algebra operation'], ['Nilai singular', 'Singular values'],
+  ['Perambatan ketidakpastian orde pertama', 'First-order uncertainty propagation'],
+  ['orde pertama; tiap literal ± independen, variabel melacak korelasi', 'first order; each ± literal is independent, variables track correlation'],
+  ['QR Householder; residual dilaporkan', 'QR Householder; residual is reported'],
+  ['status mengikuti perhitungan asal', 'status follows the original calculation'],
+  ['Estimasi galat', 'Estimated error'], ['Eksak:', 'Exact:'], ['Mesin:', 'Engine:'], ['Nilai:', 'Value:'],
   ['Persamaan konstanta', 'Constant equation'], ['Identitas polinomial', 'Polynomial identity'],
   ['Tidak ada vektor solusi tunggal untuk diuji dengan substitusi; hasil menyatakan klasifikasi rank sistem, bukan nilai solusi tunggal.', 'There is no single solution vector to substitute; the result is a rank classification of the system.'],
   ['Eliminasi Gauss-Jordan dan pemeriksaan rank matriks augmented', 'Gauss-Jordan elimination with augmented matrix rank check'],

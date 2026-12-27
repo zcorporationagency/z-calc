@@ -5,6 +5,8 @@ const E = require('../expression-evaluator');
 const AST = require('../ast');
 const S = require('./symbolic');
 const config = require('../../config');
+const policy = require('../precision/precision_policy');
+const advancedNumerics = require('./advanced_numerics');
 const fmt = require('../../utils/format');
 const { ZError } = require('../../utils/guard');
 
@@ -41,6 +43,59 @@ function numericalDerivative(fn, x, h = 1e-5) {
   return finite((right - left) / (2 * h), 'Turunan numerik');
 }
 
+/**
+ * Turunan beda pusat dengan ekstrapolasi Richardson.
+ * Mengembalikan estimasi galat dan status konvergensi, bukan hanya satu angka.
+ */
+function numericalDerivativeAdaptive(fn, x, options = {}) {
+  if (typeof fn !== 'function') throw new TypeError('numericalDerivativeAdaptive membutuhkan function');
+  if (!Number.isFinite(x)) throw new ZError('x harus finite');
+  const { absolute: absoluteTolerance, relative: relativeTolerance } = policy.derivativeTolerance(options);
+  const maxLevels = options.maxLevels === undefined ? 10 : options.maxLevels;
+  const initialStep = options.h === undefined ? Math.cbrt(Number.EPSILON) * Math.max(1, Math.abs(x)) : options.h;
+  if (![absoluteTolerance, relativeTolerance, initialStep].every(Number.isFinite) || absoluteTolerance <= 0 || relativeTolerance <= 0 || initialStep <= 0 ||
+      !Number.isInteger(maxLevels) || maxLevels < 3 || maxLevels > 16) {
+    throw new ZError('Parameter turunan adaptif tidak valid');
+  }
+
+  let evaluations = 0;
+  const central = (h) => {
+    const leftX = x - h, rightX = x + h;
+    if (leftX === x || rightX === x || !Number.isFinite(leftX) || !Number.isFinite(rightX)) return null;
+    const left = finite(fn(leftX), 'Evaluasi turunan numerik');
+    const right = finite(fn(rightX), 'Evaluasi turunan numerik');
+    evaluations += 2;
+    return finite((right - left) / (2 * h), 'Turunan numerik');
+  };
+
+  let previousDerivative = central(initialStep);
+  if (previousDerivative === null) throw new ZError('Langkah awal terlalu kecil/besar untuk presisi floating-point pada x ini');
+  let previousExtrapolated = null;
+  let value = previousDerivative;
+  let estimatedError = null;
+  let levels = 1;
+
+  for (let level = 1; level < maxLevels; level++) {
+    const h = initialStep / (2 ** level);
+    const currentDerivative = central(h);
+    if (currentDerivative === null) break;
+    // Beda pusat memiliki galat utama O(h²), sehingga faktor Richardson = 2² - 1 = 3.
+    const extrapolated = finite(currentDerivative + (currentDerivative - previousDerivative) / 3, 'Ekstrapolasi turunan');
+    levels = level + 1;
+    value = extrapolated;
+    if (previousExtrapolated !== null) {
+      estimatedError = Math.abs(extrapolated - previousExtrapolated);
+      if (estimatedError <= absoluteTolerance + relativeTolerance * Math.abs(extrapolated)) {
+        return { value, estimatedError, evaluations, levels, converged: true, method: 'richardson-central-difference' };
+      }
+    }
+    previousExtrapolated = extrapolated;
+    previousDerivative = currentDerivative;
+  }
+
+  return { value, estimatedError, evaluations, levels, converged: false, method: 'richardson-central-difference' };
+}
+
 function simpson(fn, a, b, n = 1000) {
   if (typeof fn !== 'function') throw new TypeError('simpson membutuhkan function');
   if (!Number.isFinite(a) || !Number.isFinite(b)) throw new ZError('Batas integral harus finite');
@@ -60,12 +115,21 @@ function simpson(fn, a, b, n = 1000) {
   return finite((sum * h) / 3, 'Integral numerik');
 }
 
+function integrateAdaptive(expr, v = 'x', a, b, options = {}) {
+  const ast = typeof expr === 'string' ? P.parse(expr) : expr;
+  if (a === undefined || b === undefined) throw new ZError('Integral adaptif memerlukan batas bawah dan batas atas');
+  const result = advancedNumerics.adaptiveSimpson(ast, a, b, { ...options, variable: v });
+  return { ...result, method: 'adaptive-simpson' };
+}
+
 function integrate(expr, v = 'x', a, b, options = {}) {
   const ast = typeof expr === 'string' ? P.parse(expr) : expr;
   if (a === undefined || b === undefined) {
     const antiderivative = S.integrate(ast, v);
     return { ast: antiderivative, expression: `${S.print(antiderivative)} + C` };
   }
+  if (options.method === 'adaptive') return integrateAdaptive(ast, v, a, b, options);
+  if (options.method !== undefined && options.method !== 'simpson') throw new ZError('Metode integral tersedia: simpson, adaptive');
   const f = x => E.evaluate(ast, { variables: { [v]: x } });
   return simpson(f, a, b, options.intervals === undefined ? 1000 : options.intervals);
 }
@@ -253,4 +317,4 @@ function limit(expr, v, point, options = {}) {
   return value;
 }
 
-module.exports = { derivative, higherDerivative, partialDerivative, numericalDerivative, integrate, simpson, limit, solveIVP, solveSecondOrderIVP };
+module.exports = { derivative, higherDerivative, partialDerivative, numericalDerivative, numericalDerivativeAdaptive, integrate, integrateAdaptive, simpson, limit, solveIVP, solveSecondOrderIVP };

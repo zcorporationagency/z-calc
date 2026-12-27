@@ -3,6 +3,7 @@
 const { ZError } = require('../utils/guard');
 const fmt = require('../utils/format');
 const MatrixEngine = require('../core/engines/matrix');
+const Diagnostics = require('../core/engines/matrix_diagnostics');
 
 const n = (v) => fmt.num(Object.is(v, -0) ? 0 : v);
 const dims = (m) => `${m.length}×${m[0].length}`;
@@ -125,20 +126,21 @@ module.exports = {
   name: 'matriks',
   description: 'Matriks: operasi aljabar, determinan, invers, rank, RREF, Gauss, LU, eigenvalue/eigenvector simetris dan eigen decomposition umum kompleks',
   keywords: ['matriks', 'determinan', 'det', 'transpose', 'invers', 'inverse', 'matrix', 'rank', 'eigenvalue', 'eigenvector', 'gauss', 'gauss-jordan', 'lu decomposition'],
-  patterns: [{ re: /\[\s*\[/, w: 8 }, { re: /\b(?:rank|eigen|eigenvalues?|eigenvectors?|eigendecomposition|rref|gaussian elimination|lu decomposition)\b/i, w: 12 }],
+  patterns: [{ re: /\[\s*\[/, w: 8 }, { re: /\b(?:svd|rank|eigen|eigenvalues?|eigenvectors?|eigendecomposition|rref|gaussian elimination|lu decomposition)\b/i, w: 12 }],
   formulas: { det2: 'det = ad − bc', invers2: 'A⁻¹ = (1/det) [[d, −b], [−c, a]]', kali: 'cᵢⱼ = Σ aᵢₖ·bₖⱼ', transpose: '(Aᵀ)ᵢⱼ = Aⱼᵢ' },
   note: 'Aljabar matriks',
   solve(input, ctx) {
-    const advanced = input.match(/\b(rank|eigenvalues?|eigenvectors?|eigendecomposition|eigen|rref|gauss(?:ian)?(?:\s+elimination)?|lu(?:\s+decomposition)?|solve)\b/i);
+    const advanced = input.match(/\b(svd|rank|eigenvalues?|eigenvectors?|eigendecomposition|eigen|rref|gauss(?:ian)?(?:\s+elimination)?|lu(?:\s+decomposition)?|solve)\b/i);
     const matrixLiteral = input.match(/\[\s*\[[\s\S]*?\]\s*\]/);
     if (advanced && matrixLiteral) {
       let A; try { A = JSON.parse(matrixLiteral[0]); } catch { throw new ZError('Format matriks salah'); }
       validateMatrix(A);
-      let op = advanced[1].toLowerCase().replace(/\s+.*/, ''); if (op === 'eigen') op = 'eigenvalues'; let value, steps = [];
+      let op = advanced[1].toLowerCase().replace(/\s+.*/, ''); if (op === 'eigen') op = 'eigenvalues'; let value, steps = [], warnings = [];
       const asymmetric = op.startsWith('eigen') && A.some((r, i) => r.some((v, j) => A[j] && v !== A[j][i]));
       const generalEigen = asymmetric || /\b(?:general|umum|complex|kompleks)\b/i.test(input);
       const complexText = item => { const re = Number(item.real.toPrecision(10)), im = Number(item.imaginary.toPrecision(10)); return im === 0 ? String(re) : `${re}${im < 0 ? ' − ' : ' + '}${Math.abs(im)}i`; };
-      if (op === 'rank') { value = MatrixEngine.rank(A); steps.push(`Rank(A) = ${value}`); }
+      if (op === 'svd') { const d = MatrixEngine.svd(A); value = { ...d, conditionNumber: Number.isFinite(d.conditionNumber) ? d.conditionNumber : null }; steps.push('SVD Jacobi satu sisi: A = U·diag(S)·Vᵀ'); }
+      else if (op === 'rank') { value = MatrixEngine.rank(A); steps.push(`Rank(A) = ${value}`); }
       else if (op === 'eigendecomposition') {
         if (!generalEigen) throw new ZError('Gunakan kata general untuk eigen decomposition umum; tanpa itu dipakai jalur simetris real');
         value = MatrixEngine.eigendecompositionGeneral(A); steps.push(`Metode: ${value.method}`);
@@ -165,15 +167,17 @@ module.exports = {
         const b = bmatch[1].split(',').map(Number);
         value = MatrixEngine.solve(A, b);
         steps.push('Sistem diselesaikan dengan eliminasi Gauss-Jordan');
+        if (A.length === A[0].length) { const { warning, pivot } = Diagnostics.diagnose(A); if (warning) warnings.push(warning); steps.push(`Pivot: rasio min/maks ${pivot.ratio.toExponential(2)}, pertumbuhan ${pivot.growth.toPrecision(3)}`); }
       }
       const lines = Array.isArray(value)
-        ? (value.every(Array.isArray) ? value.map(r=>`[ ${r.map(item=>item && typeof item==='object' && 'real' in item ? complexText(item) : item).join(', ')} ]`) : value.map((v,i)=>`λ${i+1} = ${v && typeof v==='object' && 'real' in v ? complexText(v) : v}`))
+        ? (op === 'solve' ? value.map((v, i) => `x${i + 1} = ${v}`) : value.every(Array.isArray) ? value.map(r=>`[ ${r.map(item=>item && typeof item==='object' && 'real' in item ? complexText(item) : item).join(', ')} ]`) : value.map((v,i)=>`λ${i+1} = ${v && typeof v==='object' && 'real' in v ? complexText(v) : v}`))
+        : value && value.S ? [`Nilai singular: ${value.S.join(', ')}`, `Rank = ${value.rank}`, `Condition number (2) = ${value.conditionNumber ?? '∞ (rank-deficient)'}`, `U = ${JSON.stringify(value.U)}`, `V = ${JSON.stringify(value.V)}`]
         : value && value.L ? [`P = ${JSON.stringify(value.P)}`,`L = ${JSON.stringify(value.L)}`,`U = ${JSON.stringify(value.U)}`]
           : value && value.values && value.vectors ? [
             `Eigenvalues: ${value.values.map(complexText).join(', ')}`,
             ...value.residuals.map((residual,index)=>`Residual eigenpair ${index+1}: ${Number(residual.toPrecision(6))}`),
           ] : [String(value)];
-      return {formula:['Operasi aljabar matriks'],subst:`A = ${matrixLiteral[0]}`,steps,result:Array.isArray(value)?'matriks':value,resultLines:lines};
+      return {formula:['Operasi aljabar matriks'],subst:`A = ${matrixLiteral[0]}`,steps,result:Array.isArray(value)?'matriks':value,resultLines:lines,notes:warnings,warnings};
     }
     const mats = [];
     let s = input.replace(/\[\s*(?:\[[^\[\]]*\]\s*,?\s*)+\]/g, (m) => {
@@ -198,7 +202,9 @@ module.exports = {
     const st = [];
     const r = evalTokens(toks, st);
     const sizes = mats.map(dims).join(' & ');
-    if (Array.isArray(r)) return { formula: ctx.t('Operasi elemen / baris × kolom'), subst: `Matriks ${sizes}`, substLabel: 'Input', steps: st.map(ctx.t), result: 'matriks', resultLines: fmtM(r, ctx.unicode) };
+    const warnings = toks.some(t => t.v === 'inv' || t.v === 'I')
+      ? mats.filter(A => A.length === A[0].length).map(A => Diagnostics.diagnose(A).warning).filter(Boolean) : [];
+    if (Array.isArray(r)) return { formula: ctx.t('Operasi elemen / baris × kolom'), subst: `Matriks ${sizes}`, substLabel: 'Input', steps: st.map(ctx.t), result: 'matriks', resultLines: fmtM(r, ctx.unicode), notes: warnings, warnings };
     return { formula: ctx.t('det = ad − bc (2×2) · Sarrus (3×3) · Gauss (n×n)'), subst: `Matriks ${sizes}`, substLabel: 'Input', steps: st.map(ctx.t), result: r, label: 'det' };
   },
 };

@@ -284,6 +284,10 @@ function runBatch(text, pipeline, opts = {}) {
       const result = loc(display(run));
       const shownResult = fmt.compactLongIntegers(result, { full: opts.fullOutput === true, language: 'id' });
       const steps = opts.steps ? explainLines(run).map(loc) : [];
+      // Peringatan selalu ikut, juga tanpa -langkah (mode pipe/file, TXT/JSON/CSV).
+      for (const warning of [].concat(run.final.warnings || []).map(loc)) {
+        if (!steps.some((step) => step.includes(warning))) steps.push(warning);
+      }
       lines.push(`${label} => ${shownResult}`, ...steps.map((step) => `      ${step}`));
       entries.push({ no, input, result, steps });
     } catch (error) {

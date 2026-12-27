@@ -26,7 +26,7 @@ class Decimal {
   add(b) { const [a,x,s]=this.align(b); return new Decimal(a+x,s); }
   sub(b) { const [a,x,s]=this.align(b); return new Decimal(a-x,s); }
   mul(b) { b=Decimal.from(b); return new Decimal(this.c*b.c,this.s+b.s); }
-  div(b, places = cfg.get().precision.decimalPlaces) { b=Decimal.from(b); if (b.c===0n) throw new ZError('Pembagian dengan nol'); if(!Number.isInteger(places)||places<0||places>cfg.get().limits.decimalDigits)throw new ZError('Presisi pembagian desimal di luar batas konfigurasi'); const scale=places; const n=this.c*10n**BigInt(scale+b.s); const d=b.c*10n**BigInt(this.s); let q=n/d; const rem=n%d; if(absBig(rem)*2n>=absBig(d))q+=((n<0n)!==(d<0n))?-1n:1n; return new Decimal(q,scale); }
+  div(b, places) { b=Decimal.from(b); if (b.c===0n) throw new ZError('Pembagian dengan nol'); if (places === undefined) { const base = cfg.get().precision.decimalPlaces; const magnitude = (absBig(this.c).toString().length - this.s) - (absBig(b.c).toString().length - b.s); places = Math.min(cfg.get().limits.decimalDigits, Math.max(base, base - magnitude)); } if(!Number.isInteger(places)||places<0||places>cfg.get().limits.decimalDigits)throw new ZError('Presisi pembagian desimal di luar batas konfigurasi'); const scale=places; const n=this.c*10n**BigInt(scale+b.s); const d=b.c*10n**BigInt(this.s); let q=n/d; const rem=n%d; if(absBig(rem)*2n>=absBig(d))q+=((n<0n)!==(d<0n))?-1n:1n; return new Decimal(q,scale); }
   compare(b) { const [a,x]=this.align(b); return a<x?-1:a>x?1:0; }
   toString() { const neg=this.c<0n, raw=absBig(this.c).toString().padStart(this.s+1,'0'); const s=this.s?raw.slice(0,-this.s)+'.'+raw.slice(-this.s):raw; return (neg?'-':'')+s; }
   toNumber() { return Number(this.toString()); }

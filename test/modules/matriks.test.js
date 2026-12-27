@@ -24,9 +24,9 @@ module.exports = () => {
 
   // The solve parser must support 1×1 systems and numeric scientific notation.
   const oneByOne = p.execute('solve [[2]] b=[4]').final;
-  assert.deepEqual(oneByOne.resultLines, ['λ1 = 2']);
+  assert.deepEqual(oneByOne.resultLines, ['x1 = 2']);
   const scientific = p.execute('solve [[2,0],[0,4]] b=[4e0,8e0]').final;
-  assert.deepEqual(scientific.resultLines, ['λ1 = 2', 'λ2 = 2']);
+  assert.deepEqual(scientific.resultLines, ['x1 = 2', 'x2 = 2']);
 
   const eigenvalues = p.execute('matriks eigenvalues [[2,1],[1,2]]').final;
   assert.deepEqual(eigenvalues.resultLines, ['λ1 = 3', 'λ2 = 1']);

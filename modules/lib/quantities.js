@@ -1,5 +1,8 @@
 'use strict';
 
+const fmt = require('../../utils/format');
+const X = require('../../core/precision/exact_ops');
+
 const NUMBER_ID = '[+-]?(?:(?:\\d{1,3}(?:\\.\\d{3}){2,}(?:,\\d+)?|\\d{1,3}\\.\\d{3},\\d+|\\d+(?:[.,]\\d+)?|\\.\\d+)(?:[eE][+-]?\\d+)?)';
 const NUMBER_EN = '[+-]?(?:(?:\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?|\\.\\d+)(?:[eE][+-]?\\d+)?)';
 function numberPattern() { return require('../../utils/locale').get() === 'id' ? NUMBER_ID : NUMBER_EN; }
@@ -172,7 +175,7 @@ function read(input, options = {}) {
       }
     }
 
-    const normalizedValue = value * factor;
+    const normalizedValue = factor === 1 ? value : X.mul(value, factor);
     if (!Number.isFinite(normalizedValue)) throw new Error(`${name} setelah konversi satuan berada di luar rentang numerik`);
     if (value !== 0 && normalizedValue === 0) throw new Error(`${name} terlalu kecil setelah konversi satuan`);
 
@@ -195,10 +198,11 @@ function get(input, labels, symbols, units, name) {
 
 function result({ formula, subst, steps, value, unit, verification, notes = [] }) {
   if (!Number.isFinite(value)) throw new Error('Hasil berada di luar rentang numerik yang didukung');
-  value = Number(value.toPrecision(12));
+  // Jangan membulatkan nilai yang masuk ke API/verifier. Ringkasan langkah adalah
+  // lapisan tampilan; hasil Number asli tetap tersedia bagi konsumen berikutnya.
   return {
     formula: [formula], subst,
-    steps: steps || [`Hasil = ${value}`],
+    steps: steps || [`Hasil = ${fmt.num(value, { digits: 12 })}`],
     result: value, unit,
     notes,
     ...(verification ? { verificationSpec: { kind: 'numeric', input: verification } } : {}),

@@ -167,7 +167,11 @@ function attachVerification(pl, run) {
           const match = String(line).match(/=\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?)(?:\s|$)/i);
           return match ? Number(match[1]) : NaN;
         });
-        const roots = lines.length && parsedRoots.every(Number.isFinite)
+        // nilai asli dari solver didahulukan: teks seperti "1×10⁻⁸" tidak terbaca ulang oleh regex di atas
+        const exactValues = run.final.solutionValues;
+        const roots = Array.isArray(exactValues) && exactValues.length && exactValues.every(Number.isFinite)
+          ? exactValues
+          : lines.length && parsedRoots.every(Number.isFinite)
           ? parsedRoots
           : (typeof value === 'number' && Number.isFinite(value) ? [value] : []);
         const complexMatch = String(value || '').match(/=\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+))\s*±\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+))\s*i\b/i);

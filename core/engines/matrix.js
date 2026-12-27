@@ -1,5 +1,7 @@
 'use strict';
 
+const X = require('../precision/exact_ops');
+const { POLICY } = require('../precision/precision_policy');
 const config = require('../../config');
 const { ZError } = require('../../utils/guard');
 
@@ -212,7 +214,71 @@ function rank(A, tolerance = config.get().precision.tolerance) {
   return rref(A, tolerance).rank;
 }
 
+/** b − Ax dihitung eksak (BigInt) lalu dibulatkan sekali. */
+function exactResidual(A, x, b) {
+  return A.map((row, i) => X.residual(b[i], row, x));
+}
+
+/** Iterative refinement: koreksi hanya diterima bila residual benar-benar mengecil. */
+function refine(A, b, x, tolerance) {
+  let best = x, residual = exactResidual(A, x, b), norm = Math.max(...residual.map(Math.abs)), steps = 0;
+  while (norm > 0 && steps < POLICY.matrix.refinementSteps) {
+    let next;
+    try { const delta = solveDirect(A, residual, tolerance); next = best.map((v, i) => v + delta[i]); } catch (error) { if (error && error.isZ) break; throw error; }
+    if (!next.every(Number.isFinite)) break;
+    const nextResidual = exactResidual(A, next, b), nextNorm = Math.max(...nextResidual.map(Math.abs));
+    if (!(nextNorm < norm)) break;
+    best = next; residual = nextResidual; norm = nextNorm; steps++;
+  }
+  return { solution: best, residualNorm: norm, steps };
+}
+
 function solve(A, b, tolerance = config.get().precision.tolerance) {
+  const x = solveDirect(A, b, tolerance);
+  return A.length === A[0].length ? refine(A, b, x, tolerance).solution : x;
+}
+
+/** SVD (nilai singular) dengan rotasi Jacobi satu sisi; A = U·diag(S)·Vᵀ. */
+function svd(A) {
+  const [rows, columns] = validate(A);
+  if (rows < columns) { const t = svd(transpose(A)); return { U: t.V, S: t.S, V: t.U, rank: t.rank, conditionNumber: t.conditionNumber }; }
+  const scale = Math.max(...A.map(row => Math.max(...row.map(Math.abs)))) || 1;
+  const W = Array.from({ length: columns }, (_, j) => A.map(row => row[j] / scale));
+  const V = Array.from({ length: columns }, (_, j) => Array.from({ length: columns }, (__, i) => (i === j ? 1 : 0)));
+  const dot = (a, c) => a.reduce((sum, v, i) => sum + v * c[i], 0);
+  const rotate = (list, p, q, c, s) => {
+    for (let i = 0; i < list[p].length; i++) {
+      const a = list[p][i], d = list[q][i];
+      list[p][i] = c * a - s * d; list[q][i] = s * a + c * d;
+    }
+  };
+  let converged = false;
+  for (let sweep = 0; sweep < POLICY.matrix.svdSweeps && !converged; sweep++) {
+    converged = true;
+    for (let p = 0; p < columns - 1; p++) for (let q = p + 1; q < columns; q++) {
+      const alpha = dot(W[p], W[p]), beta = dot(W[q], W[q]), gamma = dot(W[p], W[q]);
+      if (gamma === 0 || Math.abs(gamma) <= Number.EPSILON * Math.sqrt(alpha) * Math.sqrt(beta)) continue;
+      converged = false;
+      const zeta = (beta - alpha) / (2 * gamma);
+      const t = (Math.sign(zeta) || 1) / (Math.abs(zeta) + Math.hypot(1, zeta));
+      const c = 1 / Math.hypot(1, t), s = c * t;
+      rotate(W, p, q, c, s); rotate(V, p, q, c, s);
+    }
+  }
+  if (!converged) throw new ZError('SVD tidak konvergen dalam batas iterasi');
+  const norms = W.map(col => Math.hypot(...col));
+  const order = norms.map((_, i) => i).sort((a, b) => norms[b] - norms[a]);
+  const cutoff = rows * Number.EPSILON * norms[order[0]];
+  const S = order.map(i => norms[i] * scale);
+  const rankValue = order.filter(i => norms[i] > cutoff).length;
+  // Kolom U untuk nilai singular nol dibiarkan nol (bentuk tipis).
+  const U = Array.from({ length: rows }, (_, r) => order.map(i => (norms[i] > cutoff ? W[i][r] / norms[i] : 0)));
+  const Vm = Array.from({ length: columns }, (_, r) => order.map(i => V[i][r]));
+  finiteMatrix([S], 'SVD');
+  return { U, S, V: Vm, rank: rankValue, conditionNumber: rankValue < columns ? Infinity : S[0] / S[S.length - 1] };
+}
+
+function solveDirect(A, b, tolerance) {
   const [rows, columns] = validate(A);
   if (!Array.isArray(b) || b.length !== rows || b.some(value => typeof value !== 'number' || !Number.isFinite(value))) {
     throw new ZError('Vektor konstanta tidak sesuai jumlah baris atau berisi nilai tidak valid');
@@ -362,9 +428,11 @@ function realMatrixMultiply(A, B) {
 function isTriangular(A, tolerance) {
   let upper = true, lower = true;
   const scale = Math.max(1, ...A.flat().map(Math.abs));
+  // Hanya noise pembulatan yang dianggap nol; entri kecil yang nyata memengaruhi eigenvalue.
+  const limit = Math.min(tolerance, 4 * A.length * Number.EPSILON);
   for (let i = 0; i < A.length; i++) for (let j = 0; j < A.length; j++) {
-    if (i > j && Math.abs(A[i][j]) > tolerance * scale) upper = false;
-    if (i < j && Math.abs(A[i][j]) > tolerance * scale) lower = false;
+    if (i > j && Math.abs(A[i][j]) > limit * scale) upper = false;
+    if (i < j && Math.abs(A[i][j]) > limit * scale) lower = false;
   }
   return upper || lower;
 }
@@ -453,10 +521,33 @@ function complexNullspace(A, eigenvalue, tolerance) {
   });
   return vectors;
 }
-function cleanComplex(value, tolerance = 1e-10) {
+function cleanComplex(value, tolerance) {
   const re = Math.abs(value.re) < tolerance ? 0 : value.re;
   const im = Math.abs(value.im) < tolerance ? 0 : value.im;
   return { real: re, imaginary: im };
+}
+/**
+ * Parlett–Reinsch balancing: B = D⁻¹AD dengan D diagonal pangkat dua (tanpa galat pembulatan).
+ * Eigenvalue sama; eigenvector A = D × eigenvector B.
+ */
+function balance(A) {
+  const B = A.map(row => row.slice()), d = A.map(() => 1), n = A.length;
+  for (let changed = true, sweep = 0; changed && sweep < 100; sweep++) {
+    changed = false;
+    for (let i = 0; i < n; i++) {
+      let column = 0, row = 0;
+      for (let j = 0; j < n; j++) if (j !== i) { column += Math.abs(B[j][i]); row += Math.abs(B[i][j]); }
+      if (!column || !row || !Number.isFinite(column + row)) continue;
+      const exponent = Math.round((Math.log2(row) - Math.log2(column)) / 2);
+      const factor = 2 ** exponent;
+      if (!exponent || column * factor + row / factor >= 0.95 * (column + row)) continue;
+      changed = true;
+      d[i] *= factor;
+      for (let j = 0; j < n; j++) B[i][j] /= factor;
+      for (let j = 0; j < n; j++) B[j][i] *= factor;
+    }
+  }
+  return { B, d, changed: d.some(value => value !== 1) };
 }
 function eigendecompositionGeneral(A, options = {}) {
   const [rows, columns] = validate(A);
@@ -464,10 +555,15 @@ function eigendecompositionGeneral(A, options = {}) {
   if (rows > 12) throw new ZError('Eigen decomposition umum dibatasi hingga matriks 12×12 untuk menjaga stabilitas dan biaya komputasi');
   const tolerance = options.tolerance ?? config.get().precision.tolerance;
   validateTolerance(tolerance);
-  const scale = Math.max(0, ...A.flat().map(Math.abs));
-  const normalized = scale === 0 ? A.map(row => row.slice()) : A.map(row => row.map(value => value / scale));
+  const originalScale = Math.max(0, ...A.flat().map(Math.abs));
+  const original = originalScale === 0 ? A.map(row => row.slice()) : A.map(row => row.map(value => value / originalScale));
+  // Matriks segitiga sudah diketahui eigenvalue-nya; selain itu seimbangkan dulu.
+  const balanced = isTriangular(original, tolerance) ? { B: A, d: A.map(() => 1), changed: false } : balance(A);
+  const scale = Math.max(0, ...balanced.B.flat().map(Math.abs));
+  const normalized = scale === 0 ? A.map(row => row.slice()) : balanced.B.map(row => row.map(value => value / scale));
   let normalizedRoots;
-  if (isTriangular(normalized, tolerance)) {
+  const triangular = isTriangular(normalized, tolerance);
+  if (triangular) {
     normalizedRoots = normalized.map((row, index) => ({ re: row[index], im: 0 })).sort((a, b) => b.re - a.re || b.im - a.im);
   } else {
     const coefficients = characteristicPolynomial(normalized);
@@ -477,42 +573,98 @@ function eigendecompositionGeneral(A, options = {}) {
   const groups = [];
   const groupTolerance = Math.max(1e-8, tolerance * 100);
   for (const root of roots) {
-    const existing = groups.find(group => cAbs(cSub(group.value, root)) <= groupTolerance * Math.max(1, cAbs(root)));
+    const existing = groups.find(group => cAbs(cSub(group.value, root)) <= groupTolerance * Math.max(Math.min(1, scale), cAbs(root)));
     if (existing) existing.multiplicity++;
     else groups.push({ value: root, multiplicity: 1 });
   }
   const vectors = [];
   for (const group of groups) {
-    const vectorBasis = complexNullspace(normalized, cScale(group.value, scale === 0 ? 1 : 1 / scale), Math.max(1e-10, tolerance * 10));
+    // Eigenvalue matriks segitiga diketahui langsung, jadi pivot kecil tidak boleh dibuang.
+    const pivotTolerance = triangular ? 4 * rows * Number.EPSILON : Math.max(1e-10, tolerance * 10);
+    const vectorBasis = complexNullspace(normalized, cScale(group.value, scale === 0 ? 1 : 1 / scale), pivotTolerance);
     if (vectorBasis.length < group.multiplicity) {
       throw new ZError(`Matriks tidak dapat didiagonalisasi: eigenvalue ${group.value.re}${group.value.im ? ` ${group.value.im}i` : ''} memiliki multiplisitas aljabar ${group.multiplicity}, tetapi hanya ${vectorBasis.length} eigenvector bebas`);
     }
     for (const vector of vectorBasis.slice(0, group.multiplicity)) vectors.push({ value: group.value, vector });
   }
   if (vectors.length !== rows) throw new ZError('Eigen decomposition tidak lengkap: jumlah eigenvector bebas tidak sama dengan dimensi matriks');
-  const residuals = vectors.map(({ value, vector }) => {
+  // Bersihkan dulu dengan ambang relatif, lalu hitung residual dari nilai yang benar-benar dikembalikan.
+  const valueTolerance = Math.min(groupTolerance, 64 * rows * Number.EPSILON * scale);
+  if (balanced.changed) {
+    for (const item of vectors) {
+      const restored = item.vector.map((part, i) => cScale(part, balanced.d[i]));
+      const norm = Math.hypot(...restored.map(cAbs));
+      item.vector = restored.map(part => cScale(part, 1 / norm));
+    }
+  }
+  const eigenpairs = vectors.map((item) => {
+    const largest = Math.max(...item.vector.map(cAbs));
+    return {
+      value: cleanComplex(item.value, valueTolerance),
+      vector: item.vector.map(part => cleanComplex(part, 4 * rows * Number.EPSILON * largest)),
+    };
+  });
+  const factor = originalScale === 0 ? 0 : 1 / originalScale;
+  for (const pair of eigenpairs) {
     let sum = 0;
     for (let row = 0; row < rows; row++) {
       let product = cZero();
-      for (let column = 0; column < columns; column++) product = cAdd(product, cScale(vector[column], normalized[row][column]));
-      const expected = cMul(cScale(value, scale === 0 ? 0 : 1 / scale), vector[row]);
+      for (let column = 0; column < columns; column++) {
+        const part = pair.vector[column];
+        product = cAdd(product, cScale({ re: part.real, im: part.imaginary }, original[row][column]));
+      }
+      const expected = cMul({ re: pair.value.real * factor, im: pair.value.imaginary * factor }, { re: pair.vector[row].real, im: pair.vector[row].imaginary });
       sum += cAbs(cSub(product, expected)) ** 2;
     }
-    return Math.sqrt(sum);
-  });
-  const vectorMatrix = Array.from({ length: rows }, (_, row) => vectors.map(item => cleanComplex(item.vector[row])));
+    pair.residual = Math.sqrt(sum);
+  }
+  const residuals = eigenpairs.map(pair => pair.residual);
+  const vectorMatrix = Array.from({ length: rows }, (_, row) => eigenpairs.map(pair => pair.vector[row]));
   return {
-    values: roots.map(root => cleanComplex(root, groupTolerance)),
+    values: roots.map(root => cleanComplex(root, valueTolerance)),
     vectors: vectorMatrix,
-    eigenpairs: vectors.map((item, index) => ({ value: cleanComplex(item.value, groupTolerance), vector: item.vector.map(value => cleanComplex(value)), residual: residuals[index] })),
+    eigenpairs,
     residuals,
-    method: isTriangular(normalized, tolerance) ? 'triangular-diagonal-eigenvalues-plus-complex-nullspace' : 'faddeev-leverrier-characteristic-polynomial-plus-durand-kerner',
+    method: triangular ? 'triangular-diagonal-eigenvalues-plus-complex-nullspace' : 'faddeev-leverrier-characteristic-polynomial-plus-durand-kerner',
     exactness: 'numerical-approximation',
     diagonalizable: true,
   };
 }
 
+/** Least squares min‖Ax−b‖ lewat QR Householder (tanpa membentuk AᵀA). */
+function leastSquares(A, b) {
+  const [rows, columns] = validate(A);
+  if (rows < columns) throw new ZError('Least squares butuh jumlah baris ≥ jumlah kolom');
+  if (!Array.isArray(b) || b.length !== rows || !b.every(Number.isFinite)) throw new ZError('Vektor b tidak sesuai');
+  const R = A.map(row => row.slice()), y = b.slice();
+  const columnNorms = A[0].map((_, j) => Math.hypot(...A.map(row => row[j])));
+  for (let k = 0; k < columns; k++) {
+    const norm = Math.hypot(...R.slice(k).map(row => row[k]));
+    if (norm <= 4 * rows * Number.EPSILON * columnNorms[k]) throw new ZError('Kolom matriks bergantung linear: solusi tidak tunggal');
+    const alpha = R[k][k] > 0 ? -norm : norm;
+    const v = R.slice(k).map(row => row[k]);
+    v[0] -= alpha;
+    const length = Math.hypot(...v);
+    const unit = v.map(x => x / length);
+    const reflect = (get, set) => {
+      let dot = 0;
+      for (let i = k; i < rows; i++) dot += unit[i - k] * get(i);
+      for (let i = k; i < rows; i++) set(i, get(i) - 2 * unit[i - k] * dot);
+    };
+    for (let j = k; j < columns; j++) reflect(i => R[i][j], (i, x) => { R[i][j] = x; });
+    reflect(i => y[i], (i, x) => { y[i] = x; });
+  }
+  const x = Array(columns).fill(0);
+  for (let i = columns - 1; i >= 0; i--) {
+    let sum = y[i];
+    for (let j = i + 1; j < columns; j++) sum -= R[i][j] * x[j];
+    x[i] = finiteScalar(sum / R[i][i], 'Solusi least squares');
+  }
+  return { solution: x, residualNorm: Math.hypot(...y.slice(columns)) };
+}
+
 module.exports = {
+  leastSquares, svd, refine,
   validate, add, sub, mul, transpose, determinant, inverse, rref,
   gaussianElimination, gaussJordan: rref, rank, solve, lu,
   eigenvalues: (matrix, options) => eigenSymmetric(matrix, options).values,

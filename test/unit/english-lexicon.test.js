@@ -4,7 +4,7 @@ const { createPipeline } = require('../../core/pipeline');
 const { translate } = require('../../language/output.en');
 module.exports = async () => {
 const p = createPipeline({ language: 'en' });
-const run = (q) => { const f = p.execute(q).final; return f.resultLines ? f.resultLines.join(' | ') : String(f.result); };
+const run = (q) => { const f = p.execute(q).final; return f.resultLines ? f.resultLines.join(' | ') : typeof f.result === 'number' ? Number(f.result.toPrecision(12)).toString() : String(f.result); };
 const CASES = [
   ['5 to the power of 3', '125'], ['factorial of 5', '120'], ['gcd of 12 and 18', '6'], ['lcm of 4 and 6', '12'],
   ['convert 10 km to miles', /^6\.21/], ['integral of 2x from 0 to 3', /9/], ['20% discount on 500', '400'],

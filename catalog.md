@@ -1,13 +1,28 @@
-# Z-CALC 7.6.0 — Katalog Fitur
+# Z-CALC 7.7.0 — Katalog Fitur · "7.7.7.7.7 update"
 
-**Versi:** `7.6.0` (Stable) · **Cakupan:** MATHEMATICS, SCIENCE, ELECTRONICS & WORKFLOW
+**Versi:** `7.7.0` (Stable) · **Cakupan:** MATHEMATICS, SCIENCE, ELECTRONICS & WORKFLOW
 **Integration tag:** `— layer 07 // connected`
 
-Katalog ini adalah referensi fitur Z-CALC 7.6.0, termasuk peningkatan P0–P8 dan fitur dasar yang dipertahankan dari versi sebelumnya. Isinya mencakup 22 modul solver, core engines, Expression Analyzer, language intelligence bilingual, Layer 07 adapters dan LLM integrations, batch CLI, penyimpanan/integritas, serta batas dan asumsi setiap domain. Nama modul merujuk pada file implementasi di `modules/`. Contoh input menunjukkan pola yang didukung, bukan jaminan bahwa semua variasi kalimat bebas dapat dipahami.
+Katalog ini adalah referensi fitur Z-CALC 7.7.0, termasuk peningkatan P0–P8 dan fitur dasar yang dipertahankan dari versi sebelumnya. Isinya mencakup 22 modul solver, core engines, Expression Analyzer, language intelligence bilingual, Layer 07 adapters dan LLM integrations, batch CLI, penyimpanan/integritas, serta batas dan asumsi setiap domain. Nama modul merujuk pada file implementasi di `modules/`. Contoh input menunjukkan pola yang didukung, bukan jaminan bahwa semua variasi kalimat bebas dapat dipahami.
 
-> **Status versi:** `7.6.0` adalah stable source/package candidate yang disiapkan secara lokal pada 24 Desember 2026. Local Git release check telah dijalankan. Tidak ada GitHub Release, npm publication, remote push, atau public tag. Eksekusi langsung dilakukan pada Node.js 22.16.0; Node.js 24.x/26.x tetap dikonfigurasi di CI tetapi belum dijalankan langsung pada lingkungan ini.
+> **Status versi:** `7.7.0` adalah versi source saat ini. Perubahannya dicatat di `CHANGELOG.md`; publikasi (GitHub Release/npm) diperiksa terpisah dari katalog ini.
 
 Dokumentasi struktur: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Referensi internal Expression Analyzer: [`docs/EXPRESSION-ANALYZER.md`](docs/EXPRESSION-ANALYZER.md).
+
+## Baru di 7.7.0 — "7.7.7.7.7 update"
+
+| Fitur | Contoh | API | Batas |
+|---|---|---|---|
+| Ketidakpastian pengukuran | `ukur x=10±0.1; x*x` | `measure()` | Orde pertama; tiap literal ± independen; pangkat tidak boleh berketidakpastian. |
+| Least squares (QR Householder) | `lstsq [[1,1],[1,2],[1,3]] b=[1,2,2]` | `leastSquares()` | Baris ≥ kolom; kolom bergantung linear ditolak. |
+| SVD (Jacobi satu sisi) | `svd [[3,0],[4,5]]` | `svd()` | Hasil numerik; mengikuti batas ukuran matriks. |
+| Calculation Certificate | `sertifikat 0.1+0.2` | `certificate()` | Meringkas status verifikasi perhitungan asal, bukan bukti formal. |
+
+Sistem linear persegi (`solve`) memakai iterative refinement, dan peringatan matriks sensitif tampil di semua mode output. Benchmark: `npm run bench:matrix`.
+
+### Easter egg `rm -rf ~/memory`
+
+Ketik `rm -rf ~/memory` di prompt Z-CALC untuk memutar sinematik "penghapusan memori" (sekitar 38 detik). `Ctrl+C` untuk keluar; non-TTY memakai fallback statis. Ini hanya simulasi: tidak ada perintah shell yang dijalankan dan tidak ada file yang dibaca atau dihapus. **Jangan ketik di bash atau Termux**, karena di shell perintah itu benar-benar menghapus folder.
 
 ## Baru di 7.6.0 — Stable release
 
@@ -126,7 +141,7 @@ Solver inti berjalan lokal. AI Brain tidak diperlukan untuk perhitungan yang tel
 
 | Mesin | Cakupan kemampuan | Batas dan ketentuan |
 |---|---|---|
-| `matriks` | Matrix operations, determinant/inverse, linear systems, LU, eigenvalues/eigenvectors, complex eigenpairs, and residual reporting. | General numerical eigenvector decomposition requires diagonalizability; defective cases may return eigenvalues but reject a complete eigenbasis. Numerical tolerance is scale-aware and results remain approximate. |
+| `matriks` | Matrix operations, determinant/inverse, linear systems, LU, eigenvalues/eigenvectors, complex eigenpairs, residual reporting, SVD, least squares, iterative refinement, and pivot monitoring. | General numerical eigenvector decomposition requires diagonalizability; defective cases may return eigenvalues but reject a complete eigenbasis. Numerical tolerance is scale-aware and results remain approximate. |
 | `kalkulus` | Differentiation, selected symbolic antiderivatives, limits, numerical integration, and first-/second-order initial-value solvers. | Symbolic integration is a documented pattern catalogue, not a universal CAS. RK4/RK45 initial-value results are numerical approximations with finite step/tolerance bounds. |
 | `trigonometri` | Exact special-angle values, equation solving in supported ranges, and symbolic identity normalization/proofs for Pythagorean, quotient, sum/difference, double-angle, product-to-sum, and parity rules. | Proofs apply only when the expression reduces under the implemented rewrite system; this is not a general theorem prover. Domain restrictions and singular points remain relevant. |
 | `graphing` | Polynomial root isolation/counting with Sturm for supported degrees, domain-filtered critical points, monotonicity/concavity intervals, and sampled analysis for general functions. | Polynomial completeness claims are limited to the exact supported polynomial path. General-function extrema, roots, and intersections are numerical candidates and may miss behavior between samples. |
@@ -176,7 +191,7 @@ Kode keluar: `0` seluruh soal berhasil; `1` sedikitnya satu soal gagal; `2` argu
 
 ## Layer 07 // Connected — Integrasi Platform dan LLM (sejak 7.4.0)
 
-**Layer 07 // Connected** adalah lapisan integrasi host pada Z-CALC 7.6.0. Tujuannya menghubungkan satu calculation engine dengan beberapa kanal/platform. Layer ini bukan modul solver ke-23 dan tidak mengubah indeks 22 modul di atas.
+**Layer 07 // Connected** adalah lapisan integrasi host pada Z-CALC 7.7.0. Tujuannya menghubungkan satu calculation engine dengan beberapa kanal/platform. Layer ini bukan modul solver ke-23 dan tidak mengubah indeks 22 modul di atas.
 
 ### Peta adaptor platform
 
@@ -335,6 +350,8 @@ Referensi: [`docs/LANGUAGE-INTELLIGENCE.md`](docs/LANGUAGE-INTELLIGENCE.md), [`d
 - Session ID memisahkan variabel, fungsi pengguna, `ans`, bahasa, dan mode sudut. Namespace session harus ditentukan oleh host.
 - `session.execute()` dan public options divalidasi sebelum digunakan; opsi harus berupa plain safe data record dan accessor/Symbol keys ditolak pada jalur tervalidasi.
 - Package exports yang didukung: root API, `./cli`, `./package.json`, `./layer7/adapters`, dan `./layer7/integrations`.
+
+- Instance API juga menyediakan `measure()`, `leastSquares()`, `svd()`, dan `certificate()`.
 
 ### Layer 07 // Connected
 
@@ -650,6 +667,13 @@ matriks lu decomposition [[0,1],[1,1]]
 
 **Batas penting:** ukuran operasi umum dibatasi oleh `matrixRows`, `matrixCols`, dan `matrixCells`; eigen-decomposition general dibatasi hingga 12×12. Jalur umum memakai polynomial characteristic + Durand–Kerner/complex nullspace dan bersifat numerik selain kasus struktur khusus; residual dilaporkan. Matriks defective/tidak dapat didiagonalisasi ditolak karena tidak memiliki basis eigenvector lengkap. Eigenvalue berulang dan akar polinomial yang berdekatan dapat menantang konvergensi; hasil tetap perlu dinilai dari residual. Matriks singular tidak memiliki invers.
 
+**Tambahan:** `svd`, `lstsq`, iterative refinement pada `solve`, laporan pivot pada langkah, dan peringatan condition number.
+
+```text
+svd [[3,0],[4,5]]
+lstsq [[1,1],[1,2],[1,3]] b=[1,2,2]
+```
+
 ## 15. `pangkat_akar` — Pangkat dan akar
 
 **Cakupan:** pangkat, akar, dan operasi yang berkaitan untuk domain real/format yang didukung.
@@ -831,7 +855,7 @@ npm run quality:check
 npm run perf:audit
 ```
 
-`quality:check` memvalidasi corpus correctness regresi bawaan yang dipertahankan lintas rilis, syntax check, validasi dataset, quick benchmark, observasi performa/memori, dan metadata stable paket versi 7.6.0. Full test suite, golden/cross-check, audit, dan NPM consumer smoke juga dijalankan pada CI. `perf:audit` hanya mencatat observasi p50/p95 dan penggunaan memori; hasilnya bergantung pada mesin.
+`quality:check` memvalidasi corpus correctness regresi bawaan yang dipertahankan lintas rilis, syntax check, validasi dataset, quick benchmark, observasi performa/memori, dan metadata stable paket versi 7.7.0. Full test suite, golden/cross-check, audit, dan NPM consumer smoke juga dijalankan pada CI. `perf:audit` hanya mencatat observasi p50/p95 dan penggunaan memori; hasilnya bergantung pada mesin.
 
 ## Audit Keamanan dan Perbaikan 7.4.0
 
@@ -862,6 +886,7 @@ Hasil audit tercatat pada [`docs/history/Z-CALC-7.4.0-FULL-SYSTEM-AUDIT.md`](doc
 - `test/` — unit, module, engine, integration, quality, security, stress, dan verification tests.
 - `tools/` — benchmark runner, full audit, syntax checker, package smoke, quality gate, performance audit, dan release checker.
 - `config/christmas.js` dan `terminal/easter-egg-salju.js` — tema christmas dan easter egg salju.
+- `terminal/easter-egg-memory.js` — easter egg `rm -rf ~/memory`.
 - `docs/ARCHITECTURE.md` — arsitektur source dan package.
 - `docs/PLATFORM-INTEGRATION.md` — kontrak integrasi embedded.
 - `docs/BATCH-CLI.md` — kontrak batch CLI.

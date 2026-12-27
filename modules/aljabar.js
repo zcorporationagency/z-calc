@@ -7,6 +7,7 @@ const P = require('../core/parser');
 const CanonicalParser = require('../core/expr-parser');
 const PolynomialProof = require('../core/engines/polynomial_completeness');
 
+const { POLICY } = require('../core/precision/precision_policy');
 const n = (v) => fmt.num(Math.abs(v) < 1e-12 ? 0 : v);
 const OPT = { split: true, mulX: false, strip: false };
 
@@ -50,7 +51,7 @@ function numericRoots(F, lo, hi) {
         if (Math.sign(fa) !== Math.sign(fm)) b = m; else { a = m; fa = fm; }
       }
       const root = (a + b) / 2;
-      if (Math.abs(safe(root)) < 1e-6) roots.push(root);
+      if (Math.abs(safe(root)) < POLICY.root.scanZero) roots.push(root);
     }
   }
   // Even-multiplicity roots touch zero without changing sign; inspect local minima of |f|.
@@ -72,13 +73,13 @@ function numericRoots(F, lo, hi) {
     if (a1 >= a0 || a1 >= a2 || before.y * after.y < 0) continue;
     const candidate = golden(before.x, after.x);
     const localScale = Math.max(a0, a2, Number.MIN_VALUE);
-    if (candidate.residual <= Math.max(Number.MIN_VALUE, localScale * 1e-10)) roots.push(candidate.x);
+    if (candidate.residual <= Math.max(Number.MIN_VALUE, localScale * POLICY.root.residual)) roots.push(candidate.x);
   }
-  const snapped = roots.map((r) => (Math.abs(r - Math.round(r)) < 1e-9 ? Math.round(r) : parseFloat(r.toPrecision(12)))).sort((a, b) => a - b);
+  const snapped = roots.map((r) => (Math.abs(r - Math.round(r)) < POLICY.root.integerSnap ? Math.round(r) : parseFloat(r.toPrecision(12)))).sort((a, b) => a - b);
   const unique = [];
   for (const candidate of snapped) {
     const previous = unique.at(-1);
-    const duplicateTolerance = 1e-7 * Math.max(1, Math.abs(candidate), Math.abs(previous ?? 0));
+    const duplicateTolerance = POLICY.root.duplicate * Math.max(1, Math.abs(candidate), Math.abs(previous ?? 0));
     if (previous === undefined || Math.abs(candidate - previous) > duplicateTolerance) unique.push(candidate);
     else if (Math.abs(safe(candidate)) < Math.abs(safe(previous))) unique[unique.length - 1] = candidate;
     if (unique.length > 256) throw new ZError('Jumlah kandidat akar numerik melebihi batas 256', 'Persamaan ini memiliki terlalu banyak akar dalam selang pencarian untuk ditampilkan dengan aman');

@@ -1,6 +1,44 @@
 # Changelog
 
-## Unreleased
+## 7.7.0 — Stable (2026-12-26) · "7.7.7.7.7 update"
+
+Rilis akurasi.
+
+- Easter egg baru `rm -rf ~/memory` (`terminal/easter-egg-memory.js`): sinematik simulasi penghapusan memori; tidak menjalankan perintah shell dan tidak menyentuh file.
+- Tema Halloween kini punya Jack-o'-Lantern di kotak hasil dan Calc Dashboard (`config/halloween.js`); disederhanakan pada terminal sempit.
+
+- Konversi satuan berfaktor desimal dihitung eksak lalu dibulatkan sekali (`core/precision/unit_factors.js`).
+- Modul internal baru: ketidakpastian pengukuran (`uncertainty.js`), Calculation Certificate (`certificate.js`), dan `leastSquares` berbasis QR.
+
+- Peringatan matriks sensitif kini juga muncul untuk `inverse`/`inv`; hasil `solve` dilabeli `x1, x2` (sebelumnya `λ1, λ2`).
+
+- Eigen decomposition umum memakai matrix balancing; `[[1,1e12],[1,2]]` kini terjawab.
+- Diagnostik stabilitas matriks (`core/engines/matrix_diagnostics.js`): condition number, scaled residual, dan peringatan pada solve/invers yang sensitif.
+- Property test matriks deterministik (200 putaran).
+
+- Integral adaptif tidak lagi menjawab 0 untuk fungsi periodik seperti `sin(x)^2` pada 0..4π: interval dibagi 17 panel awal.
+- Toleransi integral kini relatif terhadap skala integran; aturan integral/turunan adaptif dipusatkan di `core/precision/precision_policy.js`.
+
+- P-value uji t dihitung langsung dari ekor distribusi.
+- Fixture kalkulus dibuat JSON valid, versi di dokumen diselaraskan, dan audit konversi Number dicatat di `docs/AUDIT-NUMBER-7.7.0.md`.
+
+- Eigenvector: komponen kecil tidak lagi terhapus, residual dihitung dari vektor final, dan entri kecil di bawah diagonal tidak lagi dianggap nol.
+- Normal CDF memakai `erfc` yang stabil (`normal -10` tidak lagi 0); ditambah `normalSurvival` untuk ekor atas dan p-value uji z.
+- Normalisasi satuan tidak lagi memotong nilai ke 15 angka penting.
+- Ekspresi rasional (+ − × ÷, pangkat bulat) dihitung eksak dengan BigInt (`core/precision/rational.js`).
+- Pembagian desimal menjaga minimal 30 angka penting, bukan 30 angka di belakang koma.
+- Normalisasi nol trigonometri kini hanya untuk kuadran yang dikenali tepat; hasil kecil nonzero seperti `sin(1e-13 rad)` tetap dipertahankan.
+- Operasi tambah/kurang tidak lagi menghapus residual representable yang kecil relatif terhadap operand besar; hanya `-0` yang dinormalisasi.
+- Variansi dan kovarians stabil untuk data besar yang berdekatan (`core/precision/stable.js`).
+- Verifikator statistik memakai penjumlahan Neumaier dan Welford bergeser.
+- Koma desimal kini diterima di dalam kurung dan bersama notasi e.
+- Aturan pembulatan jalur modul dipindah ke `core/precision/ops.js`.
+- Akar persamaan kuadrat bersuku besar tidak lagi salah divonis FAILED.
+- Grup test baru `test/accuracy/`.
+- Helper hasil kuantitas tidak lagi membulatkan field API `result` ke 12 digit signifikan; teks langkah default diformat terpisah.
+- Adaptive Simpson kini tersedia melalui `calculus.integrate(..., { method: 'adaptive' })` dan menjadi fallback integral tentu pada solver kalkulus; hasil membawa estimasi galat, jumlah evaluasi, serta status konvergensi tanpa mengubah default Simpson engine lama.
+- Turunan numerik adaptif berbasis beda pusat + ekstrapolasi Richardson menambahkan diagnostik galat dan konvergensi.
+- Dokumentasi arsitektur dan batas presisi diperluas di `docs/Z-CALC-7.7.0-PRECISION-INTEGRITY.md`.
 
 - Persamaan dan sistem persamaan tanpa solusi atau bersolusi tak hingga kini menampilkan keterangannya; sebelumnya hasil CLI/batch kosong.
 - `x = x` diperlakukan sebagai persamaan bila `x` belum ada; sapaan pendek seperti `apa kabar` dijawab "belum paham".
@@ -8,6 +46,28 @@
 - `docs/push-to-github.md` ditulis ulang untuk pembuat proyek turunan, termasuk kewajiban lisensi Apache-2.0.
 - Menambahkan regression test `test/unit/empty-equation-output.test.js`.
 - Memperbarui `docs/ARCHITECTURE.md`, `docs/push-to-github.md`, dan catatan arsip `docs/RELEASE-CHECKLIST.md`.
+
+### Fitur presisi
+
+#### Ditambahkan
+- Perintah `ukur` (perambatan ketidakpastian, mendukung variabel dan melacak korelasi), `lstsq`, `svd`, dan `sertifikat`; tersedia di CLI, mode pipe/batch, `help`, dan autocomplete.
+- API publik `measure()`, `leastSquares()`, `svd()`, `certificate()` beserta deklarasi TypeScript.
+- Iterative refinement pada `solve` matriks persegi dengan residual eksak, serta pemantauan pivot.
+- `npm run bench:matrix` dan regression test `test/accuracy/phase7.test.js`.
+
+#### Diubah
+- Ambang matriks serta toleransi dasar akar dan verifier dipusatkan di `core/precision/precision_policy.js` (nilai lama tidak berubah).
+- Rumus rasional fisika/elektronika dan konversi satuannya dihitung eksak, dibulatkan sekali (`core/precision/exact_ops.js`). Akar, π, dan trigonometri tetap floating point.
+
+#### Diperbaiki
+- Peringatan matriks sensitif kini tampil di kotak hasil, mode sekali jalan, pipe, dan batch (TXT/JSON/CSV).
+
+### Perbaikan akhir sebelum rilis
+- `svd` pada matriks rank-deficient (termasuk matriks nol) tidak lagi gagal; condition number tampil `∞ (rank-deficient)`.
+- `sertifikat` menampilkan nilai eksak sebagai pecahan (mis. `1/3`), bukan JSON.
+- `lang:id` / `lang:en` kini berfungsi di mode pipe/file.
+- Output fitur presisi diterjemahkan pada `lang:en`.
+- `ukur` memberi pesan jelas untuk fungsi yang belum didukung; `(0±0.1)^0` tidak lagi galat.
 
 ## 7.6.0 — Stable (2026-12-24)
 

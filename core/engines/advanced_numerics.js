@@ -3,6 +3,7 @@
 const P = require('../expr-parser');
 const E = require('../expression-evaluator');
 const config = require('../../config');
+const policy = require('../precision/precision_policy');
 const { ZError } = require('../../utils/guard');
 
 function finite(value, label) {
@@ -21,21 +22,31 @@ function expressionFunction(expression, variables) {
 // Adaptive Simpson quadrature with an explicit recursion/evaluation budget.
 function adaptiveSimpson(expression, a, b, options = {}) {
   if (![a, b].every(Number.isFinite)) throw new ZError('Batas integral harus finite');
-  const tolerance = options.tolerance === undefined ? config.get().precision.tolerance : options.tolerance;
+  const variable = options.variable === undefined ? 'x' : options.variable;
+  if (typeof variable !== 'string' || !/^[\p{L}_][\p{L}\p{N}_]*$/u.test(variable)) throw new ZError('Nama variabel integral tidak valid');
   const maxDepth = options.maxDepth === undefined ? 20 : options.maxDepth;
-  if (!(tolerance > 0) || !Number.isFinite(tolerance)) throw new ZError('Toleransi harus positif dan finite');
+  if (options.tolerance !== undefined && (!(options.tolerance > 0) || !Number.isFinite(options.tolerance))) throw new ZError('Toleransi harus positif dan finite');
   if (!Number.isInteger(maxDepth) || maxDepth < 1 || maxDepth > 30) throw new ZError('maxDepth harus 1..30');
   if (a === b) return { value: 0, estimatedError: 0, evaluations: 0, converged: true };
-  const f = expressionFunction(expression, ['x']);
+  const f = expressionFunction(expression, [variable]);
   let evaluations = 0;
   const evalAt = x => {
     if (++evaluations > config.get().precision.maxIterations * 8) throw new ZError('Batas evaluasi integral adaptif tercapai');
     return f(x);
   };
   const simpson = (lo, hi, flo, fmid, fhi) => (hi - lo) * (flo + 4 * fmid + fhi) / 6;
-  const mid = (a + b) / 2;
-  const fa = evalAt(a), fm = evalAt(mid), fb = evalAt(b);
-  const whole = simpson(a, b, fa, fm, fb);
+  const count = policy.POLICY.integral.panels;
+  const width = (b - a) / count;
+  const panels = [];
+  let left = a, fleft = evalAt(a), scale = 0;
+  for (let i = 1; i <= count; i++) {
+    const right = i === count ? b : a + i * width;
+    const fmid = evalAt((left + right) / 2), fright = evalAt(right);
+    panels.push([left, right, fleft, fmid, fright]);
+    scale += Math.abs(right - left) * (Math.abs(fleft) + 4 * Math.abs(fmid) + Math.abs(fright)) / 6;
+    left = right; fleft = fright;
+  }
+  const tolerance = policy.integralTolerance(scale, options.tolerance);
   function recurse(lo, hi, flo, fmid, fhi, estimate, tol, depth) {
     const m = (lo + hi) / 2, lm = (lo + m) / 2, rm = (m + hi) / 2;
     const flm = evalAt(lm), frm = evalAt(rm);
@@ -48,7 +59,15 @@ function adaptiveSimpson(expression, a, b, options = {}) {
     const r = recurse(m, hi, fmid, frm, fhi, right, tol / 2, depth - 1);
     return { value: l.value + r.value, error: l.error + r.error, converged: l.converged && r.converged };
   }
-  const result = recurse(a, b, fa, fm, fb, whole, tolerance, maxDepth);
+  const result = { value: 0, error: 0, converged: true };
+  for (const [lo, hi, flo, fmid, fhi] of panels) {
+    const part = recurse(lo, hi, flo, fmid, fhi, simpson(lo, hi, flo, fmid, fhi), tolerance / count, maxDepth);
+    result.value += part.value;
+    result.error += part.error;
+    result.converged = result.converged && part.converged;
+  }
+  // Titik berturunan tak hingga (mis. sqrt di 0): yang dinilai adalah total galat terhadap toleransi.
+  result.converged = result.converged || result.error <= tolerance;
   return { value: finite(result.value, 'Integral'), estimatedError: result.error, evaluations, converged: result.converged };
 }
 

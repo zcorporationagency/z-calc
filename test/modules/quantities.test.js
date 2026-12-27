@@ -39,6 +39,12 @@ module.exports = () => {
   near(Q.read('massa=1.234 kg', { labels: ['massa'], units: { kg: 1 }, required: true }).value, 1234);
   assert.deepEqual(Q.scan('data 3 7 9 15'), []);
 
+  // Numeric API results retain their internal Number value; only step text is formatted.
+  const highPrecisionValue = 1.234567890123456;
+  const quantityResult = Q.result({ formula: 'u = v × t', subst: '1 × 1', value: highPrecisionValue });
+  assert.equal(quantityResult.result, highPrecisionValue, 'quantity result must not be rounded before verification/API use');
+  assert.match(quantityResult.steps[0], /^Hasil = /, 'default step remains a presentation string');
+
   const previousLocale = locale.get();
   locale.set('en');
   near(Q.read('massa=1.234 kg', { labels: ['massa'], units: { kg: 1 }, required: true }).value, 1.234);

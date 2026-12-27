@@ -210,7 +210,7 @@ function symbolize(text) {
     return /^\d/.test(operand) ? ` % (${sign}${operand})` : match; // "% -3" akan terbaca sebagai literal persen
   });
   // koma desimal hanya pada ekspresi hitung murni (tanpa fungsi/daftar)
-  if (/^[\d\s+\-*/^().,%×÷:]+$/.test(s) && /\d,\d/.test(s) && !/[(]\s*[^()]*\d\s*,\s*\d[^()]*[)]/.test(s)) s = s.replace(/(?<=\d),(?=\d)/g, '.');
+  if (/^[\d\s+\-*/^().,%×÷:]+$/.test(s.replace(/(\d)[eE][+-]?(?=\d)/g, '$1')) && /\d,\d/.test(s)) s = s.replace(/(?<=\d),(?=\d)/g, '.');
   s = s.replace(/(?<=\d)\s+x\s+(?=\d)/gi, ' * ');
   s = s.replace(/\b(\d+(?:\.\d+)?)\s*(?:derajat|degrees?|deg)\b/gi, '$1°');
   s = s.replace(/(\d+(?:\.\d+)?)\s*°/g, '__rad($1*pi/180)');

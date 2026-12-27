@@ -2,6 +2,7 @@
 /** Konversi satuan: panjang, massa, waktu, sudut, luas, volume, kecepatan, data, suhu. */
 const { ZError } = require('../utils/guard');
 const fmt = require('../utils/format');
+const exactUnits = require('../core/precision/unit_factors');
 
 const CAT = {
   panjang: { Mm: 1e6, km: 1000, hm: 100, dam: 10, m: 1, dm: 0.1, cm: 0.01, mm: 0.001, um: 1e-6, nm: 1e-9, mi: 1609.344, yd: 0.9144, ft: 0.3048, in: 0.0254 },
@@ -104,7 +105,12 @@ module.exports = {
       const steps = a === b ? ['Satuan sama'] : [a !== 'c' ? `${lab('c')} = ${fmt.num(c)}  (${TF[a]})` : null, b !== 'c' ? `${lab(b)} = ${fmt.num(r)}  (${FT[b]})` : null].filter(Boolean);
       return { formula: [a !== 'c' ? TF[a] : null, b !== 'c' ? FT[b] : null].filter(Boolean).map(ctx.t), subst: `${fmt.num(v)} ${lab(a)} → ${lab(b)}`, steps: steps.map(ctx.t), result: r, unit: ctx.t(lab(b)).trim(), verificationSpec: { kind: 'unit-conversion', context: { category: cat, from: a, to: b, value: v } } };
     }
-    const ratio = CAT[cat][a] / CAT[cat][b], res = v * ratio;
+    const ratio = CAT[cat][a] / CAT[cat][b];
+    // Faktor desimal dihitung eksak; sudut dan km/jam memakai faktor pendekatan.
+    const literal = from.head.trim().replace(',', '.');
+    const source = exactUnits.toFraction(literal) && Number(literal) === v ? literal : v;
+    const rational = cat === 'sudut' || cat === 'kecepatan' ? null : exactUnits.convertExact(source, CAT[cat][a], CAT[cat][b]);
+    const res = rational ? exactUnits.toNumber(rational) : v * ratio;
     if (!Number.isFinite(ratio) || !Number.isFinite(res) || (v !== 0 && res === 0)) {
       throw new ZError('Hasil konversi berada di luar rentang presisi Number (overflow/underflow)');
     }

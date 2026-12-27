@@ -12,6 +12,12 @@
   assert.ok(String(E.execute('integral x^2',c).final.result).includes('x³ / 3'), 'integral x² harus memakai format kanonis x³/3 + C');
   assert.equal(E.execute('integral 2x dari 0 sampai 2',c).final.result, 4);
   assert.ok(Math.abs(E.execute('integral 0 5 x^2 dx',c).final.result - 125/3) < 1e-9, 'compact definite integral bounds');
+  const adaptiveFallback = E.execute('integral tentu 0 sampai 1 exp(-x^2)', c).final;
+  assert.ok(Math.abs(adaptiveFallback.result - 0.7468241328124275) < 1e-9, 'numeric integral fallback uses adaptive Simpson');
+  assert.equal(adaptiveFallback.method, 'adaptive-simpson');
+  assert.equal(adaptiveFallback.converged, true);
+  assert.ok(adaptiveFallback.estimatedError >= 0);
+  assert.ok(adaptiveFallback.evaluations > 0);
   assert.ok(Math.abs(E.execute('integral tentu 0 sampai pi sin(x)^2 dx',c).final.result - Math.PI/2) < 1e-9, 'definite integral of sin squared');
   assert.ok(String(E.execute('integral sin(x)^2',c).final.result).includes('sin((2 * x))'), 'indefinite sin squared integral');
   assert.throws(() => E.execute('integral tentu sin(x)^2',c), /batas bawah dan batas atas/i);

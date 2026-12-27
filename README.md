@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://files.catbox.moe/vx49uv.png" alt="Z-CALC — Math, Science & Electronics Solver" width="100%">
+  <img src="https://files.catbox.moe/as5vs6.png" alt="Z-CALC — Math, Science & Electronics Solver" width="100%">
 </p>
 
 <h1 align="center">Z-CALC</h1>
@@ -15,7 +15,7 @@
   &nbsp;
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-26352E?style=flat-square&labelColor=101813&color=26352E" alt="Apache License 2.0"></a>
   &nbsp;
-  <img src="https://img.shields.io/badge/Release-7.6.0-174C3A?style=flat-square&labelColor=101813" alt="Z-CALC 7.6.0 stable local release">
+  <img src="https://img.shields.io/badge/Release-7.7.0%20%C2%B7%207.7.7.7.7%20update-174C3A?style=flat-square&labelColor=101813" alt="Z-CALC Release 7.7.0 - 7.7.7.7.7 update">
   <br>
   <img src="https://img.shields.io/badge/22-SOLVER%20MODULES-315B3D?style=flat-square&labelColor=101813" alt="22 solver modules">
   &nbsp;
@@ -125,31 +125,61 @@ Adapter dan integrasi menyediakan jalur masuk ke engine yang sama; keduanya buka
   </tr>
 </table>
 
-### Z-CALC 7.6.0 — Stable
+### Z-CALC 7.7.0 — "7.7.7.7.7 update"
 
-Z-CALC 7.6.0 membawa perluasan data NLP bilingual, cakupan solver lokal yang lebih luas, output yang lebih rapi, dan banyak perbaikan bug. Engine tetap **local-first**, dengan 22 modul solver dan tanpa dependensi runtime.
+**Release 7.7.0** · Akurasi & Precision Integrity
+
+Z-CALC 7.7.0 memperkuat akurasi melalui evaluasi rasional eksak, akumulasi statistik yang lebih stabil, pemisahan nilai API dari format tampilan pada helper kuantitas, serta metode integral/turunan numerik adaptif dengan diagnostik galat. Fondasi 7.6.0 tetap dipertahankan: local-first, 22 solver domain, API CommonJS/ESM, dan tanpa runtime dependencies.
+
+| Area | Pembaruan 7.7.0 |
+|---|---|
+| **Exact arithmetic** | Ekspresi rasional yang didukung memakai BigInt/Fraction/Decimal; hasil eksak dipertahankan selama batas digit terpenuhi. |
+| **Numerical stability** | Penjumlahan Neumaier dan deviasi bergeser memperkuat statistik pada magnitude besar yang berdekatan. |
+| **Adaptive calculus** | Mode adaptive Simpson dan turunan Richardson mengembalikan estimasi galat serta status konvergensi; Simpson lama tetap menjadi default kompatibel. |
+| **Quantity result integrity** | Helper kuantitas mempertahankan nilai API Number; pemformatan teks langkah dilakukan terpisah. Input solver domain masih berbasis IEEE-754 Number. |
+| **Perintah presisi** | `ukur`, `lstsq`, `svd`, dan `sertifikat`. Lihat [Perintah Presisi](#perintah-presisi). |
+| **Matriks** | Diagnostik condition number dan peringatan matriks sensitif, iterative refinement pada `solve`, eigen decomposition dengan balancing, dan `svd` untuk matriks rank-deficient. |
+| **Persamaan** | Persamaan tanpa solusi atau bersolusi tak hingga kini menampilkan keterangan, bukan hasil kosong. |
+| **Tema & easter egg** | Jack-o'-Lantern pada tema `halloween` dan easter egg baru `rm -rf ~/memory`. |
+| **Verification & regression** | Grup `test/accuracy/` memperluas kasus presisi dan mencegah regresi pada perilaku numerik penting. |
+
+Batas penting: `estimatedError` pada metode adaptif merupakan estimasi numerik, bukan sertifikat matematis untuk semua fungsi. Modul fisika/elektronika juga belum menjadi Decimal end-to-end. Rincian kontrak, contoh pemakaian internal, dan roadmap tersedia di [`docs/Z-CALC-7.7.0-PRECISION-INTEGRITY.md`](docs/Z-CALC-7.7.0-PRECISION-INTEGRITY.md).
+
+### Z-CALC 7.6.0 — Previous stable
+
+Z-CALC 7.6.0 completed the P0–P8 upgrade: stronger calculation output and verification, broader bilingual NLP, expanded local domain coverage, contextual clarification, and opt-in AI fallback. The core remains **local-first** with 22 domain solver modules and no runtime dependencies.
 
 | Area | Pembaruan 7.6.0 |
 |---|---|
-| **Data NLP** | Frasa dan sinonim Indonesia/English diperluas, termasuk variasi salah ketik dan angka yang diucapkan. Dataset intent DEV dan TEST dipisah. |
-| **NLP & klarifikasi** | Enam skema domain baru, jejak `--debug-nlp`, dan pertanyaan balik untuk input yang ambigu atau kurang lengkap. |
-| **Solver lokal** | Cakupan soal cerita, keuangan, KPK/FPB banyak bilangan, geometri, statistik, tanggal, konversi, fisika, elektronika, dan probabilitas diperluas. |
-| **Output terminal** | Kotak hasil mengikuti lebar layar, angka sangat besar diringkas (`--full` untuk semua digit), dan penjelasan bawaan lebih ringkas. |
-| **Verifikasi** | Toleransi numerik bersama, pemeriksaan residual akar, sistem persamaan, dan matriks. |
-| **AI Brain** | Nonaktif secara bawaan; hanya menjadi cadangan opsional setelah jalur lokal. |
+| **Terminal & output** | Responsive result boxes, ANSI-safe wrapping, compact large-number output, explicit full output, concise default explanations, and truthful verification markers. |
+| **Mathematical Core & API** | Complete equation roots, tighter floating-point behavior, consistent units, and correct piped command handling. |
+| **Verification Engine** | Shared numerical tolerance policy, root residuals, range checks, and per-equation/per-row residual checks. |
+| **NLP Foundation** | Six additional domain schemas wired to parser routing, validated loader data, `--debug-nlp` trace, and evidence-based heuristic confidence. |
+| **Local domain solvers** | Finance sequences, multi-value GCD/LCM, word problems, geometry, statistics, dates, conversions, physics, electronics, and probability coverage. |
+| **Language database** | Bilingual phrases, synonyms, typing variants, spoken Indonesian number aliases, and separate DEV/TEST intent datasets. |
+| **Clarification & AI** | Explicit clarification for missing/ambiguous input; AI Brain defaults OFF and is only an optional fallback after the local path. Failure logging is opt-in and local. |
 
-**Perbaikan bug:**
+**Local solve-rate regression:** a fixed corpus of 25 supported prompts measured 21/25 (84.0%) correct-and-verified local solves on the P5 source snapshot, 24/25 (96.0%) on the pre-stabilization P7 snapshot, and 25/25 (100%) on the final 7.6.0 source. The P8 release audit also fixed a multi-item purchase story that had been captured by the single-item solver. This is a bounded corpus result, not a guarantee for arbitrary free-form language. Reproduce it with `npm run bench:local-solve`.
 
-- Persamaan tanpa solusi atau bersolusi tak hingga tidak lagi menghasilkan output kosong.
-- `x = x` diperlakukan sebagai persamaan bila `x` belum diisi.
-- Sapaan seperti `apa kabar` dijawab "belum paham", bukan dianggap variabel.
-- Keterangan solusi persamaan tampil dalam bahasa Inggris pada `lang:en`.
-- Cerita belanja beberapa barang dihitung oleh solver yang tepat.
-- Dua angka tanpa operator (`2 3`) ditolak, tidak lagi dikalikan diam-diam.
+**Release validation:** single-process `npm test` **122/122**; syntax **286/286**; all-pattern benchmark **1,485/1,485**; cross-route **72/72**; NLP DEV/TEST **42/42** and **84/84**; local solve **25/25**; full verification audit **16,269 inputs, no fatal statuses**; package consumer smoke **233 files**.
 
-**Perubahan perilaku:** `5!!` kini berarti faktorial ganda (15). Untuk faktorial berulang, tulis `(5!)!`.
+**Distribution status:** stable source/package candidate prepared locally on 24 December 2026. The local Git release check passes on this source snapshot; no GitHub Release, npm publication, remote push, or public tag has been created. Direct execution was performed on Node.js 22.16.0. CI remains configured for Node.js 22.x/24.x/26.x; Node.js 24.x and 26.x were not directly executed in this environment.
 
-Daftar lengkap ada di [`CHANGELOG.md`](CHANGELOG.md).
+### Z-CALC 7.5.0 — Previous release: Christmas update
+
+Z-CALC 7.5.0 berfokus pada **jawaban yang jujur**: soal yang tidak dikenali ditolak, bukan ditebak atau dialihkan ke modul yang keliru. Update ini juga membawa tema `christmas`, easter egg `salju`, perbaikan akurasi, dan perluasan fitur matematika.
+
+| Area | Pembaruan 7.5.0 |
+|---|---|
+| **Problem routing** | Soal cerita umur-perbandingan, jumlah/selisih, dan harga satuan diarahkan dengan benar. Soal cerita yang tidak dipahami ditolak, bukan diperlakukan sebagai data statistik. |
+| **Calculation accuracy** | Persen berantai dihitung berurutan (`200+10%+10%` = `242`), diskon bertingkat diterapkan berurutan, dan integral tentu yang divergen ditolak. |
+| **Mathematics** | Pertidaksamaan polinomial, persamaan nilai mutlak linear, akar kompleks, ekspansi aljabar, penyederhanaan pecahan dengan domain, `sin^2(x)`, logaritma berbasis argumen kedua, akar pangkat ganjil negatif, bunga tunggal ringkas, konversi luas/basis bilangan, dan metode biseksi. |
+| **Matrix & language handling** | Verifikasi rank memakai toleransi pivot; `eigen` juga menghitung eigenvalue matriks non-simetris; beberapa frasa gabungan dan English dikenali pada mode default. |
+| **Terminal theme** | Tema `christmas` untuk startup, panel HASIL, dan Calc Dashboard TUI, termasuk dukungan ASCII. Easter egg `salju` menampilkan hujan salju dan boneka salju. |
+
+Perubahan perilaku yang perlu diperhatikan: `log(8,2)` sekarang berarti logaritma basis 2 dari 8. Sebagian fitur baru belum memiliki verifier independen; akar kompleks derajat 3 ke atas dapat berstatus `PARTIAL`. Detail cakupan dan batasnya tersedia di [`catalog.md`](catalog.md), sedangkan daftar perubahan lengkap ada di [`CHANGELOG.md`](CHANGELOG.md).
+
+**Status distribusi 7.5.0:** kandidat lokal yang disiapkan pada 23 Desember 2026. Belum ada Git tag, GitHub Release, atau publikasi npm. Validasi yang tercatat pada Node.js 22.x: `npm test` 110/110, pemeriksaan sintaks 266/266, golden 141/141, benchmark `--per-pattern 3` 3092/3092, dan package consumer smoke lulus. Audit penuh serta validasi Node.js 24/26 belum dijalankan.
 
 ## Daftar Isi
 
@@ -170,6 +200,7 @@ Daftar lengkap ada di [`CHANGELOG.md`](CHANGELOG.md).
 - [AI Brain Opsional](#ai-brain-opsional)
 - [22 Modul Solver](#22-modul-solver)
   - [Galeri Contoh Solver](#galeri-contoh-solver)
+- [Perintah Presisi](#perintah-presisi)
 - [Contoh Penggunaan](#contoh-penggunaan)
 - [Alur Pemrosesan](#alur-pemrosesan)
 - [Hash dan Integritas](#hash-dan-integritas)
@@ -364,9 +395,9 @@ Tidak ada dependensi runtime pihak ketiga yang wajib dipasang untuk menjalankan 
 
 ## Public API Headless
 
-> **Public API 7.6.0:** API headless merupakan antarmuka paket yang didukung untuk CommonJS dan ESM. Integrasi platform dan LLM memakai subpath Layer 07 yang tercantum pada `package.json` exports.
+> **Public API 7.7.0:** API headless merupakan antarmuka paket yang didukung untuk CommonJS dan ESM. Integrasi platform dan LLM memakai subpath Layer 07 yang tercantum pada `package.json` exports.
 
-Paket Z-CALC 7.6.0 menyediakan public API CommonJS/ESM melalui root package. API berjalan di proses aplikasi host, tidak menyalakan CLI, tidak membuat HTTP server, tidak memuat AI Brain secara otomatis, dan tidak mewajibkan persistence ke disk.
+Paket Z-CALC 7.7.0 menyediakan public API CommonJS/ESM melalui root package. API berjalan di proses aplikasi host, tidak menyalakan CLI, tidak membuat HTTP server, tidak memuat AI Brain secara otomatis, dan tidak mewajibkan persistence ke disk.
 
 ```js
 const { createZCalc } = require('z-calc');
@@ -421,7 +452,7 @@ Jalur 2 — Model AI (LLM)
 | **Contoh kasus** | Bot Telegram yang dapat menyelesaikan soal | LLM buatan sendiri yang memanggil Z-CALC untuk perhitungan |
 | **API utama** | `createAdapterBridge()`, `createTelegramAdapter()`, dan sejenisnya | `createLlmToolBridge()`, `createCustomLlmAdapter()` |
 
-> **Path integrasi 7.6.0:** gunakan `z-calc/layer7/adapters` untuk platform pesan dan `z-calc/layer7/integrations` untuk LLM. `ai/` tetap merupakan orkestrasi AI internal, bukan konektor LLM eksternal.
+> **Path integrasi 7.7.0:** gunakan `z-calc/layer7/adapters` untuk platform pesan dan `z-calc/layer7/integrations` untuk LLM. `ai/` tetap merupakan orkestrasi AI internal, bukan konektor LLM eksternal.
 
 > **Catatan penamaan:** `createCustomLlmAdapter` memakai kata "adapter", tetapi berada di `layer7/integrations`, terpisah dari `layer7/adapters` yang khusus untuk platform pesan.
 
@@ -518,9 +549,9 @@ Panduan integrasi dan kontrak idempotency terkini tersedia di [`docs/PLATFORM-IN
 
 > `LAYER 07` — *no matter where you are, everyone is always connected.*
 
-> **— layer 07 // connected** adalah lapisan konektivitas Z-CALC 7.6.0. Lapisan ini menghubungkan calculation engine yang sama ke beberapa platform tanpa menjadikan setiap platform sebagai solver baru. Jumlah solver domain tetap **22 modul**.
+> **— layer 07 // connected** adalah lapisan konektivitas Z-CALC 7.7.0. Lapisan ini menghubungkan calculation engine yang sama ke beberapa platform tanpa menjadikan setiap platform sebagai solver baru. Jumlah solver domain tetap **22 modul**.
 
-Z-CALC 7.6.0 menyediakan bridge tanpa ketergantungan SDK platform untuk Telegram, Discord, WhatsApp Cloud API, dan web app. Adapter menormalisasi event masuk menjadi pesan standar lalu meneruskannya ke `createZCalc()` melalui `createAdapterBridge()`. Token, webhook HTTP, koneksi jaringan, verifikasi signature, SDK platform, dan kebijakan retry jaringan tetap dikelola aplikasi host.
+Z-CALC 7.7.0 menyediakan bridge tanpa ketergantungan SDK platform untuk Telegram, Discord, WhatsApp Cloud API, dan web app. Adapter menormalisasi event masuk menjadi pesan standar lalu meneruskannya ke `createZCalc()` melalui `createAdapterBridge()`. Token, webhook HTTP, koneksi jaringan, verifikasi signature, SDK platform, dan kebijakan retry jaringan tetap dikelola aplikasi host.
 
 ```js
 const { createZCalc } = require('z-calc');
@@ -643,11 +674,15 @@ Saat mode interaktif dibuka, Z-CALC menampilkan banner startup lalu prompt `π>`
   <img src="./img/screenshots/45_startup_christmas.png" alt="New theme: tampilan startup Z-CALC tema CHRISTMAS dengan banner putih-biru es dan topi sinterklas" width="100%">
 </p>
 
-_**Tema CHRISTMAS**: jalankan `node index.js --theme=christmas` atau ketik `theme christmas` di prompt._
+_**New theme · CHRISTMAS** (7.5.0): jalankan `node index.js --theme=christmas` atau ketik `theme christmas` di prompt._
 
 Tema ini menghadirkan banner putih-ke-biru es dengan topi sinterklas pada huruf Z. Panel `HASIL` dan Calc Dashboard TUI menampilkan salju di ujung panel serta boneka salju. Mode ASCII tersedia melalui `--ascii`; boneka salju otomatis disembunyikan pada terminal dengan lebar di bawah 60 kolom. Tema dirancang untuk latar terminal gelap sehingga kontras teks dapat berkurang pada latar putih.
 
-**Easter egg salju:** ketik `salju` pada mode interaktif untuk menampilkan hujan salju, boneka salju, dan kotak pesan. Tekan `Ctrl+C` untuk keluar. Easter egg `gua - dia` tetap tersedia.
+#### 🎃 Dekorasi HALLOWEEN
+
+Sejak 7.7.0, tema `halloween` menampilkan Jack-o'-Lantern dan sedikit kelelawar bernuansa oranye-ungu pada kotak hasil serta Calc Dashboard. Dekorasinya disederhanakan pada terminal sempit. Aktifkan dengan `node index.js --theme=halloween` atau `theme halloween`.
+
+Tema dan animasi tersembunyi lainnya ada di [Easter Egg Terminal](#easter-egg-terminal).
 
 <p align="center">
   <img src="./img/screenshots/01_startup_neon.png" alt="Tampilan startup Z-CALC tema NEON, banner ASCII berwarna dengan prompt pi" width="100%">
@@ -1007,6 +1042,19 @@ Soal cerita terstruktur dalam Bahasa Indonesia dan English.
 
 _Contoh hasil Modul `soal`._
 
+## Perintah Presisi
+
+Empat perintah baru di 7.7.0, tersedia di prompt, mode sekali jalan, pipe, dan batch. Semuanya masuk ke `help` dan autocomplete.
+
+| Perintah | Contoh | Hasil | API publik |
+|---|---|---|---|
+| Ketidakpastian pengukuran | `ukur (10±0.1)*(5±0.2)` atau `ukur x=10±0.1; x*x` | `50 ± 2,06` | `measure()` |
+| Least squares (QR) | `lstsq [[1,1],[1,2],[1,3]] b=[1,2,2]` | `x1`, `x2`, dan norma residual | `leastSquares()` |
+| SVD (Jacobi satu sisi) | `svd [[3,0],[4,5]]` | Nilai singular, rank, condition number, U, V | `svd()` |
+| Calculation Certificate | `sertifikat 0.1+0.2` | Nilai, status verifikasi, residual | `certificate()` |
+
+`+-` dapat dipakai sebagai pengganti `±`. `ukur` memakai perambatan orde pertama, sedangkan `sertifikat` meringkas status verifikasi dan bukan bukti formal. Benchmark matriks: `npm run bench:matrix`.
+
 ## Contoh Penggunaan
 
 | Domain | Contoh input |
@@ -1264,7 +1312,7 @@ Dokumentasi: [`docs/calc-dashboard.md`](docs/calc-dashboard.md).
 
 #### Interactive TUI Dashboard
 
-Z-CALC 7.6.0 menyertakan Calc Dashboard TUI interaktif berbasis ANSI dan API terminal Node.js tanpa dependensi runtime pihak ketiga. TUI merupakan mode tambahan; CLI dashboard dan prompt kalkulator tetap tersedia.
+Z-CALC 7.7.0 menyertakan Calc Dashboard TUI interaktif berbasis ANSI dan API terminal Node.js tanpa dependensi runtime pihak ketiga. TUI merupakan mode tambahan; CLI dashboard dan prompt kalkulator tetap tersedia.
 
 Akun operator dashboard harus disiapkan melalui `setusn` dan `setpw`. Setelah itu, jalankan perintah dari shell, bukan dari prompt REPL yang sedang aktif:
 
@@ -1419,7 +1467,7 @@ Untuk menjalankan seluruh gerbang kualitas rilis, jalankan:
 npm run quality:check
 ```
 
-Gerbang ini menjalankan regression corpus baseline, pemeriksaan sintaks, validasi dataset, quick benchmark, observasi performa/memori, serta `release:check` untuk metadata paket stable versi yang tercantum pada manifest (`7.6.0`). Suite lengkap dan package consumer smoke dijalankan sebagai langkah CI tersendiri. `npm run perf:audit` dapat dijalankan secara terpisah untuk mengamati p50/p95 tanpa ambang waktu lintas perangkat. Perintah ini tidak membuat commit, tag, atau push. Kompatibilitas terminal Android/Termux dan desktop tetap harus diuji langsung pada perangkat target.
+Gerbang ini menjalankan regression corpus baseline, pemeriksaan sintaks, validasi dataset, quick benchmark, observasi performa/memori, serta `release:check` untuk metadata paket stable versi yang tercantum pada manifest (`7.7.0`). Suite lengkap dan package consumer smoke dijalankan sebagai langkah CI tersendiri. `npm run perf:audit` dapat dijalankan secara terpisah untuk mengamati p50/p95 tanpa ambang waktu lintas perangkat. Perintah ini tidak membuat commit, tag, atau push. Kompatibilitas terminal Android/Termux dan desktop tetap harus diuji langsung pada perangkat target.
 
 ## Penyimpanan dan Backup
 
@@ -1468,13 +1516,13 @@ npm run release:check
 npm run test:package
 ```
 
-Untuk memvalidasi seluruh komponen stable release 7.6.0, gunakan gerbang kumulatif berikut:
+Untuk memvalidasi seluruh komponen stable release 7.7.0, gunakan gerbang kumulatif berikut:
 
 ```bash
 npm run quality:check
 ```
 
-`npm run quality:check` menjalankan regression corpus baseline, pemeriksaan sintaks, validasi dataset, quick benchmark, observasi performa/memori, dan pemeriksaan paket kandidat versi yang tercantum di `package.json` (7.6.0). Jalankan `npm test` untuk seluruh suite otomatis dan `npm run test:package` untuk menginstal tarball NPM lokal lalu menguji CommonJS, ESM, adapter, LLM bridge, serta CLI. CI menjalankan seluruh langkah tersebut secara terpisah. Jalankan `npm run perf:audit` untuk observasi performa terpisah. Angka p50/p95 bergantung pada perangkat dan bukan jaminan performa universal.
+`npm run quality:check` menjalankan regression corpus baseline, pemeriksaan sintaks, validasi dataset, quick benchmark, observasi performa/memori, dan pemeriksaan paket kandidat versi yang tercantum di `package.json` (7.7.0). Jalankan `npm test` untuk seluruh suite otomatis dan `npm run test:package` untuk menginstal tarball NPM lokal lalu menguji CommonJS, ESM, adapter, LLM bridge, serta CLI. CI menjalankan seluruh langkah tersebut secara terpisah. Jalankan `npm run perf:audit` untuk observasi performa terpisah. Angka p50/p95 bergantung pada perangkat dan bukan jaminan performa universal.
 
 Menjalankan evaluasi English atau dataset tertentu:
 
@@ -1531,22 +1579,25 @@ Jangan memperbarui expected result secara otomatis tanpa memeriksa kebenaran has
 
 ## Struktur Proyek
 
-Pohon ringkas berikut menunjukkan komponen aktif pada source Z-CALC 7.6.0. Direktori arsip dokumentasi lama tidak dicantumkan pada README; katalog dan laporan yang relevan untuk kandidat ini ditunjukkan secara eksplisit.
+Pohon ringkas berikut menunjukkan komponen aktif pada source Z-CALC 7.7.0. Direktori arsip dokumentasi lama tidak dicantumkan pada README; katalog dan laporan yang relevan untuk kandidat ini ditunjukkan secara eksplisit.
 
 ```text
 z-calc/
 ├── .github/workflows/          # CI Node.js 22/24/26 dan release workflow
 ├── ai/                         # AI Brain opsional dan tool registry
 ├── bench/
+│   ├── contoh/                  # contoh file soal
 │   ├── dataset/                 # corpus kalkulasi dan regression
+│   ├── local-solve/             # corpus local solve-rate
 │   └── nlp/                     # benchmark intent bilingual
 ├── config/                      # defaults, precision, limits, themes
 ├── core/
-│   └── engines/                 # numeric, polynomial, matrix, graphing,
-│                                # calculus, symbolic, probability, statistics
+│   ├── engines/                 # numeric, polynomial, matrix, graphing,
+│   │                            # calculus, symbolic, probability, statistics
+│   └── precision/               # aritmatika eksak, ketidakpastian, sertifikat
 ├── dashboard/
 │   └── tui/                     # dashboard terminal interaktif
-├── docs/                        # arsitektur dan dokumentasi 7.6.0
+├── docs/                        # arsitektur dan dokumentasi 7.7.0
 ├── img/
 │   └── screenshots/             # contoh terminal dan solver
 ├── integrity/                   # Integrity Guardian
@@ -1559,14 +1610,14 @@ z-calc/
 ├── reasoning/                   # intent, NLP, problem solving, explanation
 ├── storage/                     # state, session, history, backup primitives
 ├── terminal/                    # prompt, renderer, terminal utilities
-├── test/                        # unit, module, engine, integration, QA suites
+├── test/                        # unit, module, engine, accuracy, integration, QA
 ├── tools/                       # benchmark, audit, syntax, quality, release
 ├── utils/                       # helpers, validation, Expression Analyzer
-├── catalog.md                   # katalog fitur 7.6.0
+├── catalog.md                   # katalog fitur 7.7.0
 ├── cli.js                       # CLI/TUI dan npm binary
 ├── index.js                     # source entry wrapper
 ├── index.d.ts                   # TypeScript public API declarations
-├── package.json                 # versi dan package exports 7.6.0
+├── package.json                 # versi dan package exports 7.7.0
 ├── package-lock.json
 ├── README.md
 ├── CHANGELOG.md
@@ -1576,11 +1627,11 @@ z-calc/
 
 ## Dokumentasi
 
-### Referensi aktif 7.6.0
+### Referensi aktif 7.7.0
 
 | Dokumen | Isi |
 |---|---|
-| [`catalog.md`](catalog.md) | Katalog 22 solver dan fitur baru 7.6.0, engine bersama, NLP, Layer 07, batch CLI, batas kemampuan, dan audit hardening 7.4.0 |
+| [`catalog.md`](catalog.md) | Katalog 22 solver dan fitur baru 7.7.0, engine bersama, NLP, Layer 07, batch CLI, batas kemampuan, dan audit hardening 7.4.0 |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Entry points, pipeline, solver discovery, Expression Analyzer, layer boundary, storage, package contract, dan aturan perubahan source. |
 | [`docs/EXPRESSION-ANALYZER.md`](docs/EXPRESSION-ANALYZER.md) | Kontrak internal AST analyzer, metadata, batas input, dan penggunaan pipeline. |
 | [`docs/history/Z-CALC-7.4.0-PHASE-0-1-REPORT.md`](docs/history/Z-CALC-7.4.0-PHASE-0-1-REPORT.md) | Baseline repository dan perbaikan bug kritis. |
@@ -1604,11 +1655,53 @@ z-calc/
 
 ### Catatan distribusi
 
-README dan katalog menjelaskan perilaku stable release 7.6.0. Dokumen berlabel 7.4.0 pada daftar di atas merupakan catatan fondasi dan riwayat pengembangan; gunakan `catalog.md`, `CHANGELOG.md`, dan dokumentasi aktif untuk perilaku versi 7.6.0.
+README dan katalog menjelaskan perilaku stable release 7.7.0. Dokumen berlabel 7.4.0 pada daftar di atas merupakan catatan fondasi dan riwayat pengembangan; gunakan `catalog.md`, `CHANGELOG.md`, dan dokumentasi aktif untuk perilaku versi 7.7.0.
 
 ## Catatan Perubahan
 
-Rilis terbaru adalah **7.6.0** (lihat [ringkasannya](#z-calc-760--stable)). Riwayat versi sebelumnya ada di [`CHANGELOG.md`](CHANGELOG.md).
+### Z-CALC 7.7.0 — Stable · "7.7.7.7.7 update"
+
+Perbaikan akurasi (eigenvector, Normal CDF, satuan, p-value, integral adaptif), perintah presisi baru, diagnostik matriks, keterangan untuk persamaan tanpa solusi, dekorasi Halloween, dan easter egg `rm -rf ~/memory`. Rincian ada di [`CHANGELOG.md`](CHANGELOG.md).
+
+### Z-CALC 7.6.0 — Stable
+
+Penyempurnaan output terminal, NLP dan solver lokal, klarifikasi input ambigu, serta AI Brain yang kini opt-in. Rincian ada di [`CHANGELOG.md`](CHANGELOG.md).
+
+### Z-CALC 7.5.0 — Christmas update
+
+- Menambahkan tema `christmas` untuk banner startup, panel `HASIL`, dan Calc Dashboard TUI, dengan mode ASCII serta penyesuaian boneka salju untuk lebar terminal.
+- Menambahkan easter egg `salju`; easter egg `gua - dia` tetap tersedia.
+- Memperbaiki routing soal cerita umur-perbandingan, jumlah/selisih, dan harga satuan. Soal yang tidak dikenali kini ditolak alih-alih ditebak sebagai statistik.
+- Memperbaiki perhitungan persen berantai dan diskon bertingkat, serta menolak integral tentu yang divergen.
+- Menambahkan/menyempurnakan pertidaksamaan, persamaan nilai mutlak linear, akar kompleks, ekspansi dan penyederhanaan aljabar, `sin^2(x)`, logaritma basis eksplisit, akar pangkat ganjil negatif, bunga tunggal ringkas, konversi luas/basis bilangan, dan metode biseksi.
+- Memperbaiki toleransi verifikasi rank dan perhitungan eigenvalue untuk matriks non-simetris.
+- Mengubah arti `log(8,2)` menjadi logaritma basis 2 dari 8.
+- Menghapus file penerus `core/answer_verifier.js`, `core/explainer.js`, dan `core/problem_solver.js`; memindahkan laporan fase ke `docs/history/`; serta memecah `modules/soal.js` ke `modules/soal-families/`.
+
+### Engine matematika dan verifier
+
+- Mempertahankan 22 modul solver dan memperkuat jalur exact rational/BigInt, numeric finite validation, polynomial engine, stable quadratic calculations, serta domain-aware symbolic transformations.
+- Menyediakan isolasi akar polinomial menggunakan Sturm untuk rentang derajat yang didukung; analisis fungsi nonpolinomial tetap menggunakan metode numerik/sampling.
+- Memperluas matriks melalui eliminasi, RREF, rank, LU, eigenvalue/eigenvector real dan kompleks, serta residual numerik.
+- Memperluas kalkulus melalui turunan, integral simbolik untuk pola tertentu, integral numerik, limit terpilih, dan IVP ODE numerik.
+- Menambahkan operasi himpunan, tabel kebenaran, graf berarah/berbobot, BFS, Dijkstra, Bellman–Ford, topological sorting, dan Kruskal pada batas yang didokumentasikan.
+- Menambahkan normalisasi/pembuktian identitas trigonometri untuk katalog rewrite rules yang didukung.
+
+### Matematika terapan
+
+- Memperluas geometri 2D/3D, termasuk validasi segitiga dan prisma segitiga.
+- Memperluas statistik (kuartil, persentil, IQR), probabilitas (Poisson dan normal), konversi satuan, tabel scientific notation, serta perhitungan kalender.
+- Menambahkan model jatuh bebas ideal, kapasitor seri/paralel, dan bunga efektif tahunan.
+- Menjaga asumsi eksplisit: komponen ideal, model fisika ideal, definisi kuartil yang terdokumentasi, dan hasil numerik yang tidak disebut eksak.
+
+### Language, integration, dan workflow
+
+- Menyediakan katalog intent 21 kategori, pola Bahasa Indonesia/English, sinonim, typo recovery konservatif, ambiguity handling, context intent, dan confidence heuristik.
+- Menyediakan Expression Analyzer berbasis AST sebagai metadata advisory/fail-open.
+- Menyediakan Headless API CJS/ESM/TypeScript serta Layer 07 adapters untuk Telegram, Discord, WhatsApp Cloud API, dan web.
+- Menyediakan native LLM tool bridge dan Custom LLM Adapter SDK; transport, autentikasi, credential, dan webhook tetap dikelola host.
+- Menambahkan optional adopter-owned atomic idempotency store; default tetap process-local dan tidak mewajibkan service eksternal.
+- Memperkuat batch CLI dengan file/stdin, batas 2 MiB/10.000 soal/4.096 karakter, TXT/JSON/CSV, recovery per soal, atomic output, dan exit code konsisten.
 
 ## Dukungan
 
@@ -1628,14 +1721,20 @@ Terima kasih telah menggunakan, membagikan, atau mendukung Z-CALC. Donasi bersif
 
 ## Easter Egg Terminal
 
-Pada mode terminal interaktif, tersedia dua perintah easter egg:
+> `MEMORY` — tidak semua hal bisa dihapus.
 
-```text
-gua - dia
-salju
-```
+Tersedia tiga easter egg pada mode interaktif:
 
-`gua - dia` membuka layar terminal rahasia. `salju` menampilkan hujan salju, boneka salju, dan kotak pesan. Tekan `Ctrl+C` untuk menghentikan animasi dan kembali ke prompt. Pada mode non-TTY seperti pipe atau CI, program menggunakan fallback statis.
+| Ketik di prompt `π>` | Yang muncul |
+|---|---|
+| `gua - dia` | Layar terminal rahasia. |
+| `salju` | Hujan salju, boneka salju, dan kotak pesan. |
+| `rm -rf ~/memory` | **Baru.** Sinematik "penghapusan memori" berdurasi sekitar 38 detik. Akhirnya lihat sendiri. |
+
+> [!WARNING]
+> Ketik `rm -rf ~/memory` **di dalam Z-CALC**, bukan di shell. Di Z-CALC perintah ini hanya simulasi: tidak ada perintah shell yang dijalankan dan tidak ada file yang dibaca atau dihapus. Jika diketik langsung di bash atau Termux, folder `~/memory` akan benar-benar terhapus.
+
+Tekan `Ctrl+C` untuk menghentikan animasi dan kembali ke prompt. Pada mode non-TTY seperti pipe atau CI, program memakai fallback statis.
 
 ## Lisensi
 
@@ -1644,7 +1743,7 @@ Z-CALC menggunakan **Apache License 2.0 (Apache-2.0)**. Lihat file [`LICENSE`](L
 ---
 
 <p align="center">
-  <strong>Z-CALC · 7.6.0 Stable</strong><br>
+  <strong>Z-CALC · Release 7.7.0 · “7.7.7.7.7 update”</strong><br>
   ADVANCED & APPLIED MATHEMATICS · LANGUAGE INTELLIGENCE · LAYER 07<br>
   Math • Science • Electronics Solver · Local-First · Bahasa Indonesia / English
 </p>

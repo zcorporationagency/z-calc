@@ -45,7 +45,7 @@ s=5*s=5 => L = 25 satuan²
 p=10*l=5*t=3 => V = 150 satuan³
 volume balok p=10 l=5 t=3 => V = 150 satuan³
 luas lingkaran r=7 => L = 153.938040026 satuan²
-volume bola r=7 => V = 1436.75504025 satuan³
+volume bola r=7 => V = 1436.75504024 satuan³
 luas segitiga a=6 t=4 => L = 12 satuan²
 mean 1,2,3,4 => Rata-rata = 2.5
 median 1 2 3 4 5 => Median = 3
@@ -65,7 +65,7 @@ sin x = 0.5 => x₁ = 30 | x₂ = 150
 5 km ke m => 5000 m
 100 F ke C => 37.7777777778 °C
 36 km/jam ke m/s => 10 m/s
-volume bola r=7 lalu dibagi 2 => 718.377520125
+volume bola r=7 lalu dibagi 2 => 718.377520121
 faktorkan x^2-5x+6 => (x - 2)(x - 3)
 fpb 12 18 => 6
 kpk 4 6 => 12

@@ -10,6 +10,7 @@
  * run.path: 'canonical' = dihitung parser kanonis; 'legacy' = diselesaikan modul domain
  * (nama dipertahankan agar kompatibel; pengguna tidak perlu melihatnya).
  */
+const precisionTools = require('./precision/tools');
 const legacy = require('./evaluator');
 const parser = require('./expr-parser');
 const expr = require('./expression-evaluator');
@@ -269,6 +270,8 @@ class Pipeline {
     const original = sanitize(String(raw ?? ''), Number.MAX_SAFE_INTEGER).trim();
     if (!original) throw new ZError('Input kosong');
     if (original.length > config.get().limits.inputLength) throw new ZError('Input terlalu panjang');
+    const precise = precisionTools.run(original, (input) => this._execute(input));
+    if (precise) return this._record(original, { intent: 'calculation' }, precise);
     const activeRouter = this.language === 'id' && isClearlyEnglishRequest(original) ? languageRouters.get('en') : this.languageRouter;
     if (activeRouter.id === 'id') {
       const ambiguousNumber = findAmbiguousIndonesianNumber(original);
@@ -612,6 +615,13 @@ class Pipeline {
       const frac = exactForm.fractionForDisplay(ast), rad = frac ? null : exactForm.radicalForDisplay(ast);
       const extra = frac ? String(frac) : rad;
       if (extra) { solved.resultLines = [expr.format(answer), `= ${extra}`]; solved.steps.push(`Bentuk eksak: ${extra}`); }
+    }
+    if (ast.type === 'FunctionCall' && ['inv', 'inverse', 'solve'].includes(ast.name)) {
+      const A = expr.evaluate(ast.args[0], this.evalContext());
+      if (Array.isArray(A) && Array.isArray(A[0]) && A.length === A[0].length) {
+        const { warning } = require('./engines/matrix_diagnostics').diagnose(A.map(row => row.map(Number)));
+        if (warning) { solved.warnings = [warning]; solved.notes = [warning]; }
+      }
     }
     if (isScalar(answer)) this.ctx.ans = answer;
     return this._record(line, detected, solved, {

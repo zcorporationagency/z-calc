@@ -7,6 +7,7 @@ const locale = require('../utils/locale');
 const fmt = require('../utils/format');
 const { mix } = require('../config/theme');
 const christmas = require('../config/christmas');
+const seasonal = require('../config/seasonal');
 const english = require('../language/output.en');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -162,10 +163,10 @@ class Animator {
     const wrappedLines = [].concat(lines || []).flatMap((line) => fmt.wrapAnsi(this.text(line), maxInner));
     const widest = Math.max(fmt.vlen(titleText) + 4, ...wrappedLines.map((line) => fmt.vlen(line)), 0);
     const inner = Math.min(maxInner, Math.max(Math.min(30, maxInner), widest));
-    const festive = ui.themeName === 'christmas' && title !== 'ERROR';
-    if (festive && columns >= christmas.MIN_DECOR_WIDTH) {
+    const season = title !== 'ERROR' ? seasonal.get(ui.themeName) : null;
+    if (season && columns >= seasonal.MIN_DECOR_WIDTH) {
       const snowInner = Math.min(inner, Math.max(20, columns - 8));
-      if (snowInner + 6 <= columns) return this.snowBox(titleText, wrappedLines.flatMap((line) => fmt.wrapAnsi(line, snowInner)), snowInner);
+      if (snowInner + 6 <= columns) return this.seasonBox(season, titleText, wrappedLines.flatMap((line) => fmt.wrapAnsi(line, snowInner)), snowInner);
     }
     const W = inner + 2, ind = '  ';
     const titleWidth = fmt.vlen(titleText);
@@ -177,14 +178,14 @@ class Animator {
     await this.line(ind + ui.paint(color, b.bl + b.h.repeat(W) + b.br));
   }
 
-  /** Panel HASIL tema christmas dengan lebar terminal yang sama seperti kotak biasa. */
-  async snowBox(title, lines, inner) {
+  /** Panel HASIL tema musiman dengan lebar terminal yang sama seperti kotak biasa. */
+  async seasonBox(season, title, lines, inner) {
     const { ui } = this, b = ui.g.box, columns = Math.max(20, Number(this.out.columns) || 80);
     const safeInner = Math.max(12, Math.min(Math.floor(inner || columns - 6), columns - 6));
     const wrapped = [].concat(lines || []).flatMap((line) => fmt.wrapAnsi(line, safeInner));
     const W = safeInner + 2, ind = '  ';
-    const man = christmas.snowman(ui.unicode).map((parts) => christmas.paintParts(ui, parts));
-    const edge = christmas.snowEdge(ui.unicode), ice = (value) => ui.paint('primary', value);
+    const man = season.figure(ui.unicode).map((parts) => christmas.paintParts(ui, parts));
+    const edge = season.edge(ui.unicode), ice = (value) => ui.paint(season.frame, value);
     const lead = Math.max(1, W - 10);
     for (const row of man.slice(0, 3)) await this.line(ind + ' '.repeat(lead + 1) + row);
     const plainTitle = fmt.wrapAnsi(this.text(title), Math.max(8, safeInner - 3)).join(' ');
@@ -195,7 +196,7 @@ class Animator {
     for (const line of wrapped.flatMap((value) => fmt.wrapAnsi(value, safeInner))) {
       await this.line(ind + ice(b.v) + ' ' + ui.paint('text', fmt.padEnd(line, safeInner)) + ' ' + ice(b.v));
     }
-    await this.line(ind + ui.paint(christmas.SNOW, edge.left) + ice(b.h.repeat(Math.max(1, W - 4))) + ui.paint(christmas.SNOW, edge.right));
+    await this.line(ind + ui.paint(season.corner, edge.left) + ice(b.h.repeat(Math.max(1, W - 4))) + ui.paint(season.corner, edge.right));
   }
 
   /** Mainkan proses perumusan; detail delapan tahap hanya ditampilkan saat diminta. */
@@ -272,6 +273,7 @@ class Animator {
       const fraction = fmt.frac(final.result, 100);
       if (fraction) lines.push(ui.dim(`${ui.g.approx} ${fraction}`));
     }
+    for (const warning of [].concat(final.warnings || [])) lines.push(ui.paint('yellow', this.text(warning)));
     if (final.verification) {
       const verification = final.verification;
       const color = verification.status === 'VERIFIED' ? 'accent' : verification.status === 'FAILED' ? 'error' : 'yellow';

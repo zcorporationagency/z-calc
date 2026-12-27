@@ -1,7 +1,7 @@
 {
   "name": "z-calc",
-  "version": "7.6.0",
-  "description": "Z-CALC 7.6.0 — stable local-first math/science engine with bilingual NLP, verified domain solvers, smart clarification, and optional AI fallback (Node.js >= 22, no runtime dependencies)",
+  "version": "7.7.0",
+  "description": "Z-CALC 7.7.0 — stable local-first math/science engine with bilingual NLP, verified domain solvers, smart clarification, and optional AI fallback (Node.js >= 22, no runtime dependencies)",
   "main": "lib/index.js",
   "files": [
     "index.js",
@@ -45,6 +45,7 @@
     "test:verification": "node test/run.js verification",
     "test:quality": "node test/run.js quality",
     "bench": "node tools/bench.js",
+    "bench:matrix": "node tools/matrix-bench.js",
     "bench:quick": "node tools/bench.js --per-pattern 2",
     "bench:cross": "node tools/bench.js --cross",
     "bench:release": "node tools/bench.js --file math_correctness_7_2",

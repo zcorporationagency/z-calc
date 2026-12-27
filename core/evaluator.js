@@ -7,14 +7,9 @@ const P = require('./parser');
 const router = require('./router');
 const fmt = require('../utils/format');
 const modulo = require('../utils/modulo');
+const { clean, snap, trigZero } = require('./precision/ops');
 const finance = require('../modules/keuangan');
 const { ZError, finite } = require('../utils/guard');
-
-const clean = (v) => {
-  if (typeof v !== 'number' || !Number.isFinite(v)) return v;
-  if (Math.abs(v) < 1e-12) return 0;
-  return Number.isInteger(v) ? v : parseFloat(v.toPrecision(12));
-};
 
 /** Hitung nilai sebuah AST. vars = nilai variabel (mis. {x:2, ans:15}). */
 function evalNode(n, ctx, vars = {}) {
@@ -37,13 +32,16 @@ function evalNode(n, ctx, vars = {}) {
     case 'fn': {
       const f = ctx.fns[n.name];
       if (!n.args.length) throw new ZError(`Fungsi ${n.name} butuh argumen`);
-      return clean(finite(f(n.args.map(ev), { rad: n.args[0].type === 'rad' }), `Hasil ${n.name}`));
+      const args = n.args.map(ev);
+      const radians = n.args[0].type === 'rad';
+      const out = finite(f(args, { rad: radians }), `Hasil ${n.name}`);
+      return clean(trigZero(n.name, out, args[0], radians));
     }
     case 'bin': {
       const a = ev(n.l), b = ev(n.r);
       switch (n.op) {
-        case '+': return clean(a + b);
-        case '-': return clean(a - b);
+        case '+': return clean(snap(a + b, a, b));
+        case '-': return clean(snap(a - b, a, b));
         case '*': return clean(a * b);
         case '/': if (b === 0) throw new ZError('Pembagian dengan nol', 'Penyebut tidak boleh 0'); return clean(a / b);
         case '%': if (b === 0) throw new ZError('Modulo dengan nol', 'Pembagi tidak boleh 0'); return clean(modulo(a, b));

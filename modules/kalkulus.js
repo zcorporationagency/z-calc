@@ -259,16 +259,29 @@ function integral(input, ctx) {
   catch (error) {
     if (!bounds) throw error;
     const [a, b] = bounds;
-    const value = Engine.simpson((x) => Evaluator.evaluate(ast, { variables: { [variable]: x }, angle: 'rad' }), a, b, 2000);
+    const estimate = Engine.integrateAdaptive(ast, variable, a, b);
+    if (!estimate.converged) {
+      throw new ZError(
+        `Integral numerik belum konvergen setelah ${estimate.evaluations} evaluasi (estimasi galat ${fmt.num(estimate.estimatedError)}).`,
+        'Sistem tidak akan menyatakan hasil numerik sebagai jawaban final bila toleransi integrasi belum tercapai.'
+      );
+    }
+    const value = estimate.value;
     if (!Number.isFinite(value)) throw new ZError('Integral numerik tidak menghasilkan bilangan finite.');
     const expression = Symbolic.print(ast);
     return {
-      formula: ['Integral tentu numerik — metode Simpson komposit'],
+      formula: ['Integral tentu numerik — adaptive Simpson'],
       subst: `∫[${fmt.num(a)}→${fmt.num(b)}] ${display(ast, variable)} d${variable}`,
-      steps: [`Interval [${fmt.num(a)}, ${fmt.num(b)}] dibagi menjadi 2000 subinterval genap`, `Estimasi integral = ${fmt.num(value)}`].map(ctx.t),
+      steps: [
+        `Adaptive Simpson selesai dengan ${estimate.evaluations} evaluasi`,
+        `Estimasi integral = ${fmt.num(value)}`,
+        `Estimasi galat numerik ≈ ${fmt.num(estimate.estimatedError)}`,
+      ].map(ctx.t),
       result: value, label: 'Integral (aproksimasi)',
-      notes: ['Hasil merupakan aproksimasi numerik Simpson; bukan antiturunan simbolik eksak.'],
-      verificationSpec: { kind: 'definite-integral', context: { expression, variable, a, b, intervals: 2000 } },
+      method: estimate.method, estimatedError: estimate.estimatedError,
+      evaluations: estimate.evaluations, converged: estimate.converged,
+      notes: ['Hasil merupakan aproksimasi numerik adaptive Simpson; bukan antiturunan simbolik eksak.', 'Estimasi galat bersifat diagnostik numerik, bukan batas galat tersertifikasi untuk semua fungsi.'],
+      verificationSpec: { kind: 'definite-integral', context: { expression, variable, a, b } },
     };
   }
   const primitive = antiderivative.ast;

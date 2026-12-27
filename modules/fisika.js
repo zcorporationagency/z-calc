@@ -1,6 +1,7 @@
 'use strict';
 /** Modul fisika dasar berbasis rumus SI. Nilai berlabel dinormalisasi ke satuan SI. */
 const { ZError } = require('../utils/guard');
+const X = require('../core/precision/exact_ops');
 const Q = require('./lib/quantities');
 
 const UNITS = {
@@ -132,76 +133,76 @@ function solve(input) {
   } else if (target === 'kecepatan akhir') {
     const u = val(input, 'initialSpeed'), a = val(input, 'acceleration'), t = time();
     if (t < 0) throw new ZError('Waktu tidak boleh negatif');
-    value = u + a * t; formula = 'v = u + a × t'; subst = `${fmt(u)} + (${fmt(a)} × ${fmt(t)})`;
+    value = X.add(u, X.mul(a, t)); formula = 'v = u + a × t'; subst = `${fmt(u)} + (${fmt(a)} × ${fmt(t)})`;
     steps = [`Kecepatan akhir = kecepatan awal + percepatan × waktu`, `v = ${fmt(value)} m/s`]; unit = 'm/s'; verification = `${fmt(u)}+(${fmt(a)}*${fmt(t)})`;
   } else if (target === 'kecepatan gelombang') {
     const f = val(input, 'frequency'), wavelength = val(input, 'wavelength');
     if (f <= 0 || wavelength <= 0) throw new ZError('Frekuensi dan panjang gelombang harus lebih besar dari nol');
-    value = f * wavelength; formula = 'v = f × λ'; subst = `${fmt(f)} × ${fmt(wavelength)}`;
+    value = X.mul(f, wavelength); formula = 'v = f × λ'; subst = `${fmt(f)} × ${fmt(wavelength)}`;
     steps = [`Kecepatan gelombang = frekuensi × panjang gelombang`, `v = ${fmt(value)} m/s`]; unit = 'm/s'; verification = `${fmt(f)}*${fmt(wavelength)}`;
   } else if (['kecepatan', 'kelajuan'].includes(target) || (!target && /\b(?:kecepatan|kelajuan|speed|velocity)\b/.test(s))) {
     const a = distance(), b = time(); if (b <= 0) throw new ZError('Waktu harus lebih besar dari nol');
-    value = a / b; formula = 'v = s / t'; subst = `${fmt(a)} / ${fmt(b)}`; steps = [`Kecepatan = ${fmt(a)} m ÷ ${fmt(b)} s`, `v = ${fmt(value)} m/s`]; unit = 'm/s'; verification = `${fmt(a)}/${fmt(b)}`;
+    value = X.div(a, b); formula = 'v = s / t'; subst = `${fmt(a)} / ${fmt(b)}`; steps = [`Kecepatan = ${fmt(a)} m ÷ ${fmt(b)} s`, `v = ${fmt(value)} m/s`]; unit = 'm/s'; verification = `${fmt(a)}/${fmt(b)}`;
   } else if (['jarak', 'perpindahan'].includes(target) || (!target && /\b(?:jarak|perpindahan|distance)\b/.test(s))) {
     const initial = Q.read(input, { labels: aliases.initialSpeed[0], symbols: aliases.initialSpeed[1], units: UNITS.speed, name: 'kecepatan awal' });
     const acceleration = Q.read(input, { labels: aliases.acceleration[0], symbols: aliases.acceleration[1], units: UNITS.acceleration, name: 'percepatan' });
     const t = time();
     if (initial && acceleration) {
       if (t < 0) throw new ZError('Waktu tidak boleh negatif');
-      value = initial.value * t + 0.5 * acceleration.value * t * t;
+      value = X.add(X.mul(initial.value, t), X.mul(0.5, acceleration.value, t, t));
       formula = 's = u × t + ½ × a × t²'; subst = `${fmt(initial.value)} × ${fmt(t)} + 0.5 × ${fmt(acceleration.value)} × ${fmt(t)}²`;
       steps = [`Perpindahan = kecepatan awal × waktu + ½ × percepatan × waktu²`, `s = ${fmt(value)} m`];
       verification = `${fmt(initial.value)}*${fmt(t)}+0.5*${fmt(acceleration.value)}*${fmt(t)}^2`;
     } else {
-      const a = speed(); value = a * t; formula = 's = v × t'; subst = `${fmt(a)} × ${fmt(t)}`; steps = [`Jarak = ${fmt(a)} m/s × ${fmt(t)} s`, `s = ${fmt(value)} m`]; verification = `${fmt(a)}*${fmt(t)}`;
+      const a = speed(); value = X.mul(a, t); formula = 's = v × t'; subst = `${fmt(a)} × ${fmt(t)}`; steps = [`Jarak = ${fmt(a)} m/s × ${fmt(t)} s`, `s = ${fmt(value)} m`]; verification = `${fmt(a)}*${fmt(t)}`;
     }
     unit = 'm';
   } else if (['waktu', 'durasi'].includes(target) || (!target && /\b(?:waktu|durasi|time)\b/.test(s) && /\b(?:jarak|kecepatan|perpindahan)\b/.test(s))) {
     const a = distance(), b = speed(); if (b === 0) throw new ZError('Kecepatan tidak boleh nol untuk menghitung waktu');
-    value = a / b; formula = 't = s / v'; subst = `${fmt(a)} / ${fmt(b)}`; steps = [`Waktu = ${fmt(a)} m ÷ ${fmt(b)} m/s`, `t = ${fmt(value)} s`]; unit = 's'; verification = `${fmt(a)}/${fmt(b)}`;
+    value = X.div(a, b); formula = 't = s / v'; subst = `${fmt(a)} / ${fmt(b)}`; steps = [`Waktu = ${fmt(a)} m ÷ ${fmt(b)} m/s`, `t = ${fmt(value)} s`]; unit = 's'; verification = `${fmt(a)}/${fmt(b)}`;
   } else if (target === 'gaya') {
-    const m0 = mass(), a = val(input, 'acceleration'); value = m0 * a; formula = 'F = m × a'; subst = `${fmt(m0)} × ${fmt(a)}`; steps = [`Gaya = massa × percepatan`, `F = ${fmt(value)} N`]; unit = 'N'; verification = `${fmt(m0)}*${fmt(a)}`;
+    const m0 = mass(), a = val(input, 'acceleration'); value = X.mul(m0, a); formula = 'F = m × a'; subst = `${fmt(m0)} × ${fmt(a)}`; steps = [`Gaya = massa × percepatan`, `F = ${fmt(value)} N`]; unit = 'N'; verification = `${fmt(m0)}*${fmt(a)}`;
   } else if (['percepatan'].includes(target) || (!target && /\b(?:percepatan|acceleration)\b/.test(s))) {
     const initial = Q.read(input, { labels: aliases.initialSpeed[0], symbols: aliases.initialSpeed[1], units: UNITS.speed, name: 'kecepatan awal' });
     const final = Q.read(input, { labels: aliases.finalSpeed[0], symbols: aliases.finalSpeed[1], units: UNITS.speed, name: 'kecepatan akhir' });
     const dv = Q.read(input, { labels: ['perubahan kecepatan', 'delta kecepatan', 'change in velocity', 'velocity change'], symbols: ['dv'], units: UNITS.speed, name: 'perubahan kecepatan' });
     const t = time(); if (t <= 0) throw new ZError('Waktu harus lebih besar dari nol');
-    const delta = initial && final ? final.value - initial.value : (dv ? dv.value : null);
+    const delta = initial && final ? X.sub(final.value, initial.value) : (dv ? dv.value : null);
     if (delta === null) throw new ZError('Berikan perubahan kecepatan (Δv) atau kecepatan awal dan akhir');
-    value = delta / t; formula = 'a = (v − u) / t'; subst = `${fmt(delta)} / ${fmt(t)}`; steps = [`Percepatan = perubahan kecepatan ÷ waktu`, `a = ${fmt(value)} m/s²`]; unit = 'm/s²'; verification = `${fmt(delta)}/${fmt(t)}`;
+    value = X.div(delta, t); formula = 'a = (v − u) / t'; subst = `${fmt(delta)} / ${fmt(t)}`; steps = [`Percepatan = perubahan kecepatan ÷ waktu`, `a = ${fmt(value)} m/s²`]; unit = 'm/s²'; verification = `${fmt(delta)}/${fmt(t)}`;
   } else if (target === 'gaya sentripetal' || (!target && /\b(?:gaya sentripetal|sentripetal|centripetal)\b/.test(s))) {
     const m0 = mass(), v = speed(), r = val(input, 'radius'); if (r <= 0) throw new ZError('Jari-jari harus lebih besar dari nol');
-    value = m0 * v * v / r; formula = 'F₍c₎ = m × v² / r'; subst = `${fmt(m0)} × ${fmt(v)}² / ${fmt(r)}`; steps = [`Gaya sentripetal = massa × kecepatan² ÷ jari-jari`, `F₍c₎ = ${fmt(value)} N`]; unit = 'N'; verification = `${fmt(m0)}*${fmt(v)}^2/${fmt(r)}`;
+    value = X.div(X.mul(m0, v, v), r); formula = 'F₍c₎ = m × v² / r'; subst = `${fmt(m0)} × ${fmt(v)}² / ${fmt(r)}`; steps = [`Gaya sentripetal = massa × kecepatan² ÷ jari-jari`, `F₍c₎ = ${fmt(value)} N`]; unit = 'N'; verification = `${fmt(m0)}*${fmt(v)}^2/${fmt(r)}`;
   } else if (target === 'energi kinetik' || (!target && /\b(?:energi kinetik|kinetic energy)\b/.test(s))) {
-    const m0 = mass(), v = speed(); value = 0.5 * m0 * v * v; formula = 'Eₖ = ½ × m × v²'; subst = `0.5 × ${fmt(m0)} × ${fmt(v)}²`; steps = [`Energi kinetik = ½ × massa × kecepatan²`, `Eₖ = ${fmt(value)} J`]; unit = 'J'; verification = `0.5*${fmt(m0)}*${fmt(v)}^2`;
+    const m0 = mass(), v = speed(); value = X.mul(0.5, m0, v, v); formula = 'Eₖ = ½ × m × v²'; subst = `0.5 × ${fmt(m0)} × ${fmt(v)}²`; steps = [`Energi kinetik = ½ × massa × kecepatan²`, `Eₖ = ${fmt(value)} J`]; unit = 'J'; verification = `0.5*${fmt(m0)}*${fmt(v)}^2`;
   } else if (target === 'energi potensial' || (!target && /\b(?:energi potensial|potential energy)\b/.test(s))) {
     const m0 = mass(), h = val(input, 'height'), gravity = Q.read(input, { labels: ['gravitasi', 'percepatan gravitasi'], symbols: ['g'], units: UNITS.gravity, name: 'gravitasi' }), g = gravity ? gravity.value : 9.80665;
-    value = m0 * g * h; formula = 'Eₚ = m × g × h'; subst = `${fmt(m0)} × ${fmt(g)} × ${fmt(h)}`; steps = [`Energi potensial = massa × gravitasi × tinggi`, `Eₚ = ${fmt(value)} J`]; unit = 'J'; verification = `${fmt(m0)}*${fmt(g)}*${fmt(h)}`;
+    value = X.mul(m0, g, h); formula = 'Eₚ = m × g × h'; subst = `${fmt(m0)} × ${fmt(g)} × ${fmt(h)}`; steps = [`Energi potensial = massa × gravitasi × tinggi`, `Eₚ = ${fmt(value)} J`]; unit = 'J'; verification = `${fmt(m0)}*${fmt(g)}*${fmt(h)}`;
   } else if (target === 'berat' || (!target && /\b(?:berat|weight)\b/.test(s))) {
     const m0 = mass(), g = Q.read(input, { labels: ['gravitasi', 'percepatan gravitasi'], symbols: ['g'], units: UNITS.gravity, name: 'gravitasi' }); const grav = g ? g.value : 9.80665;
-    value = m0 * grav; formula = 'W = m × g'; subst = `${fmt(m0)} × ${fmt(grav)}`; steps = [`Berat = massa × percepatan gravitasi`, `W = ${fmt(value)} N`]; unit = 'N'; verification = `${fmt(m0)}*${fmt(grav)}`;
+    value = X.mul(m0, grav); formula = 'W = m × g'; subst = `${fmt(m0)} × ${fmt(grav)}`; steps = [`Berat = massa × percepatan gravitasi`, `W = ${fmt(value)} N`]; unit = 'N'; verification = `${fmt(m0)}*${fmt(grav)}`;
   } else if (target === 'momentum' || (!target && /\b(?:momentum|momentum linear)\b/.test(s))) {
-    const m0 = mass(), v = speed(); value = m0 * v; formula = 'p = m × v'; subst = `${fmt(m0)} × ${fmt(v)}`; steps = [`Momentum = massa × kecepatan`, `p = ${fmt(value)} kg·m/s`]; unit = 'kg·m/s'; verification = `${fmt(m0)}*${fmt(v)}`;
+    const m0 = mass(), v = speed(); value = X.mul(m0, v); formula = 'p = m × v'; subst = `${fmt(m0)} × ${fmt(v)}`; steps = [`Momentum = massa × kecepatan`, `p = ${fmt(value)} kg·m/s`]; unit = 'kg·m/s'; verification = `${fmt(m0)}*${fmt(v)}`;
   } else if (target === 'usaha' || (!target && /\b(?:usaha|work)\b/.test(s))) {
     const f = val(input, 'force'), d = Q.get(input, ['jarak', 'perpindahan', 'distance'], ['s'], UNITS.distance, 'perpindahan');
     const theta = Q.read(input, { labels: ['sudut', 'angle'], symbols: ['theta'], units: UNITS.angle, name: 'sudut' }); const cos = theta ? cosDegrees(theta.value) : 1;
-    value = f * d * cos; formula = 'W = F × s × cos(θ)'; subst = `${fmt(f)} × ${fmt(d)} × ${fmt(cos)}`; steps = [`Usaha = gaya × perpindahan × cos(sudut)`, `W = ${fmt(value)} J`]; unit = 'J'; verification = `${fmt(f)}*${fmt(d)}*${fmt(cos)}`;
+    value = X.mul(f, d, cos); formula = 'W = F × s × cos(θ)'; subst = `${fmt(f)} × ${fmt(d)} × ${fmt(cos)}`; steps = [`Usaha = gaya × perpindahan × cos(sudut)`, `W = ${fmt(value)} J`]; unit = 'J'; verification = `${fmt(f)}*${fmt(d)}*${fmt(cos)}`;
   } else if (['daya mekanik', 'daya'].includes(target) || (!target && /\b(?:daya mekanik|daya|power)\b/.test(s))) {
     const work = Q.get(input, ['usaha', 'energi', 'work'], ['w'], UNITS.energy, 'usaha'), t = time(); if (t <= 0) throw new ZError('Waktu harus lebih besar dari nol');
-    value = work / t; formula = 'P = W / t'; subst = `${fmt(work)} / ${fmt(t)}`; steps = [`Daya = usaha ÷ waktu`, `P = ${fmt(value)} W`]; unit = 'W'; verification = `${fmt(work)}/${fmt(t)}`;
+    value = X.div(work, t); formula = 'P = W / t'; subst = `${fmt(work)} / ${fmt(t)}`; steps = [`Daya = usaha ÷ waktu`, `P = ${fmt(value)} W`]; unit = 'W'; verification = `${fmt(work)}/${fmt(t)}`;
   } else if (target === 'tekanan hidrostatis' || (!target && /\b(?:tekanan hidrostatis|hydrostatic pressure)\b/.test(s))) {
     const rho = val(input, 'density'), h = val(input, 'depth');
     const gravity = Q.read(input, { labels: ['gravitasi', 'percepatan gravitasi', 'gravity'], symbols: ['g'], units: UNITS.gravity, name: 'gravitasi' });
     const g = gravity ? gravity.value : 9.80665;
     if (rho <= 0 || h < 0 || g <= 0) throw new ZError('Massa jenis dan gravitasi harus positif, sedangkan kedalaman tidak boleh negatif');
-    value = rho * g * h; formula = 'p = ρ × g × h'; subst = `${fmt(rho)} × ${fmt(g)} × ${fmt(h)}`;
+    value = X.mul(rho, g, h); formula = 'p = ρ × g × h'; subst = `${fmt(rho)} × ${fmt(g)} × ${fmt(h)}`;
     steps = [`Tekanan hidrostatis = massa jenis fluida × gravitasi × kedalaman`, `p = ${fmt(value)} Pa`]; unit = 'Pa'; verification = `${fmt(rho)}*${fmt(g)}*${fmt(h)}`;
   } else if (target === 'gaya apung' || (!target && /\b(?:gaya apung|buoyant force|buoyancy)\b/.test(s))) {
     const rho = val(input, 'fluidDensity'), volume = Q.get(input, ['volume'], ['vol'], UNITS.volume, 'volume');
     const gravity = Q.read(input, { labels: ['gravitasi', 'percepatan gravitasi', 'gravity'], symbols: ['g'], units: UNITS.gravity, name: 'gravitasi' });
     const g = gravity ? gravity.value : 9.80665;
     if (rho <= 0 || volume < 0 || g <= 0) throw new ZError('Massa jenis fluida dan gravitasi harus positif; volume tidak boleh negatif');
-    value = rho * g * volume; formula = 'Fᵦ = ρ × g × V'; subst = `${fmt(rho)} × ${fmt(g)} × ${fmt(volume)}`;
+    value = X.mul(rho, g, volume); formula = 'Fᵦ = ρ × g × V'; subst = `${fmt(rho)} × ${fmt(g)} × ${fmt(volume)}`;
     steps = [`Gaya apung = massa jenis fluida × gravitasi × volume fluida yang dipindahkan`, `Fᵦ = ${fmt(value)} N`]; unit = 'N'; verification = `${fmt(rho)}*${fmt(g)}*${fmt(volume)}`;
   } else if (target === 'impuls' || (!target && /\b(?:impuls|impulse)\b/.test(s))) {
     const force = val(input, 'force');
@@ -209,28 +210,28 @@ function solve(input) {
     const initial = Q.read(input, { labels: aliases.initialSpeed[0], symbols: aliases.initialSpeed[1], units: UNITS.speed, name: 'kecepatan awal' });
     const final = Q.read(input, { labels: aliases.finalSpeed[0], symbols: aliases.finalSpeed[1], units: UNITS.speed, name: 'kecepatan akhir' });
     if (!deltaTime || deltaTime.value < 0) throw new ZError('Interval waktu harus diberikan dan tidak boleh negatif');
-    value = force * deltaTime.value; formula = 'J = F × Δt'; subst = `${fmt(force)} × ${fmt(deltaTime.value)}`;
+    value = X.mul(force, deltaTime.value); formula = 'J = F × Δt'; subst = `${fmt(force)} × ${fmt(deltaTime.value)}`;
     steps = [`Impuls = gaya × interval waktu`, `J = ${fmt(value)} N·s`]; unit = 'N·s'; verification = `${fmt(force)}*${fmt(deltaTime.value)}`;
     if (initial && final) steps.push(`Perubahan kecepatan yang menyertainya: ${fmt(final.value - initial.value)} m/s`);
   } else if (['massa jenis', 'densitas'].includes(target) || (!target && /\b(?:massa jenis|densitas|density)\b/.test(s))) {
     const m0 = mass(), volume = Q.get(input, ['volume'], ['vol'], UNITS.volume, 'volume'); if (volume <= 0) throw new ZError('Volume harus lebih besar dari nol');
-    value = m0 / volume; formula = 'ρ = m / V'; subst = `${fmt(m0)} / ${fmt(volume)}`; steps = [`Massa jenis = massa ÷ volume`, `ρ = ${fmt(value)} kg/m³`]; unit = 'kg/m³'; verification = `${fmt(m0)}/${fmt(volume)}`;
+    value = X.div(m0, volume); formula = 'ρ = m / V'; subst = `${fmt(m0)} / ${fmt(volume)}`; steps = [`Massa jenis = massa ÷ volume`, `ρ = ${fmt(value)} kg/m³`]; unit = 'kg/m³'; verification = `${fmt(m0)}/${fmt(volume)}`;
   } else if (target === 'tekanan' || (!target && /\b(?:tekanan|pressure)\b/.test(s))) {
     const f = val(input, 'force'), area = Q.get(input, ['luas', 'area'], ['a'], UNITS.area, 'luas'); if (area <= 0) throw new ZError('Luas harus lebih besar dari nol');
-    value = f / area; formula = 'p = F / A'; subst = `${fmt(f)} / ${fmt(area)}`; steps = [`Tekanan = gaya ÷ luas`, `p = ${fmt(value)} Pa`]; unit = 'Pa'; verification = `${fmt(f)}/${fmt(area)}`;
+    value = X.div(f, area); formula = 'p = F / A'; subst = `${fmt(f)} / ${fmt(area)}`; steps = [`Tekanan = gaya ÷ luas`, `p = ${fmt(value)} Pa`]; unit = 'Pa'; verification = `${fmt(f)}/${fmt(area)}`;
   } else if (target === 'kalor' || (!target && /\b(?:kalor|heat)\b/.test(s))) {
     const m0 = mass(), c = val(input, 'specificHeat'), dt = val(input, 'temperatureChange'); if (c <= 0) throw new ZError('Kalor jenis harus lebih besar dari nol');
-    value = m0 * c * dt; formula = 'Q = m × c × ΔT'; subst = `${fmt(m0)} × ${fmt(c)} × ${fmt(dt)}`; steps = [`Kalor = massa × kalor jenis × perubahan suhu`, `Q = ${fmt(value)} J`]; unit = 'J'; verification = `${fmt(m0)}*${fmt(c)}*${fmt(dt)}`;
+    value = X.mul(m0, c, dt); formula = 'Q = m × c × ΔT'; subst = `${fmt(m0)} × ${fmt(c)} × ${fmt(dt)}`; steps = [`Kalor = massa × kalor jenis × perubahan suhu`, `Q = ${fmt(value)} J`]; unit = 'J'; verification = `${fmt(m0)}*${fmt(c)}*${fmt(dt)}`;
   } else if (target === 'frekuensi' || (!target && /\b(?:frekuensi|frequency)\b/.test(s))) {
     const t = val(input, 'period'); if (t <= 0) throw new ZError('Periode harus lebih besar dari nol');
-    value = 1 / t; formula = 'f = 1 / T'; subst = `1 / ${fmt(t)}`; steps = [`Frekuensi = 1 ÷ periode`, `f = ${fmt(value)} Hz`]; unit = 'Hz'; verification = `1/${fmt(t)}`;
+    value = X.div(1, t); formula = 'f = 1 / T'; subst = `1 / ${fmt(t)}`; steps = [`Frekuensi = 1 ÷ periode`, `f = ${fmt(value)} Hz`]; unit = 'Hz'; verification = `1/${fmt(t)}`;
   } else if (['hukum hooke', 'pegas'].includes(target) || (!target && /\b(?:hukum hooke|pegas|spring force)\b/.test(s))) {
-    const k = val(input, 'springConstant'), x = val(input, 'displacement'); if (k <= 0) throw new ZError('Konstanta pegas harus lebih besar dari nol'); value = k * x; formula = 'F = k × x'; subst = `${fmt(k)} × ${fmt(x)}`; steps = [`Gaya pegas = konstanta pegas × pertambahan panjang`, `F = ${fmt(value)} N`]; unit = 'N'; verification = `${fmt(k)}*${fmt(x)}`;
+    const k = val(input, 'springConstant'), x = val(input, 'displacement'); if (k <= 0) throw new ZError('Konstanta pegas harus lebih besar dari nol'); value = X.mul(k, x); formula = 'F = k × x'; subst = `${fmt(k)} × ${fmt(x)}`; steps = [`Gaya pegas = konstanta pegas × pertambahan panjang`, `F = ${fmt(value)} N`]; unit = 'N'; verification = `${fmt(k)}*${fmt(x)}`;
     formula = '|F| = k × |x|'; value = Math.abs(value); subst = `${fmt(k)} × |${fmt(x)}|`; verification = `${fmt(k)}*abs(${fmt(x)})`;
     steps = [`Besar gaya pemulih pegas = konstanta pegas × besar simpangan`, `|F| = ${fmt(value)} N`, 'Arah gaya pegas berlawanan dengan arah simpangan.'];
   } else if (target === 'panjang gelombang' || (!target && /\b(?:panjang gelombang|wavelength)\b/.test(s))) {
     const waveSpeed = speed(), f = val(input, 'frequency'); if (f <= 0) throw new ZError('Frekuensi harus lebih besar dari nol');
-    value = waveSpeed / f; formula = 'λ = v / f'; subst = `${fmt(waveSpeed)} / ${fmt(f)}`;
+    value = X.div(waveSpeed, f); formula = 'λ = v / f'; subst = `${fmt(waveSpeed)} / ${fmt(f)}`;
     steps = [`Panjang gelombang = kecepatan gelombang ÷ frekuensi`, `λ = ${fmt(value)} m`]; unit = 'm'; verification = `${fmt(waveSpeed)}/${fmt(f)}`;
   } else {
     throw new ZError('Jenis perhitungan fisika belum dikenali', 'Contoh: fisika kecepatan jarak=100 m waktu=5 s');

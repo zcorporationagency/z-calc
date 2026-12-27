@@ -1,7 +1,7 @@
 'use strict';
 
 const { MENU_ITEMS } = require('./pages');
-const christmas = require('../../config/christmas');
+const seasonal = require('../../config/seasonal');
 const { createUI, detectColorLevel } = require('../../config/terminal-theme');
 
 const ANSI = Object.freeze({
@@ -65,40 +65,42 @@ function borderLine(width, left, fill, right) {
 
 const ansiColor = (hex) => createUI({ level: detectColorLevel() || 3 }).fg(hex);
 
-/** Tema christmas: garis biru es, salju di sudut atas/bawah, dan boneka salju di tepi atas. */
-function snowDecor(rows, { width, decorate, color, unicode }) {
+/** Tema musiman: garis berwarna, sudut atas/bawah, dan karakter di tepi atas. */
+function seasonDecor(rows, season, { width, decorate, color, unicode }) {
   const tint = (hex, text) => (color ? ansiColor(hex) + text + ANSI.reset : text);
-  const edge = christmas.snowEdge(unicode);
+  const edge = season.edge(unicode);
   const plain = (row) => row.replace(/\x1b\[[0-9;]*m/g, '');
-  const bar = (fill) => tint(christmas.ICE, fill.repeat(Math.max(0, width - 6)));
-  const capped = () => tint(christmas.SNOW, edge.left) + bar('-') + tint(christmas.SNOW, edge.right);
+  const bar = (fill) => tint(season.line, fill.repeat(Math.max(0, width - 6)));
+  const capped = () => tint(season.corner, edge.left) + bar('-') + tint(season.corner, edge.right);
   const out = rows.map((row, index) => {
     if (index === 0 || (index === rows.length - 1 && /^\+-+\+$/.test(plain(row)))) return capped();
-    return color ? row.split(ANSI.cyan).join(ansiColor(christmas.ICE)) : row;
+    return color ? row.split(ANSI.cyan).join(ansiColor(season.line)) : row;
   });
   if (!decorate) return out;
-  const man = christmas.snowman(unicode).map((parts) => parts.map(([hex, text]) => tint(hex, text)).join(''));
+  const man = season.figure(unicode).map((parts) => parts.map(([hex, text]) => tint(hex, text)).join(''));
   const at = width - 7 - 7;
   let sky = '';
-  for (let i = 0; i < at - 4; i++) sky += i % 14 === 2 ? '*' : i % 14 === 9 ? '.' : ' ';
-  out[0] = tint(christmas.SNOW, edge.left) + tint(christmas.ICE, '-'.repeat(at - 3)) + man[2] + tint(christmas.ICE, '-'.repeat(width - at - 10)) + tint(christmas.SNOW, edge.right);
-  return [tint(christmas.SNOW, `${sky.padEnd(at)} _===_ `), ' '.repeat(at) + man[1], ...out];
+  while (sky.length < at - 4) sky += season.sky[sky.length % season.period] || ' ';
+  sky = sky.slice(0, at);
+  out[0] = tint(season.corner, edge.left) + tint(season.line, '-'.repeat(at - 3)) + man[2] + tint(season.line, '-'.repeat(width - at - 10)) + tint(season.corner, edge.right);
+  const crown = season.crown ? tint(season.corner, season.crown) : man[0];
+  return [tint(season.corner, sky.padEnd(at)) + crown, ' '.repeat(at) + man[1], ...out];
 }
 
 function renderDashboardScreen({ width = 100, height = 30, activeId = 'overview', selectedIndex = 0, contentIndex = 0, focus = 'menu', model, color = true, theme = 'neon', unicode = true }) {
   const actualWidth = Math.max(20, Math.min(140, Math.floor(width || 80)));
   const rows = [];
   const add = (line = '') => rows.push(line);
-  const festive = theme === 'christmas';
-  const decorate = festive && actualWidth >= christmas.MIN_DECOR_WIDTH;
-  if (festive) height -= decorate ? 3 : 0;
+  const season = seasonal.get(theme === 'helloween' ? 'halloween' : theme);
+  const decorate = Boolean(season) && actualWidth >= seasonal.MIN_DECOR_WIDTH;
+  if (decorate) height -= 3;
   const inner = actualWidth - 2;
   const compact = actualWidth < 76;
   const sidebarWidth = compact ? 0 : 23;
   const panelWidth = compact ? inner : inner - sidebarWidth - 1;
 
   add(paint(borderLine(actualWidth, '+', '-', '+'), 'cyan', color));
-  add(`| ${pad(festive ? 'Z-CALC // CHRISTMAS' : 'Z-CALC // UNDERSTANDING AND EXPERIENCE UPDATE', inner - 2)} |`);
+  add(`| ${pad(season ? season.title : 'Z-CALC // UNDERSTANDING AND EXPERIENCE UPDATE', inner - 2)} |`);
   add(`| ${pad(`V${require('../../package.json').version}  ·  CONTROL CENTER  ·  OPERATOR SESSION`, inner - 2)} |`);
   add(paint(borderLine(actualWidth, '+', '=', '+'), 'cyan', color));
 
@@ -193,8 +195,8 @@ function renderDashboardScreen({ width = 100, height = 30, activeId = 'overview'
   add(`| ${pad(`${status}  ·  ${footer}`, inner - 2)} |`);
   add(paint(borderLine(actualWidth, '+', '-', '+'), 'cyan', color));
   const maxRows = Math.max(8, Math.floor(height || 24));
-  if (!festive) return rows.slice(0, maxRows).join('\n');
-  return snowDecor(rows.slice(0, maxRows), { width: actualWidth, decorate, color, unicode }).join('\n');
+  if (!season) return rows.slice(0, maxRows).join('\n');
+  return seasonDecor(rows.slice(0, maxRows), season, { width: actualWidth, decorate, color, unicode }).join('\n');
 }
 
 

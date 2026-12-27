@@ -21,6 +21,8 @@ const points = [0.371, 0.793, 1.317, 2.119, -0.619];
 const numeric = value => value && typeof value.toNumber === 'function' ? value.toNumber() : Number(value);
 const absTol = verificationPolicy.DEFAULT_TOLERANCE.absolute;
 const relTol = verificationPolicy.DEFAULT_TOLERANCE.relative;
+const { POLICY } = require('../precision/precision_policy');
+
 function result(status, method, residual, tolerance, reason) {
   return { status, method, residual: Number.isFinite(residual) ? residual : null, tolerance, reason };
 }
@@ -363,33 +365,34 @@ function complexEvaluate(node, variables = {}) {
 }
 
 
-function closeNumber(actual, expected, abs = 1e-8, rel = 1e-7) {
+function closeNumber(actual, expected, abs = POLICY.verifier.closeAbsolute, rel = POLICY.verifier.closeRelative) {
   return verificationPolicy.compareNumbers(actual, expected, { absolute: abs, relative: rel });
 }
 function kahanSum(values) {
   let sum = 0, correction = 0;
   for (const value of values) {
-    const adjusted = value - correction;
-    const next = sum + adjusted;
-    correction = (next - sum) - adjusted;
+    const next = sum + value;
+    correction += Math.abs(sum) >= Math.abs(value) ? (sum - next) + value : (value - next) + sum;
     sum = next;
   }
-  return sum;
+  return sum + correction;
 }
 function referenceStatistics(values, sample = false) {
   if (!Array.isArray(values) || !values.length || values.length > 100000 || values.some(v => !finite(v))) throw new Error('Data statistik referensi tidak valid');
-  // Welford satu lintasan pada data yang dinormalisasi; aman untuk rentang ±1e308.
-  const scale = values.reduce((largest, value) => Math.max(largest, Math.abs(value)), 0);
+  // Welford pada selisih terhadap data pertama (digit kecil tidak hilang); dinormalisasi agar tidak overflow.
+  const anchor = values.every(v => Number.isFinite(v - values[0])) ? values[0] : 0;
+  const scale = values.reduce((largest, value) => Math.max(largest, Math.abs(value - anchor)), 0);
   let normalizedMean = 0, m2 = 0;
   if (scale !== 0) {
     for (let i = 0; i < values.length; i++) {
-      const normalized = values[i] / scale;
+      const normalized = (values[i] - anchor) / scale;
       const delta = normalized - normalizedMean;
       normalizedMean += delta / (i + 1);
       m2 += delta * (normalized - normalizedMean);
     }
   }
-  const mean = normalizedMean * scale;
+  const direct = kahanSum(values) / values.length;
+  const mean = Number.isFinite(direct) ? direct : anchor + normalizedMean * scale;
   if (sample && values.length < 2) throw new Error('Varians sampel butuh minimal dua data');
   const sorted = values.slice().sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
@@ -435,6 +438,15 @@ function referenceNormalCdf(z) {
   // Composite Simpson integration of the normal density, independent from production erf approximation.
   if (!finite(z)) throw new Error('z bukan finite');
   if (z === 0) return 0.5;
+  if (Math.abs(z) > 3) {
+    // Ekor: φ(a)·∫₀^∞ e^(-at - t²/2) dt, tanpa mengurangkan dua angka yang hampir sama.
+    const a = Math.abs(z), width = 40 / a, n = 2000, step = width / n;
+    const f = t => Math.exp(-a * t - 0.5 * t * t);
+    let total = f(0) + f(width);
+    for (let i = 1; i < n; i++) total += (i % 2 ? 4 : 2) * f(i * step);
+    const tail = Math.exp(-0.5 * a * a) / Math.sqrt(2 * Math.PI) * total * step / 3;
+    return z < 0 ? tail : 1 - tail;
+  }
   const sign = z < 0 ? -1 : 1, end = Math.min(Math.abs(z), 9), steps = Math.max(256, Math.ceil(end * 1024 / 9) * 2);
   const h = end / steps;
   const density = x => Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
@@ -983,6 +995,14 @@ function polynomialCoefficients(node, variable = 'x') {
     default: return null;
   }
 }
+/** Polinomial ≤2 bersuku besar: sisa sebesar galat pembulatan suku-sukunya bukan berarti akarnya salah. */
+function withinRoundoff(ast, variable, root, compared) {
+  const l = polynomialCoefficients(ast.left, variable), r = polynomialCoefficients(ast.right, variable);
+  if (!l || !r) return compared;
+  const scale = [0, 1, 2].reduce((sum, k) => sum + (Math.abs(l[k] || 0) + Math.abs(r[k] || 0)) * Math.abs(root) ** k, 0);
+  const limit = Math.max(compared.limit, 8 * Number.EPSILON * scale);
+  return Number.isFinite(limit) && compared.residual <= limit ? { ...compared, limit, ok: true } : compared;
+}
 function expectedPolynomialRoots(coefficients) {
   if (!Array.isArray(coefficients) || coefficients.length !== 3 || coefficients.some(value => !Number.isFinite(value))) return null;
   const [c, b, a] = coefficients;
@@ -1008,7 +1028,7 @@ function expectedPolynomialRoots(coefficients) {
   const unique = [...new Set(roots)].sort((x, y) => x - y);
   return unique.every(Number.isFinite) ? { degree: 2, real: unique, complex: unique.map(re => ({ re, im: 0 })) } : null;
 }
-function compareRealRootSets(actual, expected, tolerance = 1e-7) {
+function compareRealRootSets(actual, expected, tolerance = POLICY.verifier.rootSet) {
   const a = actual.map(numeric).sort((x, y) => x - y);
   const e = expected.slice().sort((x, y) => x - y);
   if (a.length !== e.length) return { ok: false, residual: null, limit: tolerance, reason: `Jumlah akar berbeda: ditemukan ${a.length}, referensi ${e.length}` };
@@ -1021,7 +1041,7 @@ function compareRealRootSets(actual, expected, tolerance = 1e-7) {
   }
   return { ok: true, residual, limit, reason: 'Seluruh akar real cocok dengan himpunan akar kuadrat independen' };
 }
-function compareComplexRootSets(actual, expected, tolerance = 1e-7) {
+function compareComplexRootSets(actual, expected, tolerance = POLICY.verifier.rootSet) {
   const sort = roots => roots.slice().sort((a, b) => a.re - b.re || a.im - b.im);
   const a = sort(actual), e = sort(expected);
   if (a.length !== e.length) return { ok: false, residual: null, limit: tolerance, reason: `Jumlah akar kompleks berbeda: ditemukan ${a.length}, referensi ${e.length}` };
@@ -1558,7 +1578,7 @@ function verify(input = {}) {
         if (!bounded.ok) return result(STATUS.FAILED, 'independent-probability-range-invariant', bounded.residual, bounded.limit,
           'Peluang atau CDF harus berada pada rentang [0, 1].');
       }
-      const compared = closeNumber(actual, expected, op === 'normal-cdf' ? 2e-6 : 2e-9, op === 'normal-cdf' ? 2e-6 : 2e-8);
+      const compared = closeNumber(actual, expected, op === 'normal-cdf' ? Math.max(Number.MIN_VALUE, Math.abs(expected) * 1e-8) : 2e-9, op === 'normal-cdf' ? 1e-8 : 2e-8);
       out = result(compared.ok ? STATUS.VERIFIED : compared.residual <= compared.limit*100 ? STATUS.APPROXIMATE : STATUS.FAILED, `independent-probability-${op}`, compared.residual, compared.limit, compared.ok ? `Cocok dengan perhitungan referensi independen (${op})` : `Hasil tidak cocok dengan referensi independen (${op})`);
     } else if (kind === 'geometry') {
       const checks = Array.isArray(context.checks) ? context.checks : [];
@@ -1785,7 +1805,8 @@ function verify(input = {}) {
           const scope = { ...(context.variables || {}), [context.variable || 'x']: numeric(root) };
           const left = evaluateReference(ast.left, { variables: scope, angle: context.angle, userFunctions: context.userFunctions });
           const right = evaluateReference(ast.right, { variables: scope, angle: context.angle, userFunctions: context.userFunctions });
-          const compared = verificationPolicy.compareNumbers(left, right, tolerance);
+          let compared = verificationPolicy.compareNumbers(left, right, tolerance);
+          if (!compared.ok) compared = withinRoundoff(ast, context.variable || 'x', numeric(root), compared);
           return { index, root: numeric(root), left, right, residual: compared.residual, limit: compared.limit, ok: compared.ok };
         });
         const residual = Math.max(...rootChecks.map(check => check.residual));

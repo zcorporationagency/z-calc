@@ -16,7 +16,7 @@ module.exports = () => {
   assert.equal(pipeline.execute('fisika waktu jarak=100 m kecepatan=20 m/s').final.result, 5);
   assert.equal(pipeline.execute('fisika tekanan gaya=100 N luas=2 m2').final.result, 50);
   assert.equal(pipeline.execute('fisika momentum massa=2 kg kecepatan=3 m/s').final.result, 6);
-  assert.equal(pipeline.execute('fisika energi potensial massa=2 kg tinggi=10 m').final.result, 196.133);
+  near(pipeline.execute('fisika energi potensial massa=2 kg tinggi=10 m').final.result, 196.133, 1e-12, 'API mempertahankan nilai Number tanpa pembulatan 12 digit pada helper hasil');
   assert.equal(pipeline.execute('fisika usaha gaya=10 N jarak=5 m').final.result, 50);
   assert.equal(pipeline.execute('fisika massa jenis massa=2 kg volume=1 m3').final.result, 2);
   assert.equal(pipeline.execute('fisika kalor massa=2 kg kalor jenis=4200 J/kgK perubahan suhu=10').final.result, 84000);

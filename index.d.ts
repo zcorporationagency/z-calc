@@ -82,6 +82,10 @@ export interface ZCalcExecuteOptions {
 export interface ZCalcSession {
   readonly id: string;
   execute(input: string, options?: Omit<ZCalcExecuteOptions, 'sessionId'>): ZCalcResult;
+  leastSquares(A: number[][], b: number[]): { solution: number[]; residualNorm: number };
+  svd(A: number[][]): { U: number[][]; S: number[]; V: number[][]; rank: number; conditionNumber: number };
+  measure(expression: string): { value: number; uncertainty: number };
+  certificate(input: string, options?: ZCalcExecuteOptions): Record<string, unknown>;
   getLanguage(): 'id' | 'en';
   setLanguage(language: 'id' | 'en'): 'id' | 'en';
   setAngleMode(mode: 'deg' | 'rad'): 'deg' | 'rad';

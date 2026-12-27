@@ -1,6 +1,7 @@
 'use strict';
 /** Modul elektronika dasar: hukum Ohm, daya, jaringan resistor, kapasitor, RC, muatan, pembagi tegangan. */
 const { ZError } = require('../utils/guard');
+const X = require('../core/precision/exact_ops');
 const Q = require('./lib/quantities');
 const { isBareSeriesExpression, parseResistorList } = require('./lib/resistor-input');
 const fmt = n => Number(n.toPrecision(12)).toString();
@@ -45,7 +46,7 @@ function solve(input) {
   if (isBareSeriesExpression(input) || /\b(?:resistor|hambatan)\b.*\b(?:seri|series)\b/.test(s)) {
     const vals = parseResistorList(input);
     if (vals.length < 2 || vals.length > 100 || vals.some(x => !(x > 0))) throw new ZError('Rangkaian seri membutuhkan 2–100 nilai resistor positif');
-    value = vals.reduce((a, b) => a + b, 0); formula = 'Rₜ = R₁ + R₂ + … + Rₙ'; subst = vals.map(fmt).join(' + '); unit = 'Ω'; verification = vals.map(fmt).join('+'); steps = [`Hambatan total seri = jumlah seluruh resistor`, `Rₜ = ${fmt(value)} Ω`];
+    value = X.add(...vals); formula = 'Rₜ = R₁ + R₂ + … + Rₙ'; subst = vals.map(fmt).join(' + '); unit = 'Ω'; verification = vals.map(fmt).join('+'); steps = [`Hambatan total seri = jumlah seluruh resistor`, `Rₜ = ${fmt(value)} Ω`];
   } else if (/\b(?:resistor|hambatan)\b.*\b(?:paralel|parallel)\b/.test(s)) {
     const vals = parseResistorList(input);
     if (vals.length < 2 || vals.length > 100 || vals.some(x => !(x > 0))) throw new ZError('Rangkaian paralel membutuhkan 2–100 resistor positif');
@@ -54,7 +55,7 @@ function solve(input) {
   } else if (/\b(?:kcl|hukum kirchhoff arus|kirchhoff(?:'s)? current law)\b/.test(s)) {
     const entering = get(input, 'incomingCurrent').value, leaving = get(input, 'outgoingCurrent').value;
     if (entering < 0 || leaving < 0) throw new ZError('Besaran arus masuk dan keluar harus berupa magnitudo non-negatif');
-    const rawResidual = Math.abs(entering - leaving);
+    const rawResidual = Math.abs(X.sub(entering, leaving));
     const tolerance = 1e-9 * Math.max(Number.MIN_VALUE, Math.abs(entering), Math.abs(leaving));
     const residual = rawResidual <= tolerance ? 0 : rawResidual;
     value = residual; formula = 'ΣIₘₐₛᵤₖ = ΣIₖₑₗᵤₐᵣ';
@@ -67,7 +68,7 @@ function solve(input) {
   } else if (/\b(?:kvl|hukum kirchhoff tegangan|kirchhoff(?:'s)? voltage law)\b/.test(s)) {
     const source = get(input, 'sourceVoltage').value, drops = get(input, 'voltageDrops').value;
     if (source < 0 || drops < 0) throw new ZError('Tegangan sumber dan total jatuh tegangan harus berupa magnitudo non-negatif');
-    const rawResidual = Math.abs(source - drops);
+    const rawResidual = Math.abs(X.sub(source, drops));
     const tolerance = 1e-9 * Math.max(Number.MIN_VALUE, Math.abs(source), Math.abs(drops));
     const residual = rawResidual <= tolerance ? 0 : rawResidual;
     value = residual; formula = 'ΣVₗₒₒₚ = 0; Vₛᵤₘᵦₑᵣ = ΣVⱼₐₜᵤₕ';
@@ -81,10 +82,10 @@ function solve(input) {
     const v = get(input, 'voltage', false), i = get(input, 'current', false), r = get(input, 'resistance', false);
     const known = [v, i, r].filter(Boolean).length;
     if (known < 2) throw new ZError('Hukum Ohm membutuhkan dua dari tiga nilai: tegangan, arus, hambatan', 'Contoh: elektronika hukum ohm tegangan=12 V hambatan=4 ohm');
-    if (!v) { if (r.value < 0) throw new ZError('Hambatan tidak boleh negatif'); if (i.value === 0) throw new ZError('Arus tidak boleh nol untuk menghitung hambatan/tegangan'); value = i.value * r.value; formula = 'V = I × R'; subst = `${fmt(i.value)} × ${fmt(r.value)}`; unit = 'V'; verification = `${fmt(i.value)}*${fmt(r.value)}`; steps = [`Tegangan = arus × hambatan`, `V = ${fmt(value)} V`]; }
-    else if (!i) { if (r.value < 0) throw new ZError('Hambatan tidak boleh negatif'); if (r.value === 0) throw new ZError('Hambatan tidak boleh nol untuk menghitung arus'); value = v.value / r.value; formula = 'I = V / R'; subst = `${fmt(v.value)} / ${fmt(r.value)}`; unit = 'A'; verification = `${fmt(v.value)}/${fmt(r.value)}`; steps = [`Arus = tegangan ÷ hambatan`, `I = ${fmt(value)} A`]; }
-    else if (!r) { if (i.value === 0) throw new ZError('Arus tidak boleh nol untuk menghitung hambatan'); value = v.value / i.value; formula = 'R = V / I'; subst = `${fmt(v.value)} / ${fmt(i.value)}`; unit = 'Ω'; verification = `${fmt(v.value)}/${fmt(i.value)}`; steps = [`Hambatan = tegangan ÷ arus`, `R = ${fmt(value)} Ω`]; }
-    else { if (r.value < 0) throw new ZError('Hambatan tidak boleh negatif'); const calculatedVoltage = i.value * r.value; if (!Number.isFinite(calculatedVoltage)) throw new ZError('Hasil I×R berada di luar rentang numerik yang didukung'); const rawResidual = Math.abs(v.value - calculatedVoltage); if (!Number.isFinite(rawResidual)) throw new ZError('Residual hukum Ohm berada di luar rentang numerik yang didukung'); const scale = Math.max(Number.MIN_VALUE, Math.abs(v.value), Math.abs(calculatedVoltage)); const residual = rawResidual <= 1e-12 * scale ? 0 : rawResidual; ohmInconsistent = residual > 0; value = residual; formula = 'V = I × R'; subst = `${fmt(v.value)} dibandingkan dengan ${fmt(i.value)} × ${fmt(r.value)}`; unit = 'V residual'; verification = residual === 0 ? '0' : `abs(${fmt(v.value)}-(${fmt(i.value)}*${fmt(r.value)}))`; steps = [`Residual hukum Ohm = |V − I×R|`, `Residual = ${fmt(value)} V`]; }
+    if (!v) { if (r.value < 0) throw new ZError('Hambatan tidak boleh negatif'); if (i.value === 0) throw new ZError('Arus tidak boleh nol untuk menghitung hambatan/tegangan'); value = X.mul(i.value, r.value); formula = 'V = I × R'; subst = `${fmt(i.value)} × ${fmt(r.value)}`; unit = 'V'; verification = `${fmt(i.value)}*${fmt(r.value)}`; steps = [`Tegangan = arus × hambatan`, `V = ${fmt(value)} V`]; }
+    else if (!i) { if (r.value < 0) throw new ZError('Hambatan tidak boleh negatif'); if (r.value === 0) throw new ZError('Hambatan tidak boleh nol untuk menghitung arus'); value = X.div(v.value, r.value); formula = 'I = V / R'; subst = `${fmt(v.value)} / ${fmt(r.value)}`; unit = 'A'; verification = `${fmt(v.value)}/${fmt(r.value)}`; steps = [`Arus = tegangan ÷ hambatan`, `I = ${fmt(value)} A`]; }
+    else if (!r) { if (i.value === 0) throw new ZError('Arus tidak boleh nol untuk menghitung hambatan'); value = X.div(v.value, i.value); formula = 'R = V / I'; subst = `${fmt(v.value)} / ${fmt(i.value)}`; unit = 'Ω'; verification = `${fmt(v.value)}/${fmt(i.value)}`; steps = [`Hambatan = tegangan ÷ arus`, `R = ${fmt(value)} Ω`]; }
+    else { if (r.value < 0) throw new ZError('Hambatan tidak boleh negatif'); const calculatedVoltage = X.mul(i.value, r.value); if (!Number.isFinite(calculatedVoltage)) throw new ZError('Hasil I×R berada di luar rentang numerik yang didukung'); const rawResidual = Math.abs(X.sub(v.value, calculatedVoltage)); if (!Number.isFinite(rawResidual)) throw new ZError('Residual hukum Ohm berada di luar rentang numerik yang didukung'); const scale = Math.max(Number.MIN_VALUE, Math.abs(v.value), Math.abs(calculatedVoltage)); const residual = rawResidual <= 1e-12 * scale ? 0 : rawResidual; ohmInconsistent = residual > 0; value = residual; formula = 'V = I × R'; subst = `${fmt(v.value)} dibandingkan dengan ${fmt(i.value)} × ${fmt(r.value)}`; unit = 'V residual'; verification = residual === 0 ? '0' : `abs(${fmt(v.value)}-(${fmt(i.value)}*${fmt(r.value)}))`; steps = [`Residual hukum Ohm = |V − I×R|`, `Residual = ${fmt(value)} V`]; }
   } else if (/\b(?:kapasitor|kapasitansi|capacitor|capacitance)\s+(?:seri|series)\b|\b(?:capacitors?\s+in\s+series)\b/.test(s)) {
     const caps = [];
     let missing = false;
@@ -98,7 +99,7 @@ function solve(input) {
     let missing = false;
     for (let n = 1; n <= 10; n++) { const item = get(input, `c${n}`, false); if (!item) { missing = true; continue; } if (missing) throw new ZError('Nomor kapasitor harus berurutan mulai dari C1'); caps.push(item.value); }
     if (caps.length < 2 || caps.some(c => !(c > 0))) throw new ZError('Kombinasi paralel membutuhkan 2–10 kapasitor positif berurutan: C1=100 uF C2=220 uF');
-    value = caps.reduce((sum, c) => sum + c, 0); formula = 'Cₜ = ΣCᵢ'; subst = caps.map(fmt).join(' + '); unit = 'F'; verification = caps.map(fmt).join('+');
+    value = X.add(...caps); formula = 'Cₜ = ΣCᵢ'; subst = caps.map(fmt).join(' + '); unit = 'F'; verification = caps.map(fmt).join('+');
     if (!Number.isFinite(value)) throw new ZError('Kapasitansi total berada di luar rentang numerik yang didukung');
     steps = [`Kapasitansi total paralel = jumlah seluruh kapasitansi`, `Jumlah kapasitor = ${caps.length}`, `Cₜ = ${fmt(value)} F`];
   } else if (/\b(?:reaktansi induktif|inductive reactance)\b/.test(s)) {
@@ -147,9 +148,9 @@ function solve(input) {
         if (!i) i = { value: current };
       }
     }
-    if (v && i) { value = v.value * i.value; formula = 'P = V × I'; subst = `${fmt(v.value)} × ${fmt(i.value)}`; verification = `${fmt(v.value)}*${fmt(i.value)}`; }
-    else if (i && r && r.value > 0) { value = i.value * i.value * r.value; formula = 'P = I² × R'; subst = `${fmt(i.value)}² × ${fmt(r.value)}`; verification = `${fmt(i.value)}^2*${fmt(r.value)}`; }
-    else if (v && r && r.value > 0) { value = v.value * v.value / r.value; formula = 'P = V² / R'; subst = `${fmt(v.value)}² / ${fmt(r.value)}`; verification = `${fmt(v.value)}^2/${fmt(r.value)}`; }
+    if (v && i) { value = X.mul(v.value, i.value); formula = 'P = V × I'; subst = `${fmt(v.value)} × ${fmt(i.value)}`; verification = `${fmt(v.value)}*${fmt(i.value)}`; }
+    else if (i && r && r.value > 0) { value = X.mul(i.value, i.value, r.value); formula = 'P = I² × R'; subst = `${fmt(i.value)}² × ${fmt(r.value)}`; verification = `${fmt(i.value)}^2*${fmt(r.value)}`; }
+    else if (v && r && r.value > 0) { value = X.div(X.mul(v.value, v.value), r.value); formula = 'P = V² / R'; subst = `${fmt(v.value)}² / ${fmt(r.value)}`; verification = `${fmt(v.value)}^2/${fmt(r.value)}`; }
     else throw new ZError('Daya listrik membutuhkan V dan I, I dan R, atau V dan R');
     unit = 'W'; steps = [`Daya listrik dihitung dari besaran yang tersedia`, `P = ${fmt(value)} W`];
   } else if (/\b(?:pembagi\s+tegangan|voltage\s+divider)\b|\btegangan\b(?=[\s\S]*\bpembagi\b)|\bvin\s*=/.test(s)) {
@@ -157,24 +158,24 @@ function solve(input) {
     const r1 = Q.get(input, ['resistor atas', 'hambatan atas', 'r1'], [], RU, 'resistor atas');
     const r2 = Q.get(input, ['resistor bawah', 'hambatan bawah', 'r2'], [], RU, 'resistor bawah');
     if (r1 <= 0 || r2 <= 0) throw new ZError('Kedua hambatan pembagi tegangan harus positif');
-    const ratio = r2 >= r1 ? 1 / (1 + r1 / r2) : (r2 / r1) / (1 + r2 / r1); value = vin * ratio; formula = 'Vout = Vin × R₂ / (R₁ + R₂)'; subst = `${fmt(vin)} × ${fmt(r2)} / (${fmt(r1)} + ${fmt(r2)})`; unit = 'V'; verification = `${fmt(vin)}*${fmt(r2)}/(${fmt(r1)}+${fmt(r2)})`; steps = [`Tegangan keluaran = tegangan masuk × R₂ ÷ (R₁ + R₂)`, `Vout = ${fmt(value)} V`];
+    value = X.div(X.mul(vin, r2), X.add(r1, r2)); formula = 'Vout = Vin × R₂ / (R₁ + R₂)'; subst = `${fmt(vin)} × ${fmt(r2)} / (${fmt(r1)} + ${fmt(r2)})`; unit = 'V'; verification = `${fmt(vin)}*${fmt(r2)}/(${fmt(r1)}+${fmt(r2)})`; steps = [`Tegangan keluaran = tegangan masuk × R₂ ÷ (R₁ + R₂)`, `Vout = ${fmt(value)} V`];
   } else if (/\b(?:muatan|charge)\b/.test(s)) {
     const i = get(input, 'current').value, t = get(input, 'time').value;
-    value = i * t; formula = 'Q = I × t'; subst = `${fmt(i)} × ${fmt(t)}`; unit = 'C'; verification = `${fmt(i)}*${fmt(t)}`; steps = [`Muatan = arus × waktu`, `Q = ${fmt(value)} C`];
+    value = X.mul(i, t); formula = 'Q = I × t'; subst = `${fmt(i)} × ${fmt(t)}`; unit = 'C'; verification = `${fmt(i)}*${fmt(t)}`; steps = [`Muatan = arus × waktu`, `Q = ${fmt(value)} C`];
   } else if (/\b(?:energi kapasitor|energi pada kapasitor|capacitor energy)\b/.test(s)) {
     const c = get(input, 'capacitance').value, v = get(input, 'voltage').value; if (c <= 0) throw new ZError('Kapasitansi harus lebih besar dari nol');
-    value = 0.5 * c * v * v; formula = 'E = ½ × C × V²'; subst = `0.5 × ${fmt(c)} × ${fmt(v)}²`; unit = 'J'; verification = `0.5*${fmt(c)}*${fmt(v)}^2`; steps = [`Energi kapasitor = ½ × kapasitansi × tegangan²`, `E = ${fmt(value)} J`];
+    value = X.mul(0.5, c, v, v); formula = 'E = ½ × C × V²'; subst = `0.5 × ${fmt(c)} × ${fmt(v)}²`; unit = 'J'; verification = `0.5*${fmt(c)}*${fmt(v)}^2`; steps = [`Energi kapasitor = ½ × kapasitansi × tegangan²`, `E = ${fmt(value)} J`];
   } else if (/\b(?:konstanta waktu|waktu rc|rc time constant)\b/.test(s)) {
     const r = get(input, 'resistance').value, c = get(input, 'capacitance').value; if (r <= 0 || c <= 0) throw new ZError('Hambatan dan kapasitansi harus lebih besar dari nol');
-    value = r * c; formula = 'τ = R × C'; subst = `${fmt(r)} × ${fmt(c)}`; unit = 's'; verification = `${fmt(r)}*${fmt(c)}`; steps = [`Konstanta waktu RC = hambatan × kapasitansi`, `τ = ${fmt(value)} s`];
+    value = X.mul(r, c); formula = 'τ = R × C'; subst = `${fmt(r)} × ${fmt(c)}`; unit = 's'; verification = `${fmt(r)}*${fmt(c)}`; steps = [`Konstanta waktu RC = hambatan × kapasitansi`, `τ = ${fmt(value)} s`];
   } else if (/\b(?:frekuensi|frequency)\b/.test(s)) {
     const t = get(input, 'period').value; if (t <= 0) throw new ZError('Periode harus lebih besar dari nol');
-    value = 1 / t; formula = 'f = 1 / T'; subst = `1 / ${fmt(t)}`; unit = 'Hz'; verification = `1/${fmt(t)}`; steps = [`Frekuensi = kebalikan periode`, `f = ${fmt(value)} Hz`];
+    value = X.div(1, t); formula = 'f = 1 / T'; subst = `1 / ${fmt(t)}`; unit = 'Hz'; verification = `1/${fmt(t)}`; steps = [`Frekuensi = kebalikan periode`, `f = ${fmt(value)} Hz`];
   } else if (/\b(?:resistor led|hambatan led|led resistor)\b/.test(s)) {
     const vin = get(input, 'voltage').value;
     const vf = Q.get(input, ['tegangan led', 'forward voltage'], ['vf'], VU, 'tegangan LED');
     const i = get(input, 'current').value; if (i <= 0 || vin <= vf) throw new ZError('Arus harus positif dan tegangan sumber harus lebih besar dari tegangan maju LED');
-    value = (vin - vf) / i; formula = 'R = (Vin − Vf) / I'; subst = `(${fmt(vin)} − ${fmt(vf)}) / ${fmt(i)}`; unit = 'Ω'; verification = `(${fmt(vin)}-${fmt(vf)})/${fmt(i)}`; steps = [`Hambatan seri = (tegangan sumber − tegangan maju LED) ÷ arus`, `R = ${fmt(value)} Ω`];
+    value = X.div(X.sub(vin, vf), i); formula = 'R = (Vin − Vf) / I'; subst = `(${fmt(vin)} − ${fmt(vf)}) / ${fmt(i)}`; unit = 'Ω'; verification = `(${fmt(vin)}-${fmt(vf)})/${fmt(i)}`; steps = [`Hambatan seri = (tegangan sumber − tegangan maju LED) ÷ arus`, `R = ${fmt(value)} Ω`];
   } else {
     throw new ZError('Jenis perhitungan elektronika belum dikenali', 'Contoh: elektronika hukum ohm tegangan=12 V hambatan=4 ohm');
   }

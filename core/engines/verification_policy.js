@@ -7,7 +7,8 @@
  * the magnitude being compared. Limits are intentionally bounded so callers
  * cannot accidentally turn a permissive comparison into a false proof.
  */
-const DEFAULT_TOLERANCE = Object.freeze({ absolute: 1e-9, relative: 1e-8 });
+const { POLICY } = require('../precision/precision_policy');
+const DEFAULT_TOLERANCE = Object.freeze({ absolute: POLICY.verifier.absolute, relative: POLICY.verifier.relative });
 const MAX_TOLERANCE = 1e-2;
 
 function normalizeTolerance(value, fallback = DEFAULT_TOLERANCE) {

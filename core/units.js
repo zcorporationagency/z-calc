@@ -5,6 +5,7 @@
  * (5km + 200m → 5.2 km) dan (2) menurunkan satuan hasil (dimensi) dari struktur AST.
  */
 const A = require('./ast');
+const exactUnits = require('./precision/unit_factors');
 const { ZError } = require('../utils/guard');
 
 // kelas → { satuan: faktor ke satuan dasar kelas }
@@ -37,8 +38,9 @@ function normalizeUnits(ast) {
     if (n.type === 'NumberLiteral' && n.unit) {
       const cls = CLASS_OF[n.unit.u], to = target[cls];
       if (n.unit.u === to) return n;
-      const f = CLASSES[cls][n.unit.u] / CLASSES[cls][to];
-      return A.NumberLiteral(+(n.value * f).toPrecision(15), n.raw, { u: to, e: n.unit.e });
+      // Kali dulu baru bagi; pembulatan hanya dilakukan saat ditampilkan.
+      const rational = exactUnits.convertExact(n.value, CLASSES[cls][n.unit.u], CLASSES[cls][to]);
+      return A.NumberLiteral(rational ? exactUnits.toNumber(rational) : n.value * CLASSES[cls][n.unit.u] / CLASSES[cls][to], n.raw, { u: to, e: n.unit.e });
     }
     switch (n.type) {
       case 'UnaryExpression': return A.UnaryExpression(n.operator, rewrite(n.argument));

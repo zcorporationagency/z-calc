@@ -125,6 +125,22 @@ module.exports = () => {
   assert.match(eggPipe.stdout, /jika kau memang/);
   assert.match(eggPipe.stdout, /hanya dianimasikan/);
 
+  // Memory purge is a safe visual trigger: the command is never executed by a shell.
+  const memoryEggArg = spawnSync(process.execPath, [cli, 'rm -rf ~/memory'], { encoding: 'utf8', timeout: 3000 });
+  assert.equal(memoryEggArg.status, 0, memoryEggArg.stderr);
+  assert.match(memoryEggArg.stdout, /loving you is losing game/);
+  assert.match(memoryEggArg.stdout, /199 memories/);
+  assert.match(memoryEggArg.stdout, /99% Succeed/);
+  assert.match(memoryEggArg.stdout, /1% Error/);
+  assert.match(memoryEggArg.stdout, /\/memory\/she\/why_i_still_love_you/);
+  assert.match(memoryEggArg.stdout, /tidak ada file yang dihapus/);
+
+  const memoryEggPipe = spawnSync(process.execPath, [cli], { input: 'rm -rf ~/memory\n', encoding: 'utf8', timeout: 3000 });
+  assert.equal(memoryEggPipe.status, 0, memoryEggPipe.stderr);
+  assert.match(memoryEggPipe.stdout, /cat status.log/);
+  assert.match(memoryEggPipe.stdout, /cat error.log/);
+  assert.match(memoryEggPipe.stdout, /why_i_still_love_you/);
+
   const overlong = spawnSync(process.execPath, [cli, '--no-anim', '1'.repeat(4097)], { encoding: 'utf8', timeout: 3000 });
   assert.notEqual(overlong.status, 0);
   assert.match(overlong.stderr + overlong.stdout, /melebihi batas 4096 karakter/);

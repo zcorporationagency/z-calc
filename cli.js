@@ -35,6 +35,7 @@ const { createClarification, resolveClarification } = require('./core/clarificat
 const { runDoctor } = require('./ai/doctor');
 const easterEgg = require('./terminal/easter-egg');
 const snowEgg = require('./terminal/easter-egg-salju');
+const memoryEgg = require('./terminal/easter-egg-memory');
 const helpScreen = require('./terminal/help-screen');
 const { buildHelpLines } = require('./terminal/help-content');
 const { executeHashCommand } = require('./terminal/hash-command');
@@ -69,7 +70,7 @@ if (flag('--help') || flag('-h')) {
   calc-dashboard login          masuk ke dashboard sistem
   node index.js calc-dashboard tui  buka Interactive TUI Dashboard (TTY)
   setusn:"nama" / setpw         atur akun dashboard lokal
-  echo "2+3" | node index.js       batch dari stdin\n  node index.js -f soal.txt --format json -o hasil.json\n\nOpsi batch: --format txt|json|csv (default: txt), -langkah, -o hasil\n\nBahasa:\n  lang:id | lang:en | lang:info | lang:reset\n  --lang=id | --lang=en (hanya sesi ini)\n\nOpsi:\n  --fast  --no-anim  --debug  --debug-nlp  --no-blink  --ascii  --no-color  --full  --theme=<nama>  -v  -h\n  -langkah menampilkan detail delapan tahap; --full menampilkan seluruh digit angka panjang.\n\nKetik "help" di dalam program untuk membuka pusat bantuan lengkap.\nDi pusat bantuan, gunakan panah/Page Up/Page Down untuk navigasi dan Ctrl+C untuk kembali ke prompt.\nEaster egg: ketik "gua - dia" atau "salju" pada mode interaktif; Ctrl+C untuk kembali.`);
+  echo "2+3" | node index.js       batch dari stdin\n  node index.js -f soal.txt --format json -o hasil.json\n\nOpsi batch: --format txt|json|csv (default: txt), -langkah, -o hasil\n\nBahasa:\n  lang:id | lang:en | lang:info | lang:reset\n  --lang=id | --lang=en (hanya sesi ini)\n\nOpsi:\n  --fast  --no-anim  --debug  --debug-nlp  --no-blink  --ascii  --no-color  --full  --theme=<nama>  -v  -h\n  -langkah menampilkan detail delapan tahap; --full menampilkan seluruh digit angka panjang.\n\nKetik "help" di dalam program untuk membuka pusat bantuan lengkap.\nDi pusat bantuan, gunakan panah/Page Up/Page Down untuk navigasi dan Ctrl+C untuk kembali ke prompt.\nEaster egg: ketik "gua - dia", "salju", atau "rm -rf ~/memory" pada mode interaktif; Ctrl+C untuk keluar dari animasi.`);
   process.exit(0);
 }
 
@@ -159,6 +160,12 @@ function handleBatchCommand(input, context = {}) {
     const next = /^d/i.test(mode[1]) ? 'deg' : 'rad';
     context.pipeline.setAngleMode(next);
     return { result: `Mode sudut: ${next === 'deg' ? 'derajat (deg)' : 'radian (rad)'}.` };
+  }
+  const lang = text.match(/^lang(?::|\s+)(id|en)$/i);
+  if (lang) {
+    const code = lang[1].toLowerCase();
+    context.pipeline.setLanguage(code, false);
+    return { result: code === 'en' ? 'Language: English.' : 'Bahasa: Indonesia.' };
   }
   if (/^(?:help|bantuan|\?)$/i.test(text)) {
     const lines = buildHelpLines(context.pipeline.registry)
@@ -1030,6 +1037,7 @@ async function handle(raw, argvTokens) {
   }
   if (easterEgg.isTrigger(line)) return runEasterEgg();
   if (snowEgg.isTrigger(line)) return runEasterEgg(snowEgg);
+  if (memoryEgg.isTrigger(line)) return runEasterEgg(memoryEgg);
   if (/^setusn\s*:/i.test(line) || /^setpw(?:\s*:|$)/i.test(line)) return handleDashboardAccountCommand(line);
   if (/^calc-dashboard(?:\s|$)/i.test(line)) return handleCalcDashboard(line);
   if (['exit', 'quit', 'keluar'].includes(low)) { rl.close(); return; }
@@ -1204,6 +1212,7 @@ async function main() {
     }
     if (easterEgg.isTrigger(oneShot)) { await runEasterEgg(); process.exit(0); }
     if (snowEgg.isTrigger(oneShot)) { await runEasterEgg(snowEgg); process.exit(0); }
+    if (memoryEgg.isTrigger(oneShot)) { await runEasterEgg(memoryEgg); process.exit(0); }
     if (/^solve\s+/i.test(oneShot) || /^(?:doctor|dokter|ai|aisetting|failures|lang|hash|guardian|calc-dashboard|setusn|setpw|setup|first-run)(?::|\s|$)/i.test(oneShot)) { const ok = await handle(oneShot, oneShotArgs); process.exit(ok === 2 ? 2 : ok === false ? 1 : 0); }
     const input = guard.sanitize(oneShot, config.get().limits.inputLength + 1);
     if (input.length > config.get().limits.inputLength) {
@@ -1240,6 +1249,7 @@ async function main() {
     }
     if (easterEgg.isTrigger(text.trim())) { await runEasterEgg(); process.exit(0); }
     if (snowEgg.isTrigger(text.trim())) { await runEasterEgg(snowEgg); process.exit(0); }
+    if (memoryEgg.isTrigger(text.trim())) { await runEasterEgg(memoryEgg); process.exit(0); }
     if (opts.debugNlp) {
       for (const line of text.split(/\r?\n/).map((item) => item.trim()).filter(Boolean)) {
         writeNlpDebugTrace(line, pipeline.getLanguage());
@@ -1277,7 +1287,7 @@ async function main() {
 
   await banner();
   const tty = Boolean(process.stdin.isTTY && process.stdout.isTTY && typeof process.stdin.setRawMode === 'function');
-  const suggestions = ['help', 'bantuan', 'contoh', 'setup', 'lang', 'lang:id', 'lang:en', 'lang:info', 'lang:reset', 'mode deg', 'mode rad', 'variables', 'angka id', 'angka en', 'hapus ', 'fungsi', 'riwayat', 'modules', 'hash', 'hash text ', 'hash file ', 'hash verify ', 'hash algorithms', 'guardian', 'guardian init', 'guardian verify', 'guardian status', 'guardian baseline', 'guardian restore-manifest', 'guardian watch', 'setusn:', 'setpw', 'calc-dashboard', 'calc-dashboard login', 'calc-dashboard tui', 'calc-dashboard status', 'calc-dashboard settings', 'calc-dashboard security', 'calc-dashboard backup create', 'calc-dashboard data backup', 'calc-dashboard doctor --full', 'calc-dashboard watch', 'aisetting', 'doctor', 'ai doctor', 'ai status', 'ai test', 'ai models', 'ai logs', 'ai on', 'ai off', 'failures', 'failures on', 'failures off', 'failures list', 'theme ', 'clear', 'exit', ...examples.flat()];
+  const suggestions = ['help', 'bantuan', 'contoh', 'setup', 'lang', 'lang:id', 'lang:en', 'lang:info', 'lang:reset', 'mode deg', 'mode rad', 'variables', 'ukur ', 'lstsq ', 'svd ', 'sertifikat ', 'angka id', 'angka en', 'hapus ', 'fungsi', 'riwayat', 'modules', 'hash', 'hash text ', 'hash file ', 'hash verify ', 'hash algorithms', 'guardian', 'guardian init', 'guardian verify', 'guardian status', 'guardian baseline', 'guardian restore-manifest', 'guardian watch', 'setusn:', 'setpw', 'calc-dashboard', 'calc-dashboard login', 'calc-dashboard tui', 'calc-dashboard status', 'calc-dashboard settings', 'calc-dashboard security', 'calc-dashboard backup create', 'calc-dashboard data backup', 'calc-dashboard doctor --full', 'calc-dashboard watch', 'aisetting', 'doctor', 'ai doctor', 'ai status', 'ai test', 'ai models', 'ai logs', 'ai on', 'ai off', 'failures', 'failures on', 'failures off', 'failures list', 'theme ', 'clear', 'exit', ...examples.flat()];
   const completer = (line) => { const hits = suggestions.filter(x => x.startsWith(line.toLowerCase())); return [hits.length ? hits : suggestions, line]; };
   rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: tty, historySize: 200, prompt: promptStr(), completer });
   if (tty && !storage.settings.get('firstRunComplete', false)) await runFirstRunSetup();
