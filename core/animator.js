@@ -104,9 +104,8 @@ class Animator {
     if (!plain.trim() || /\b(?:PARTIAL|UNCHECKED|UNAVAILABLE|FAILED)\b/i.test(plain)) check = false;
     const tick = ' ' + ui.paint('accent', ui.g.check);
     if (check && this.anim) {
-      this.write(text);
+      this.write(text + tick + '\n');
       await this.wait(this.delay() / 2);
-      this.write(tick + '\n');
       await this.wait(this.delay() / 2);
       return;
     }
@@ -154,35 +153,37 @@ class Animator {
   }
 
   /** Kotak neon ╔═╗ ║ ╚═╝ dengan lebar yang mengikuti terminal. */
-  async box(title, lines, color = 'secondary', titleColor = 'primary', lineColor = 'accent') {
+  async box(title, lines, color = 'secondary', titleColor = 'primary', lineColor = 'accent', { preformatted = false } = {}) {
+    // Grafik/ASCII art: spasi punya arti, jadi baris tidak boleh di-wrap ulang.
+    const fit = (value, width) => (preformatted && fmt.vlen(value) <= width ? [value] : fmt.wrapAnsi(value, width));
     const { ui } = this, b = ui.g.box;
     const columns = Math.max(20, Number(this.out.columns) || 80);
     const maxInner = Math.max(12, columns - 6);
     const wrappedTitle = fmt.wrapAnsi(this.text(title), Math.max(8, maxInner - 3));
     const titleText = wrappedTitle.join(' ');
-    const wrappedLines = [].concat(lines || []).flatMap((line) => fmt.wrapAnsi(this.text(line), maxInner));
+    const wrappedLines = [].concat(lines || []).flatMap((line) => fit(this.text(line), maxInner));
     const widest = Math.max(fmt.vlen(titleText) + 4, ...wrappedLines.map((line) => fmt.vlen(line)), 0);
     const inner = Math.min(maxInner, Math.max(Math.min(30, maxInner), widest));
     const season = title !== 'ERROR' ? seasonal.get(ui.themeName) : null;
     if (season && columns >= seasonal.MIN_DECOR_WIDTH) {
       const snowInner = Math.min(inner, Math.max(20, columns - 8));
-      if (snowInner + 6 <= columns) return this.seasonBox(season, titleText, wrappedLines.flatMap((line) => fmt.wrapAnsi(line, snowInner)), snowInner);
+      if (snowInner + 6 <= columns) return this.seasonBox(season, titleText, wrappedLines, snowInner, fit);
     }
     const W = inner + 2, ind = '  ';
     const titleWidth = fmt.vlen(titleText);
     const top = b.tl + b.h.repeat(2) + ' ' + ui.bold(ui.paint(titleColor, titleText)) + ui.fg(color) + ' ' + b.h.repeat(Math.max(1, W - titleWidth - 4)) + b.tr;
     await this.line(ind + (ui.level ? ui.fg(color) + top + '\x1b[0m' : top));
-    for (const line of wrappedLines.flatMap((value) => fmt.wrapAnsi(value, inner))) {
+    for (const line of wrappedLines.flatMap((value) => fit(value, inner))) {
       await this.line(ind + ui.paint(color, b.v) + ' ' + ui.paint(lineColor, fmt.padEnd(line, inner)) + ' ' + ui.paint(color, b.v));
     }
     await this.line(ind + ui.paint(color, b.bl + b.h.repeat(W) + b.br));
   }
 
   /** Panel HASIL tema musiman dengan lebar terminal yang sama seperti kotak biasa. */
-  async seasonBox(season, title, lines, inner) {
+  async seasonBox(season, title, lines, inner, fit = fmt.wrapAnsi) {
     const { ui } = this, b = ui.g.box, columns = Math.max(20, Number(this.out.columns) || 80);
     const safeInner = Math.max(12, Math.min(Math.floor(inner || columns - 6), columns - 6));
-    const wrapped = [].concat(lines || []).flatMap((line) => fmt.wrapAnsi(line, safeInner));
+    const wrapped = [].concat(lines || []).flatMap((line) => fit(line, safeInner));
     const W = safeInner + 2, ind = '  ';
     const man = season.figure(ui.unicode).map((parts) => christmas.paintParts(ui, parts));
     const edge = season.edge(ui.unicode), ice = (value) => ui.paint(season.frame, value);
@@ -193,7 +194,7 @@ class Animator {
     const headerFill = Math.max(1, lead - titleWidth - 4);
     const head = ice(b.tl + b.h.repeat(2)) + ' ' + ui.bold(ui.paint('text', plainTitle)) + ' ' + ice(b.h.repeat(headerFill));
     await this.line(ind + head + man[3] + ice(b.h.repeat(3) + b.tr));
-    for (const line of wrapped.flatMap((value) => fmt.wrapAnsi(value, safeInner))) {
+    for (const line of wrapped) {
       await this.line(ind + ice(b.v) + ' ' + ui.paint('text', fmt.padEnd(line, safeInner)) + ' ' + ice(b.v));
     }
     await this.line(ind + ui.paint(season.corner, edge.left) + ice(b.h.repeat(Math.max(1, W - 4))) + ui.paint(season.corner, edge.right));
@@ -281,7 +282,8 @@ class Animator {
     }
     if (debug && run.path) lines.push(`${this.text('Jalur')}: ${run.path}`);
     if (run.sources && run.sources.length) lines.push(...run.sources.map(source => `${this.text('Sumber')}: ${source.source}/${source.id}`));
-    await this.box(this.text('HASIL'), lines.map((line) => locale.localize(this.text(line))));
+    if (final.caption) lines.push(ui.dim(final.caption));
+    await this.box(this.text('HASIL'), lines.map((line) => locale.localize(this.text(line))), undefined, undefined, undefined, { preformatted: final.preformatted === true });
   }
 
   /** Kotak error merah neon — tidak pernah crash, selalu kembali ke prompt. */

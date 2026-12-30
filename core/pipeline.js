@@ -571,7 +571,9 @@ class Pipeline {
     let ast;
     try { ast = parser.parse(sym, { functions: this.functionNames(), units: unitsOn }); }
     catch (parseError) { return this._module(line, detected, parseError); }
-    const expressionAnalysis = this._analyzeExpression(ast);
+    // Kata perintah grafik ("plot x^7") bukan variabel; jangan dianalisis sebagai ekspresi.
+    const isGraphCommand = /^(?:plot(?:kan)?|grafik|graph)\s/i.test(line);
+    const expressionAnalysis = isGraphCommand ? null : this._analyzeExpression(ast);
 
     if (ast.type === 'Equation' && (this._freeVariables(ast) || this._forceSolve)) {
       return this._module(line, detected, null, expressionAnalysis);

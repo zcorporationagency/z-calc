@@ -44,7 +44,7 @@ const Guardian = require('./integrity/guardian');
 
 const argv = process.argv.slice(2);
 const flag = (f) => argv.includes(f);
-const OPTION_FLAGS = new Set(['--fast', '--no-anim', '--debug', '--debug-nlp', '--no-blink', '--no-debug', '--ascii', '--no-color', '--full', '--full-output', '--angka=id', '--angka=en', '--help', '-h', '--version', '-v']);
+const OPTION_FLAGS = new Set(['--fast', '--no-anim', '--debug', '--debug-nlp', '--ringkas', '-ringkas', '--no-blink', '--no-debug', '--ascii', '--no-color', '--full', '--full-output', '--angka=id', '--angka=en', '--help', '-h', '--version', '-v']);
 const fileIdx = argv.indexOf('-f');
 const batchFile = fileIdx >= 0 ? argv[fileIdx + 1] : null;
 const outIdx = argv.indexOf('-o');
@@ -53,7 +53,8 @@ const formatIdx = argv.indexOf('--format');
 const formatInline = argv.find((arg) => arg.startsWith('--format='));
 const formatProvided = formatIdx >= 0 || Boolean(formatInline);
 const batchFormat = formatInline ? formatInline.slice('--format='.length).toLowerCase() : (formatIdx >= 0 ? String(argv[formatIdx + 1] || '').toLowerCase() : 'txt');
-const wantSteps = argv.includes('-langkah') || argv.includes('--langkah');
+// Langkah tampil secara default; --ringkas untuk hasil singkat.
+const wantSteps = !argv.includes('--ringkas') && !argv.includes('-ringkas');
 const VERSION = `V.${config.get().app.version}`;
 const runtimeMajor = Number(process.versions.node.split('.')[0]);
 if (!Number.isInteger(runtimeMajor) || runtimeMajor < config.runtime.minimumNodeMajor) {
@@ -70,7 +71,7 @@ if (flag('--help') || flag('-h')) {
   calc-dashboard login          masuk ke dashboard sistem
   node index.js calc-dashboard tui  buka Interactive TUI Dashboard (TTY)
   setusn:"nama" / setpw         atur akun dashboard lokal
-  echo "2+3" | node index.js       batch dari stdin\n  node index.js -f soal.txt --format json -o hasil.json\n\nOpsi batch: --format txt|json|csv (default: txt), -langkah, -o hasil\n\nBahasa:\n  lang:id | lang:en | lang:info | lang:reset\n  --lang=id | --lang=en (hanya sesi ini)\n\nOpsi:\n  --fast  --no-anim  --debug  --debug-nlp  --no-blink  --ascii  --no-color  --full  --theme=<nama>  -v  -h\n  -langkah menampilkan detail delapan tahap; --full menampilkan seluruh digit angka panjang.\n\nKetik "help" di dalam program untuk membuka pusat bantuan lengkap.\nDi pusat bantuan, gunakan panah/Page Up/Page Down untuk navigasi dan Ctrl+C untuk kembali ke prompt.\nEaster egg: ketik "gua - dia", "salju", atau "rm -rf ~/memory" pada mode interaktif; Ctrl+C untuk keluar dari animasi.`);
+  echo "2+3" | node index.js       batch dari stdin\n  node index.js -f soal.txt --format json -o hasil.json\n\nOpsi batch: --format txt|json|csv (default: txt), -langkah, -o hasil\n\nBahasa:\n  lang:id | lang:en | lang:info | lang:reset\n  --lang=id | --lang=en (hanya sesi ini)\n\nOpsi:\n  --fast  --no-anim  --debug  --debug-nlp  --no-blink  --ascii  --no-color  --full  --theme=<nama>  -v  -h\n  Detail delapan tahap tampil secara default (--ringkas untuk mematikan); --full menampilkan seluruh digit angka panjang.\n\nKetik "help" di dalam program untuk membuka pusat bantuan lengkap.\nDi pusat bantuan, gunakan panah/Page Up/Page Down untuk navigasi dan Ctrl+C untuk kembali ke prompt.\nEaster egg: ketik "gua - dia", "salju", atau "rm -rf ~/memory" pada mode interaktif; Ctrl+C untuk keluar dari animasi.`);
   process.exit(0);
 }
 
@@ -1066,8 +1067,9 @@ async function handle(raw, argvTokens) {
   if (delFn) return out(pipeline.fnStore.delete(delFn[1].toLowerCase()) ? ui.paint('accent', `Fungsi "${delFn[1]}" dihapus.`) : ui.paint('yellow', `Fungsi "${delFn[1]}" tidak ditemukan.`));
   const solveFile = line.match(/^solve\s+(?:-loc|-f|--file)\s+(.+)$/i);
   if (solveFile) {
-    const steps = /\s+--?langkah\s*$/i.test(solveFile[1]);
-    const file = solveFile[1].replace(/\s+--?langkah\s*$/i, '').trim().replace(/^["']|["']$/g, '');
+    const ringkas = /\s+--?ringkas\s*$/i.test(solveFile[1]);
+    const steps = !ringkas && (wantSteps || /\s+--?langkah\s*$/i.test(solveFile[1]));
+    const file = solveFile[1].replace(/\s+--?(?:langkah|ringkas)\s*$/i, '').trim().replace(/^["']|["']$/g, '');
     let text, r;
     try {
       text = await batch.readBatchInput(file, { maxBytes: config.get().limits.maxFileBytes });
@@ -1292,7 +1294,7 @@ async function main() {
   rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: tty, historySize: 200, prompt: promptStr(), completer });
   if (tty && !storage.settings.get('firstRunComplete', false)) await runFirstRunSetup();
   let queue = Promise.resolve();
-  const next = () => { busy = false; if (!closed && !closing) { rl.resume(); rl.prompt(); } };
+  const next = () => { busy = false; if (!closed && !closing) { rl.setPrompt(promptStr()); rl.resume(); rl.prompt(); } };
   // Paste multi-baris tiba sebagai banyak event 'line' beruntun; kumpulkan dulu (jeda 80 ms) agar jadi satu blok.
   let pasteBuf = [], pasteTimer = null;
   const flushPaste = () => {
@@ -1301,6 +1303,7 @@ async function main() {
     if (pasteBuf.length >= 2 && rl.line && rl.line.trim()) { pasteBuf.push(rl.line); rl.line = ''; rl.cursor = 0; }
     const lines = pasteBuf; pasteBuf = [];
     rl.pause();
+    rl.setPrompt('');
     queue = queue.then(() => handleBlock(lines)).catch((e) => process.stderr.write(`\n[Z-CALC] galat perintah: ${e && e.message}\n`)).then(next);
   };
   rl.on('line', (l) => {

@@ -10,7 +10,9 @@ const calculationExperience = require('../reasoning/calculation_experience');
 
 function display(run) {
   const f = run.final;
-  const base = f.resultLines ? f.resultLines.join(' | ') : typeof f.result === 'number' ? fmt.num(f.result, { digits: 12, thousands: true }) : String(f.result);
+  // Grafik harus tetap per baris; spasinya bagian dari gambar.
+  const base = f.preformatted ? '\n' + f.resultLines.join('\n') + '\n' + f.caption
+    : f.resultLines ? f.resultLines.join(' | ') : typeof f.result === 'number' ? fmt.num(f.result, { digits: 12, thousands: true }) : String(f.result);
   return (f.label && !f.resultLines ? `${f.label} = ` : '') + base + (f.unit && !f.resultLines ? ` ${f.unit}` : '');
 }
 /**

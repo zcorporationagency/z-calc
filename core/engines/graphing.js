@@ -392,11 +392,20 @@ function plot(expressions, options = {}) {
   if (x0 >= 0 && x0 < width) for (let y = 0; y < height; y++) grid[y][x0] = '│';
   if (y0 >= 0 && y0 < height && x0 >= 0 && x0 < width) grid[y0][x0] = '┼';
   const marks = ['*', 'o', 'x', '+'];
-  all.forEach((points, index) => points.forEach((point, i) => {
-    if (point.y === null || point.y < ymin || point.y > ymax) return;
-    const row = height - 1 - Math.round((point.y - ymin) / (ymax - ymin) * (height - 1));
-    grid[row][i] = marks[index % marks.length];
-  }));
+  // Gambar dengan 8 titik bantu per kolom supaya kurva curam tidak putus-putus.
+  // Di sekitar asimtot nilainya keluar range, jadi tidak tersambung melintasinya.
+  const SUB = 8;
+  const step = (domain.max - domain.min) / (width - 1);
+  list.forEach((expression, index) => {
+    const ast = compile(expression);
+    for (let k = 0; k <= (width - 1) * SUB; k++) {
+      const column = Math.round(k / SUB);
+      const y = evaluate(ast, domain.min + step * k / SUB);
+      if (y === null || y < ymin || y > ymax) continue;
+      const row = height - 1 - Math.round((y - ymin) / (ymax - ymin) * (height - 1));
+      grid[row][column] = marks[index % marks.length];
+    }
+  });
   return {
     ascii: grid.map(row => row.join('')).join('\n'),
     domain,

@@ -114,7 +114,9 @@ module.exports = {
     if (!match) throw new ZError('Tuliskan perintah, contoh: plot x^2 atau analisis fungsi x^2 domain -5..5');
     const functions = splitFunctions(removeOptions(match[1]));
     if (!functions.length) throw new ZError('Fungsi grafik kosong');
-    const result = GraphingEngine.plot(functions, { domain, range });
+    // Sesuaikan lebar grafik dengan layar terminal (HP), maksimal 61 kolom.
+    const width = process.stdout.isTTY ? Math.min(61, (process.stdout.columns || 80) - 10) : 61;
+    const result = GraphingEngine.plot(functions, { domain, range, width });
     return {
       formula: ['Plot Kartesius y = f(x)'],
       subst: `f(x) = ${functions.join(' ; ')}`,
@@ -122,6 +124,8 @@ module.exports = {
       notes: [`Domain x: ${result.domain.min} sampai ${result.domain.max}`, `Range y: ${result.range.min} sampai ${result.range.max}`],
       result: result.ascii,
       resultLines: result.ascii.split('\n'),
+      preformatted: true,
+      caption: `x: ${formatNumber(result.domain.min)}..${formatNumber(result.domain.max)}  y: ${formatNumber(result.range.min)}..${formatNumber(result.range.max)}`,
     };
   },
 };
